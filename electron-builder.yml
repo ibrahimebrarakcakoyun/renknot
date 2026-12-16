@@ -1,0 +1,33 @@
+appId: com.renknot.desktop
+productName: RenkNot
+copyright: Copyright © 2026 RenkNot
+directories:
+  output: release
+asar: true
+files:
+  - dist/**/*
+  - electron/**/*
+  - public/pwa-512x512.png
+  - package.json
+  - '!**/*.map'
+win:
+  icon: public/pwa-512x512.png
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: RenkNot
+  installerIcon: public/pwa-512x512.png
+  uninstallerIcon: public/pwa-512x512.png
+  artifactName: RenkNot-Kurulum-${version}.${ext}
+portable:
+  artifactName: RenkNot-Tasinabilir-${version}.${ext}

@@ -1,0 +1,369 @@
+const { app, BrowserWindow, Menu, session, shell } = require('electron');
+const fs = require('fs');
+const http = require('http');
+const path = require('path');
+
+const APP_ID = 'com.renknot.desktop';
+const PREFERRED_PORT = 41735;
+const MAX_BODY_BYTES = 20 * 1024 * 1024; // 20 MB
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.webp': 'image/webp',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+};
+
+let mainWindow = null;
+let staticServer = null;
+let appOrigin = null;
+
+app.setAppUserModelId(APP_ID);
+
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) {
+        mainWindow.restore();
+      }
+      mainWindow.focus();
+    }
+  });
+}
+
+function isAllowedPopupOrigin(targetUrl) {
+  try {
+    const parsed = new URL(targetUrl);
+    if (appOrigin && parsed.origin === appOrigin) return true;
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host === 'accounts.google.com' ||
+      host.endsWith('.firebaseapp.com') ||
+      host.endsWith('.web.app') ||
+      host.endsWith('.google.com')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function isSafeExternalUrl(targetUrl) {
+  try {
+    const parsed = new URL(targetUrl);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let totalBytes = 0;
+
+    req.on('data', (chunk) => {
+      totalBytes += chunk.length;
+      if (totalBytes > MAX_BODY_BYTES) {
+        reject(new Error('PAYLOAD_TOO_LARGE'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+
+    req.on('end', () => {
+      try {
+        const raw = Buffer.concat(chunks).toString('utf8');
+        resolve(raw ? JSON.parse(raw) : {});
+      } catch {
+        reject(new Error('INVALID_JSON'));
+      }
+    });
+
+    req.on('error', reject);
+  });
+}
+
+async function handleTranscribeRequest(req, res) {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+
+  if (!process.env.GEMINI_API_KEY) {
+    res.writeHead(503);
+    res.end(
+      JSON.stringify({
+        error:
+          'Masaüstü uygulamasında sesli notu metne dönüştürmek için GEMINI_API_KEY ortam değişkeni tanımlı olmalıdır. Ses kaydınız yine de notunuzda saklanır.',
+      })
+    );
+    return;
+  }
+
+  try {
+    const body = await readJsonBody(req);
+    const rawAudio = typeof body.audioBase64 === 'string' ? body.audioBase64.trim() : '';
+    const rawMime = typeof body.mimeType === 'string' ? body.mimeType.trim() : 'audio/webm';
+
+    if (!rawAudio) {
+      res.writeHead(400);
+      res.end(JSON.stringify({ error: 'Ses verisi bulunamadı.' }));
+      return;
+    }
+
+    const cleanMimeType = rawMime.split(';')[0].trim() || 'audio/webm';
+    const base64Data = rawAudio.includes(',') ? rawAudio.split(',')[1] : rawAudio;
+
+    const { GoogleGenAI } = await import('@google/genai');
+    const audioAi = new GoogleGenAI({
+      apiKey: process.env.GEMINI_API_KEY,
+      apiVersion: 'v1beta',
+    });
+
+    const interaction = await audioAi.interactions.create({
+      model: 'gemini-3.5-transcribe',
+      input: [
+        {
+          type: 'audio',
+          data: base64Data,
+          mime_type: cleanMimeType,
+        },
+        {
+          type: 'text',
+          text: 'Bu ses kaydını konuşulan dilde (genellikle Türkçe) doğru noktalama işaretleriyle birebir metne dönüştür. Yalnızca deşifre edilen metni döndür, ekstra açıklama ekleme.',
+        },
+      ],
+      store: false,
+    });
+
+    const transcript = (interaction.output_text ?? '').trim();
+    res.writeHead(200);
+    res.end(JSON.stringify({ text: transcript }));
+  } catch (err) {
+    if (err && err.message === 'PAYLOAD_TOO_LARGE') {
+      res.writeHead(413);
+      res.end(JSON.stringify({ error: 'Ses dosyası boyutu sınırı aşıyor (en fazla 20 MB).' }));
+      return;
+    }
+    res.writeHead(500);
+    res.end(
+      JSON.stringify({
+        error:
+          err instanceof Error
+            ? err.message
+            : 'Ses kaydı metne dönüştürülürken bir hata oluştu.',
+      })
+    );
+  }
+}
+
+function createDistServer(distDir) {
+  const resolvedDistDir = path.resolve(distDir);
+  const distPrefix = resolvedDistDir + path.sep;
+
+  const server = http.createServer((req, res) => {
+    const reqUrl = new URL(req.url || '/', 'http://localhost');
+
+    if (req.method === 'POST' && reqUrl.pathname === '/api/transcribe') {
+      void handleTranscribeRequest(req, res);
+      return;
+    }
+
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405);
+      res.end('Method Not Allowed');
+      return;
+    }
+
+    let relativePath = decodeURIComponent(reqUrl.pathname).replace(/^\/+/, '');
+    if (!relativePath) {
+      relativePath = 'index.html';
+    }
+
+    let filePath = path.resolve(resolvedDistDir, relativePath);
+    if (!filePath.startsWith(distPrefix) && filePath !== resolvedDistDir) {
+      res.writeHead(403);
+      res.end('Forbidden');
+      return;
+    }
+
+    const serveFile = (targetPath, fallbackToIndex) => {
+      fs.stat(targetPath, (statErr, stats) => {
+        if (!statErr && stats.isFile()) {
+          const ext = path.extname(targetPath).toLowerCase();
+          res.writeHead(200, {
+            'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+            'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=31536000',
+          });
+          if (req.method === 'HEAD') {
+            res.end();
+            return;
+          }
+          fs.createReadStream(targetPath).pipe(res);
+          return;
+        }
+
+        if (fallbackToIndex) {
+          const indexHtml = path.join(resolvedDistDir, 'index.html');
+          serveFile(indexHtml, false);
+          return;
+        }
+
+        res.writeHead(404);
+        res.end('Not Found');
+      });
+    };
+
+    const hasExtension = Boolean(path.extname(relativePath));
+    serveFile(filePath, !hasExtension);
+  });
+
+  return new Promise((resolve, reject) => {
+    const listenOnPort = (port) => {
+      server.once('error', (err) => {
+        if (err && err.code === 'EADDRINUSE' && port === PREFERRED_PORT) {
+          listenOnPort(0);
+          return;
+        }
+        reject(err);
+      });
+      server.listen(port, '127.0.0.1', () => {
+        const address = server.address();
+        const boundPort = typeof address === 'object' && address ? address.port : port;
+        resolve({ server, url: `http://localhost:${boundPort}` });
+      });
+    };
+
+    listenOnPort(PREFERRED_PORT);
+  });
+}
+
+function configurePermissions() {
+  session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
+    const requestingUrl = webContents.getURL();
+    const isAppOrigin = Boolean(appOrigin && requestingUrl.startsWith(appOrigin));
+    const allowedPermissions = new Set([
+      'media',
+      'audioCapture',
+      'notifications',
+      'clipboard-read',
+      'clipboard-sanitized-write',
+    ]);
+    callback(isAppOrigin && allowedPermissions.has(permission));
+  });
+}
+
+async function createMainWindow() {
+  const startUrlEnv = process.env.ELECTRON_START_URL;
+  let targetUrl = startUrlEnv;
+
+  if (!targetUrl) {
+    const distDir = path.join(__dirname, '..', 'dist');
+    const started = await createDistServer(distDir);
+    staticServer = started.server;
+    targetUrl = started.url;
+  }
+
+  appOrigin = new URL(targetUrl).origin;
+  configurePermissions();
+
+  Menu.setApplicationMenu(null);
+
+  const iconPath = path.join(__dirname, '..', 'public', 'pwa-512x512.png');
+
+  mainWindow = new BrowserWindow({
+    width: 1220,
+    height: 820,
+    minWidth: 380,
+    minHeight: 600,
+    title: 'RenkNot',
+    icon: fs.existsSync(iconPath) ? iconPath : undefined,
+    autoHideMenuBar: true,
+    backgroundColor: '#fafaf9',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (url === 'about:blank' || isAllowedPopupOrigin(url)) {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: 520,
+          height: 680,
+          autoHideMenuBar: true,
+          parent: mainWindow || undefined,
+          webPreferences: {
+            contextIsolation: true,
+            nodeIntegration: false,
+            sandbox: true,
+          },
+        },
+      };
+    }
+
+    if (isSafeExternalUrl(url)) {
+      void shell.openExternal(url);
+    }
+    return { action: 'deny' };
+  });
+
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    if (appOrigin && url.startsWith(appOrigin)) {
+      return;
+    }
+    if (isAllowedPopupOrigin(url)) {
+      return;
+    }
+    event.preventDefault();
+    if (isSafeExternalUrl(url)) {
+      void shell.openExternal(url);
+    }
+  });
+
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+  });
+
+  await mainWindow.loadURL(targetUrl);
+}
+
+app.whenReady().then(() => {
+  if (!gotSingleInstanceLock) return;
+  void createMainWindow();
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+      void createMainWindow();
+    }
+  });
+});
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
+    app.quit();
+  }
+});
+
+app.on('will-quit', () => {
+  if (staticServer) {
+    staticServer.close();
+    staticServer = null;
+  }
+});
