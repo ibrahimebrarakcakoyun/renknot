@@ -7,6 +7,9 @@ on:
       - master
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     name: Build Android APK
@@ -28,7 +31,7 @@ jobs:
           java-version: '21'
 
       - name: Bağımlılıkları Yükle
-        run: npm install
+        run: npm install --legacy-peer-deps
 
       - name: Web Uygulamasını Derle
         run: npm run build
@@ -36,43 +39,21 @@ jobs:
       - name: Capacitor Android Senkronize Et
         run: npx cap sync android
 
-      - name: Sabit İmza (Keystore) Kontrol Et
-        id: keystore
-        env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      - name: Kalıcı İmza Anahtarı Kontrolü
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > android/app/release-keystore.jks
-            echo "has_keystore=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_keystore=false" >> "$GITHUB_OUTPUT"
+          if [ ! -f android/app/debug.keystore ]; then
+            keytool -genkey -v -keystore android/app/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add -f android/app/debug.keystore
+            git commit -m "chore: kalici debug.keystore eklendi [skip ci]"
+            git push
           fi
 
       - name: Gradle İzinlerini Ayarla
         run: chmod +x android/gradlew
 
-      - name: Sabit İmzalı Release APK Derle
-        if: steps.keystore.outputs.has_keystore == 'true'
-        working-directory: android
-        env:
-          ANDROID_VERSION_CODE: ${{ github.run_number }}
-          ANDROID_VERSION_NAME: 1.0.${{ github.run_number }}
-          ANDROID_KEYSTORE_FILE: release-keystore.jks
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew assembleRelease
-
-      - name: Sabit İmzalı Release APK Yükle
-        if: steps.keystore.outputs.has_keystore == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: RenkNot-Release-APK-v1.0.${{ github.run_number }}
-          path: android/app/build/outputs/apk/release/app-release.apk
-          retention-days: 30
-
-      - name: Debug APK Derle (Keystore Secret Yoksa)
-        if: steps.keystore.outputs.has_keystore != 'true'
+      - name: Debug APK Derle
         working-directory: android
         env:
           ANDROID_VERSION_CODE: ${{ github.run_number }}
@@ -80,7 +61,6 @@ jobs:
         run: ./gradlew assembleDebug
 
       - name: Debug APK Yükle
-        if: steps.keystore.outputs.has_keystore != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: RenkNot-Debug-APK-v1.0.${{ github.run_number }}
