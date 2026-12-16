@@ -57,7 +57,7 @@ import { ConfirmDialog } from './ConfirmDialog';
 interface NoteEditorModalProps {
   note: Note | null;
   initialOpenVoice?: boolean;
-  accessToken: string;
+  accessToken: string | null;
   linedPaper: boolean;
   fontSize: FontSizeOption;
   alarmTone: AlarmTone;
@@ -303,6 +303,14 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
   };
 
   const handleExportToGoogleCalendar = async () => {
+    if (!accessToken) {
+      setConfirmCalendarExport(false);
+      setCalendarExportMsg(
+        'Google Takvime aktarmak için önce Google hesabınızı bağlamanız gerekir.'
+      );
+      await onRefreshPermissions();
+      return;
+    }
     setCalendarExportBusy(true);
     setCalendarExportMsg(null);
     try {

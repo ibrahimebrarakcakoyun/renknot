@@ -27,7 +27,7 @@ import { ConfirmDialog } from './ConfirmDialog';
 
 interface CalendarViewProps {
   notes: Note[];
-  accessToken: string;
+  accessToken: string | null;
   onOpenNote: (note: Note) => void;
   onCreateNoteForDate: (dateStr: string) => void;
   onRefreshPermissions: () => Promise<void>;
@@ -89,6 +89,12 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   const month = cursorDate.getMonth();
 
   const fetchGoogleEvents = useCallback(async () => {
+    if (!accessToken) {
+      setGoogleEvents([]);
+      setCalendarError(null);
+      setNeedsCalendarAuth(false);
+      return;
+    }
     setLoadingEvents(true);
     setCalendarError(null);
     setNeedsCalendarAuth(false);
@@ -206,6 +212,11 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   };
 
   const handleRequestExportNoteToCalendar = (note: Note) => {
+    if (!accessToken) {
+      setCalendarError('Notu Google Takvime aktarmak için önce Google hesabınızı bağlayın.');
+      setNeedsCalendarAuth(true);
+      return;
+    }
     const desc =
       note.type === 'checklist'
         ? note.items.map((i) => `${i.checked ? '[x]' : '[ ]'} ${i.text}`).join('\n')
@@ -223,7 +234,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   };
 
   const executeCalendarMutation = async () => {
-    if (!pendingAction) return;
+    if (!pendingAction || !accessToken) return;
     setMutatingCalendar(true);
     setCalendarError(null);
     setStatusNotice(null);
@@ -298,7 +309,22 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   return (
     <>
       <div className="space-y-4">
-        {/* Google Calendar Sync Status / Re-auth Strip */}
+        {/* Google Calendar Sync Status / Optional Connect Strip */}
+        {!accessToken && !calendarError && (
+          <div className="rounded-xl px-4 py-3 border bg-stone-50 dark:bg-stone-900/60 border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span>
+              Yerel Takvim Modu — Notlarınız ve hatırlatıcılarınız takvimde görünüyor. İsterseniz Google Takvim etkinliklerinizi de bağlayabilirsiniz.
+            </span>
+            <button
+              type="button"
+              onClick={onRefreshPermissions}
+              className="px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 font-semibold whitespace-nowrap shrink-0"
+            >
+              Google Takvim’i Bağla
+            </button>
+          </div>
+        )}
+
         {(calendarError || statusNotice) && (
           <div
             className={`rounded-xl px-4 py-3 border flex flex-wrap items-center justify-between gap-3 text-xs ${
@@ -460,14 +486,16 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 </h3>
               </div>
               <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setShowAddEventForm((v) => !v)}
-                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
-                >
-                  <CalendarPlus className="w-3.5 h-3.5" />
-                  <span>Takvim Etkinliği</span>
-                </button>
+                {accessToken && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAddEventForm((v) => !v)}
+                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <CalendarPlus className="w-3.5 h-3.5" />
+                    <span>Takvim Etkinliği</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => onCreateNoteForDate(selectedDateStr)}

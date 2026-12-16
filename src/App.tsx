@@ -46,7 +46,6 @@ import {
   saveNotes,
   saveSettings,
 } from './lib/storage';
-import { GoogleConnectScreen } from './components/GoogleConnectScreen';
 import { NoteCard } from './components/NoteCard';
 import { NoteEditorModal } from './components/NoteEditorModal';
 import { CalendarView } from './components/CalendarView';
@@ -59,15 +58,12 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 
 export default function App() {
   const [settings, setSettings] = useState(loadSettings);
-  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-  const [needsAuth, setNeedsAuth] = useState(true);
   const [user, setUser] = useState<User | null>(null);
-  const [lastEmail, setLastEmail] = useState<string | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
 
-  const [notes, setNotes] = useState<Note[]>([]);
+  const [notes, setNotes] = useState<Note[]>(() => loadNotes());
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedColorFilter, setSelectedColorFilter] = useState<NoteColorId | 'all'>('all');
   const [folderFilter, setFolderFilter] = useState<FolderFilter>('notes');
@@ -91,44 +87,33 @@ export default function App() {
     saveSettings(settings);
   }, [settings]);
 
-  // Auth listener
+  // Auth listener (optional Google Drive & Calendar integration)
   useEffect(() => {
     const unsubscribe = initAuth(
       (signedInUser, token) => {
         setUser(signedInUser);
         setAccessToken(token);
-        setLastEmail(signedInUser.email);
-        setNeedsAuth(false);
-        setIsCheckingAuth(false);
+        setAuthNotice(null);
+        setNotes(loadNotes(signedInUser.email));
       },
-      (lastUser) => {
+      () => {
         setUser(null);
         setAccessToken(null);
-        setLastEmail(lastUser?.email ?? null);
-        setNeedsAuth(true);
-        setIsCheckingAuth(false);
+      },
+      (errMessage) => {
+        setAuthNotice(errMessage);
       }
     );
     return unsubscribe;
   }, []);
 
-  // Load account-scoped notes whenever authenticated user changes
+  // Persist notes to localStorage whenever changed
   useEffect(() => {
-    if (!needsAuth && user) {
-      setNotes(loadNotes(user.email));
-    }
-  }, [needsAuth, user]);
-
-  // Persist notes to localStorage when changed
-  useEffect(() => {
-    if (!needsAuth && user) {
-      saveNotes(user.email, notes);
-    }
-  }, [notes, needsAuth, user]);
+    saveNotes(user?.email, notes);
+  }, [notes, user]);
 
   // Persistent reminder scheduler tick (every 1s)
   useEffect(() => {
-    if (needsAuth) return;
     const interval = setInterval(() => {
       const currentNow = Date.now();
       setNowMs(currentNow);
@@ -174,7 +159,7 @@ export default function App() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [needsAuth, settings.alarmTone]);
+  }, [settings.alarmTone]);
 
   const handleLogin = async () => {
     setIsSigningIn(true);
@@ -183,44 +168,51 @@ export default function App() {
       const result = await googleSignIn();
       setUser(result.user);
       setAccessToken(result.accessToken);
-      setLastEmail(result.user.email);
-      setNeedsAuth(false);
+      setNotes(loadNotes(result.user.email));
     } catch (err) {
-      const message =
-        err instanceof Error && err.message.includes('popup')
-          ? 'Açılır pencere engellendi veya kapatıldı. Lütfen izin verip tekrar deneyin.'
-          : 'Google hesabı seçimi tamamlanamadı. Lütfen tekrar deneyin.';
+      const rawMessage = err instanceof Error ? err.message : '';
+      const message = rawMessage.includes('Android APK')
+        ? rawMessage
+        : rawMessage.includes('popup')
+        ? 'Açılır pencere engellendi veya kapatıldı. İsterseniz Google olmadan not almaya ve JSON yedeklemeye devam edebilirsiniz.'
+        : rawMessage ||
+          'Google hesabı bağlanamadı. İnternet veya tarayıcı ayarlarınızı kontrol edin; Google olmadan da tüm notları kullanabilirsiniz.';
       setAuthNotice(message);
+      setShowBackupModal(true);
     } finally {
       setIsSigningIn(false);
     }
   };
 
   const handleSwitchAccount = async () => {
+    setIsSigningIn(true);
+    setAuthNotice(null);
     try {
       const result = await switchGoogleAccount();
       setUser(result.user);
       setAccessToken(result.accessToken);
-      setLastEmail(result.user.email);
-      setShowBackupModal(false);
-    } catch {
-      setAuthNotice('Hesap değiştirme işlemi iptal edildi.');
+      setNotes(loadNotes(result.user.email));
+    } catch (err) {
+      setAuthNotice(
+        err instanceof Error && err.message.includes('Android APK')
+          ? err.message
+          : 'Hesap değiştirme işlemi iptal edildi.'
+      );
+    } finally {
+      setIsSigningIn(false);
     }
   };
 
   const handleLogout = async () => {
     await logout();
-    setShowBackupModal(false);
     setUser(null);
     setAccessToken(null);
-    setNeedsAuth(true);
+    setAuthNotice(null);
   };
 
   const handleReAuthNeeded = useCallback(() => {
     clearAccessToken();
     setAccessToken(null);
-    setNeedsAuth(true);
-    setShowBackupModal(false);
     setAuthNotice('Google Drive oturumunuzun süresi doldu. Lütfen tekrar hesabınızı seçin.');
   }, []);
 
@@ -508,30 +500,6 @@ export default function App() {
     [notes, editingNoteId]
   );
 
-  if (isCheckingAuth) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-stone-50 dark:bg-[#0f1115] text-stone-700 dark:text-stone-300">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-amber-400 animate-pulse" />
-          <p className="text-sm font-medium">RenkNot hazırlanıyor...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (needsAuth || !user || !accessToken) {
-    return (
-      <GoogleConnectScreen
-        onSignIn={handleLogin}
-        isSigningIn={isSigningIn}
-        notice={authNotice}
-        lastEmail={lastEmail}
-        theme={settings.theme}
-        onToggleTheme={toggleTheme}
-      />
-    );
-  }
-
   const isBoardView =
     settings.viewMode === 'grid' ||
     settings.viewMode === 'list' ||
@@ -724,10 +692,22 @@ export default function App() {
                 type="button"
                 onClick={() => setShowBackupModal(true)}
                 className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900/70 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2 transition-colors max-w-[240px]"
-                title={`Google Drive Yedekleme (${user.email})`}
+                title={
+                  user && accessToken
+                    ? `Google Drive Yedekleme (${user.email})`
+                    : 'Yedekleme ve Google Hesabı (İsteğe Bağlı)'
+                }
               >
-                <Cloud className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span className="truncate">{user.email || 'Google Drive Yedek'}</span>
+                <Cloud
+                  className={`w-4 h-4 shrink-0 ${
+                    user && accessToken
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-stone-500 dark:text-stone-400'
+                  }`}
+                />
+                <span className="truncate">
+                  {user && accessToken ? user.email || 'Google Drive Bağlı' : 'Yedekle / Google'}
+                </span>
               </button>
 
               <PWAInstallButton />
@@ -1055,7 +1035,10 @@ export default function App() {
         accessToken={accessToken}
         notes={notes}
         settings={settings}
+        isSigningIn={isSigningIn}
+        authNotice={authNotice}
         onClose={() => setShowBackupModal(false)}
+        onSignIn={handleLogin}
         onSwitchAccount={handleSwitchAccount}
         onLogout={handleLogout}
         onReAuthNeeded={handleReAuthNeeded}

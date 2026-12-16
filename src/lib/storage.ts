@@ -32,9 +32,8 @@ export function saveSettings(settings: AppSettings) {
   }
 }
 
-export function getNotesStorageKey(accountEmail?: string | null): string {
-  const normalized = accountEmail ? accountEmail.trim().toLowerCase() : 'local';
-  return `${NOTES_KEY_PREFIX}${normalized}`;
+export function getNotesStorageKey(_accountEmail?: string | null): string {
+  return `${NOTES_KEY_PREFIX}local`;
 }
 
 export function createStarterNotes(): Note[] {
@@ -47,7 +46,7 @@ export function createStarterNotes(): Note[] {
       type: 'text',
       title: 'RenkNot’a Hoş Geldiniz',
       content:
-        'Notlarınızı iç renklerine göre ayırabilir, üst menüden "Renklere Göre Ayır" görünümünü açabilir ve karanlık temaya geçebilirsiniz.\n\nHer nota özel saat, gün ve "İptal Edene Kadar" tekrarlayan kalıcı hatırlatıcı ekleyebilirsiniz.',
+        'Notlarınızı iç renklerine göre ayırabilir, üst menüden "Renk Grupları" görünümünü açabilir ve karanlık temaya geçebilirsiniz.\n\nGoogle hesabınızı bağlamadan da tüm notlarınızı, sesli kayıtlarınızı ve kalıcı hatırlatıcılarınızı cihazınızda güvenle tutabilirsiniz.',
       items: [],
       color: 'yellow',
       pinned: true,
@@ -66,7 +65,7 @@ export function createStarterNotes(): Note[] {
       items: [
         { id: 'item_1', text: 'Kahve çekirdeği ve süt al', checked: true },
         { id: 'item_2', text: 'Fatura ödemelerini kontrol et', checked: false },
-        { id: 'item_3', text: 'Notları Google Drive’a yedekle', checked: false },
+        { id: 'item_3', text: 'İsteğe bağlı: Notları Google Drive veya JSON ile yedekle', checked: false },
       ],
       color: 'green',
       pinned: false,
@@ -114,23 +113,48 @@ export function createStarterNotes(): Note[] {
 }
 
 export function loadNotes(accountEmail?: string | null): Note[] {
-  const key = getNotesStorageKey(accountEmail);
+  const localKey = getNotesStorageKey();
   try {
-    const raw = localStorage.getItem(key);
-    if (raw === null) {
+    const rawLocal = localStorage.getItem(localKey);
+    const localNotes: Note[] | null = rawLocal !== null ? JSON.parse(rawLocal) : null;
+
+    // Migrate any legacy email-scoped notes into the unified local notebook if present
+    if (accountEmail) {
+      const legacyKey = `${NOTES_KEY_PREFIX}${accountEmail.trim().toLowerCase()}`;
+      const rawLegacy = localStorage.getItem(legacyKey);
+      if (rawLegacy) {
+        const legacyNotes = JSON.parse(rawLegacy);
+        if (Array.isArray(legacyNotes) && legacyNotes.length > 0) {
+          const merged = new Map<string, Note>();
+          for (const n of Array.isArray(localNotes) ? localNotes : []) {
+            merged.set(n.id, n);
+          }
+          for (const n of legacyNotes) {
+            const prev = merged.get(n.id);
+            if (!prev || n.updatedAt > prev.updatedAt) {
+              merged.set(n.id, n);
+            }
+          }
+          const result = Array.from(merged.values());
+          localStorage.setItem(localKey, JSON.stringify(result));
+          return result;
+        }
+      }
+    }
+
+    if (localNotes === null) {
       const starters = createStarterNotes();
-      localStorage.setItem(key, JSON.stringify(starters));
+      localStorage.setItem(localKey, JSON.stringify(starters));
       return starters;
     }
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(localNotes) ? localNotes : [];
   } catch {
     return [];
   }
 }
 
-export function saveNotes(accountEmail: string | null | undefined, notes: Note[]) {
-  const key = getNotesStorageKey(accountEmail);
+export function saveNotes(_accountEmail: string | null | undefined, notes: Note[]) {
+  const key = getNotesStorageKey();
   try {
     localStorage.setItem(key, JSON.stringify(notes));
   } catch {
