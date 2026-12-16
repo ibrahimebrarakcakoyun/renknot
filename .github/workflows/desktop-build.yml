@@ -22,7 +22,7 @@ jobs:
           node-version: '22'
 
       - name: Bağımlılıkları Yükle
-        run: npm install
+        run: npm install --legacy-peer-deps
 
       - name: Web Uygulamasını Derle
         run: npm run build
