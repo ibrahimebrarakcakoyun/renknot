@@ -1,0 +1,11 @@
+{
+  "appId": "com.renknot.app",
+  "appName": "RenkNot",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

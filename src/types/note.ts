@@ -1,0 +1,113 @@
+export type NoteType = 'text' | 'checklist';
+
+export type NoteColorId =
+  | 'yellow'
+  | 'orange'
+  | 'red'
+  | 'pink'
+  | 'purple'
+  | 'blue'
+  | 'green'
+  | 'teal'
+  | 'gray';
+
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  checked: boolean;
+}
+
+export type ReminderScheduleType =
+  | 'once'       // Tek seferlik (belirli tarih + saat)
+  | 'daily'      // Her gün belirli saatte
+  | 'weekly'     // Seçili haftanın günlerinde belirli saatte
+  | 'monthly'    // Her ayın belirli gününde belirli saatte
+  | 'interval';  // Her X dakikada bir (iptal edilene kadar)
+
+export interface NoteReminder {
+  id: string;
+  enabled: boolean;
+  scheduleType: ReminderScheduleType;
+  /** YYYY-MM-DD (used for 'once' or start date) */
+  date: string;
+  /** HH:MM 24h format */
+  time: string;
+  /** 0 = Pazar, 1 = Pazartesi, ..., 6 = Cumartesi */
+  weekdays: number[];
+  /** 1..31 for 'monthly' */
+  monthDay: number;
+  /** Minutes for 'interval' schedule (e.g., 15, 30, 60, 120) */
+  intervalMinutes: number;
+  /** Core feature: keep ringing/alerting every nagIntervalMinutes until explicitly canceled by user */
+  persistUntilCanceled: boolean;
+  /** How often to re-alert while ringing/un-canceled (1, 3, 5, 10, 15 min) */
+  nagIntervalMinutes: number;
+  /** Sound enabled for this reminder */
+  soundEnabled: boolean;
+  /** Runtime tracking fields */
+  isRinging: boolean;
+  ringCount: number;
+  lastTriggeredAt: number | null;
+  snoozedUntil: number | null;
+  canceledAt: number | null;
+}
+
+export interface VoiceClip {
+  id: string;
+  dataUrl: string;
+  mimeType: string;
+  durationSec: number;
+  createdAt: number;
+  transcript?: string;
+}
+
+export interface Note {
+  id: string;
+  type: NoteType;
+  title: string;
+  content: string;
+  items: ChecklistItem[];
+  voiceClips?: VoiceClip[];
+  color: NoteColorId;
+  pinned: boolean;
+  archived: boolean;
+  trashed: boolean;
+  trashedAt: number | null;
+  createdAt: number;
+  updatedAt: number;
+  reminder: NoteReminder | null;
+  /** Optional 4-digit PIN lock hash/code stored locally */
+  lockedPin?: string | null;
+}
+
+export type ViewMode = 'grid' | 'list' | 'color-groups' | 'calendar' | 'reminders';
+export type FolderFilter = 'notes' | 'archive' | 'trash';
+export type SortOption = 'updated' | 'created' | 'color' | 'title' | 'reminder';
+export type FontSizeOption = 'sm' | 'base' | 'lg';
+
+export interface AppSettings {
+  theme: 'light' | 'dark';
+  viewMode: ViewMode;
+  sortBy: SortOption;
+  linedPaper: boolean;
+  fontSize: FontSizeOption;
+  moveCheckedToBottom: boolean;
+  alarmTone: 'chime' | 'bell' | 'pulse';
+}
+
+export interface DriveBackupFile {
+  id: string;
+  name: string;
+  createdTime: string;
+  modifiedTime: string;
+  size?: string;
+}
+
+export interface BackupPayload {
+  version: number;
+  app: 'RenkNot';
+  exportedAt: number;
+  accountEmail?: string | null;
+  notes: Note[];
+  settings: AppSettings;
+}

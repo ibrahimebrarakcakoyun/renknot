@@ -1,0 +1,6 @@
+{
+  "name": "RenkNot",
+  "description": "Renkli notlar, kontrol listeleri, iptal edene kadar süren kalıcı hatırlatıcılar, karanlık tema ve Google Drive yedekleme desteği sunan akıllı not uygulaması.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

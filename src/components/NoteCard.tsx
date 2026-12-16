@@ -1,0 +1,250 @@
+import React from 'react';
+import {
+  Archive,
+  Bell,
+  BellRing,
+  Check,
+  Lock,
+  Mic,
+  Pin,
+  RotateCcw,
+  Trash2,
+} from 'lucide-react';
+import { Note } from '../types/note';
+import { getNoteColorTheme } from '../lib/colors';
+import { formatReminderSummary } from '../lib/reminderEngine';
+
+interface NoteCardProps {
+  note: Note;
+  layout: 'grid' | 'list';
+  onOpen: (note: Note) => void;
+  onTogglePin: (noteId: string) => void;
+  onToggleChecklistItem: (noteId: string, itemId: string) => void;
+  onArchive: (noteId: string) => void;
+  onTrash: (noteId: string) => void;
+  onRestore: (noteId: string) => void;
+  onPermanentDelete: (noteId: string) => void;
+}
+
+export const NoteCard: React.FC<NoteCardProps> = ({
+  note,
+  layout,
+  onOpen,
+  onTogglePin,
+  onToggleChecklistItem,
+  onArchive,
+  onTrash,
+  onRestore,
+  onPermanentDelete,
+}) => {
+  const color = getNoteColorTheme(note.color);
+  const completedCount = note.items.filter((i) => i.checked).length;
+  const totalCount = note.items.length;
+  const voiceCount = note.voiceClips?.length ?? 0;
+
+  const updatedDateLabel = new Date(note.updatedAt).toLocaleDateString('tr-TR', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+  const isRinging = Boolean(note.reminder?.enabled && note.reminder?.isRinging);
+
+  return (
+    <article
+      className={`group relative rounded-2xl border overflow-hidden transition-transform duration-150 hover:-translate-y-0.5 ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark} ${
+        isRinging ? `ring-2 ${color.ringClass}` : ''
+      } ${layout === 'list' ? 'flex flex-col sm:flex-row sm:items-stretch' : 'flex flex-col'}`}
+    >
+      {/* ColorNote Signature Top Color Strip (or left-free top header in list) */}
+      <div
+        onClick={() => onOpen(note)}
+        className={`cursor-pointer px-4 py-2 flex items-center justify-between gap-2 ${color.headerLight} ${color.headerDark} ${
+          layout === 'list' ? 'sm:w-52 sm:shrink-0 sm:flex-col sm:items-start sm:justify-between sm:py-3' : ''
+        }`}
+      >
+        <div className="flex items-center gap-1.5 min-w-0">
+          {note.pinned && <Pin className="w-3.5 h-3.5 shrink-0 fill-current" />}
+          {note.lockedPin && <Lock className="w-3.5 h-3.5 shrink-0" />}
+          <span className="text-xs font-semibold truncate">
+            {note.type === 'checklist' ? 'Liste' : 'Not'} · {color.shortName}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {voiceCount > 0 && (
+            <span
+              className="flex items-center gap-1 text-[11px] font-medium whitespace-nowrap"
+              title={`${voiceCount} ses kaydı`}
+            >
+              <Mic className="w-3.5 h-3.5" />
+              <span className="font-mono tabular-nums">{voiceCount}</span>
+            </span>
+          )}
+          {note.reminder?.enabled && (
+            <span
+              className="flex items-center gap-1 text-[11px] font-medium whitespace-nowrap"
+              title={formatReminderSummary(note.reminder)}
+            >
+              {isRinging ? (
+                <BellRing className="w-3.5 h-3.5" />
+              ) : (
+                <Bell className="w-3.5 h-3.5" />
+              )}
+              <span className="font-mono tabular-nums">{note.reminder.time}</span>
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Note Inner Body */}
+      <div
+        onClick={() => onOpen(note)}
+        className="flex-1 p-4 cursor-pointer flex flex-col justify-between gap-3 min-w-0"
+      >
+        <div className="space-y-2 min-w-0">
+          <h3
+            className={`font-display font-bold text-base leading-snug truncate ${color.textLight} ${color.textDark}`}
+          >
+            {note.title.trim() || 'Başlıksız Not'}
+          </h3>
+
+          {note.lockedPin ? (
+            <div className={`flex items-center gap-2 py-3 text-xs ${color.mutedLight} ${color.mutedDark}`}>
+              <Lock className="w-4 h-4 shrink-0" />
+              <span>Bu not şifre ile kilitli. Açmak için tıklayın.</span>
+            </div>
+          ) : note.type === 'text' ? (
+            <p
+              className={`text-sm leading-relaxed whitespace-pre-line ${
+                layout === 'list' ? 'line-clamp-2' : 'line-clamp-5'
+              } ${color.textLight} ${color.textDark} opacity-90`}
+            >
+              {note.content.trim() || 'Boş not...'}
+            </p>
+          ) : (
+            <ul className="space-y-1.5" onClick={(e) => e.stopPropagation()}>
+              {note.items.slice(0, layout === 'list' ? 3 : 5).map((item) => (
+                <li key={item.id} className="flex items-start gap-2 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => onToggleChecklistItem(note.id, item.id)}
+                    aria-label={item.checked ? 'İşareti kaldır' : 'Tamamlandı olarak işaretle'}
+                    className={`mt-0.5 w-4 h-4 rounded-sm border flex items-center justify-center shrink-0 transition-colors ${
+                      item.checked
+                        ? 'bg-stone-800 border-stone-800 text-white dark:bg-stone-100 dark:border-stone-100 dark:text-stone-900'
+                        : 'border-stone-500/50 dark:border-stone-400/50 hover:border-stone-800 dark:hover:border-stone-200'
+                    }`}
+                  >
+                    {item.checked && <Check className="w-3 h-3 stroke-[2.5]" />}
+                  </button>
+                  <span
+                    onClick={() => onOpen(note)}
+                    className={`text-sm leading-snug truncate ${color.textLight} ${color.textDark} ${
+                      item.checked ? 'line-through opacity-55' : ''
+                    }`}
+                  >
+                    {item.text || 'Boş madde'}
+                  </span>
+                </li>
+              ))}
+              {note.items.length > (layout === 'list' ? 3 : 5) && (
+                <li className={`text-xs ${color.mutedLight} ${color.mutedDark}`}>
+                  +{note.items.length - (layout === 'list' ? 3 : 5)} madde daha
+                </li>
+              )}
+              {note.items.length === 0 && (
+                <li className={`text-xs ${color.mutedLight} ${color.mutedDark}`}>
+                  Henüz madde eklenmedi
+                </li>
+              )}
+            </ul>
+          )}
+        </div>
+
+        {/* Clean Unboxed Metadata + Actions Footer */}
+        <div
+          className="pt-2 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-2"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className={`flex items-center gap-1.5 text-[11px] truncate ${color.mutedLight} ${color.mutedDark}`}>
+            <span className="font-mono tabular-nums">{updatedDateLabel}</span>
+            {note.type === 'checklist' && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono tabular-nums">
+                  {completedCount}/{totalCount}
+                </span>
+              </>
+            )}
+            {voiceCount > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{voiceCount} ses</span>
+              </>
+            )}
+            {note.reminder?.enabled && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="truncate">
+                  {note.reminder.persistUntilCanceled ? 'Kalıcı alarm' : 'Hatırlatıcı'}
+                </span>
+              </>
+            )}
+          </div>
+
+          <div className="flex items-center gap-0.5 shrink-0 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+            {!note.trashed ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onTogglePin(note.id)}
+                  title={note.pinned ? 'Sabitlemeyi Kaldır' : 'Başa Sabitle'}
+                  className={`p-1.5 rounded-lg transition-colors hover:bg-black/10 dark:hover:bg-white/10 ${color.textLight} ${color.textDark}`}
+                >
+                  <Pin className={`w-3.5 h-3.5 ${note.pinned ? 'fill-current' : ''}`} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onArchive(note.id)}
+                  title={note.archived ? 'Arşivden Çıkar' : 'Arşivle'}
+                  className={`p-1.5 rounded-lg transition-colors hover:bg-black/10 dark:hover:bg-white/10 ${color.textLight} ${color.textDark}`}
+                >
+                  <Archive className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onTrash(note.id)}
+                  title="Çöp Kutusuna Taşı"
+                  className={`p-1.5 rounded-lg transition-colors hover:bg-rose-500/20 text-rose-700 dark:text-rose-300`}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onRestore(note.id)}
+                  title="Geri Yükle"
+                  className={`p-1.5 rounded-lg transition-colors hover:bg-black/10 dark:hover:bg-white/10 ${color.textLight} ${color.textDark}`}
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onPermanentDelete(note.id)}
+                  title="Kalıcı Olarak Sil"
+                  className="p-1.5 rounded-lg transition-colors hover:bg-rose-500/20 text-rose-700 dark:text-rose-300"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+};
