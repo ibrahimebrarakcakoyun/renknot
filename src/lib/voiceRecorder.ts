@@ -1,3 +1,5 @@
+import { transcribeWithLocalWhisper } from './localWhisper';
+
 export class TranscribeBackendUnavailableError extends Error {
   constructor(message = 'Ses deşifre sunucusuna şu anda ulaşılamıyor.') {
     super(message);
@@ -77,13 +79,13 @@ function encodeMonoWav(samples: Float32Array, sampleRate: number): Uint8Array {
   view.setUint32(4, 36 + samples.length * 2, true);
   writeAscii(8, 'WAVE');
   writeAscii(12, 'fmt ');
-  view.setUint32(16, 16, true); // PCM chunk size
-  view.setUint16(20, 1, true); // PCM format
-  view.setUint16(22, 1, true); // mono
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
   view.setUint32(24, sampleRate, true);
   view.setUint32(28, sampleRate * 2, true);
-  view.setUint16(32, 2, true); // block align
-  view.setUint16(34, 16, true); // 16-bit
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
   writeAscii(36, 'data');
   view.setUint32(40, samples.length * 2, true);
 
@@ -106,8 +108,28 @@ function dataUrlToArrayBuffer(dataUrl: string): ArrayBuffer {
   return bytes.buffer;
 }
 
+function resampleLinearMono(
+  input: Float32Array,
+  fromRate: number,
+  toRate: number
+): Float32Array {
+  if (fromRate === toRate) return input;
+  const ratio = fromRate / toRate;
+  const outLen = Math.max(1, Math.round(input.length / ratio));
+  const out = new Float32Array(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const srcIdx = i * ratio;
+    const idx0 = Math.floor(srcIdx);
+    const idx1 = Math.min(input.length - 1, idx0 + 1);
+    const frac = srcIdx - idx0;
+    out[i] = input[idx0] * (1 - frac) + input[idx1] * frac;
+  }
+  return out;
+}
+
 export async function convertAudioDataUrlToWav(dataUrl: string): Promise<{
   wavDataUrl: string;
+  monoSamples16k: Float32Array;
   rms: number;
   peak: number;
 }> {
@@ -126,7 +148,7 @@ export async function convertAudioDataUrlToWav(dataUrl: string): Promise<{
     const targetSampleRate = 16000;
     const targetLength = Math.max(1, Math.ceil(decoded.duration * targetSampleRate));
 
-    let monoSamples: Float32Array;
+    let monoSamples16k: Float32Array;
     if (typeof OfflineAudioContext !== 'undefined') {
       const offline = new OfflineAudioContext(1, targetLength, targetSampleRate);
       const source = offline.createBufferSource();
@@ -134,44 +156,32 @@ export async function convertAudioDataUrlToWav(dataUrl: string): Promise<{
       source.connect(offline.destination);
       source.start(0);
       const rendered = await offline.startRendering();
-      monoSamples = rendered.getChannelData(0);
+      monoSamples16k = rendered.getChannelData(0);
     } else {
-      // Fallback: mix down channels directly at original sample rate
       const len = decoded.length;
-      monoSamples = new Float32Array(len);
+      const mixed = new Float32Array(len);
       for (let ch = 0; ch < decoded.numberOfChannels; ch++) {
         const chData = decoded.getChannelData(ch);
         for (let i = 0; i < len; i++) {
-          monoSamples[i] += chData[i] / decoded.numberOfChannels;
+          mixed[i] += chData[i] / decoded.numberOfChannels;
         }
       }
-      const wavBytesFallback = encodeMonoWav(monoSamples, decoded.sampleRate);
-      let sumSq = 0;
-      let peak = 0;
-      for (let i = 0; i < monoSamples.length; i++) {
-        const v = Math.abs(monoSamples[i]);
-        if (v > peak) peak = v;
-        sumSq += v * v;
-      }
-      return {
-        wavDataUrl: `data:audio/wav;base64,${uint8ArrayToBase64(wavBytesFallback)}`,
-        rms: Math.sqrt(sumSq / Math.max(1, monoSamples.length)),
-        peak,
-      };
+      monoSamples16k = resampleLinearMono(mixed, decoded.sampleRate, targetSampleRate);
     }
 
     let sumSq = 0;
     let peak = 0;
-    for (let i = 0; i < monoSamples.length; i++) {
-      const v = Math.abs(monoSamples[i]);
+    for (let i = 0; i < monoSamples16k.length; i++) {
+      const v = Math.abs(monoSamples16k[i]);
       if (v > peak) peak = v;
       sumSq += v * v;
     }
-    const rms = Math.sqrt(sumSq / Math.max(1, monoSamples.length));
+    const rms = Math.sqrt(sumSq / Math.max(1, monoSamples16k.length));
 
-    const wavBytes = encodeMonoWav(monoSamples, targetSampleRate);
+    const wavBytes = encodeMonoWav(monoSamples16k, targetSampleRate);
     return {
       wavDataUrl: `data:audio/wav;base64,${uint8ArrayToBase64(wavBytes)}`,
+      monoSamples16k,
       rms,
       peak,
     };
@@ -180,32 +190,10 @@ export async function convertAudioDataUrlToWav(dataUrl: string): Promise<{
   }
 }
 
-export async function transcribeAudioClip(
-  dataUrl: string,
-  mimeType: string
+async function tryServerTranscribe(
+  payloadAudio: string,
+  payloadMime: string
 ): Promise<string> {
-  let payloadAudio = dataUrl;
-  let payloadMime = mimeType || 'audio/webm';
-
-  // Normalize browser recordings (webm/opus/mp4/ogg) into crisp 16kHz mono PCM WAV
-  // so transcription never breaks on fragmented WebM/MP4 headers.
-  try {
-    const converted = await convertAudioDataUrlToWav(dataUrl);
-    if (converted.peak < 0.0008 && converted.rms < 0.00015) {
-      throw new SilentAudioError();
-    }
-    // Only replace if WAV stays comfortably under Express/JSON body limits (~14 MB base64)
-    if (converted.wavDataUrl.length < 14 * 1024 * 1024) {
-      payloadAudio = converted.wavDataUrl;
-      payloadMime = 'audio/wav';
-    }
-  } catch (err) {
-    if (err instanceof SilentAudioError) {
-      throw err;
-    }
-    // If browser cannot decodeAudioData (e.g. exotic format), send original container as fallback
-  }
-
   let res: Response;
   try {
     res = await fetch('/api/transcribe', {
@@ -220,14 +208,14 @@ export async function transcribeAudioClip(
     });
   } catch {
     throw new TranscribeBackendUnavailableError(
-      'Deşifre servisine bağlanılamadı. İnternet veya sunucu bağlantısını kontrol edin.'
+      'Deşifre servisine bağlanılamadı.'
     );
   }
 
   const contentType = res.headers.get('content-type') || '';
   if (!contentType.includes('application/json')) {
     throw new TranscribeBackendUnavailableError(
-      'Bu ortamda (çevrimdışı / APK) sunucu tabanlı ses deşifre servisi yok.'
+      'Bu ortamda sunucu tabanlı ses deşifre servisi yok.'
     );
   }
 
@@ -246,6 +234,54 @@ export async function transcribeAudioClip(
   }
 
   return (data.text || '').trim();
+}
+
+export async function transcribeAudioClip(
+  dataUrl: string,
+  mimeType: string,
+  onProgress?: (status: string) => void
+): Promise<string> {
+  let payloadAudio = dataUrl;
+  let payloadMime = mimeType || 'audio/webm';
+  let monoSamples16k: Float32Array | null = null;
+
+  try {
+    const converted = await convertAudioDataUrlToWav(dataUrl);
+    if (converted.peak < 0.0008 && converted.rms < 0.00015) {
+      throw new SilentAudioError();
+    }
+    monoSamples16k = converted.monoSamples16k;
+    if (converted.wavDataUrl.length < 14 * 1024 * 1024) {
+      payloadAudio = converted.wavDataUrl;
+      payloadMime = 'audio/wav';
+    }
+  } catch (err) {
+    if (err instanceof SilentAudioError) {
+      throw err;
+    }
+  }
+
+  try {
+    onProgress?.('Ses kaydı metne dönüştürülüyor...');
+    const serverText = await tryServerTranscribe(payloadAudio, payloadMime);
+    if (serverText) {
+      return serverText;
+    }
+  } catch (err) {
+    if (!(err instanceof TranscribeBackendUnavailableError)) {
+      throw err;
+    }
+  }
+
+  // Fallback for Desktop (.exe), Android (.apk), and offline PWA:
+  // Run on-device Whisper speech-to-text directly on 16kHz mono PCM audio!
+  if (monoSamples16k) {
+    return await transcribeWithLocalWhisper(monoSamples16k, onProgress);
+  }
+
+  throw new TranscribeBackendUnavailableError(
+    'Ses dosyası yerel deşifre için çözümlenemedi.'
+  );
 }
 
 export interface SpeechRecognitionLike {
@@ -288,4 +324,48 @@ export function createTurkishSpeechRecognizer(): SpeechRecognitionLike | null {
   } catch {
     return null;
   }
+}
+
+export function canUseAndroidNativeDictation(): boolean {
+  if (typeof window === 'undefined') return false;
+  const bridge = (
+    window as unknown as { RenkNotAndroidSpeech?: { startDictation?: () => void } }
+  ).RenkNotAndroidSpeech;
+  return Boolean(bridge?.startDictation);
+}
+
+export function startAndroidNativeDictation(): Promise<string> {
+  const bridge = (
+    window as unknown as { RenkNotAndroidSpeech?: { startDictation?: () => void } }
+  ).RenkNotAndroidSpeech;
+
+  if (!bridge?.startDictation) {
+    return Promise.reject(new Error('Android konuşma tanıma desteği bulunamadı.'));
+  }
+
+  return new Promise((resolve, reject) => {
+    const win = window as unknown as {
+      __renknotAndroidSpeechCallback?: (rawJson: string) => void;
+    };
+    win.__renknotAndroidSpeechCallback = (rawJson: string) => {
+      delete win.__renknotAndroidSpeechCallback;
+      try {
+        const parsed = JSON.parse(rawJson) as { text?: string; error?: string };
+        if (parsed.error) {
+          reject(new Error(parsed.error));
+          return;
+        }
+        resolve((parsed.text || '').trim());
+      } catch {
+        reject(new Error('Konuşma sonucu okunamadı.'));
+      }
+    };
+
+    try {
+      bridge.startDictation!();
+    } catch {
+      delete win.__renknotAndroidSpeechCallback;
+      reject(new Error('Android sesle yazdırma başlatılamadı.'));
+    }
+  });
 }

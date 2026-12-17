@@ -19,6 +19,20 @@ export interface GoogleAccountUser {
   photoURL?: string | null;
 }
 
+interface DesktopBridge {
+  isDesktop?: boolean;
+  platform?: string;
+  signInWithGoogle?: (scopes: string[]) => Promise<{ accessToken?: string }>;
+}
+
+interface AndroidAuthBridge {
+  startGoogleSignIn?: (
+    authUrl: string,
+    redirectPrefix: string,
+    expectedState: string
+  ) => void;
+}
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
@@ -28,12 +42,21 @@ export function isCapacitorNative(): boolean {
   return Boolean(cap?.isNativePlatform?.());
 }
 
+function getDesktopBridge(): DesktopBridge | null {
+  if (typeof window === 'undefined') return null;
+  return (window as unknown as { renknotDesktop?: DesktopBridge }).renknotDesktop ?? null;
+}
+
+function getAndroidAuthBridge(): AndroidAuthBridge | null {
+  if (typeof window === 'undefined') return null;
+  return (window as unknown as { RenkNotAndroidAuth?: AndroidAuthBridge }).RenkNotAndroidAuth ?? null;
+}
+
 const createGoogleProvider = () => {
   const provider = new GoogleAuthProvider();
   for (const scope of SCOPES) {
     provider.addScope(scope);
   }
-  // Always prompt Google's own account chooser screen
   provider.setCustomParameters({
     prompt: 'select_account',
   });
@@ -72,6 +95,16 @@ function preloadGoogleIdentityScript(): Promise<boolean> {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return Promise.resolve(false);
   }
+  // Skip GIS preload inside Electron / Android / localhost since native in-app OAuth handlers are used there
+  if (
+    getDesktopBridge()?.signInWithGoogle ||
+    getAndroidAuthBridge()?.startGoogleSignIn ||
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1'
+  ) {
+    return Promise.resolve(false);
+  }
+
   const win = window as unknown as { google?: GoogleIdentityGlobal };
   if (win.google?.accounts?.oauth2?.initTokenClient) {
     return Promise.resolve(true);
@@ -112,7 +145,7 @@ async function fetchGoogleUserInfo(accessToken: string): Promise<GoogleAccountUs
         picture?: string;
       };
       return {
-        uid: data.sub || `gis_${Date.now()}`,
+        uid: data.sub || `google_${Date.now()}`,
         email: data.email || null,
         displayName: data.name || data.email || 'Google Hesabı',
         photoURL: data.picture || null,
@@ -122,20 +155,121 @@ async function fetchGoogleUserInfo(accessToken: string): Promise<GoogleAccountUs
     // fallback below
   }
   return {
-    uid: `gis_${Date.now()}`,
+    uid: `google_${Date.now()}`,
     email: null,
     displayName: 'Google Hesabı',
   };
 }
 
-function signInViaGoogleIdentityPopup(): Promise<{ user: GoogleAccountUser; accessToken: string }> {
+function generateRandomState(): string {
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  return `${Date.now()}_${Math.random().toString(36).slice(2)}`;
+}
+
+async function signInViaDesktopApp(): Promise<{
+  user: GoogleAccountUser;
+  accessToken: string;
+}> {
+  const desktop = getDesktopBridge();
+  if (!desktop?.signInWithGoogle) {
+    throw new Error('Masaüstü Google oturum köprüsü bulunamadı.');
+  }
+
+  const result = await desktop.signInWithGoogle([
+    'openid',
+    'email',
+    'profile',
+    ...SCOPES,
+  ]);
+  const token = result?.accessToken;
+  if (!token) {
+    throw new Error('Google erişim anahtarı alınamadı.');
+  }
+
+  cachedAccessToken = token;
+  const userInfo = await fetchGoogleUserInfo(token);
+  cachedOAuthUser = userInfo;
+  return { user: userInfo, accessToken: token };
+}
+
+function signInViaAndroidApp(): Promise<{
+  user: GoogleAccountUser;
+  accessToken: string;
+}> {
+  const androidBridge = getAndroidAuthBridge();
+  const cfg = firebaseConfig as { oAuthClientId?: string; authDomain?: string };
+
+  if (!androidBridge?.startGoogleSignIn || !cfg.oAuthClientId || !cfg.authDomain) {
+    return Promise.reject(
+      new Error('Android uygulama içi Google oturum köprüsü hazır değil.')
+    );
+  }
+
+  const redirectUri = `https://${cfg.authDomain}/__/auth/handler`;
+  const state = generateRandomState();
+  const params = new URLSearchParams({
+    client_id: cfg.oAuthClientId,
+    redirect_uri: redirectUri,
+    response_type: 'token',
+    scope: ['openid', 'email', 'profile', ...SCOPES].join(' '),
+    prompt: 'select_account',
+    include_granted_scopes: 'true',
+    state,
+  });
+  const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+
+  return new Promise((resolve, reject) => {
+    const win = window as unknown as {
+      __renknotAndroidAuthCallback?: (rawJson: string) => void;
+    };
+
+    win.__renknotAndroidAuthCallback = async (rawJson: string) => {
+      delete win.__renknotAndroidAuthCallback;
+      try {
+        const parsed = JSON.parse(rawJson) as {
+          accessToken?: string;
+          error?: string;
+        };
+        if (parsed.error || !parsed.accessToken) {
+          reject(new Error(parsed.error || 'Google oturumu tamamlanamadı.'));
+          return;
+        }
+        const token = parsed.accessToken;
+        cachedAccessToken = token;
+        const userInfo = await fetchGoogleUserInfo(token);
+        cachedOAuthUser = userInfo;
+        resolve({ user: userInfo, accessToken: token });
+      } catch {
+        reject(new Error('Google oturum yanıtı okunamadı.'));
+      }
+    };
+
+    try {
+      androidBridge.startGoogleSignIn!(authUrl, redirectUri, state);
+    } catch {
+      delete win.__renknotAndroidAuthCallback;
+      reject(new Error('Android Google giriş penceresi başlatılamadı.'));
+    }
+  });
+}
+
+function signInViaGoogleIdentityPopup(): Promise<{
+  user: GoogleAccountUser;
+  accessToken: string;
+}> {
   const clientId = (firebaseConfig as { oAuthClientId?: string }).oAuthClientId;
   const win = window as unknown as { google?: GoogleIdentityGlobal };
   const initTokenClient = win.google?.accounts?.oauth2?.initTokenClient;
 
   if (!clientId || !initTokenClient) {
     return Promise.reject(
-      new Error('Google hesap seçme penceresi şu anda başlatılamıyor. Lütfen açılır pencerelere izin verin.')
+      new Error(
+        'Google hesap seçme penceresi şu anda başlatılamıyor. Lütfen açılır pencerelere izin verin.'
+      )
     );
   }
 
@@ -164,12 +298,12 @@ function signInViaGoogleIdentityPopup(): Promise<{ user: GoogleAccountUser; acce
         const token = response.access_token;
         cachedAccessToken = token;
         const userInfo = await fetchGoogleUserInfo(token);
-        cachedGisUser = userInfo;
+        cachedOAuthUser = userInfo;
         resolve({ user: userInfo, accessToken: token });
       },
       error_callback: (err) => {
         if (err?.type === 'popup_closed') {
-          reject(new Error('Google giriş penceresi kapatıldı.'));
+          reject(new Error('Google hesap seçme penceresi kapatıldı.'));
         } else if (err?.type === 'popup_failed_to_open') {
           reject(
             new Error(
@@ -188,25 +322,24 @@ function signInViaGoogleIdentityPopup(): Promise<{ user: GoogleAccountUser; acce
 
 let isSigningIn = false;
 let cachedAccessToken: string | null = null;
-let cachedGisUser: GoogleAccountUser | null = null;
+let cachedOAuthUser: GoogleAccountUser | null = null;
 
 export const initAuth = (
   onAuthSuccess?: (user: GoogleAccountUser, token: string) => void,
   onAuthFailure?: (lastUser: GoogleAccountUser | null) => void
 ) => {
-  // Preload GIS script silently in background so popup fallback is instant if needed
   void preloadGoogleIdentityScript();
 
   return onAuthStateChanged(auth, async (user) => {
     if (user) {
       if (cachedAccessToken) {
         if (onAuthSuccess) onAuthSuccess(user, cachedAccessToken);
-      } else if (!isSigningIn && !cachedGisUser) {
+      } else if (!isSigningIn && !cachedOAuthUser) {
         cachedAccessToken = null;
         if (onAuthFailure) onAuthFailure(user);
       }
-    } else if (cachedGisUser && cachedAccessToken) {
-      if (onAuthSuccess) onAuthSuccess(cachedGisUser, cachedAccessToken);
+    } else if (cachedOAuthUser && cachedAccessToken) {
+      if (onAuthSuccess) onAuthSuccess(cachedOAuthUser, cachedAccessToken);
     } else {
       cachedAccessToken = null;
       if (onAuthFailure) onAuthFailure(null);
@@ -220,17 +353,27 @@ export const googleSignIn = async (): Promise<{
 }> => {
   try {
     isSigningIn = true;
-    const provider = createGoogleProvider();
 
+    // 1. Electron Desktop App: native child BrowserWindow using Firebase authorized redirect_uri
+    if (getDesktopBridge()?.signInWithGoogle) {
+      return await signInViaDesktopApp();
+    }
+
+    // 2. Android APK: native in-app WebView dialog using Firebase authorized redirect_uri
+    if (getAndroidAuthBridge()?.startGoogleSignIn) {
+      return await signInViaAndroidApp();
+    }
+
+    // 3. Web Browser (AI Studio preview / production): Firebase popup directly
+    const provider = createGoogleProvider();
     try {
-      // Opens Google's own account chooser popup directly without navigating/redirecting away
       const result = await signInWithPopup(auth, provider);
       const credential = GoogleAuthProvider.credentialFromResult(result);
       if (!credential?.accessToken) {
         throw new Error('Google erişim anahtarı alınamadı.');
       }
       cachedAccessToken = credential.accessToken;
-      cachedGisUser = null;
+      cachedOAuthUser = null;
       return { user: result.user, accessToken: cachedAccessToken };
     } catch (err) {
       const code =
@@ -248,10 +391,18 @@ export const googleSignIn = async (): Promise<{
         );
       }
 
-      // If Firebase Auth popup cannot run on this origin/environment, try Google Identity Services popup directly (never redirect)
+      // Only attempt GIS popup fallback on non-localhost web origins where origin is allowlisted
+      const host = typeof window !== 'undefined' ? window.location.hostname : '';
+      const isLocalhostOrigin = host === 'localhost' || host === '127.0.0.1';
       const win = window as unknown as { google?: GoogleIdentityGlobal };
-      if (win.google?.accounts?.oauth2?.initTokenClient) {
+      if (!isLocalhostOrigin && win.google?.accounts?.oauth2?.initTokenClient) {
         return await signInViaGoogleIdentityPopup();
+      }
+
+      if (code === 'auth/unauthorized-domain' && isLocalhostOrigin) {
+        throw new Error(
+          'Yerel tarayıcı adresinde Google OAuth alan adı yetkisi bulunmuyor. Masaüstü (.exe), Android APK veya yayınlanan web adresi üzerinden bağlanabilirsiniz.'
+        );
       }
 
       throw err;
@@ -265,11 +416,8 @@ export const switchGoogleAccount = async (): Promise<{
   user: GoogleAccountUser;
   accessToken: string;
 }> => {
-  // IMPORTANT: Do NOT await auth.signOut() before signInWithPopup, because awaiting
-  // invalidates the browser click gesture and causes popup-blocked errors.
-  // provider.setCustomParameters({ prompt: 'select_account' }) already shows Google's account picker.
   cachedAccessToken = null;
-  cachedGisUser = null;
+  cachedOAuthUser = null;
   return googleSignIn();
 };
 
@@ -279,13 +427,13 @@ export const getAccessToken = async (): Promise<string | null> => {
 
 export const clearAccessToken = () => {
   cachedAccessToken = null;
-  cachedGisUser = null;
+  cachedOAuthUser = null;
 };
 
 export const logout = async () => {
   const tokenToRevoke = cachedAccessToken;
   cachedAccessToken = null;
-  cachedGisUser = null;
+  cachedOAuthUser = null;
   if (tokenToRevoke) {
     const win = window as unknown as { google?: GoogleIdentityGlobal };
     try {

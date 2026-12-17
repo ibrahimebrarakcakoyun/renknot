@@ -1,4 +1,5 @@
-const { app, BrowserWindow, Menu, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, session, shell } = require('electron');
+const crypto = require('crypto');
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
@@ -21,6 +22,7 @@ const MIME_TYPES = {
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.webp': 'image/webp',
+  '.wasm': 'application/wasm',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
 };
 
@@ -278,6 +280,173 @@ function createDistServer(distDir) {
   });
 }
 
+function loadFirebaseOAuthConfig() {
+  const configPath = path.join(__dirname, '..', 'firebase-applet-config.json');
+  const raw = fs.readFileSync(configPath, 'utf8');
+  const parsed = JSON.parse(raw);
+  if (!parsed.oAuthClientId || !parsed.authDomain) {
+    throw new Error('Google OAuth yapılandırması bulunamadı.');
+  }
+  return {
+    clientId: String(parsed.oAuthClientId),
+    authDomain: String(parsed.authDomain),
+  };
+}
+
+function sanitizeGoogleScopes(rawScopes) {
+  const baseScopes = [
+    'openid',
+    'email',
+    'profile',
+    'https://www.googleapis.com/auth/drive.file',
+    'https://www.googleapis.com/auth/calendar.events',
+  ];
+  if (!Array.isArray(rawScopes)) return baseScopes;
+  const filtered = rawScopes.filter(
+    (s) =>
+      typeof s === 'string' &&
+      (s === 'openid' ||
+        s === 'email' ||
+        s === 'profile' ||
+        s.startsWith('https://www.googleapis.com/auth/'))
+  );
+  const merged = new Set([...baseScopes, ...filtered]);
+  return Array.from(merged);
+}
+
+function registerIpcHandlers() {
+  ipcMain.handle('renknot:google-signin', async (event, payload) => {
+    const senderUrl = event.senderFrame?.url || '';
+    if (!appOrigin || !senderUrl.startsWith(appOrigin)) {
+      throw new Error('Yetkisiz oturum isteği.');
+    }
+
+    const { clientId, authDomain } = loadFirebaseOAuthConfig();
+    const redirectUri = `https://${authDomain}/__/auth/handler`;
+    const scopes = sanitizeGoogleScopes(payload?.scopes);
+    const expectedState = crypto.randomBytes(16).toString('hex');
+
+    const authParams = new URLSearchParams({
+      client_id: clientId,
+      redirect_uri: redirectUri,
+      response_type: 'token',
+      scope: scopes.join(' '),
+      prompt: 'select_account',
+      include_granted_scopes: 'true',
+      state: expectedState,
+    });
+    const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?${authParams.toString()}`;
+
+    const iconPath = path.join(__dirname, '..', 'public', 'pwa-512x512.png');
+
+    return await new Promise((resolve, reject) => {
+      let settled = false;
+      const finishSuccess = (accessToken) => {
+        if (settled) return;
+        settled = true;
+        resolve({ accessToken });
+        if (!authWindow.isDestroyed()) {
+          authWindow.close();
+        }
+      };
+      const finishError = (message) => {
+        if (settled) return;
+        settled = true;
+        reject(new Error(message));
+        if (!authWindow.isDestroyed()) {
+          authWindow.close();
+        }
+      };
+
+      const authWindow = new BrowserWindow({
+        width: 500,
+        height: 680,
+        parent: mainWindow || undefined,
+        title: 'Google ile Oturum Aç — RenkNot',
+        icon: fs.existsSync(iconPath) ? iconPath : undefined,
+        autoHideMenuBar: true,
+        backgroundColor: '#ffffff',
+        webPreferences: {
+          contextIsolation: true,
+          nodeIntegration: false,
+          sandbox: true,
+        },
+      });
+
+      authWindow.setMenuBarVisibility(false);
+
+      const inspectRedirectUrl = (targetUrl, navEvent) => {
+        if (settled || !targetUrl || !targetUrl.startsWith(redirectUri)) {
+          return false;
+        }
+        if (navEvent && typeof navEvent.preventDefault === 'function') {
+          navEvent.preventDefault();
+        }
+
+        try {
+          const parsed = new URL(targetUrl);
+          const fragment = parsed.hash.startsWith('#') ? parsed.hash.slice(1) : '';
+          const params = new URLSearchParams(fragment || parsed.search);
+          const returnedState = params.get('state');
+          const accessToken = params.get('access_token');
+          const oauthError = params.get('error');
+
+          if (returnedState !== expectedState) {
+            finishError('Güvenlik doğrulaması başarısız oldu. Lütfen tekrar deneyin.');
+            return true;
+          }
+          if (oauthError) {
+            finishError(
+              oauthError === 'access_denied'
+                ? 'Google hesap izni verilmedi.'
+                : `Google oturum hatası: ${oauthError}`
+            );
+            return true;
+          }
+          if (!accessToken) {
+            finishError('Google erişim anahtarı alınamadı.');
+            return true;
+          }
+          finishSuccess(accessToken);
+          return true;
+        } catch {
+          finishError('Google oturum yanıtı çözümlenemedi.');
+          return true;
+        }
+      };
+
+      authWindow.webContents.on('will-redirect', (navEvent, url) => {
+        inspectRedirectUrl(url, navEvent);
+      });
+      authWindow.webContents.on('will-navigate', (navEvent, url) => {
+        inspectRedirectUrl(url, navEvent);
+      });
+      authWindow.webContents.on('did-navigate', (_navEvent, url) => {
+        inspectRedirectUrl(url, null);
+      });
+      authWindow.webContents.on('did-navigate-in-page', (_navEvent, url) => {
+        inspectRedirectUrl(url, null);
+      });
+
+      authWindow.webContents.setWindowOpenHandler(({ url }) => {
+        if (isSafeExternalUrl(url)) {
+          void shell.openExternal(url);
+        }
+        return { action: 'deny' };
+      });
+
+      authWindow.on('closed', () => {
+        if (!settled) {
+          settled = true;
+          reject(new Error('Google giriş penceresi kapatıldı.'));
+        }
+      });
+
+      void authWindow.loadURL(authUrl);
+    });
+  });
+}
+
 function configurePermissions() {
   session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
     const requestingUrl = webContents.getURL();
@@ -374,6 +543,7 @@ async function createMainWindow() {
 
 app.whenReady().then(() => {
   if (!gotSingleInstanceLock) return;
+  registerIpcHandlers();
   void createMainWindow();
 
   app.on('activate', () => {

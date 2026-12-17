@@ -48,11 +48,13 @@ import {
 } from '../lib/googleCalendar';
 import {
   blobToDataUrl,
+  canUseAndroidNativeDictation,
   createTurkishSpeechRecognizer,
   formatDuration,
   pickSupportedAudioMimeType,
   SilentAudioError,
   SpeechRecognitionLike,
+  startAndroidNativeDictation,
   transcribeAudioClip,
   TranscribeBackendUnavailableError,
 } from '../lib/voiceRecorder';
@@ -109,6 +111,8 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [autoTranscribeOnStop, setAutoTranscribeOnStop] = useState(true);
   const [transcribingClipId, setTranscribingClipId] = useState<string | null>(null);
+  const [transcribeProgress, setTranscribeProgress] = useState<string | null>(null);
+  const [nativeDictationBusy, setNativeDictationBusy] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [liveSpeechText, setLiveSpeechText] = useState('');
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -175,6 +179,8 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
       setPinInput('');
       setShowReminderPanel(Boolean(note.reminder?.enabled));
       setShowVoicePanel(initialOpenVoice || (note.voiceClips?.length ?? 0) > 0);
+      setTranscribeProgress(null);
+      setNativeDictationBusy(false);
       setVoiceError(null);
       setLiveSpeechText('');
       speechFinalTextRef.current = '';
@@ -397,13 +403,18 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
     if (!clip) return;
 
     setTranscribingClipId(clipId);
+    setTranscribeProgress('Ses kaydı hazırlanıyor...');
     setVoiceError(null);
     try {
       let text = '';
       let backendUnavailableMsg: string | null = null;
 
       try {
-        text = await transcribeAudioClip(clip.dataUrl, clip.mimeType);
+        text = await transcribeAudioClip(
+          clip.dataUrl,
+          clip.mimeType,
+          (progressMsg) => setTranscribeProgress(progressMsg)
+        );
       } catch (err) {
         if (err instanceof TranscribeBackendUnavailableError) {
           backendUnavailableMsg = err.message;
@@ -419,7 +430,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
       if (!text) {
         if (backendUnavailableMsg) {
           setVoiceError(
-            `${backendUnavailableMsg} Ses kaydınız güvenli şekilde saklandı; canlı konuşma algılama da metin üretemedi.`
+            `${backendUnavailableMsg} Ses kaydınız güvenli şekilde saklandı.`
           );
         } else {
           setVoiceError('Ses kaydında anlaşılır konuşma tespit edilemedi.');
@@ -445,16 +456,18 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
       }
     } finally {
       setTranscribingClipId(null);
+      setTranscribeProgress(null);
     }
   };
 
   const handleInsertTranscriptToNote = (text: string) => {
     if (!text.trim()) return;
-    if (draft.type === 'text') {
-      const separator = draft.content.trim() ? '\n\n' : '';
+    const latest = draftRef.current ?? draft;
+    if (latest.type === 'text') {
+      const separator = latest.content.trim() ? '\n\n' : '';
       commitDraft({
-        ...draft,
-        content: `${draft.content}${separator}${text.trim()}`,
+        ...latest,
+        content: `${latest.content}${separator}${text.trim()}`,
       });
     } else {
       const lines = text
@@ -467,9 +480,29 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
         checked: false,
       }));
       commitDraft({
-        ...draft,
-        items: [...draft.items, ...newItems],
+        ...latest,
+        items: [...latest.items, ...newItems],
       });
+    }
+  };
+
+  const handleAndroidNativeDictation = async () => {
+    setVoiceError(null);
+    setNativeDictationBusy(true);
+    try {
+      const recognized = await startAndroidNativeDictation();
+      if (recognized) {
+        handleInsertTranscriptToNote(recognized);
+        setShowVoicePanel(true);
+      } else {
+        setVoiceError('Konuşma algılanamadı.');
+      }
+    } catch (err) {
+      setVoiceError(
+        err instanceof Error ? err.message : 'Sesli yazdırma başlatılamadı.'
+      );
+    } finally {
+      setNativeDictationBusy(false);
     }
   };
 
@@ -1105,7 +1138,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                   )}
                 </button>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {isRecording ? (
                     <button
                       type="button"
@@ -1116,14 +1149,27 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                       <span>Durdur ({formatDuration(recordSeconds)})</span>
                     </button>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={handleStartRecording}
-                      className="px-3.5 py-1.5 rounded-xl bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
-                    >
-                      <Mic className="w-3.5 h-3.5" />
-                      <span>Ses Kaydet</span>
-                    </button>
+                    <>
+                      {canUseAndroidNativeDictation() && (
+                        <button
+                          type="button"
+                          onClick={handleAndroidNativeDictation}
+                          disabled={nativeDictationBusy}
+                          className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
+                        >
+                          <Wand2 className="w-3.5 h-3.5" />
+                          <span>{nativeDictationBusy ? 'Dinleniyor...' : 'Canlı Dikte'}</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleStartRecording}
+                        className="px-3.5 py-1.5 rounded-xl bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
+                      >
+                        <Mic className="w-3.5 h-3.5" />
+                        <span>Ses Kaydet</span>
+                      </button>
+                    </>
                   )}
                 </div>
               </div>
@@ -1161,6 +1207,12 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                     <div className="p-2.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 text-xs text-sky-900 dark:text-sky-100">
                       <span className="font-semibold">Canlı algılanan: </span>
                       <span>{liveSpeechText}</span>
+                    </div>
+                  )}
+
+                  {transcribingClipId && transcribeProgress && (
+                    <div className="p-2.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 text-xs font-medium text-sky-900 dark:text-sky-100">
+                      {transcribeProgress}
                     </div>
                   )}
 
