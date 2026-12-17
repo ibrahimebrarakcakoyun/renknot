@@ -44,8 +44,19 @@ async function startServer() {
         return res.status(400).json({ error: 'Ses verisi bulunamadı.' });
       }
 
-      // Strip codecs parameter (e.g. "audio/webm;codecs=opus" -> "audio/webm")
-      const cleanMimeType = rawMime.split(';')[0].trim() || 'audio/webm';
+      // Strip codecs parameter (e.g. "audio/webm;codecs=opus" -> "audio/webm") and normalize aliases
+      const baseMime = (rawMime.split(';')[0].trim() || 'audio/wav').toLowerCase();
+      const mimeAliases: Record<string, string> = {
+        'audio/x-wav': 'audio/wav',
+        'audio/wave': 'audio/wav',
+        'audio/vnd.wave': 'audio/wav',
+        'audio/mpeg': 'audio/mp3',
+        'audio/x-mpeg': 'audio/mp3',
+        'audio/m4a': 'audio/mp4',
+        'audio/x-m4a': 'audio/mp4',
+        'video/webm': 'audio/webm',
+      };
+      const cleanMimeType = mimeAliases[baseMime] || baseMime;
       const base64Data = rawAudio.includes(',') ? rawAudio.split(',')[1] : rawAudio;
 
       const interaction = await audioAi.interactions.create({
@@ -58,13 +69,28 @@ async function startServer() {
           },
           {
             type: 'text',
-            text: 'Bu ses kaydını konuşulan dilde (genellikle Türkçe) doğru noktalama işaretleriyle birebir metne dönüştür. Yalnızca deşifre edilen metni döndür, ekstra açıklama ekleme.',
+            text: 'Transcribe the spoken words in this audio verbatim in the spoken language (Turkish if spoken in Turkish) with proper punctuation. Output only the transcribed text.',
           },
         ],
         store: false,
       });
 
-      const transcript = (interaction.output_text ?? '').trim();
+      let transcript = (interaction.output_text ?? '').trim();
+      if (!transcript && Array.isArray(interaction.steps)) {
+        transcript = interaction.steps
+          .flatMap((step) =>
+            step.type === 'model_output' && Array.isArray(step.content)
+              ? step.content
+                  .filter(
+                    (c): c is { type: 'text'; text: string } =>
+                      c.type === 'text' && typeof c.text === 'string'
+                  )
+                  .map((c) => c.text)
+              : []
+          )
+          .join(' ')
+          .trim();
+      }
       return res.json({ text: transcript });
     } catch (err) {
       console.error('Audio transcription error:', err);

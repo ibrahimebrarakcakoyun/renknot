@@ -17,7 +17,6 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { User } from 'firebase/auth';
 import {
   FolderFilter,
   Note,
@@ -29,6 +28,7 @@ import {
 import { NOTE_COLORS, getNoteColorTheme } from './lib/colors';
 import {
   clearAccessToken,
+  GoogleAccountUser,
   googleSignIn,
   initAuth,
   logout,
@@ -58,7 +58,7 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 
 export default function App() {
   const [settings, setSettings] = useState(loadSettings);
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<GoogleAccountUser | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
@@ -99,9 +99,6 @@ export default function App() {
       () => {
         setUser(null);
         setAccessToken(null);
-      },
-      (errMessage) => {
-        setAuthNotice(errMessage);
       }
     );
     return unsubscribe;
@@ -171,12 +168,11 @@ export default function App() {
       setNotes(loadNotes(result.user.email));
     } catch (err) {
       const rawMessage = err instanceof Error ? err.message : '';
-      const message = rawMessage.includes('Android APK')
-        ? rawMessage
-        : rawMessage.includes('popup')
-        ? 'Açılır pencere engellendi veya kapatıldı. İsterseniz Google olmadan not almaya ve JSON yedeklemeye devam edebilirsiniz.'
-        : rawMessage ||
-          'Google hesabı bağlanamadı. İnternet veya tarayıcı ayarlarınızı kontrol edin; Google olmadan da tüm notları kullanabilirsiniz.';
+      const message =
+        rawMessage.includes('popup') || rawMessage.includes('Açılır pencere')
+          ? 'Açılır pencere engellendi veya kapatıldı. Lütfen açılır pencereye izin verip tekrar deneyin.'
+          : rawMessage ||
+            'Google hesabı bağlanamadı. İnternet veya tarayıcı ayarlarınızı kontrol edin; Google olmadan da tüm notları kullanabilirsiniz.';
       setAuthNotice(message);
       setShowBackupModal(true);
     } finally {
@@ -194,7 +190,7 @@ export default function App() {
       setNotes(loadNotes(result.user.email));
     } catch (err) {
       setAuthNotice(
-        err instanceof Error && err.message.includes('Android APK')
+        err instanceof Error && err.message
           ? err.message
           : 'Hesap değiştirme işlemi iptal edildi.'
       );

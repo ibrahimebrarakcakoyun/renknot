@@ -12,7 +12,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import { User } from 'firebase/auth';
+import { GoogleAccountUser } from '../lib/googleAuth';
 import { AppSettings, BackupPayload, DriveBackupFile, Note } from '../types/note';
 import {
   createDriveBackup,
@@ -26,7 +26,7 @@ import { ConfirmDialog } from './ConfirmDialog';
 
 interface DriveBackupModalProps {
   open: boolean;
-  user: User | null;
+  user: GoogleAccountUser | null;
   accessToken: string | null;
   notes: Note[];
   settings: AppSettings;

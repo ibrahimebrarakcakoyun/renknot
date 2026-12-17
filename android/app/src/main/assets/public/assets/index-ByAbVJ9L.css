@@ -560,6 +560,40 @@
     z-index: 90;
   }
 
+  .container {
+    width: 100%;
+  }
+
+  @media (min-width: 40rem) {
+    .container {
+      max-width: 40rem;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .container {
+      max-width: 48rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .container {
+      max-width: 64rem;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .container {
+      max-width: 80rem;
+    }
+  }
+
+  @media (min-width: 96rem) {
+    .container {
+      max-width: 96rem;
+    }
+  }
+
   .-mx-7 {
     margin-inline: calc(var(--spacing) * -7);
   }
@@ -610,10 +644,6 @@
 
   .mb-5 {
     margin-bottom: calc(var(--spacing) * 5);
-  }
-
-  .ml-1 {
-    margin-left: var(--spacing);
   }
 
   .line-clamp-2 {
@@ -835,6 +865,10 @@
 
   .max-w-\[240px\] {
     max-width: 240px;
+  }
+
+  .max-w-full {
+    max-width: 100%;
   }
 
   .max-w-md {
@@ -1919,6 +1953,10 @@
     padding-bottom: calc(var(--spacing) * 2);
   }
 
+  .pb-2\.5 {
+    padding-bottom: calc(var(--spacing) * 2.5);
+  }
+
   .pl-10 {
     padding-left: calc(var(--spacing) * 10);
   }
@@ -2758,10 +2796,6 @@
       display: none;
     }
 
-    .md\:inline {
-      display: inline;
-    }
-
     .md\:grid-cols-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -3191,6 +3225,16 @@
     }
   }
 
+  .dark\:bg-black\/15:where(.dark, .dark *) {
+    background-color: #00000026;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .dark\:bg-black\/15:where(.dark, .dark *) {
+      background-color: color-mix(in oklab, var(--color-black) 15%, transparent);
+    }
+  }
+
   .dark\:bg-black\/20:where(.dark, .dark *) {
     background-color: #0003;
   }
@@ -3348,6 +3392,16 @@
   @supports (color: color-mix(in lab, red, red)) {
     .dark\:bg-sky-950\/25:where(.dark, .dark *) {
       background-color: color-mix(in oklab, var(--color-sky-950) 25%, transparent);
+    }
+  }
+
+  .dark\:bg-sky-950\/40:where(.dark, .dark *) {
+    background-color: #052f4a66;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .dark\:bg-sky-950\/40:where(.dark, .dark *) {
+      background-color: color-mix(in oklab, var(--color-sky-950) 40%, transparent);
     }
   }
 
@@ -3613,6 +3667,10 @@
 
   .dark\:text-sky-50:where(.dark, .dark *) {
     color: var(--color-sky-50);
+  }
+
+  .dark\:text-sky-100:where(.dark, .dark *) {
+    color: var(--color-sky-100);
   }
 
   .dark\:text-sky-100\/70:where(.dark, .dark *) {

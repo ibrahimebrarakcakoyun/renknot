@@ -22112,9 +22112,6 @@ async function _getAndClearPendingRedirectStatus(resolver, auth) {
 	await persistence._remove(key);
 	return hasPendingRedirect;
 }
-async function _setPendingRedirectStatus(resolver, auth) {
-	return resolverPersistence(resolver)._set(pendingRedirectKey(auth), "true");
-}
 function _overrideRedirectResult(auth, result) {
 	redirectOutcomeMap.set(auth._key(), result);
 }
@@ -22140,107 +22137,6 @@ function pendingRedirectKey(auth) {
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
-/**
-* Authenticates a Firebase client using a full-page redirect flow.
-*
-* @remarks
-* To handle the results and errors for this operation, refer to {@link getRedirectResult}.
-* Follow the {@link https://firebase.google.com/docs/auth/web/redirect-best-practices
-* | best practices} when using {@link signInWithRedirect}.
-*
-* This method does not work in a Node.js environment or with {@link Auth} instances created with a
-* {@link @firebase/app#FirebaseServerApp}.
-*
-* @example
-* ```javascript
-* // Sign in using a redirect.
-* const provider = new FacebookAuthProvider();
-* // You can add additional scopes to the provider:
-* provider.addScope('user_birthday');
-* // Start a sign in process for an unauthenticated user.
-* await signInWithRedirect(auth, provider);
-* // This will trigger a full page redirect away from your app
-*
-* // After returning from the redirect when your app initializes you can obtain the result
-* const result = await getRedirectResult(auth);
-* if (result) {
-*   // This is the signed-in user
-*   const user = result.user;
-*   // This gives you a Facebook Access Token.
-*   const credential = provider.credentialFromResult(auth, result);
-*   const token = credential.accessToken;
-* }
-* // As this API can be used for sign-in, linking and reauthentication,
-* // check the operationType to determine what triggered this redirect
-* // operation.
-* const operationType = result.operationType;
-* ```
-*
-* @param auth - The {@link Auth} instance.
-* @param provider - The provider to authenticate. The provider has to be an {@link OAuthProvider}.
-* Non-OAuth providers like {@link EmailAuthProvider} will throw an error.
-* @param resolver - An instance of {@link PopupRedirectResolver}, optional
-* if already supplied to {@link initializeAuth} or provided by {@link getAuth}.
-*
-* @public
-*/
-function signInWithRedirect(auth, provider, resolver) {
-	return _signInWithRedirect(auth, provider, resolver);
-}
-async function _signInWithRedirect(auth, provider, resolver) {
-	if (_isFirebaseServerApp(auth.app)) return Promise.reject(_serverAppCurrentUserOperationNotSupportedError(auth));
-	const authInternal = _castAuth(auth);
-	_assertInstanceOf(auth, provider, FederatedAuthProvider);
-	await authInternal._initializationPromise;
-	const resolverInternal = _withDefaultResolver(authInternal, resolver);
-	await _setPendingRedirectStatus(resolverInternal, authInternal);
-	return resolverInternal._openRedirect(authInternal, provider, "signInViaRedirect");
-}
-/**
-* Returns a {@link UserCredential} from the redirect-based sign-in flow.
-*
-* @remarks
-* If sign-in succeeded, returns the signed in user. If sign-in was unsuccessful, fails with an
-* error. If no redirect operation was called, returns `null`.
-*
-* This method does not work in a Node.js environment or with {@link Auth} instances created with a
-* {@link @firebase/app#FirebaseServerApp}.
-*
-* @example
-* ```javascript
-* // Sign in using a redirect.
-* const provider = new FacebookAuthProvider();
-* // You can add additional scopes to the provider:
-* provider.addScope('user_birthday');
-* // Start a sign in process for an unauthenticated user.
-* await signInWithRedirect(auth, provider);
-* // This will trigger a full page redirect away from your app
-*
-* // After returning from the redirect when your app initializes you can obtain the result
-* const result = await getRedirectResult(auth);
-* if (result) {
-*   // This is the signed-in user
-*   const user = result.user;
-*   // This gives you a Facebook Access Token.
-*   const credential = provider.credentialFromResult(auth, result);
-*   const token = credential.accessToken;
-* }
-* // As this API can be used for sign-in, linking and reauthentication,
-* // check the operationType to determine what triggered this redirect
-* // operation.
-* const operationType = result.operationType;
-* ```
-*
-* @param auth - The {@link Auth} instance.
-* @param resolver - An instance of {@link PopupRedirectResolver}, optional
-* if already supplied to {@link initializeAuth} or provided by {@link getAuth}.
-*
-* @public
-*/
-async function getRedirectResult(auth, resolver) {
-	await _castAuth(auth)._initializationPromise;
-	return _getRedirectResult(auth, resolver, false);
-}
 async function _getRedirectResult(auth, resolverExtern, bypassAuthState = false) {
 	if (_isFirebaseServerApp(auth.app)) return Promise.reject(_serverAppCurrentUserOperationNotSupportedError(auth));
 	const authInternal = _castAuth(auth);
@@ -23234,47 +23130,108 @@ var firebase_applet_config_default = {
 };
 // src/lib/googleAuth.ts
 var SCOPES = ["https://www.googleapis.com/auth/drive.file", "https://www.googleapis.com/auth/calendar.events"];
-var WEB_APP_URL = "https://ais-pre-xzngxrmr4q2hsosnapl2kr-785858124286.europe-west2.run.app";
 var auth = getAuth(initializeApp(firebase_applet_config_default));
-function isCapacitorNative() {
-	var _cap$isNativePlatform;
-	if (typeof window === "undefined") return false;
-	const cap = window.Capacitor;
-	return Boolean(cap === null || cap === void 0 || (_cap$isNativePlatform = cap.isNativePlatform) === null || _cap$isNativePlatform === void 0 ? void 0 : _cap$isNativePlatform.call(cap));
-}
-function isMobileWebBrowser() {
-	if (typeof navigator === "undefined" || isCapacitorNative()) return false;
-	return /Android|iPhone|iPad|iPod|Opera Mini|OPR\//i.test(navigator.userAgent);
-}
 var createGoogleProvider = () => {
 	const provider = new GoogleAuthProvider();
 	for (const scope of SCOPES) provider.addScope(scope);
 	provider.setCustomParameters({ prompt: "select_account" });
 	return provider;
 };
+var gsiScriptPromise = null;
+function preloadGoogleIdentityScript() {
+	var _win$google;
+	if (typeof window === "undefined" || typeof document === "undefined") return Promise.resolve(false);
+	if ((_win$google = window.google) === null || _win$google === void 0 || (_win$google = _win$google.accounts) === null || _win$google === void 0 || (_win$google = _win$google.oauth2) === null || _win$google === void 0 ? void 0 : _win$google.initTokenClient) return Promise.resolve(true);
+	if (gsiScriptPromise) return gsiScriptPromise;
+	gsiScriptPromise = new Promise((resolve) => {
+		const existing = document.querySelector("script[src=\"https://accounts.google.com/gsi/client\"]");
+		if (existing) {
+			existing.addEventListener("load", () => resolve(true), { once: true });
+			existing.addEventListener("error", () => resolve(false), { once: true });
+			return;
+		}
+		const script = document.createElement("script");
+		script.src = "https://accounts.google.com/gsi/client";
+		script.async = true;
+		script.defer = true;
+		script.onload = () => resolve(true);
+		script.onerror = () => resolve(false);
+		document.head.appendChild(script);
+	});
+	return gsiScriptPromise;
+}
+async function fetchGoogleUserInfo(accessToken) {
+	try {
+		const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: `Bearer ${accessToken}` } });
+		if (res.ok) {
+			const data = await res.json();
+			return {
+				uid: data.sub || `gis_${Date.now()}`,
+				email: data.email || null,
+				displayName: data.name || data.email || "Google Hesabı",
+				photoURL: data.picture || null
+			};
+		}
+	} catch {}
+	return {
+		uid: `gis_${Date.now()}`,
+		email: null,
+		displayName: "Google Hesabı"
+	};
+}
+function signInViaGoogleIdentityPopup() {
+	var _win$google2;
+	const clientId = firebase_applet_config_default.oAuthClientId;
+	const initTokenClient = (_win$google2 = window.google) === null || _win$google2 === void 0 || (_win$google2 = _win$google2.accounts) === null || _win$google2 === void 0 || (_win$google2 = _win$google2.oauth2) === null || _win$google2 === void 0 ? void 0 : _win$google2.initTokenClient;
+	if (!clientId || !initTokenClient) return Promise.reject(/* @__PURE__ */ new Error("Google hesap seçme penceresi şu anda başlatılamıyor. Lütfen açılır pencerelere izin verin."));
+	return new Promise((resolve, reject) => {
+		initTokenClient({
+			client_id: clientId,
+			scope: [
+				"openid",
+				"https://www.googleapis.com/auth/userinfo.email",
+				"https://www.googleapis.com/auth/userinfo.profile",
+				...SCOPES
+			].join(" "),
+			ux_mode: "popup",
+			prompt: "select_account",
+			callback: async (response) => {
+				if (response.error || !response.access_token) {
+					reject(new Error(response.error_description || response.error || "Google oturumu tamamlanamadı."));
+					return;
+				}
+				const token = response.access_token;
+				cachedAccessToken = token;
+				const userInfo = await fetchGoogleUserInfo(token);
+				cachedGisUser = userInfo;
+				resolve({
+					user: userInfo,
+					accessToken: token
+				});
+			},
+			error_callback: (err) => {
+				if ((err === null || err === void 0 ? void 0 : err.type) === "popup_closed") reject(/* @__PURE__ */ new Error("Google giriş penceresi kapatıldı."));
+				else if ((err === null || err === void 0 ? void 0 : err.type) === "popup_failed_to_open") reject(/* @__PURE__ */ new Error("Açılır pencere engellendi. Lütfen tarayıcı ayarlarından açılır pencerelere izin verip tekrar deneyin."));
+				else reject(new Error((err === null || err === void 0 ? void 0 : err.message) || "Google hesap penceresi açılamadı."));
+			}
+		}).requestAccessToken({ prompt: "select_account" });
+	});
+}
 var isSigningIn = false;
 var cachedAccessToken = null;
-var initAuth = (onAuthSuccess, onAuthFailure, onAuthError) => {
-	if (!isCapacitorNative()) getRedirectResult(auth).then((result) => {
-		if (result) {
-			const credential = GoogleAuthProvider.credentialFromResult(result);
-			if (credential === null || credential === void 0 ? void 0 : credential.accessToken) {
-				cachedAccessToken = credential.accessToken;
-				if (onAuthSuccess) onAuthSuccess(result.user, cachedAccessToken);
-			}
-		}
-	}).catch((err) => {
-		const msg = err instanceof Error ? err.message : "Google yönlendirme oturumu tamamlanamadı.";
-		if (onAuthError) onAuthError(msg);
-	});
+var cachedGisUser = null;
+var initAuth = (onAuthSuccess, onAuthFailure) => {
+	preloadGoogleIdentityScript();
 	return onAuthStateChanged(auth, async (user) => {
 		if (user) {
 			if (cachedAccessToken) {
 				if (onAuthSuccess) onAuthSuccess(user, cachedAccessToken);
-			} else if (!isSigningIn) {
+			} else if (!isSigningIn && !cachedGisUser) {
 				cachedAccessToken = null;
 				if (onAuthFailure) onAuthFailure(user);
 			}
+		} else if (cachedGisUser && cachedAccessToken) {
+			if (onAuthSuccess) onAuthSuccess(cachedGisUser, cachedAccessToken);
 		} else {
 			cachedAccessToken = null;
 			if (onAuthFailure) onAuthFailure(null);
@@ -23282,7 +23239,6 @@ var initAuth = (onAuthSuccess, onAuthFailure, onAuthError) => {
 	});
 };
 var googleSignIn = async () => {
-	if (isCapacitorNative()) throw new Error(`Android APK içinden tarayıcı açılır penceresiyle Google oturumu açılamıyor. Tüm notlarınızı, sesli notlarınızı ve hatırlatıcılarınızı Google hesabı bağlamadan bu uygulamada kullanabilir, JSON yedeği alabilirsiniz. Google Drive ve Takvim eşitlemesi için tarayıcıdan (${WEB_APP_URL}) giriş yapabilirsiniz.`);
 	try {
 		isSigningIn = true;
 		const provider = createGoogleProvider();
@@ -23291,16 +23247,17 @@ var googleSignIn = async () => {
 			const credential = GoogleAuthProvider.credentialFromResult(result);
 			if (!(credential === null || credential === void 0 ? void 0 : credential.accessToken)) throw new Error("Google erişim anahtarı alınamadı.");
 			cachedAccessToken = credential.accessToken;
+			cachedGisUser = null;
 			return {
 				user: result.user,
 				accessToken: cachedAccessToken
 			};
 		} catch (err) {
+			var _win$google3;
 			const code = typeof err === "object" && err && "code" in err ? String(err.code) : "";
-			if (isMobileWebBrowser() && (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment" || code === "auth/cancelled-popup-request")) {
-				await signInWithRedirect(auth, provider);
-				return await new Promise(() => {});
-			}
+			if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") throw new Error("Google hesap seçimi iptal edildi.");
+			if (code === "auth/popup-blocked") throw new Error("Açılır pencere tarayıcı tarafından engellendi. Lütfen açılır pencerelere izin verip tekrar deneyin.");
+			if ((_win$google3 = window.google) === null || _win$google3 === void 0 || (_win$google3 = _win$google3.accounts) === null || _win$google3 === void 0 || (_win$google3 = _win$google3.oauth2) === null || _win$google3 === void 0 ? void 0 : _win$google3.initTokenClient) return await signInViaGoogleIdentityPopup();
 			throw err;
 		}
 	} finally {
@@ -23309,14 +23266,24 @@ var googleSignIn = async () => {
 };
 var switchGoogleAccount = async () => {
 	cachedAccessToken = null;
-	await auth.signOut();
+	cachedGisUser = null;
 	return googleSignIn();
 };
 var clearAccessToken = () => {
 	cachedAccessToken = null;
+	cachedGisUser = null;
 };
 var logout = async () => {
+	const tokenToRevoke = cachedAccessToken;
 	cachedAccessToken = null;
+	cachedGisUser = null;
+	if (tokenToRevoke) {
+		const win = window;
+		try {
+			var _win$google4, _win$google4$revoke;
+			(_win$google4 = win.google) === null || _win$google4 === void 0 || (_win$google4 = _win$google4.accounts) === null || _win$google4 === void 0 || (_win$google4 = _win$google4.oauth2) === null || _win$google4 === void 0 || (_win$google4$revoke = _win$google4.revoke) === null || _win$google4$revoke === void 0 || _win$google4$revoke.call(_win$google4, tokenToRevoke);
+		} catch {}
+	}
 	await auth.signOut();
 };
 // src/lib/reminderEngine.ts
@@ -23834,9 +23801,9 @@ var NoteCard = ({ note, layout, onOpen, onTogglePin, onToggleChecklistItem, onAr
 		className: `group relative rounded-2xl border overflow-hidden transition-transform duration-150 hover:-translate-y-0.5 ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark} ${isRinging ? `ring-2 ${color.ringClass}` : ""} ${layout === "list" ? "flex flex-col sm:flex-row sm:items-stretch" : "flex flex-col"}`,
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			onClick: () => onOpen(note),
-			className: `cursor-pointer px-4 py-2 flex items-center justify-between gap-2 ${color.headerLight} ${color.headerDark} ${layout === "list" ? "sm:w-52 sm:shrink-0 sm:flex-col sm:items-start sm:justify-between sm:py-3" : ""}`,
+			className: `cursor-pointer px-4 py-2 flex flex-wrap items-center justify-between gap-2 ${color.headerLight} ${color.headerDark} ${layout === "list" ? "sm:w-52 sm:shrink-0 sm:flex-col sm:items-start sm:justify-between sm:py-3" : ""}`,
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center gap-1.5 min-w-0",
+				className: "flex items-center gap-1.5 min-w-0 max-w-full",
 				children: [
 					note.pinned && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pin, { className: "w-3.5 h-3.5 shrink-0 fill-current" }),
 					note.lockedPin && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5 shrink-0" }),
@@ -24105,6 +24072,18 @@ function formatCalendarEventTime(ev) {
 	return "";
 }
 // src/lib/voiceRecorder.ts
+var TranscribeBackendUnavailableError = class extends Error {
+	constructor(message = "Ses deşifre sunucusuna şu anda ulaşılamıyor.") {
+		super(message);
+		this.name = "TranscribeBackendUnavailableError";
+	}
+};
+var SilentAudioError = class extends Error {
+	constructor(message = "Mikrofondan ses alınamadı (kayıt tamamen sessiz). Lütfen mikrofon iznini ve ses düzeyini kontrol edin.") {
+		super(message);
+		this.name = "SilentAudioError";
+	}
+};
 function pickSupportedAudioMimeType() {
 	if (typeof MediaRecorder === "undefined") return "";
 	for (const type of [
@@ -24133,18 +24112,152 @@ function formatDuration(seconds) {
 	const secs = s % 60;
 	return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
+function uint8ArrayToBase64(bytes) {
+	let binary = "";
+	const chunkSize = 32768;
+	for (let i = 0; i < bytes.length; i += chunkSize) {
+		const slice = bytes.subarray(i, i + chunkSize);
+		binary += String.fromCharCode(...slice);
+	}
+	return btoa(binary);
+}
+function encodeMonoWav(samples, sampleRate) {
+	const buffer = new ArrayBuffer(44 + samples.length * 2);
+	const view = new DataView(buffer);
+	const writeAscii = (offset, str) => {
+		for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+	};
+	writeAscii(0, "RIFF");
+	view.setUint32(4, 36 + samples.length * 2, true);
+	writeAscii(8, "WAVE");
+	writeAscii(12, "fmt ");
+	view.setUint32(16, 16, true);
+	view.setUint16(20, 1, true);
+	view.setUint16(22, 1, true);
+	view.setUint32(24, sampleRate, true);
+	view.setUint32(28, sampleRate * 2, true);
+	view.setUint16(32, 2, true);
+	view.setUint16(34, 16, true);
+	writeAscii(36, "data");
+	view.setUint32(40, samples.length * 2, true);
+	let offset = 44;
+	for (let i = 0; i < samples.length; i++, offset += 2) {
+		const clamped = Math.max(-1, Math.min(1, samples[i]));
+		view.setInt16(offset, clamped < 0 ? clamped * 32768 : clamped * 32767, true);
+	}
+	return new Uint8Array(buffer);
+}
+function dataUrlToArrayBuffer(dataUrl) {
+	const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : dataUrl;
+	const binary = atob(base64);
+	const bytes = new Uint8Array(binary.length);
+	for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+	return bytes.buffer;
+}
+async function convertAudioDataUrlToWav(dataUrl) {
+	const AudioCtx = window.AudioContext || window.webkitAudioContext;
+	if (!AudioCtx) throw new Error("AudioContext unsupported");
+	const arrayBuffer = dataUrlToArrayBuffer(dataUrl);
+	const ctx = new AudioCtx();
+	try {
+		const decoded = await ctx.decodeAudioData(arrayBuffer.slice(0));
+		const targetSampleRate = 16e3;
+		const targetLength = Math.max(1, Math.ceil(decoded.duration * targetSampleRate));
+		let monoSamples;
+		if (typeof OfflineAudioContext !== "undefined") {
+			const offline = new OfflineAudioContext(1, targetLength, targetSampleRate);
+			const source = offline.createBufferSource();
+			source.buffer = decoded;
+			source.connect(offline.destination);
+			source.start(0);
+			monoSamples = (await offline.startRendering()).getChannelData(0);
+		} else {
+			const len = decoded.length;
+			monoSamples = new Float32Array(len);
+			for (let ch = 0; ch < decoded.numberOfChannels; ch++) {
+				const chData = decoded.getChannelData(ch);
+				for (let i = 0; i < len; i++) monoSamples[i] += chData[i] / decoded.numberOfChannels;
+			}
+			const wavBytesFallback = encodeMonoWav(monoSamples, decoded.sampleRate);
+			let sumSq = 0;
+			let peak = 0;
+			for (let i = 0; i < monoSamples.length; i++) {
+				const v = Math.abs(monoSamples[i]);
+				if (v > peak) peak = v;
+				sumSq += v * v;
+			}
+			return {
+				wavDataUrl: `data:audio/wav;base64,${uint8ArrayToBase64(wavBytesFallback)}`,
+				rms: Math.sqrt(sumSq / Math.max(1, monoSamples.length)),
+				peak
+			};
+		}
+		let sumSq = 0;
+		let peak = 0;
+		for (let i = 0; i < monoSamples.length; i++) {
+			const v = Math.abs(monoSamples[i]);
+			if (v > peak) peak = v;
+			sumSq += v * v;
+		}
+		const rms = Math.sqrt(sumSq / Math.max(1, monoSamples.length));
+		return {
+			wavDataUrl: `data:audio/wav;base64,${uint8ArrayToBase64(encodeMonoWav(monoSamples, targetSampleRate))}`,
+			rms,
+			peak
+		};
+	} finally {
+		await ctx.close().catch(() => {});
+	}
+}
 async function transcribeAudioClip(dataUrl, mimeType) {
-	const res = await fetch("/api/transcribe", {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({
-			audioBase64: dataUrl,
-			mimeType
-		})
-	});
+	let payloadAudio = dataUrl;
+	let payloadMime = mimeType || "audio/webm";
+	try {
+		const converted = await convertAudioDataUrlToWav(dataUrl);
+		if (converted.peak < 8e-4 && converted.rms < 15e-5) throw new SilentAudioError();
+		if (converted.wavDataUrl.length < 0xe00000) {
+			payloadAudio = converted.wavDataUrl;
+			payloadMime = "audio/wav";
+		}
+	} catch (err) {
+		if (err instanceof SilentAudioError) throw err;
+	}
+	let res;
+	try {
+		res = await fetch("/api/transcribe", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				audioBase64: payloadAudio,
+				mimeType: payloadMime
+			})
+		});
+	} catch {
+		throw new TranscribeBackendUnavailableError("Deşifre servisine bağlanılamadı. İnternet veya sunucu bağlantısını kontrol edin.");
+	}
+	if (!(res.headers.get("content-type") || "").includes("application/json")) throw new TranscribeBackendUnavailableError("Bu ortamda (çevrimdışı / APK) sunucu tabanlı ses deşifre servisi yok.");
 	const data = await res.json().catch(() => ({}));
-	if (!res.ok) throw new Error(data.error || `Deşifre hatası (${res.status})`);
+	if (!res.ok) {
+		if (res.status === 404 || res.status === 405 || res.status === 503) throw new TranscribeBackendUnavailableError(data.error || "Ses deşifre servisi bu ortamda kullanılamıyor.");
+		throw new Error(data.error || `Deşifre hatası (${res.status})`);
+	}
 	return (data.text || "").trim();
+}
+function createTurkishSpeechRecognizer() {
+	if (typeof window === "undefined") return null;
+	const win = window;
+	const Ctor = win.SpeechRecognition || win.webkitSpeechRecognition;
+	if (!Ctor) return null;
+	try {
+		const rec = new Ctor();
+		rec.lang = "tr-TR";
+		rec.continuous = true;
+		rec.interimResults = true;
+		rec.maxAlternatives = 1;
+		return rec;
+	} catch {
+		return null;
+	}
 }
 // src/components/ConfirmDialog.tsx
 var ConfirmDialog = ({ open, title, description, confirmLabel, cancelLabel = "Vazgeç", variant = "primary", busy = false, onConfirm, onCancel }) => {
@@ -24224,17 +24337,32 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, linedPaper
 	const [autoTranscribeOnStop, setAutoTranscribeOnStop] = (0, import_react.useState)(true);
 	const [transcribingClipId, setTranscribingClipId] = (0, import_react.useState)(null);
 	const [voiceError, setVoiceError] = (0, import_react.useState)(null);
+	const [liveSpeechText, setLiveSpeechText] = (0, import_react.useState)("");
 	const mediaRecorderRef = (0, import_react.useRef)(null);
 	const recordStreamRef = (0, import_react.useRef)(null);
 	const recordChunksRef = (0, import_react.useRef)([]);
 	const recordTimerRef = (0, import_react.useRef)(null);
 	const recordSecondsRef = (0, import_react.useRef)(0);
+	const speechRecRef = (0, import_react.useRef)(null);
+	const speechFinalTextRef = (0, import_react.useRef)("");
+	const speechLatestTextRef = (0, import_react.useRef)("");
 	const audioUploadRef = (0, import_react.useRef)(null);
+	const draftRef = (0, import_react.useRef)(null);
+	const loadedNoteIdRef = (0, import_react.useRef)(null);
 	const newItemRef = (0, import_react.useRef)(null);
 	const stopActiveRecordingCleanup = () => {
 		if (recordTimerRef.current !== null) {
 			window.clearInterval(recordTimerRef.current);
 			recordTimerRef.current = null;
+		}
+		if (speechRecRef.current) {
+			try {
+				speechRecRef.current.onresult = null;
+				speechRecRef.current.onerror = null;
+				speechRecRef.current.onend = null;
+				speechRecRef.current.stop();
+			} catch {}
+			speechRecRef.current = null;
 		}
 		if (recordStreamRef.current) {
 			recordStreamRef.current.getTracks().forEach((t) => t.stop());
@@ -24244,9 +24372,23 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, linedPaper
 		setIsRecording(false);
 	};
 	(0, import_react.useEffect)(() => {
-		if (note) {
+		draftRef.current = draft;
+	}, [draft]);
+	(0, import_react.useEffect)(() => {
+		if (!note) {
+			stopActiveRecordingCleanup();
+			loadedNoteIdRef.current = null;
+			draftRef.current = null;
+			setDraft(null);
+			return;
+		}
+		if (loadedNoteIdRef.current !== note.id) {
 			var _note$reminder, _note$voiceClips$leng, _note$voiceClips;
-			setDraft(JSON.parse(JSON.stringify(note)));
+			stopActiveRecordingCleanup();
+			const cloned = JSON.parse(JSON.stringify(note));
+			loadedNoteIdRef.current = note.id;
+			draftRef.current = cloned;
+			setDraft(cloned);
 			setIsUnlocked(!note.lockedPin);
 			setPinUnlockInput("");
 			setPinError(null);
@@ -24255,14 +24397,16 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, linedPaper
 			setShowReminderPanel(Boolean((_note$reminder = note.reminder) === null || _note$reminder === void 0 ? void 0 : _note$reminder.enabled));
 			setShowVoicePanel(initialOpenVoice || ((_note$voiceClips$leng = (_note$voiceClips = note.voiceClips) === null || _note$voiceClips === void 0 ? void 0 : _note$voiceClips.length) !== null && _note$voiceClips$leng !== void 0 ? _note$voiceClips$leng : 0) > 0);
 			setVoiceError(null);
-		} else {
-			stopActiveRecordingCleanup();
-			setDraft(null);
+			setLiveSpeechText("");
+			speechFinalTextRef.current = "";
+			speechLatestTextRef.current = "";
 		}
+	}, [note, initialOpenVoice]);
+	(0, import_react.useEffect)(() => {
 		return () => {
 			stopActiveRecordingCleanup();
 		};
-	}, [note, initialOpenVoice]);
+	}, []);
 	if (!draft) return null;
 	const color = getNoteColorTheme(draft.color);
 	const commitDraft = (next) => {
@@ -24270,12 +24414,15 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, linedPaper
 			...next,
 			updatedAt: Date.now()
 		};
+		draftRef.current = stamped;
 		setDraft(stamped);
 		onSave(stamped);
 	};
 	const handleClose = () => {
+		var _draftRef$current;
+		stopActiveRecordingCleanup();
 		onSave({
-			...draft,
+			...(_draftRef$current = draftRef.current) !== null && _draftRef$current !== void 0 ? _draftRef$current : draft,
 			updatedAt: Date.now()
 		});
 		onClose();
@@ -24454,35 +24601,41 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, linedPaper
 			setCalendarExportBusy(false);
 		}
 	};
-	const handleTranscribeClip = async (clipId, overrideClip, baseNote) => {
-		var _targetNote$voiceClip;
-		const clip = overrideClip !== null && overrideClip !== void 0 ? overrideClip : (_targetNote$voiceClip = (baseNote !== null && baseNote !== void 0 ? baseNote : draft).voiceClips) === null || _targetNote$voiceClip === void 0 ? void 0 : _targetNote$voiceClip.find((c) => c.id === clipId);
+	const handleTranscribeClip = async (clipId, overrideClip, baseNote, fallbackSpeech) => {
+		var _ref, _targetNote$voiceClip;
+		const targetNote = (_ref = baseNote !== null && baseNote !== void 0 ? baseNote : draftRef.current) !== null && _ref !== void 0 ? _ref : draft;
+		const clip = overrideClip !== null && overrideClip !== void 0 ? overrideClip : (_targetNote$voiceClip = targetNote.voiceClips) === null || _targetNote$voiceClip === void 0 ? void 0 : _targetNote$voiceClip.find((c) => c.id === clipId);
 		if (!clip) return;
 		setTranscribingClipId(clipId);
 		setVoiceError(null);
 		try {
-			const text = await transcribeAudioClip(clip.dataUrl, clip.mimeType);
+			var _draftRef$current2, _currentLatest$voiceC;
+			let text = "";
+			let backendUnavailableMsg = null;
+			try {
+				text = await transcribeAudioClip(clip.dataUrl, clip.mimeType);
+			} catch (err) {
+				if (err instanceof TranscribeBackendUnavailableError) backendUnavailableMsg = err.message;
+				else throw err;
+			}
+			if (!text && (fallbackSpeech === null || fallbackSpeech === void 0 ? void 0 : fallbackSpeech.trim())) text = fallbackSpeech.trim();
 			if (!text) {
-				setVoiceError("Ses kaydında anlaşılır konuşma tespit edilemedi.");
+				if (backendUnavailableMsg) setVoiceError(`${backendUnavailableMsg} Ses kaydınız güvenli şekilde saklandı; canlı konuşma algılama da metin üretemedi.`);
+				else setVoiceError("Ses kaydında anlaşılır konuşma tespit edilemedi.");
 				return;
 			}
-			setDraft((prev) => {
-				var _prev$voiceClips;
-				if (!prev) return prev;
-				const updatedClips = ((_prev$voiceClips = prev.voiceClips) !== null && _prev$voiceClips !== void 0 ? _prev$voiceClips : []).map((c) => c.id === clipId ? {
-					...c,
-					transcript: text
-				} : c);
-				const nextNote = {
-					...prev,
-					voiceClips: updatedClips,
-					updatedAt: Date.now()
-				};
-				onSave(nextNote);
-				return nextNote;
+			const currentLatest = (_draftRef$current2 = draftRef.current) !== null && _draftRef$current2 !== void 0 ? _draftRef$current2 : targetNote;
+			const updatedClips = ((_currentLatest$voiceC = currentLatest.voiceClips) !== null && _currentLatest$voiceC !== void 0 ? _currentLatest$voiceC : []).map((c) => c.id === clipId ? {
+				...c,
+				transcript: text
+			} : c);
+			commitDraft({
+				...currentLatest,
+				voiceClips: updatedClips
 			});
 		} catch (err) {
-			setVoiceError(err instanceof Error ? err.message : "Ses metne dönüştürülemedi.");
+			if (err instanceof SilentAudioError) setVoiceError(err.message);
+			else setVoiceError(err instanceof Error ? err.message : "Ses metne dönüştürülemedi.");
 		} finally {
 			setTranscribingClipId(null);
 		}
@@ -24510,18 +24663,50 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, linedPaper
 	const handleStartRecording = async () => {
 		var _navigator$mediaDevic;
 		setVoiceError(null);
+		setLiveSpeechText("");
+		speechFinalTextRef.current = "";
+		speechLatestTextRef.current = "";
 		if (!((_navigator$mediaDevic = navigator.mediaDevices) === null || _navigator$mediaDevic === void 0 ? void 0 : _navigator$mediaDevic.getUserMedia) || typeof MediaRecorder === "undefined") {
 			setVoiceError("Bu tarayıcıda mikrofon kaydı desteklenmiyor.");
 			return;
 		}
 		try {
-			const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+			const stream = await navigator.mediaDevices.getUserMedia({ audio: {
+				echoCancellation: true,
+				noiseSuppression: true,
+				autoGainControl: true
+			} });
 			recordStreamRef.current = stream;
 			const mimeType = pickSupportedAudioMimeType();
 			const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
 			recordChunksRef.current = [];
 			recordSecondsRef.current = 0;
 			setRecordSeconds(0);
+			const recognizer = createTurkishSpeechRecognizer();
+			if (recognizer) {
+				speechRecRef.current = recognizer;
+				recognizer.onresult = (event) => {
+					let interim = "";
+					let finals = speechFinalTextRef.current;
+					for (let i = event.resultIndex; i < event.results.length; i++) {
+						var _res$;
+						const res = event.results[i];
+						const piece = ((_res$ = res[0]) === null || _res$ === void 0 ? void 0 : _res$.transcript) || "";
+						if (res.isFinal) finals = `${finals} ${piece}`.trim();
+						else interim = `${interim} ${piece}`.trim();
+					}
+					speechFinalTextRef.current = finals;
+					const combined = `${finals} ${interim}`.trim();
+					speechLatestTextRef.current = combined;
+					setLiveSpeechText(combined);
+				};
+				recognizer.onerror = () => {};
+				try {
+					recognizer.start();
+				} catch {
+					speechRecRef.current = null;
+				}
+			}
 			recorder.ondataavailable = (ev) => {
 				if (ev.data && ev.data.size > 0) recordChunksRef.current.push(ev.data);
 			};
@@ -24529,9 +24714,20 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, linedPaper
 				const finalMime = recorder.mimeType || mimeType || "audio/webm";
 				const durationSec = Math.max(1, recordSecondsRef.current);
 				const blob = new Blob(recordChunksRef.current, { type: finalMime });
+				if (speechRecRef.current) {
+					try {
+						speechRecRef.current.stop();
+					} catch {}
+					await new Promise((r) => setTimeout(r, 280));
+				}
+				const capturedSpeech = (speechFinalTextRef.current || speechLatestTextRef.current).trim();
 				stopActiveRecordingCleanup();
-				if (blob.size === 0) return;
+				if (blob.size === 0) {
+					setVoiceError("Ses verisi kaydedilemedi. Lütfen tekrar deneyin.");
+					return;
+				}
 				try {
+					var _draftRef$current3, _currentDraft$voiceCl;
 					const dataUrl = await blobToDataUrl(blob);
 					const clip = {
 						id: `voice_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -24540,25 +24736,20 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, linedPaper
 						durationSec,
 						createdAt: Date.now()
 					};
-					let updatedNote = null;
-					setDraft((prev) => {
-						var _prev$voiceClips2;
-						if (!prev) return prev;
-						updatedNote = {
-							...prev,
-							voiceClips: [...(_prev$voiceClips2 = prev.voiceClips) !== null && _prev$voiceClips2 !== void 0 ? _prev$voiceClips2 : [], clip],
-							updatedAt: Date.now()
-						};
-						onSave(updatedNote);
-						return updatedNote;
-					});
-					if (autoTranscribeOnStop && updatedNote) await handleTranscribeClip(clip.id, clip, updatedNote);
+					const currentDraft = (_draftRef$current3 = draftRef.current) !== null && _draftRef$current3 !== void 0 ? _draftRef$current3 : draft;
+					const updatedNote = {
+						...currentDraft,
+						voiceClips: [...(_currentDraft$voiceCl = currentDraft.voiceClips) !== null && _currentDraft$voiceCl !== void 0 ? _currentDraft$voiceCl : [], clip],
+						updatedAt: Date.now()
+					};
+					commitDraft(updatedNote);
+					if (autoTranscribeOnStop) await handleTranscribeClip(clip.id, clip, updatedNote, capturedSpeech);
 				} catch (err) {
 					setVoiceError(err instanceof Error ? err.message : "Ses kaydı kaydedilemedi.");
 				}
 			};
 			mediaRecorderRef.current = recorder;
-			recorder.start(250);
+			recorder.start();
 			setIsRecording(true);
 			setShowVoicePanel(true);
 			recordTimerRef.current = window.setInterval(() => {
@@ -24624,70 +24815,78 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, linedPaper
 			className: `w-full max-w-3xl max-h-[92vh] rounded-2xl border shadow-2xl flex flex-col overflow-hidden transition-colors ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark}`,
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: `px-4 sm:px-5 py-3 flex items-center justify-between gap-3 ${color.headerLight} ${color.headerDark}`,
+					className: `px-4 sm:px-5 pt-3 pb-2.5 flex flex-col gap-2.5 ${color.headerLight} ${color.headerDark}`,
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-2 min-w-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => commitDraft({
-								...draft,
-								type: draft.type === "text" ? "checklist" : "text"
-							}),
-							title: draft.type === "text" ? "Kontrol Listesine Çevir" : "Metin Notuna Çevir",
-							className: "px-2.5 py-1.5 rounded-lg bg-black/10 dark:bg-black/20 hover:bg-black/15 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors",
-							children: draft.type === "checklist" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SquareCheckBig, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Kontrol Listesi" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Metin Notu" })] })
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "text-xs font-medium opacity-80 hidden sm:inline truncate",
-							children: color.name
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-1 shrink-0",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						className: "flex items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2 min-w-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => commitDraft({
+									...draft,
+									type: draft.type === "text" ? "checklist" : "text"
+								}),
+								title: draft.type === "text" ? "Kontrol Listesine Çevir" : "Metin Notuna Çevir",
+								className: "px-2.5 py-1.5 rounded-lg bg-black/10 dark:bg-black/25 hover:bg-black/15 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors",
+								children: draft.type === "checklist" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SquareCheckBig, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Kontrol Listesi" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Metin Notu" })] })
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-xs font-medium opacity-80 truncate",
+								children: color.name
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-1.5 shrink-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => commitDraft({
 									...draft,
 									pinned: !draft.pinned
 								}),
 								title: draft.pinned ? "Sabitlemeyi Kaldır" : "Başa Sabitle",
-								className: `p-2 rounded-lg transition-colors ${draft.pinned ? "bg-black/20" : "hover:bg-black/10"}`,
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pin, { className: `w-4 h-4 ${draft.pinned ? "fill-current" : ""}` })
-							}),
+								className: `px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${draft.pinned ? "bg-black/20" : "hover:bg-black/10"}`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pin, { className: `w-3.5 h-3.5 ${draft.pinned ? "fill-current" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "hidden sm:inline",
+									children: draft.pinned ? "Sabitli" : "Sabitle"
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: handleClose,
+								title: "Kaydet ve Kapat",
+								className: "p-2 rounded-lg bg-black/15 hover:bg-black/25 transition-colors",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+							})]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "pt-2 border-t border-black/10 dark:border-white/15 flex flex-wrap items-center gap-1.5",
+						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => setShowVoicePanel((v) => !v),
 								title: "Sesli Not Ekle / Yönet",
-								className: `p-2 rounded-lg transition-colors flex items-center gap-1 text-xs font-semibold ${isRecording ? "bg-rose-600 text-white" : ((_draft$voiceClips$len = (_draft$voiceClips3 = draft.voiceClips) === null || _draft$voiceClips3 === void 0 ? void 0 : _draft$voiceClips3.length) !== null && _draft$voiceClips$len !== void 0 ? _draft$voiceClips$len : 0) > 0 || showVoicePanel ? "bg-black/20" : "hover:bg-black/10"}`,
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "hidden md:inline whitespace-nowrap",
-									children: isRecording ? formatDuration(recordSeconds) : ((_draft$voiceClips$len2 = (_draft$voiceClips4 = draft.voiceClips) === null || _draft$voiceClips4 === void 0 ? void 0 : _draft$voiceClips4.length) !== null && _draft$voiceClips$len2 !== void 0 ? _draft$voiceClips$len2 : 0) > 0 ? `Ses (${(_draft$voiceClips5 = draft.voiceClips) === null || _draft$voiceClips5 === void 0 ? void 0 : _draft$voiceClips5.length})` : "Sesli Not"
-								})]
+								className: `px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${isRecording ? "bg-rose-600 text-white" : ((_draft$voiceClips$len = (_draft$voiceClips3 = draft.voiceClips) === null || _draft$voiceClips3 === void 0 ? void 0 : _draft$voiceClips3.length) !== null && _draft$voiceClips$len !== void 0 ? _draft$voiceClips$len : 0) > 0 || showVoicePanel ? "bg-black/20" : "bg-black/5 dark:bg-black/15 hover:bg-black/15"}`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isRecording ? `Kayıt ${formatDuration(recordSeconds)}` : ((_draft$voiceClips$len2 = (_draft$voiceClips4 = draft.voiceClips) === null || _draft$voiceClips4 === void 0 ? void 0 : _draft$voiceClips4.length) !== null && _draft$voiceClips$len2 !== void 0 ? _draft$voiceClips$len2 : 0) > 0 ? `Sesli Not (${(_draft$voiceClips5 = draft.voiceClips) === null || _draft$voiceClips5 === void 0 ? void 0 : _draft$voiceClips5.length})` : "Sesli Not" })]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => setShowReminderPanel((v) => !v),
 								title: "Hatırlatıcı Ayarları",
-								className: `p-2 rounded-lg transition-colors flex items-center gap-1 text-xs font-semibold ${((_draft$reminder6 = draft.reminder) === null || _draft$reminder6 === void 0 ? void 0 : _draft$reminder6.enabled) ? "bg-black/20" : "hover:bg-black/10"}`,
-								children: [((_draft$reminder7 = draft.reminder) === null || _draft$reminder7 === void 0 ? void 0 : _draft$reminder7.isRinging) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "hidden md:inline whitespace-nowrap",
-									children: ((_draft$reminder8 = draft.reminder) === null || _draft$reminder8 === void 0 ? void 0 : _draft$reminder8.enabled) ? draft.reminder.time : "Hatırlatıcı"
-								})]
+								className: `px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${((_draft$reminder6 = draft.reminder) === null || _draft$reminder6 === void 0 ? void 0 : _draft$reminder6.enabled) ? "bg-black/20" : "bg-black/5 dark:bg-black/15 hover:bg-black/15"}`,
+								children: [((_draft$reminder7 = draft.reminder) === null || _draft$reminder7 === void 0 ? void 0 : _draft$reminder7.isRinging) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, { className: "w-3.5 h-3.5 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: ((_draft$reminder8 = draft.reminder) === null || _draft$reminder8 === void 0 ? void 0 : _draft$reminder8.enabled) ? `Alarm ${draft.reminder.time}` : "Hatırlatıcı" })]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => setShowPinSetup((v) => !v),
 								title: draft.lockedPin ? "Not Kilidi Yönet" : "PIN Kilidi Ekle",
-								className: "p-2 rounded-lg hover:bg-black/10 transition-colors",
-								children: draft.lockedPin ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LockOpen, { className: "w-4 h-4" })
+								className: `px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${draft.lockedPin || showPinSetup ? "bg-black/20" : "bg-black/5 dark:bg-black/15 hover:bg-black/15"}`,
+								children: [draft.lockedPin ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LockOpen, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: draft.lockedPin ? "Kilitli" : "Kilitle" })]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: handleCopyNote,
 								title: "Notu Kopyala",
-								className: "p-2 rounded-lg hover:bg-black/10 transition-colors",
-								children: copiedNotice ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-4 h-4" })
+								className: "px-2.5 py-1.5 rounded-lg bg-black/5 dark:bg-black/15 hover:bg-black/15 transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap",
+								children: [copiedNotice ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: copiedNotice ? "Kopyalandı" : "Kopyala" })]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => {
 									commitDraft({
@@ -24696,25 +24895,18 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, linedPaper
 									});
 								},
 								title: draft.archived ? "Arşivden Çıkar" : "Arşivle",
-								className: "p-2 rounded-lg hover:bg-black/10 transition-colors",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "w-4 h-4" })
+								className: `px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${draft.archived ? "bg-black/20" : "bg-black/5 dark:bg-black/15 hover:bg-black/15"}`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: draft.archived ? "Arşivden Çıkar" : "Arşivle" })]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => {
 									onDeleteToTrash(draft.id);
 									onClose();
 								},
 								title: "Çöp Kutusuna Taşı",
-								className: "p-2 rounded-lg hover:bg-rose-700/20 transition-colors",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4" })
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: handleClose,
-								title: "Kaydet ve Kapat",
-								className: "p-2 rounded-lg bg-black/15 hover:bg-black/25 transition-colors ml-1",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+								className: "px-2.5 py-1.5 rounded-lg bg-black/5 dark:bg-black/15 hover:bg-rose-700/20 transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Sil" })]
 							})
 						]
 					})]
@@ -25003,6 +25195,13 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, linedPaper
 												className: "hidden"
 											})
 										]
+									}),
+									isRecording && liveSpeechText && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-2.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 text-xs text-sky-900 dark:text-sky-100",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-semibold",
+											children: "Canlı algılanan: "
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: liveSpeechText })]
 									}),
 									voiceError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 										className: "p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200",
@@ -27055,8 +27254,6 @@ function App() {
 		}, () => {
 			setUser(null);
 			setAccessToken(null);
-		}, (errMessage) => {
-			setAuthNotice(errMessage);
 		});
 	}, []);
 	(0, import_react.useEffect)(() => {
@@ -27109,7 +27306,7 @@ function App() {
 			setNotes(loadNotes(result.user.email));
 		} catch (err) {
 			const rawMessage = err instanceof Error ? err.message : "";
-			const message = rawMessage.includes("Android APK") ? rawMessage : rawMessage.includes("popup") ? "Açılır pencere engellendi veya kapatıldı. İsterseniz Google olmadan not almaya ve JSON yedeklemeye devam edebilirsiniz." : rawMessage || "Google hesabı bağlanamadı. İnternet veya tarayıcı ayarlarınızı kontrol edin; Google olmadan da tüm notları kullanabilirsiniz.";
+			const message = rawMessage.includes("popup") || rawMessage.includes("Açılır pencere") ? "Açılır pencere engellendi veya kapatıldı. Lütfen açılır pencereye izin verip tekrar deneyin." : rawMessage || "Google hesabı bağlanamadı. İnternet veya tarayıcı ayarlarınızı kontrol edin; Google olmadan da tüm notları kullanabilirsiniz.";
 			setAuthNotice(message);
 			setShowBackupModal(true);
 		} finally {
@@ -27125,7 +27322,7 @@ function App() {
 			setAccessToken(result.accessToken);
 			setNotes(loadNotes(result.user.email));
 		} catch (err) {
-			setAuthNotice(err instanceof Error && err.message.includes("Android APK") ? err.message : "Hesap değiştirme işlemi iptal edildi.");
+			setAuthNotice(err instanceof Error && err.message ? err.message : "Hesap değiştirme işlemi iptal edildi.");
 		} finally {
 			setIsSigningIn(false);
 		}

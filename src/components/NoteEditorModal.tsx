@@ -48,9 +48,13 @@ import {
 } from '../lib/googleCalendar';
 import {
   blobToDataUrl,
+  createTurkishSpeechRecognizer,
   formatDuration,
   pickSupportedAudioMimeType,
+  SilentAudioError,
+  SpeechRecognitionLike,
   transcribeAudioClip,
+  TranscribeBackendUnavailableError,
 } from '../lib/voiceRecorder';
 import { ConfirmDialog } from './ConfirmDialog';
 
@@ -106,19 +110,36 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
   const [autoTranscribeOnStop, setAutoTranscribeOnStop] = useState(true);
   const [transcribingClipId, setTranscribingClipId] = useState<string | null>(null);
   const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [liveSpeechText, setLiveSpeechText] = useState('');
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordStreamRef = useRef<MediaStream | null>(null);
   const recordChunksRef = useRef<Blob[]>([]);
   const recordTimerRef = useRef<number | null>(null);
   const recordSecondsRef = useRef(0);
+  const speechRecRef = useRef<SpeechRecognitionLike | null>(null);
+  const speechFinalTextRef = useRef('');
+  const speechLatestTextRef = useRef('');
   const audioUploadRef = useRef<HTMLInputElement>(null);
 
+  const draftRef = useRef<Note | null>(null);
+  const loadedNoteIdRef = useRef<string | null>(null);
   const newItemRef = useRef<HTMLInputElement>(null);
 
   const stopActiveRecordingCleanup = () => {
     if (recordTimerRef.current !== null) {
       window.clearInterval(recordTimerRef.current);
       recordTimerRef.current = null;
+    }
+    if (speechRecRef.current) {
+      try {
+        speechRecRef.current.onresult = null;
+        speechRecRef.current.onerror = null;
+        speechRecRef.current.onend = null;
+        speechRecRef.current.stop();
+      } catch {
+        // ignore speech stop errors
+      }
+      speechRecRef.current = null;
     }
     if (recordStreamRef.current) {
       recordStreamRef.current.getTracks().forEach((t) => t.stop());
@@ -129,8 +150,24 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
   };
 
   useEffect(() => {
-    if (note) {
-      setDraft(JSON.parse(JSON.stringify(note)));
+    draftRef.current = draft;
+  }, [draft]);
+
+  useEffect(() => {
+    if (!note) {
+      stopActiveRecordingCleanup();
+      loadedNoteIdRef.current = null;
+      draftRef.current = null;
+      setDraft(null);
+      return;
+    }
+
+    if (loadedNoteIdRef.current !== note.id) {
+      stopActiveRecordingCleanup();
+      const cloned = JSON.parse(JSON.stringify(note)) as Note;
+      loadedNoteIdRef.current = note.id;
+      draftRef.current = cloned;
+      setDraft(cloned);
       setIsUnlocked(!note.lockedPin);
       setPinUnlockInput('');
       setPinError(null);
@@ -139,14 +176,17 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
       setShowReminderPanel(Boolean(note.reminder?.enabled));
       setShowVoicePanel(initialOpenVoice || (note.voiceClips?.length ?? 0) > 0);
       setVoiceError(null);
-    } else {
-      stopActiveRecordingCleanup();
-      setDraft(null);
+      setLiveSpeechText('');
+      speechFinalTextRef.current = '';
+      speechLatestTextRef.current = '';
     }
+  }, [note, initialOpenVoice]);
+
+  useEffect(() => {
     return () => {
       stopActiveRecordingCleanup();
     };
-  }, [note, initialOpenVoice]);
+  }, []);
 
   if (!draft) return null;
 
@@ -154,12 +194,15 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
 
   const commitDraft = (next: Note) => {
     const stamped = { ...next, updatedAt: Date.now() };
+    draftRef.current = stamped;
     setDraft(stamped);
     onSave(stamped);
   };
 
   const handleClose = () => {
-    onSave({ ...draft, updatedAt: Date.now() });
+    stopActiveRecordingCleanup();
+    const current = draftRef.current ?? draft;
+    onSave({ ...current, updatedAt: Date.now() });
     onClose();
   };
 
@@ -343,36 +386,63 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
     }
   };
 
-  const handleTranscribeClip = async (clipId: string, overrideClip?: VoiceClip, baseNote?: Note) => {
-    const targetNote = baseNote ?? draft;
+  const handleTranscribeClip = async (
+    clipId: string,
+    overrideClip?: VoiceClip,
+    baseNote?: Note,
+    fallbackSpeech?: string
+  ) => {
+    const targetNote = baseNote ?? draftRef.current ?? draft;
     const clip = overrideClip ?? targetNote.voiceClips?.find((c) => c.id === clipId);
     if (!clip) return;
 
     setTranscribingClipId(clipId);
     setVoiceError(null);
     try {
-      const text = await transcribeAudioClip(clip.dataUrl, clip.mimeType);
+      let text = '';
+      let backendUnavailableMsg: string | null = null;
+
+      try {
+        text = await transcribeAudioClip(clip.dataUrl, clip.mimeType);
+      } catch (err) {
+        if (err instanceof TranscribeBackendUnavailableError) {
+          backendUnavailableMsg = err.message;
+        } else {
+          throw err;
+        }
+      }
+
+      if (!text && fallbackSpeech?.trim()) {
+        text = fallbackSpeech.trim();
+      }
+
       if (!text) {
-        setVoiceError('Ses kaydında anlaşılır konuşma tespit edilemedi.');
+        if (backendUnavailableMsg) {
+          setVoiceError(
+            `${backendUnavailableMsg} Ses kaydınız güvenli şekilde saklandı; canlı konuşma algılama da metin üretemedi.`
+          );
+        } else {
+          setVoiceError('Ses kaydında anlaşılır konuşma tespit edilemedi.');
+        }
         return;
       }
-      setDraft((prev) => {
-        if (!prev) return prev;
-        const updatedClips = (prev.voiceClips ?? []).map((c) =>
-          c.id === clipId ? { ...c, transcript: text } : c
-        );
-        const nextNote: Note = {
-          ...prev,
-          voiceClips: updatedClips,
-          updatedAt: Date.now(),
-        };
-        onSave(nextNote);
-        return nextNote;
+
+      const currentLatest = draftRef.current ?? targetNote;
+      const updatedClips = (currentLatest.voiceClips ?? []).map((c) =>
+        c.id === clipId ? { ...c, transcript: text } : c
+      );
+      commitDraft({
+        ...currentLatest,
+        voiceClips: updatedClips,
       });
     } catch (err) {
-      setVoiceError(
-        err instanceof Error ? err.message : 'Ses metne dönüştürülemedi.'
-      );
+      if (err instanceof SilentAudioError) {
+        setVoiceError(err.message);
+      } else {
+        setVoiceError(
+          err instanceof Error ? err.message : 'Ses metne dönüştürülemedi.'
+        );
+      }
     } finally {
       setTranscribingClipId(null);
     }
@@ -405,13 +475,23 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
 
   const handleStartRecording = async () => {
     setVoiceError(null);
+    setLiveSpeechText('');
+    speechFinalTextRef.current = '';
+    speechLatestTextRef.current = '';
+
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
       setVoiceError('Bu tarayıcıda mikrofon kaydı desteklenmiyor.');
       return;
     }
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
       recordStreamRef.current = stream;
       const mimeType = pickSupportedAudioMimeType();
       const recorder = mimeType
@@ -421,6 +501,37 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
       recordChunksRef.current = [];
       recordSecondsRef.current = 0;
       setRecordSeconds(0);
+
+      // Start live Turkish SpeechRecognition alongside MediaRecorder as instant/offline fallback
+      const recognizer = createTurkishSpeechRecognizer();
+      if (recognizer) {
+        speechRecRef.current = recognizer;
+        recognizer.onresult = (event) => {
+          let interim = '';
+          let finals = speechFinalTextRef.current;
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const res = event.results[i];
+            const piece = res[0]?.transcript || '';
+            if (res.isFinal) {
+              finals = `${finals} ${piece}`.trim();
+            } else {
+              interim = `${interim} ${piece}`.trim();
+            }
+          }
+          speechFinalTextRef.current = finals;
+          const combined = `${finals} ${interim}`.trim();
+          speechLatestTextRef.current = combined;
+          setLiveSpeechText(combined);
+        };
+        recognizer.onerror = () => {
+          // Non-fatal; server WAV transcription handles the full audio
+        };
+        try {
+          recognizer.start();
+        } catch {
+          speechRecRef.current = null;
+        }
+      }
 
       recorder.ondataavailable = (ev) => {
         if (ev.data && ev.data.size > 0) {
@@ -432,9 +543,26 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
         const finalMime = recorder.mimeType || mimeType || 'audio/webm';
         const durationSec = Math.max(1, recordSecondsRef.current);
         const blob = new Blob(recordChunksRef.current, { type: finalMime });
+
+        // Give SpeechRecognition a moment to deliver any final result before cleanup
+        if (speechRecRef.current) {
+          try {
+            speechRecRef.current.stop();
+          } catch {
+            // ignore
+          }
+          await new Promise((r) => setTimeout(r, 280));
+        }
+        const capturedSpeech = (
+          speechFinalTextRef.current || speechLatestTextRef.current
+        ).trim();
+
         stopActiveRecordingCleanup();
 
-        if (blob.size === 0) return;
+        if (blob.size === 0) {
+          setVoiceError('Ses verisi kaydedilemedi. Lütfen tekrar deneyin.');
+          return;
+        }
 
         try {
           const dataUrl = await blobToDataUrl(blob);
@@ -445,20 +573,16 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
             durationSec,
             createdAt: Date.now(),
           };
-          let updatedNote: Note | null = null;
-          setDraft((prev) => {
-            if (!prev) return prev;
-            updatedNote = {
-              ...prev,
-              voiceClips: [...(prev.voiceClips ?? []), clip],
-              updatedAt: Date.now(),
-            };
-            onSave(updatedNote);
-            return updatedNote;
-          });
+          const currentDraft = draftRef.current ?? draft;
+          const updatedNote: Note = {
+            ...currentDraft,
+            voiceClips: [...(currentDraft.voiceClips ?? []), clip],
+            updatedAt: Date.now(),
+          };
+          commitDraft(updatedNote);
 
-          if (autoTranscribeOnStop && updatedNote) {
-            await handleTranscribeClip(clip.id, clip, updatedNote);
+          if (autoTranscribeOnStop) {
+            await handleTranscribeClip(clip.id, clip, updatedNote, capturedSpeech);
           }
         } catch (err) {
           setVoiceError(
@@ -468,7 +592,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
       };
 
       mediaRecorderRef.current = recorder;
-      recorder.start(250);
+      recorder.start();
       setIsRecording(true);
       setShowVoicePanel(true);
 
@@ -545,74 +669,92 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
       <div
         className={`w-full max-w-3xl max-h-[92vh] rounded-2xl border shadow-2xl flex flex-col overflow-hidden transition-colors ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark}`}
       >
-        {/* Top Color Header Bar */}
+        {/* Top Color Header Bar (Two Non-Overlapping Rows) */}
         <div
-          className={`px-4 sm:px-5 py-3 flex items-center justify-between gap-3 ${color.headerLight} ${color.headerDark}`}
+          className={`px-4 sm:px-5 pt-3 pb-2.5 flex flex-col gap-2.5 ${color.headerLight} ${color.headerDark}`}
         >
-          <div className="flex items-center gap-2 min-w-0">
-            <button
-              type="button"
-              onClick={() =>
-                commitDraft({
-                  ...draft,
-                  type: draft.type === 'text' ? 'checklist' : 'text',
-                })
-              }
-              title={
-                draft.type === 'text'
-                  ? 'Kontrol Listesine Çevir'
-                  : 'Metin Notuna Çevir'
-              }
-              className="px-2.5 py-1.5 rounded-lg bg-black/10 dark:bg-black/20 hover:bg-black/15 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
-            >
-              {draft.type === 'checklist' ? (
-                <>
-                  <CheckSquare className="w-3.5 h-3.5" />
-                  <span>Kontrol Listesi</span>
-                </>
-              ) : (
-                <>
-                  <FileText className="w-3.5 h-3.5" />
-                  <span>Metin Notu</span>
-                </>
-              )}
-            </button>
+          {/* Row 1: Note Type + Color Label on left, Pin + Close on right */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() =>
+                  commitDraft({
+                    ...draft,
+                    type: draft.type === 'text' ? 'checklist' : 'text',
+                  })
+                }
+                title={
+                  draft.type === 'text'
+                    ? 'Kontrol Listesine Çevir'
+                    : 'Metin Notuna Çevir'
+                }
+                className="px-2.5 py-1.5 rounded-lg bg-black/10 dark:bg-black/25 hover:bg-black/15 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              >
+                {draft.type === 'checklist' ? (
+                  <>
+                    <CheckSquare className="w-3.5 h-3.5" />
+                    <span>Kontrol Listesi</span>
+                  </>
+                ) : (
+                  <>
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>Metin Notu</span>
+                  </>
+                )}
+              </button>
 
-            <span className="text-xs font-medium opacity-80 hidden sm:inline truncate">
-              {color.name}
-            </span>
+              <span className="text-xs font-medium opacity-80 truncate">
+                {color.name}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => commitDraft({ ...draft, pinned: !draft.pinned })}
+                title={draft.pinned ? 'Sabitlemeyi Kaldır' : 'Başa Sabitle'}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
+                  draft.pinned ? 'bg-black/20' : 'hover:bg-black/10'
+                }`}
+              >
+                <Pin className={`w-3.5 h-3.5 ${draft.pinned ? 'fill-current' : ''}`} />
+                <span className="hidden sm:inline">
+                  {draft.pinned ? 'Sabitli' : 'Sabitle'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleClose}
+                title="Kaydet ve Kapat"
+                className="p-2 rounded-lg bg-black/15 hover:bg-black/25 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onClick={() => commitDraft({ ...draft, pinned: !draft.pinned })}
-              title={draft.pinned ? 'Sabitlemeyi Kaldır' : 'Başa Sabitle'}
-              className={`p-2 rounded-lg transition-colors ${
-                draft.pinned ? 'bg-black/20' : 'hover:bg-black/10'
-              }`}
-            >
-              <Pin className={`w-4 h-4 ${draft.pinned ? 'fill-current' : ''}`} />
-            </button>
-
+          {/* Row 2: Dedicated Action Buttons (Voice, Reminder, Lock, Copy, Archive, Trash) */}
+          <div className="pt-2 border-t border-black/10 dark:border-white/15 flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => setShowVoicePanel((v) => !v)}
               title="Sesli Not Ekle / Yönet"
-              className={`p-2 rounded-lg transition-colors flex items-center gap-1 text-xs font-semibold ${
+              className={`px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${
                 isRecording
                   ? 'bg-rose-600 text-white'
                   : (draft.voiceClips?.length ?? 0) > 0 || showVoicePanel
                   ? 'bg-black/20'
-                  : 'hover:bg-black/10'
+                  : 'bg-black/5 dark:bg-black/15 hover:bg-black/15'
               }`}
             >
-              <Mic className="w-4 h-4" />
-              <span className="hidden md:inline whitespace-nowrap">
+              <Mic className="w-3.5 h-3.5 shrink-0" />
+              <span>
                 {isRecording
-                  ? formatDuration(recordSeconds)
+                  ? `Kayıt ${formatDuration(recordSeconds)}`
                   : (draft.voiceClips?.length ?? 0) > 0
-                  ? `Ses (${draft.voiceClips?.length})`
+                  ? `Sesli Not (${draft.voiceClips?.length})`
                   : 'Sesli Not'}
               </span>
             </button>
@@ -621,19 +763,19 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
               type="button"
               onClick={() => setShowReminderPanel((v) => !v)}
               title="Hatırlatıcı Ayarları"
-              className={`p-2 rounded-lg transition-colors flex items-center gap-1 text-xs font-semibold ${
+              className={`px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${
                 draft.reminder?.enabled
                   ? 'bg-black/20'
-                  : 'hover:bg-black/10'
+                  : 'bg-black/5 dark:bg-black/15 hover:bg-black/15'
               }`}
             >
               {draft.reminder?.isRinging ? (
-                <BellRing className="w-4 h-4" />
+                <BellRing className="w-3.5 h-3.5 shrink-0" />
               ) : (
-                <Bell className="w-4 h-4" />
+                <Bell className="w-3.5 h-3.5 shrink-0" />
               )}
-              <span className="hidden md:inline whitespace-nowrap">
-                {draft.reminder?.enabled ? draft.reminder.time : 'Hatırlatıcı'}
+              <span>
+                {draft.reminder?.enabled ? `Alarm ${draft.reminder.time}` : 'Hatırlatıcı'}
               </span>
             </button>
 
@@ -641,18 +783,32 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
               type="button"
               onClick={() => setShowPinSetup((v) => !v)}
               title={draft.lockedPin ? 'Not Kilidi Yönet' : 'PIN Kilidi Ekle'}
-              className="p-2 rounded-lg hover:bg-black/10 transition-colors"
+              className={`px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${
+                draft.lockedPin || showPinSetup
+                  ? 'bg-black/20'
+                  : 'bg-black/5 dark:bg-black/15 hover:bg-black/15'
+              }`}
             >
-              {draft.lockedPin ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
+              {draft.lockedPin ? (
+                <Lock className="w-3.5 h-3.5 shrink-0" />
+              ) : (
+                <Unlock className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span>{draft.lockedPin ? 'Kilitli' : 'Kilitle'}</span>
             </button>
 
             <button
               type="button"
               onClick={handleCopyNote}
               title="Notu Kopyala"
-              className="p-2 rounded-lg hover:bg-black/10 transition-colors"
+              className="px-2.5 py-1.5 rounded-lg bg-black/5 dark:bg-black/15 hover:bg-black/15 transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap"
             >
-              {copiedNotice ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              {copiedNotice ? (
+                <Check className="w-3.5 h-3.5 shrink-0" />
+              ) : (
+                <Copy className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span>{copiedNotice ? 'Kopyalandı' : 'Kopyala'}</span>
             </button>
 
             <button
@@ -661,9 +817,14 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                 commitDraft({ ...draft, archived: !draft.archived });
               }}
               title={draft.archived ? 'Arşivden Çıkar' : 'Arşivle'}
-              className="p-2 rounded-lg hover:bg-black/10 transition-colors"
+              className={`px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${
+                draft.archived
+                  ? 'bg-black/20'
+                  : 'bg-black/5 dark:bg-black/15 hover:bg-black/15'
+              }`}
             >
-              <Archive className="w-4 h-4" />
+              <Archive className="w-3.5 h-3.5 shrink-0" />
+              <span>{draft.archived ? 'Arşivden Çıkar' : 'Arşivle'}</span>
             </button>
 
             <button
@@ -673,18 +834,10 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                 onClose();
               }}
               title="Çöp Kutusuna Taşı"
-              className="p-2 rounded-lg hover:bg-rose-700/20 transition-colors"
+              className="px-2.5 py-1.5 rounded-lg bg-black/5 dark:bg-black/15 hover:bg-rose-700/20 transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap"
             >
-              <Trash2 className="w-4 h-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={handleClose}
-              title="Kaydet ve Kapat"
-              className="p-2 rounded-lg bg-black/15 hover:bg-black/25 transition-colors ml-1"
-            >
-              <X className="w-4 h-4" />
+              <Trash2 className="w-3.5 h-3.5 shrink-0" />
+              <span>Sil</span>
             </button>
           </div>
         </div>
@@ -1003,6 +1156,13 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                       className="hidden"
                     />
                   </div>
+
+                  {isRecording && liveSpeechText && (
+                    <div className="p-2.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 text-xs text-sky-900 dark:text-sky-100">
+                      <span className="font-semibold">Canlı algılanan: </span>
+                      <span>{liveSpeechText}</span>
+                    </div>
+                  )}
 
                   {voiceError && (
                     <div className="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200">

@@ -123,13 +123,29 @@ async function handleTranscribeRequest(req, res) {
       return;
     }
 
-    const cleanMimeType = rawMime.split(';')[0].trim() || 'audio/webm';
+    const baseMime = (rawMime.split(';')[0].trim() || 'audio/wav').toLowerCase();
+    const mimeAliases = {
+      'audio/x-wav': 'audio/wav',
+      'audio/wave': 'audio/wav',
+      'audio/vnd.wave': 'audio/wav',
+      'audio/mpeg': 'audio/mp3',
+      'audio/x-mpeg': 'audio/mp3',
+      'audio/m4a': 'audio/mp4',
+      'audio/x-m4a': 'audio/mp4',
+      'video/webm': 'audio/webm',
+    };
+    const cleanMimeType = mimeAliases[baseMime] || baseMime;
     const base64Data = rawAudio.includes(',') ? rawAudio.split(',')[1] : rawAudio;
 
     const { GoogleGenAI } = await import('@google/genai');
     const audioAi = new GoogleGenAI({
       apiKey: process.env.GEMINI_API_KEY,
       apiVersion: 'v1beta',
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
     });
 
     const interaction = await audioAi.interactions.create({
@@ -142,13 +158,25 @@ async function handleTranscribeRequest(req, res) {
         },
         {
           type: 'text',
-          text: 'Bu ses kaydını konuşulan dilde (genellikle Türkçe) doğru noktalama işaretleriyle birebir metne dönüştür. Yalnızca deşifre edilen metni döndür, ekstra açıklama ekleme.',
+          text: 'Transcribe the spoken words in this audio verbatim in the spoken language (Turkish if spoken in Turkish) with proper punctuation. Output only the transcribed text.',
         },
       ],
       store: false,
     });
 
-    const transcript = (interaction.output_text ?? '').trim();
+    let transcript = (interaction.output_text ?? '').trim();
+    if (!transcript && Array.isArray(interaction.steps)) {
+      transcript = interaction.steps
+        .flatMap((step) =>
+          step.type === 'model_output' && Array.isArray(step.content)
+            ? step.content
+                .filter((c) => c.type === 'text' && typeof c.text === 'string')
+                .map((c) => c.text)
+            : []
+        )
+        .join(' ')
+        .trim();
+    }
     res.writeHead(200);
     res.end(JSON.stringify({ text: transcript }));
   } catch (err) {

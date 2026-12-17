@@ -60,11 +60,11 @@ export const NoteCard: React.FC<NoteCardProps> = ({
       {/* ColorNote Signature Top Color Strip (or left-free top header in list) */}
       <div
         onClick={() => onOpen(note)}
-        className={`cursor-pointer px-4 py-2 flex items-center justify-between gap-2 ${color.headerLight} ${color.headerDark} ${
+        className={`cursor-pointer px-4 py-2 flex flex-wrap items-center justify-between gap-2 ${color.headerLight} ${color.headerDark} ${
           layout === 'list' ? 'sm:w-52 sm:shrink-0 sm:flex-col sm:items-start sm:justify-between sm:py-3' : ''
         }`}
       >
-        <div className="flex items-center gap-1.5 min-w-0">
+        <div className="flex items-center gap-1.5 min-w-0 max-w-full">
           {note.pinned && <Pin className="w-3.5 h-3.5 shrink-0 fill-current" />}
           {note.lockedPin && <Lock className="w-3.5 h-3.5 shrink-0" />}
           <span className="text-xs font-semibold truncate">
