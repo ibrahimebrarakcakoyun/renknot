@@ -11,7 +11,6 @@ files:
   - package.json
   - '!**/*.map'
 win:
-  icon: public/pwa-512x512.png
   target:
     - target: nsis
       arch:
@@ -26,8 +25,6 @@ nsis:
   createDesktopShortcut: true
   createStartMenuShortcut: true
   shortcutName: RenkNot
-  installerIcon: public/pwa-512x512.png
-  uninstallerIcon: public/pwa-512x512.png
   artifactName: RenkNot-Kurulum-${version}.${ext}
 portable:
   artifactName: RenkNot-Tasinabilir-${version}.${ext}
