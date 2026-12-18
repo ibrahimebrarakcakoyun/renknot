@@ -25939,7 +25939,7 @@ async function getWhisperTranscriber(onProgress) {
 	cachedTranscriberPromise = (async () => {
 		onProgress === null || onProgress === void 0 || onProgress("Yerel ses tanıma motoru başlatılıyor...");
 		const { pipeline, env } = await __vitePreload(async () => {
-			const { pipeline, env } = await import("./transformers.web-CGjerphL.js");
+			const { pipeline, env } = await import("./transformers.web-DtnkSMNQ.js");
 			return {
 				pipeline,
 				env
@@ -30770,41 +30770,6 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 											children: availableUpdate.releaseNotes
 										})]
 									})
-								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 text-[11px] text-stone-600 dark:text-stone-400 leading-relaxed space-y-1",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "font-semibold text-stone-800 dark:text-stone-200",
-										children: "GitHub Üzerinden Otomatik Dağıtım Notları:"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
-										"1. GitHub deponuzun ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Public" }),
-										" olması ve",
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Settings → Actions → General → Workflow permissions" }),
-										" bölümünde",
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Read and write permissions" }),
-										" seçeneğinin açık olması gerekir."
-									] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
-										"2. ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "main" }),
-										" veya ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "master" }),
-										" dalına her kod gönderdiğinizde",
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "build-and-release.yml" }),
-										" hem ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: ".apk" }),
-										" hem",
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: ".exe" }),
-										" paketlerini derleyip tek bir Release altında yayınlar."
-									] })
 								]
 							})
 						]

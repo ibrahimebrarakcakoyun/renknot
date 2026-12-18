@@ -1339,23 +1339,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     )}
                   </div>
                 )}
-
-                {/* GitHub Release Instructions */}
-                <div className="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 text-[11px] text-stone-600 dark:text-stone-400 leading-relaxed space-y-1">
-                  <p className="font-semibold text-stone-800 dark:text-stone-200">
-                    GitHub Üzerinden Otomatik Dağıtım Notları:
-                  </p>
-                  <p>
-                    1. GitHub deponuzun <strong>Public</strong> olması ve{' '}
-                    <strong>Settings → Actions → General → Workflow permissions</strong> bölümünde{' '}
-                    <strong>Read and write permissions</strong> seçeneğinin açık olması gerekir.
-                  </p>
-                  <p>
-                    2. <code>main</code> veya <code>master</code> dalına her kod gönderdiğinizde{' '}
-                    <code>build-and-release.yml</code> hem <strong>.apk</strong> hem{' '}
-                    <strong>.exe</strong> paketlerini derleyip tek bir Release altında yayınlar.
-                  </p>
-                </div>
               </div>
             )}
           </div>
