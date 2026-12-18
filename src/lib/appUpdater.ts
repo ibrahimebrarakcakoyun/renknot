@@ -154,9 +154,7 @@ export function compareVersions(remoteVersion: string, localVersion: string): nu
 export async function checkForGitHubUpdate(repoInput?: string): Promise<UpdateCheckResult> {
   const repo = normalizeGitHubRepo(repoInput);
   if (!repo) {
-    throw new Error(
-      'GitHub depo adresi tanımlı değil. Ayarlar içinden "kullanici/depo" şeklinde GitHub adresinizi girin.'
-    );
+    throw new Error('Güncelleme kaynağı henüz yapılandırılmamış.');
   }
 
   const installed = await getInstalledAppInfo();
@@ -168,12 +166,10 @@ export async function checkForGitHubUpdate(repoInput?: string): Promise<UpdateCh
   });
 
   if (res.status === 404) {
-    throw new Error(
-      `"${repo}" deposunda henüz yayınlanmış bir Release bulunamadı veya depo gizli (Private).`
-    );
+    throw new Error('Henüz yayınlanmış bir güncelleme paketi bulunamadı.');
   }
   if (!res.ok) {
-    throw new Error(`GitHub güncelleme kontrolü başarısız (HTTP ${res.status}).`);
+    throw new Error(`Güncelleme kontrolü şu anda yapılamıyor (HTTP ${res.status}).`);
   }
 
   const release = (await res.json()) as {

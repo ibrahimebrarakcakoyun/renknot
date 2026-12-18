@@ -25235,14 +25235,14 @@ function compareVersions(remoteVersion, localVersion) {
 async function checkForGitHubUpdate(repoInput) {
 	var _release$assets, _rawAssets$find, _ref, _exeAssets$find, _exeAssets$find2;
 	const repo = normalizeGitHubRepo(repoInput);
-	if (!repo) throw new Error("GitHub depo adresi tanımlı değil. Ayarlar içinden \"kullanici/depo\" şeklinde GitHub adresinizi girin.");
+	if (!repo) throw new Error("Güncelleme kaynağı henüz yapılandırılmamış.");
 	const installed = await getInstalledAppInfo();
 	const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
 		cache: "no-store",
 		headers: { Accept: "application/vnd.github+json" }
 	});
-	if (res.status === 404) throw new Error(`"${repo}" deposunda henüz yayınlanmış bir Release bulunamadı veya depo gizli (Private).`);
-	if (!res.ok) throw new Error(`GitHub güncelleme kontrolü başarısız (HTTP ${res.status}).`);
+	if (res.status === 404) throw new Error("Henüz yayınlanmış bir güncelleme paketi bulunamadı.");
+	if (!res.ok) throw new Error(`Güncelleme kontrolü şu anda yapılamıyor (HTTP ${res.status}).`);
 	const release = await res.json();
 	const rawAssets = ((_release$assets = release.assets) !== null && _release$assets !== void 0 ? _release$assets : []).filter((a) => a.name && a.browser_download_url).map((a) => ({
 		name: a.name,
@@ -25939,7 +25939,7 @@ async function getWhisperTranscriber(onProgress) {
 	cachedTranscriberPromise = (async () => {
 		onProgress === null || onProgress === void 0 || onProgress("Yerel ses tanıma motoru başlatılıyor...");
 		const { pipeline, env } = await __vitePreload(async () => {
-			const { pipeline, env } = await import("./transformers.web-DtnkSMNQ.js");
+			const { pipeline, env } = await import("./transformers.web-B5pISCam.js");
 			return {
 				pipeline,
 				env
@@ -29792,7 +29792,7 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 };
 // src/components/SettingsModal.tsx
 var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken, notes, isSigningIn, isSyncing, syncError, authNotice, installedVersionInfo, availableUpdate, checkingUpdate, updateError, updateProgress, onChange, onSignIn, onSwitchAccount, onLogout, onReAuthNeeded, onSyncNow, onRestoreNotes, onCheckUpdates, onStartUpdate, onClose }) => {
-	var _installedVersionInfo, _settings$githubRepo;
+	var _installedVersionInfo;
 	const [activeTab, setActiveTab] = (0, import_react.useState)(initialTab);
 	const [backups, setBackups] = (0, import_react.useState)([]);
 	const [loadingBackups, setLoadingBackups] = (0, import_react.useState)(false);
@@ -29995,7 +29995,7 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 						children: "Ayarlar"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "text-xs text-stone-500 dark:text-stone-400",
-						children: "Hızlı not, hatırlatıcı saatleri, Google eşitleme ve GitHub güncelleme"
+						children: "Hızlı not, hatırlatıcı saatleri, Google eşitleme ve uygulama güncelleme"
 					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: onClose,
@@ -30626,46 +30626,25 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 									]
 								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
-									onClick: () => void onCheckUpdates(settings.githubRepo),
+									onClick: () => void onCheckUpdates(),
 									disabled: checkingUpdate,
 									className: "min-h-[38px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-semibold flex items-center gap-2 hover:opacity-90 disabled:opacity-60 transition-opacity",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${checkingUpdate ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: checkingUpdate ? "Kontrol Ediliyor..." : "Güncellemeleri Denetle" })]
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										htmlFor: "renknot-github-repo",
-										className: "block text-xs font-semibold text-stone-800 dark:text-stone-200 mb-1.5",
-										children: "GitHub Depo Adresi (kullanici/depo)"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										id: "renknot-github-repo",
-										type: "text",
-										value: (_settings$githubRepo = settings.githubRepo) !== null && _settings$githubRepo !== void 0 ? _settings$githubRepo : "",
-										onChange: (e) => onChange({ githubRepo: e.target.value }),
-										placeholder: getDefaultGitHubRepo() || "ornek: IbrahimE/RenkNot",
-										className: "w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#0f1115] border border-stone-200 dark:border-stone-700 text-xs sm:text-sm font-mono text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-[11px] text-stone-500 dark:text-stone-400 mt-1.5",
-										children: normalizeGitHubRepo(settings.githubRepo) ? `Aktif güncelleme kaynağı: github.com/${normalizeGitHubRepo(settings.githubRepo)}` : "GitHub Actions ile derlendiğinde depo adresi otomatik gömülür; yerel derlemelerde buraya yazabilirsiniz."
-									})
-								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "pt-2 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs font-semibold text-stone-900 dark:text-stone-100",
-										children: "Açılışta Otomatik Güncelleme Denetle"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-[11px] text-stone-500 dark:text-stone-400",
-										children: "Yeni sürüm yayınlandığında üst kısımda bildirim gösterir"
-									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => onChange({ autoCheckUpdates: !(settings.autoCheckUpdates !== false) }),
-										className: `min-h-[34px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${settings.autoCheckUpdates !== false ? "bg-emerald-600 text-white" : "bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200"}`,
-										children: settings.autoCheckUpdates !== false ? "Açık" : "Kapalı"
-									})]
+								className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-xs font-semibold text-stone-900 dark:text-stone-100",
+									children: "Açılışta Otomatik Güncelleme Denetle"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-[11px] text-stone-500 dark:text-stone-400",
+									children: "Yeni sürüm yayınlandığında üst kısımda bildirim gösterir"
+								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => onChange({ autoCheckUpdates: !(settings.autoCheckUpdates !== false) }),
+									className: `min-h-[34px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${settings.autoCheckUpdates !== false ? "bg-emerald-600 text-white" : "bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200"}`,
+									children: settings.autoCheckUpdates !== false ? "Açık" : "Kapalı"
 								})]
 							}),
 							updateProgress.status !== "idle" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -30751,12 +30730,6 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 													formatFileSize(availableUpdate.exePortableAsset.size),
 													")"
 												] })]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => openExternalUrl(availableUpdate.releasePageUrl),
-												className: "px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "GitHub Release" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3 h-3" })]
 											})
 										]
 									}),

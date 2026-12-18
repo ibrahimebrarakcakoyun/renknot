@@ -39,9 +39,7 @@ import { PRESET_CATEGORIES } from '../lib/storage';
 import { AlarmTone, playAlarmTone } from '../lib/sound';
 import { formatFileSize } from '../lib/attachments';
 import {
-  getDefaultGitHubRepo,
   GitHubReleaseAsset,
-  normalizeGitHubRepo,
   UpdateCheckResult,
   UpdateProgressState,
 } from '../lib/appUpdater';
@@ -367,7 +365,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 Ayarlar
               </h2>
               <p className="text-xs text-stone-500 dark:text-stone-400">
-                Hızlı not, hatırlatıcı saatleri, Google eşitleme ve GitHub güncelleme
+                Hızlı not, hatırlatıcı saatleri, Google eşitleme ve uygulama güncelleme
               </p>
             </div>
             <button
@@ -1110,7 +1108,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => void onCheckUpdates(settings.githubRepo)}
+                    onClick={() => void onCheckUpdates()}
                     disabled={checkingUpdate}
                     className="min-h-[38px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-semibold flex items-center gap-2 hover:opacity-90 disabled:opacity-60 transition-opacity"
                   >
@@ -1123,57 +1121,31 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </button>
                 </div>
 
-                {/* GitHub Repo Configuration & Auto-Check */}
-                <div className="p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-3">
+                {/* Auto-Check Toggle */}
+                <div className="p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3">
                   <div>
-                    <label
-                      htmlFor="renknot-github-repo"
-                      className="block text-xs font-semibold text-stone-800 dark:text-stone-200 mb-1.5"
-                    >
-                      GitHub Depo Adresi (kullanici/depo)
-                    </label>
-                    <input
-                      id="renknot-github-repo"
-                      type="text"
-                      value={settings.githubRepo ?? ''}
-                      onChange={(e) => onChange({ githubRepo: e.target.value })}
-                      placeholder={getDefaultGitHubRepo() || 'ornek: IbrahimE/RenkNot'}
-                      className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#0f1115] border border-stone-200 dark:border-stone-700 text-xs sm:text-sm font-mono text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
-                    />
-                    <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-1.5">
-                      {normalizeGitHubRepo(settings.githubRepo)
-                        ? `Aktif güncelleme kaynağı: github.com/${normalizeGitHubRepo(
-                            settings.githubRepo
-                          )}`
-                        : 'GitHub Actions ile derlendiğinde depo adresi otomatik gömülür; yerel derlemelerde buraya yazabilirsiniz.'}
+                    <p className="text-xs font-semibold text-stone-900 dark:text-stone-100">
+                      Açılışta Otomatik Güncelleme Denetle
+                    </p>
+                    <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                      Yeni sürüm yayınlandığında üst kısımda bildirim gösterir
                     </p>
                   </div>
-
-                  <div className="pt-2 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-semibold text-stone-900 dark:text-stone-100">
-                        Açılışta Otomatik Güncelleme Denetle
-                      </p>
-                      <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                        Yeni sürüm yayınlandığında üst kısımda bildirim gösterir
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onChange({
-                          autoCheckUpdates: !(settings.autoCheckUpdates !== false),
-                        })
-                      }
-                      className={`min-h-[34px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                        settings.autoCheckUpdates !== false
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200'
-                      }`}
-                    >
-                      {settings.autoCheckUpdates !== false ? 'Açık' : 'Kapalı'}
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChange({
+                        autoCheckUpdates: !(settings.autoCheckUpdates !== false),
+                      })
+                    }
+                    className={`min-h-[34px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                      settings.autoCheckUpdates !== false
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200'
+                    }`}
+                  >
+                    {settings.autoCheckUpdates !== false ? 'Açık' : 'Kapalı'}
+                  </button>
                 </div>
 
                 {/* Live Download & Install Progress */}
@@ -1317,14 +1289,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           </span>
                         </button>
                       )}
-                      <button
-                        type="button"
-                        onClick={() => openExternalUrl(availableUpdate.releasePageUrl)}
-                        className="px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1"
-                      >
-                        <span>GitHub Release</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </button>
                     </div>
 
                     {availableUpdate.releaseNotes && (
