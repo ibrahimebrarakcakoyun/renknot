@@ -10,12 +10,21 @@ import {
   Check,
   CheckSquare,
   Copy,
+  Download,
+  FileArchive,
+  FileCode,
+  FileSpreadsheet,
   FileText,
+  Film,
+  Image as ImageIcon,
   Lock,
+  Maximize2,
   Mic,
+  Paperclip,
   Pin,
   Plus,
   Square,
+  Tag,
   Trash2,
   Unlock,
   Upload,
@@ -25,9 +34,11 @@ import {
 } from 'lucide-react';
 import {
   AppSettings,
+  AttachmentKind,
   ChecklistItem,
   FontSizeOption,
   Note,
+  NoteAttachment,
   NoteColorId,
   NoteReminder,
   QuickReminderPreset,
@@ -35,7 +46,12 @@ import {
   VoiceClip,
 } from '../types/note';
 import { getNoteColorTheme, NOTE_COLORS } from '../lib/colors';
-import { PRESET_CATEGORIES } from '../lib/storage';
+import {
+  fileToNoteAttachment,
+  formatFileSize,
+  getAttachmentKindLabel,
+  triggerAttachmentOpenOrDownload,
+} from '../lib/attachments';
 import {
   computeQuickPresetTargetDate,
   QUICK_REMINDER_OPTIONS,
@@ -73,12 +89,14 @@ interface NoteEditorModalProps {
   initialOpenVoice?: boolean;
   accessToken: string | null;
   settings: AppSettings;
+  availableCategories: string[];
   linedPaper: boolean;
   fontSize: FontSizeOption;
   alarmTone: AlarmTone;
   moveCheckedToBottom: boolean;
   onToggleLinedPaper: () => void;
   onChangeFontSize: (size: FontSizeOption) => void;
+  onAddCustomCategory?: (category: string) => void;
   onSave: (updated: Note) => void;
   onClose: () => void;
   onDeleteToTrash: (noteId: string) => void;
@@ -90,12 +108,14 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
   initialOpenVoice = false,
   accessToken,
   settings,
+  availableCategories,
   linedPaper,
   fontSize,
   alarmTone,
   moveCheckedToBottom,
   onToggleLinedPaper,
   onChangeFontSize,
+  onAddCustomCategory,
   onSave,
   onClose,
   onDeleteToTrash,
@@ -134,6 +154,21 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
   const speechFinalTextRef = useRef('');
   const speechLatestTextRef = useRef('');
   const audioUploadRef = useRef<HTMLInputElement>(null);
+
+  // Manual custom category state
+  const [showCustomCategoryInput, setShowCustomCategoryInput] = useState(false);
+  const [customCategoryInput, setCustomCategoryInput] = useState('');
+
+  // Attachments state
+  const [showAttachmentsPanel, setShowAttachmentsPanel] = useState(false);
+  const [attachmentBusy, setAttachmentBusy] = useState(false);
+  const [attachmentError, setAttachmentError] = useState<string | null>(null);
+  const [isDraggingFiles, setIsDraggingFiles] = useState(false);
+  const [lightboxAttachment, setLightboxAttachment] = useState<NoteAttachment | null>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const mediaInputRef = useRef<HTMLInputElement>(null);
+  const docInputRef = useRef<HTMLInputElement>(null);
+  const anyFileInputRef = useRef<HTMLInputElement>(null);
 
   const draftRef = useRef<Note | null>(null);
   const loadedNoteIdRef = useRef<string | null>(null);
@@ -189,6 +224,13 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
       setPinInput('');
       setShowReminderPanel(Boolean(note.reminder?.enabled));
       setShowVoicePanel(initialOpenVoice || (note.voiceClips?.length ?? 0) > 0);
+      setShowAttachmentsPanel((note.attachments?.length ?? 0) > 0);
+      setAttachmentBusy(false);
+      setAttachmentError(null);
+      setIsDraggingFiles(false);
+      setLightboxAttachment(null);
+      setShowCustomCategoryInput(false);
+      setCustomCategoryInput('');
       setTranscribeProgress(null);
       setNativeDictationBusy(false);
       setVoiceError(null);
@@ -207,9 +249,19 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
   useEffect(() => {
     if (!note) return;
     const onAndroidBack = (ev: Event) => {
+      if (lightboxAttachment) {
+        ev.preventDefault();
+        setLightboxAttachment(null);
+        return;
+      }
       if (confirmCalendarExport) {
         ev.preventDefault();
         setConfirmCalendarExport(false);
+        return;
+      }
+      if (showCustomCategoryInput) {
+        ev.preventDefault();
+        setShowCustomCategoryInput(false);
         return;
       }
       if (showPinSetup) {
@@ -219,7 +271,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
     };
     window.addEventListener('renknot:android-back', onAndroidBack);
     return () => window.removeEventListener('renknot:android-back', onAndroidBack);
-  }, [note, confirmCalendarExport, showPinSetup]);
+  }, [note, lightboxAttachment, confirmCalendarExport, showCustomCategoryInput, showPinSetup]);
 
   if (!draft) return null;
 
@@ -714,6 +766,116 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
     });
   };
 
+  const handleSaveCustomCategory = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const trimmed = customCategoryInput.trim();
+    if (!trimmed) {
+      setShowCustomCategoryInput(false);
+      return;
+    }
+    const latest = draftRef.current ?? draft;
+    commitDraft({ ...latest, category: trimmed });
+    onAddCustomCategory?.(trimmed);
+    setCustomCategoryInput('');
+    setShowCustomCategoryInput(false);
+  };
+
+  const handleAttachFiles = async (fileList: FileList | File[]) => {
+    const files = Array.from(fileList);
+    if (files.length === 0) return;
+
+    setAttachmentBusy(true);
+    setAttachmentError(null);
+    setShowAttachmentsPanel(true);
+
+    const added: NoteAttachment[] = [];
+    const errors: string[] = [];
+
+    for (const file of files) {
+      try {
+        const attachment = await fileToNoteAttachment(file);
+        added.push(attachment);
+      } catch (err) {
+        errors.push(
+          err instanceof Error ? err.message : `"${file.name}" dosyası eklenemedi.`
+        );
+      }
+    }
+
+    if (added.length > 0) {
+      const latest = draftRef.current ?? draft;
+      commitDraft({
+        ...latest,
+        attachments: [...(latest.attachments ?? []), ...added],
+      });
+    }
+
+    if (errors.length > 0) {
+      setAttachmentError(errors.join(' '));
+    }
+
+    setAttachmentBusy(false);
+  };
+
+  const handleFileInputChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files ? Array.from(e.target.files) : [];
+    e.target.value = '';
+    if (files.length > 0) {
+      await handleAttachFiles(files);
+    }
+  };
+
+  const handleDeleteAttachment = (attId: string) => {
+    const latest = draftRef.current ?? draft;
+    commitDraft({
+      ...latest,
+      attachments: (latest.attachments ?? []).filter((a) => a.id !== attId),
+    });
+    if (lightboxAttachment?.id === attId) {
+      setLightboxAttachment(null);
+    }
+  };
+
+  const handleEditorPaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    if (!isUnlocked) return;
+    const files = Array.from(e.clipboardData?.files ?? []);
+    if (files.length > 0) {
+      e.preventDefault();
+      void handleAttachFiles(files);
+    }
+  };
+
+  const renderAttachmentIcon = (kind: AttachmentKind) => {
+    switch (kind) {
+      case 'image':
+        return <ImageIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />;
+      case 'video':
+        return <Film className="w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0" />;
+      case 'audio':
+        return <Volume2 className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />;
+      case 'pdf':
+        return <FileText className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />;
+      case 'spreadsheet':
+        return <FileSpreadsheet className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />;
+      case 'archive':
+        return <FileArchive className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />;
+      case 'code':
+        return <FileCode className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />;
+      default:
+        return <Paperclip className="w-4 h-4 text-stone-600 dark:text-stone-300 shrink-0" />;
+    }
+  };
+
+  const mergedCategories = Array.from(
+    new Set([
+      ...availableCategories,
+      ...(draft.category?.trim() ? [draft.category.trim()] : []),
+    ])
+  );
+  const attachments = draft.attachments ?? [];
+  const imageAttachments = attachments.filter((a) => a.kind === 'image');
+  const otherAttachments = attachments.filter((a) => a.kind !== 'image');
+
   const fontSizeClass =
     fontSize === 'sm' ? 'text-sm' : fontSize === 'lg' ? 'text-lg' : 'text-base';
 
@@ -725,6 +887,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
       aria-label="Not Düzenleyici"
     >
       <div
+        onPaste={handleEditorPaste}
         className={`w-full max-w-3xl max-h-[92vh] rounded-2xl border shadow-2xl flex flex-col overflow-hidden transition-colors ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark}`}
       >
         {/* Top Color Header Bar (Two Non-Overlapping Rows) */}
@@ -814,6 +977,22 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                   : (draft.voiceClips?.length ?? 0) > 0
                   ? `Sesli Not (${draft.voiceClips?.length})`
                   : 'Sesli Not'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowAttachmentsPanel((v) => !v)}
+              title="Fotoğraf ve Dosya Ekle / Yönet"
+              className={`px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${
+                attachments.length > 0 || showAttachmentsPanel
+                  ? 'bg-black/20'
+                  : 'bg-black/5 dark:bg-black/15 hover:bg-black/15'
+              }`}
+            >
+              <Paperclip className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {attachments.length > 0 ? `Ekler (${attachments.length})` : 'Dosya / Foto'}
               </span>
             </button>
 
@@ -930,21 +1109,42 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
 
           {isUnlocked && (
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <select
-                value={draft.category || ''}
-                onChange={(e) =>
-                  commitDraft({ ...draft, category: e.target.value || undefined })
-                }
-                aria-label="Not kategorisi"
-                className={`px-2 py-1 rounded-md border border-black/10 dark:border-white/15 bg-black/5 dark:bg-black/25 text-xs font-medium ${color.textLight} ${color.textDark}`}
-              >
-                <option value="">Kategorisiz</option>
-                {PRESET_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <select
+                  value={draft.category || ''}
+                  onChange={(e) => {
+                    if (e.target.value === '__custom__') {
+                      setShowCustomCategoryInput(true);
+                      return;
+                    }
+                    commitDraft({ ...draft, category: e.target.value || undefined });
+                  }}
+                  aria-label="Not kategorisi"
+                  className={`px-2 py-1 rounded-md border border-black/10 dark:border-white/15 bg-black/5 dark:bg-black/25 text-xs font-medium ${color.textLight} ${color.textDark}`}
+                >
+                  <option value="">Kategorisiz</option>
+                  {mergedCategories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                  <option value="__custom__">+ Özel Kategori Yaz...</option>
+                </select>
+
+                <button
+                  type="button"
+                  onClick={() => setShowCustomCategoryInput((v) => !v)}
+                  title="Manuel Yeni Kategori Ekle"
+                  className={`px-2 py-1 rounded-md border transition-colors flex items-center gap-1 whitespace-nowrap ${
+                    showCustomCategoryInput
+                      ? 'bg-black/15 dark:bg-white/15 border-black/20 dark:border-white/25 font-semibold'
+                      : 'border-black/10 dark:border-white/15 hover:bg-black/10 dark:hover:bg-white/10'
+                  } ${color.textLight} ${color.textDark}`}
+                >
+                  <Tag className="w-3 h-3" />
+                  <span>+ Özel</span>
+                </button>
+              </div>
 
               {draft.type === 'text' && (
                 <>
@@ -980,6 +1180,41 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
             </div>
           )}
         </div>
+
+        {/* Inline Manual Custom Category Drawer */}
+        {showCustomCategoryInput && isUnlocked && (
+          <form
+            onSubmit={handleSaveCustomCategory}
+            className="px-4 sm:px-5 py-2.5 bg-black/5 dark:bg-white/5 border-b border-black/10 dark:border-white/10 flex flex-wrap items-center gap-2"
+          >
+            <Tag className={`w-3.5 h-3.5 shrink-0 ${color.mutedLight} ${color.mutedDark}`} />
+            <input
+              type="text"
+              autoFocus
+              maxLength={40}
+              value={customCategoryInput}
+              onChange={(e) => setCustomCategoryInput(e.target.value)}
+              placeholder="Özel kategori adı yazın (örn: Fatura, Proje, Okul)..."
+              className="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg bg-white/85 dark:bg-black/30 border border-black/15 dark:border-white/15 text-xs text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-semibold whitespace-nowrap"
+            >
+              Kategoriyi Ekle
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowCustomCategoryInput(false);
+                setCustomCategoryInput('');
+              }}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-black/10 dark:hover:bg-white/10 ${color.textLight} ${color.textDark}`}
+            >
+              Vazgeç
+            </button>
+          </form>
+        )}
 
         {/* Optional PIN Setup Drawer */}
         {showPinSetup && isUnlocked && (
@@ -1345,6 +1580,286 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
               )}
             </div>
 
+            {/* Universal File & Photo Attachments Section */}
+            <div className="pt-3 border-t border-black/10 dark:border-white/10">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAttachmentsPanel((v) => !v)}
+                  className={`flex items-center gap-2 text-sm font-display font-semibold ${color.textLight} ${color.textDark}`}
+                >
+                  <Paperclip className="w-4 h-4" />
+                  <span>Dosya & Fotoğraf Ekleri</span>
+                  {attachments.length > 0 && (
+                    <span className={`text-xs font-normal ${color.mutedLight} ${color.mutedDark}`}>
+                      · {attachments.length} ek
+                    </span>
+                  )}
+                </button>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={attachmentBusy}
+                    onClick={() => photoInputRef.current?.click()}
+                    className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <ImageIcon className="w-3.5 h-3.5" />
+                    <span>Fotoğraf</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={attachmentBusy}
+                    onClick={() => anyFileInputRef.current?.click()}
+                    className="px-3 py-1.5 rounded-xl bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950 disabled:opacity-60 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Dosya Seç</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Hidden file pickers: Specific + Unrestricted All Files */}
+              <input
+                ref={photoInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handleFileInputChange}
+                className="hidden"
+              />
+              <input
+                ref={mediaInputRef}
+                type="file"
+                accept="video/*,audio/*"
+                multiple
+                onChange={handleFileInputChange}
+                className="hidden"
+              />
+              <input
+                ref={docInputRef}
+                type="file"
+                accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.odt,.ods,.odp,.md"
+                multiple
+                onChange={handleFileInputChange}
+                className="hidden"
+              />
+              <input
+                ref={anyFileInputRef}
+                type="file"
+                multiple
+                onChange={handleFileInputChange}
+                className="hidden"
+              />
+
+              {showAttachmentsPanel && (
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDraggingFiles(true);
+                  }}
+                  onDragLeave={() => setIsDraggingFiles(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setIsDraggingFiles(false);
+                    if (e.dataTransfer.files?.length) {
+                      void handleAttachFiles(e.dataTransfer.files);
+                    }
+                  }}
+                  className={`mt-3 p-4 rounded-xl border transition-colors space-y-3 text-stone-900 dark:text-stone-100 ${
+                    isDraggingFiles
+                      ? 'bg-amber-50/90 dark:bg-amber-950/35 border-amber-500 border-dashed'
+                      : 'bg-white/75 dark:bg-black/30 border-black/10 dark:border-white/15'
+                  }`}
+                >
+                  {/* Specific & Universal File Type Buttons */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={attachmentBusy}
+                      onClick={() => photoInputRef.current?.click()}
+                      className="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200 text-xs font-semibold flex items-center gap-1.5"
+                    >
+                      <ImageIcon className="w-3.5 h-3.5" />
+                      <span>Fotoğraf Ekle</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={attachmentBusy}
+                      onClick={() => mediaInputRef.current?.click()}
+                      className="px-2.5 py-1.5 rounded-lg bg-violet-50 dark:bg-violet-950/40 hover:bg-violet-100 dark:hover:bg-violet-900/50 border border-violet-200 dark:border-violet-800/60 text-violet-900 dark:text-violet-200 text-xs font-semibold flex items-center gap-1.5"
+                    >
+                      <Film className="w-3.5 h-3.5" />
+                      <span>Video / Ses</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={attachmentBusy}
+                      onClick={() => docInputRef.current?.click()}
+                      className="px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/50 border border-sky-200 dark:border-sky-800/60 text-sky-900 dark:text-sky-200 text-xs font-semibold flex items-center gap-1.5"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      <span>PDF / Belge</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={attachmentBusy}
+                      onClick={() => anyFileInputRef.current?.click()}
+                      className="px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-xs font-semibold flex items-center gap-1.5"
+                    >
+                      <Paperclip className="w-3.5 h-3.5" />
+                      <span>Tüm Dosyalar (ZIP, Office, Kod vb.)</span>
+                    </button>
+                  </div>
+
+                  <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                    Fotoğraf, PDF, Word, Excel, PowerPoint, ZIP/RAR, video ve neredeyse tüm dosya türlerini ekleyebilir, sürükleyip bırakabilir veya görseli panodan (Ctrl+V) yapıştırabilirsiniz.
+                  </p>
+
+                  {attachmentBusy && (
+                    <div className="p-2.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 text-xs font-medium text-sky-900 dark:text-sky-100">
+                      Dosyalar hazırlanıyor...
+                    </div>
+                  )}
+
+                  {attachmentError && (
+                    <div className="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200">
+                      {attachmentError}
+                    </div>
+                  )}
+
+                  {/* Photo Thumbnail Grid */}
+                  {imageAttachments.length > 0 && (
+                    <div className="space-y-1.5">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                        Fotoğraflar ({imageAttachments.length})
+                      </p>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                        {imageAttachments.map((img) => (
+                          <div
+                            key={img.id}
+                            className="group relative rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-900"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setLightboxAttachment(img)}
+                              title="Tam ekranda görüntüle"
+                              className="block w-full aspect-square overflow-hidden"
+                            >
+                              <img
+                                src={img.dataUrl}
+                                alt={img.name}
+                                className="w-full h-full object-cover transition-transform duration-150 group-hover:scale-105"
+                              />
+                            </button>
+
+                            <div className="px-2 py-1.5 bg-white/95 dark:bg-stone-900/95 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between gap-1">
+                              <span
+                                className="text-[11px] font-medium truncate text-stone-700 dark:text-stone-200"
+                                title={`${img.name} (${formatFileSize(img.size)})`}
+                              >
+                                {img.name}
+                              </span>
+                              <div className="flex items-center gap-0.5 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => setLightboxAttachment(img)}
+                                  title="Büyüt"
+                                  className="p-1 rounded text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
+                                >
+                                  <Maximize2 className="w-3 h-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => triggerAttachmentOpenOrDownload(img)}
+                                  title="Aç / İndir"
+                                  className="p-1 rounded text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
+                                >
+                                  <Download className="w-3 h-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteAttachment(img.id)}
+                                  title="Sil"
+                                  className="p-1 rounded text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Other Files & Video List */}
+                  {otherAttachments.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                        Dosyalar ({otherAttachments.length})
+                      </p>
+                      <div className="space-y-2">
+                        {otherAttachments.map((att) => (
+                          <div
+                            key={att.id}
+                            className="p-2.5 rounded-xl bg-white dark:bg-stone-900/80 border border-stone-200 dark:border-stone-800 space-y-2"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 min-w-0">
+                                {renderAttachmentIcon(att.kind)}
+                                <div className="min-w-0">
+                                  <p className="text-xs font-semibold truncate text-stone-800 dark:text-stone-100">
+                                    {att.name}
+                                  </p>
+                                  <p className="text-[11px] font-mono tabular-nums text-stone-500 dark:text-stone-400">
+                                    {getAttachmentKindLabel(att.kind, att.name)} · {formatFileSize(att.size)}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => triggerAttachmentOpenOrDownload(att)}
+                                  className="px-2.5 py-1 rounded-lg bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-[11px] font-semibold flex items-center gap-1 whitespace-nowrap"
+                                >
+                                  <Download className="w-3 h-3" />
+                                  <span>Aç / İndir</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteAttachment(att.id)}
+                                  title="Dosyayı Sil"
+                                  className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {att.kind === 'video' && (
+                              <video
+                                controls
+                                src={att.dataUrl}
+                                className="w-full max-h-52 rounded-lg bg-black"
+                              />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {attachments.length === 0 && !attachmentBusy && (
+                    <p className="text-xs text-stone-500 dark:text-stone-400 text-center py-1">
+                      Henüz eklenmiş dosya veya fotoğraf yok.
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
             {/* Persistent Reminder Configuration Section */}
             <div className="pt-3 border-t border-black/10 dark:border-white/10">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1695,6 +2210,56 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
         onConfirm={handleExportToGoogleCalendar}
         onCancel={() => !calendarExportBusy && setConfirmCalendarExport(false)}
       />
+
+      {/* Photo Lightbox Preview Modal */}
+      {lightboxAttachment && (
+        <div
+          onClick={() => setLightboxAttachment(null)}
+          className="fixed inset-0 z-[70] bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxAttachment.name}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-4xl w-full flex flex-col items-center gap-3"
+          >
+            <div className="w-full flex items-center justify-between gap-3 text-white">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold truncate">{lightboxAttachment.name}</p>
+                <p className="text-xs text-stone-300 font-mono tabular-nums">
+                  {getAttachmentKindLabel(lightboxAttachment.kind, lightboxAttachment.name)} ·{' '}
+                  {formatFileSize(lightboxAttachment.size)}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => triggerAttachmentOpenOrDownload(lightboxAttachment)}
+                  className="px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 text-xs font-semibold flex items-center gap-1.5"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Aç / İndir</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLightboxAttachment(null)}
+                  aria-label="Önizlemeyi kapat"
+                  className="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <img
+              src={lightboxAttachment.dataUrl}
+              alt={lightboxAttachment.name}
+              className="max-h-[80vh] w-auto max-w-full rounded-xl object-contain shadow-2xl border border-white/15"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

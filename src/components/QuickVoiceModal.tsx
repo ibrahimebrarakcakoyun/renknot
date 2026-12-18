@@ -8,6 +8,7 @@ import {
   Mic,
   Pause,
   Play,
+  Plus,
   Settings2,
   Square,
   X,
@@ -21,7 +22,6 @@ import {
   VoiceClip,
 } from '../types/note';
 import { NOTE_COLORS } from '../lib/colors';
-import { PRESET_CATEGORIES } from '../lib/storage';
 import {
   blobToDataUrl,
   createTurkishSpeechRecognizer,
@@ -43,9 +43,11 @@ import { requestBrowserNotificationPermission } from '../lib/reminderEngine';
 interface QuickVoiceModalProps {
   open: boolean;
   settings: AppSettings;
+  availableCategories: string[];
   initialPreset?: QuickReminderPreset;
   autoStartRecording?: boolean;
   onSaveNewNote: (note: Note, noticeMessage: string) => void;
+  onAddCustomCategory?: (category: string) => void;
   onOpenSettings: () => void;
   onClose: () => void;
 }
@@ -55,9 +57,11 @@ type ModalStage = 'ready' | 'recording' | 'decision' | 'saving';
 export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
   open,
   settings,
+  availableCategories,
   initialPreset = 'none',
   autoStartRecording = true,
   onSaveNewNote,
+  onAddCustomCategory,
   onOpenSettings,
   onClose,
 }) => {
@@ -74,6 +78,8 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<string>(
     settings.quickDefaultCategory || 'Hızlı Ses'
   );
+  const [showCustomCategoryInput, setShowCustomCategoryInput] = useState(false);
+  const [customCategoryInput, setCustomCategoryInput] = useState('');
   const [selectedColor, setSelectedColor] = useState<NoteColorId>(
     settings.quickDefaultColor || 'purple'
   );
@@ -798,29 +804,84 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
           {/* Quick Category & Color Picker (Visible in Decision / Ready) */}
           {stage !== 'saving' && (
             <div className="space-y-3 pt-2 border-t border-stone-200 dark:border-stone-800">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-stone-700 dark:text-stone-300">
-                  Kategori
-                </span>
-                <div className="flex flex-wrap gap-1">
-                  {PRESET_CATEGORIES.map((cat) => {
-                    const active = selectedCategory === cat;
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setSelectedCategory(cat)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
-                          active
-                            ? 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950'
-                            : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700'
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    );
-                  })}
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-stone-700 dark:text-stone-300">
+                    Kategori
+                  </span>
+                  <div className="flex flex-wrap gap-1">
+                    {Array.from(
+                      new Set([
+                        ...availableCategories,
+                        ...(selectedCategory?.trim() ? [selectedCategory.trim()] : []),
+                      ])
+                    ).map((cat) => {
+                      const active = selectedCategory === cat;
+                      return (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => setSelectedCategory(cat)}
+                          className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                            active
+                              ? 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950'
+                              : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700'
+                          }`}
+                        >
+                          {cat}
+                        </button>
+                      );
+                    })}
+                    <button
+                      type="button"
+                      onClick={() => setShowCustomCategoryInput((v) => !v)}
+                      className="px-2.5 py-1 rounded-lg text-xs font-semibold border border-dashed border-stone-300 dark:border-stone-600 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1 whitespace-nowrap"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>Özel</span>
+                    </button>
+                  </div>
                 </div>
+
+                {showCustomCategoryInput && (
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      maxLength={40}
+                      value={customCategoryInput}
+                      onChange={(e) => setCustomCategoryInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          const trimmed = customCategoryInput.trim();
+                          if (trimmed) {
+                            setSelectedCategory(trimmed);
+                            onAddCustomCategory?.(trimmed);
+                            setCustomCategoryInput('');
+                            setShowCustomCategoryInput(false);
+                          }
+                        }
+                      }}
+                      placeholder="Özel kategori adı..."
+                      className="flex-1 px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs text-stone-900 dark:text-stone-100"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const trimmed = customCategoryInput.trim();
+                        if (trimmed) {
+                          setSelectedCategory(trimmed);
+                          onAddCustomCategory?.(trimmed);
+                        }
+                        setCustomCategoryInput('');
+                        setShowCustomCategoryInput(false);
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-semibold whitespace-nowrap"
+                    >
+                      Ekle
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center justify-between gap-2">

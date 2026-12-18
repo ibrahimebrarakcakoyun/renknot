@@ -6,6 +6,7 @@ import {
   Check,
   Lock,
   Mic,
+  Paperclip,
   Pin,
   RotateCcw,
   Trash2,
@@ -41,6 +42,10 @@ export const NoteCard: React.FC<NoteCardProps> = ({
   const completedCount = note.items.filter((i) => i.checked).length;
   const totalCount = note.items.length;
   const voiceCount = note.voiceClips?.length ?? 0;
+  const attachments = note.attachments ?? [];
+  const attCount = attachments.length;
+  const imageAttachments = attachments.filter((a) => a.kind === 'image');
+  const otherAttachments = attachments.filter((a) => a.kind !== 'image');
 
   const updatedDateLabel = new Date(note.updatedAt).toLocaleDateString('tr-TR', {
     day: '2-digit',
@@ -80,6 +85,15 @@ export const NoteCard: React.FC<NoteCardProps> = ({
             >
               <Mic className="w-3.5 h-3.5" />
               <span className="font-mono tabular-nums">{voiceCount}</span>
+            </span>
+          )}
+          {attCount > 0 && (
+            <span
+              className="flex items-center gap-1 text-[11px] font-medium whitespace-nowrap"
+              title={`${attCount} dosya/fotoğraf eki`}
+            >
+              <Paperclip className="w-3.5 h-3.5" />
+              <span className="font-mono tabular-nums">{attCount}</span>
             </span>
           )}
           {note.reminder?.enabled && (
@@ -161,6 +175,44 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               )}
             </ul>
           )}
+
+          {!note.lockedPin && imageAttachments.length > 0 && (
+            <div className="grid grid-cols-3 gap-1.5 pt-1">
+              {imageAttachments.slice(0, 3).map((img, idx) => {
+                const extra = imageAttachments.length - 3;
+                return (
+                  <div
+                    key={img.id}
+                    className="relative aspect-square rounded-lg overflow-hidden border border-black/10 dark:border-white/10 bg-black/5"
+                  >
+                    <img
+                      src={img.dataUrl}
+                      alt={img.name}
+                      className="w-full h-full object-cover"
+                    />
+                    {idx === 2 && extra > 0 && (
+                      <div className="absolute inset-0 bg-black/55 text-white text-xs font-bold flex items-center justify-center">
+                        +{extra}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {!note.lockedPin && otherAttachments.length > 0 && (
+            <div className={`flex flex-wrap items-center gap-1 pt-0.5 text-[11px] ${color.mutedLight} ${color.mutedDark}`}>
+              <Paperclip className="w-3 h-3 shrink-0" />
+              <span className="truncate">
+                {otherAttachments
+                  .slice(0, 2)
+                  .map((a) => a.name)
+                  .join(', ')}
+                {otherAttachments.length > 2 ? ` +${otherAttachments.length - 2}` : ''}
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Clean Unboxed Metadata + Actions Footer */}
@@ -188,6 +240,12 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               <>
                 <span aria-hidden="true">·</span>
                 <span>{voiceCount} ses</span>
+              </>
+            )}
+            {attCount > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{attCount} ek</span>
               </>
             )}
             {note.reminder?.enabled && (

@@ -61,6 +61,28 @@ export interface VoiceClip {
   transcript?: string;
 }
 
+export type AttachmentKind =
+  | 'image'
+  | 'video'
+  | 'audio'
+  | 'pdf'
+  | 'document'
+  | 'spreadsheet'
+  | 'presentation'
+  | 'archive'
+  | 'code'
+  | 'file';
+
+export interface NoteAttachment {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  kind: AttachmentKind;
+  dataUrl: string;
+  addedAt: number;
+}
+
 export interface Note {
   id: string;
   type: NoteType;
@@ -68,6 +90,7 @@ export interface Note {
   content: string;
   items: ChecklistItem[];
   voiceClips?: VoiceClip[];
+  attachments?: NoteAttachment[];
   category?: string;
   color: NoteColorId;
   pinned: boolean;
@@ -112,6 +135,7 @@ export interface AppSettings {
   quickPersistAlarm: boolean;
   autoGoogleSync: boolean;
   lastGoogleSyncAt: number | null;
+  customCategories?: string[];
 }
 
 export interface DriveBackupFile {

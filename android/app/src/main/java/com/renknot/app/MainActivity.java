@@ -22,6 +22,7 @@ import android.os.Looper;
 import android.os.Message;
 import android.speech.RecognizerIntent;
 import android.view.Gravity;
+import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -40,6 +41,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -47,6 +49,8 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebChromeClient;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
@@ -869,6 +873,68 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private void openAttachmentFile(String fileName, String mimeType, String dataUrl) {
+        if (dataUrl == null || dataUrl.isEmpty()) return;
+        try {
+            String base64Part = dataUrl;
+            int commaIdx = dataUrl.indexOf(',');
+            if (commaIdx >= 0 && commaIdx + 1 < dataUrl.length()) {
+                base64Part = dataUrl.substring(commaIdx + 1);
+            }
+            byte[] bytes = Base64.decode(base64Part, Base64.DEFAULT);
+
+            String safeName = (fileName != null && !fileName.trim().isEmpty())
+                ? fileName.trim().replaceAll("[^a-zA-Z0-9._-]", "_")
+                : ("renknot_dosya_" + System.currentTimeMillis());
+
+            File dir = new File(getCacheDir(), "attachments");
+            if (!dir.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                dir.mkdirs();
+            }
+            File outFile = new File(dir, safeName);
+            try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                fos.write(bytes);
+                fos.flush();
+            }
+
+            Uri uri = FileProvider.getUriForFile(
+                MainActivity.this,
+                getPackageName() + ".fileprovider",
+                outFile
+            );
+            String resolvedMime = (mimeType != null && !mimeType.trim().isEmpty())
+                ? mimeType.trim()
+                : "*/*";
+
+            Intent viewIntent = new Intent(Intent.ACTION_VIEW);
+            viewIntent.setDataAndType(uri, resolvedMime);
+            viewIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(viewIntent, safeName));
+        } catch (Exception ignored) {
+            // fallback: try generic MIME chooser if specific viewer is missing
+            try {
+                String safeName = (fileName != null && !fileName.trim().isEmpty())
+                    ? fileName.trim().replaceAll("[^a-zA-Z0-9._-]", "_")
+                    : "renknot_dosya";
+                File outFile = new File(new File(getCacheDir(), "attachments"), safeName);
+                if (outFile.exists()) {
+                    Uri uri = FileProvider.getUriForFile(
+                        MainActivity.this,
+                        getPackageName() + ".fileprovider",
+                        outFile
+                    );
+                    Intent fallback = new Intent(Intent.ACTION_VIEW);
+                    fallback.setDataAndType(uri, "*/*");
+                    fallback.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(fallback, safeName));
+                }
+            } catch (Exception ignoredInner) {
+                // ignore if no app can open file
+            }
+        }
+    }
+
     private class AndroidSystemBridge {
 
         @JavascriptInterface
@@ -879,6 +945,15 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void openExternalUrl(final String url) {
             runOnUiThread(() -> openUrlExternally(url));
+        }
+
+        @JavascriptInterface
+        public void openAttachment(
+            final String fileName,
+            final String mimeType,
+            final String dataUrl
+        ) {
+            runOnUiThread(() -> openAttachmentFile(fileName, mimeType, dataUrl));
         }
     }
 

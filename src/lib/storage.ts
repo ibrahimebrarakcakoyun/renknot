@@ -31,6 +31,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   quickPersistAlarm: true,
   autoGoogleSync: true,
   lastGoogleSyncAt: null,
+  customCategories: [],
 };
 
 export function loadSettings(): AppSettings {

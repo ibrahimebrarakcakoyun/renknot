@@ -862,13 +862,31 @@ export default function App() {
 
   const availableCategories = useMemo(() => {
     const set = new Set<string>(PRESET_CATEGORIES);
+    for (const c of settings.customCategories ?? []) {
+      if (c.trim()) set.add(c.trim());
+    }
     for (const n of notes) {
       if (n.category?.trim()) {
         set.add(n.category.trim());
       }
     }
     return Array.from(set);
-  }, [notes]);
+  }, [notes, settings.customCategories]);
+
+  const handleAddCustomCategory = useCallback((cat: string) => {
+    const trimmed = cat.trim();
+    if (!trimmed) return;
+    setSettings((s) => {
+      const existing = s.customCategories ?? [];
+      if (existing.includes(trimmed) || PRESET_CATEGORIES.includes(trimmed)) {
+        return s;
+      }
+      return {
+        ...s,
+        customCategories: [...existing, trimmed],
+      };
+    });
+  }, []);
 
   const filteredNotes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -892,9 +910,12 @@ export default function App() {
         const inVoice = (n.voiceClips ?? []).some((v) =>
           (v.transcript ?? '').toLowerCase().includes(q)
         );
+        const inAtt = (n.attachments ?? []).some((a) =>
+          a.name.toLowerCase().includes(q)
+        );
         const inCat = (n.category ?? '').toLowerCase().includes(q);
         const inColor = getNoteColorTheme(n.color).name.toLowerCase().includes(q);
-        return inTitle || inBody || inItems || inVoice || inCat || inColor;
+        return inTitle || inBody || inItems || inVoice || inAtt || inCat || inColor;
       })
       .sort((a, b) => {
         if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
@@ -916,7 +937,7 @@ export default function App() {
             return b.updatedAt - a.updatedAt;
         }
       });
-  }, [folderNotes, searchQuery, selectedColorFilter, settings.sortBy]);
+  }, [folderNotes, searchQuery, selectedColorFilter, selectedCategoryFilter, settings.sortBy]);
 
   const groupedByColor = useMemo(() => {
     return NOTE_COLORS.map((colorTheme) => ({
@@ -1500,9 +1521,11 @@ export default function App() {
       <QuickVoiceModal
         open={showQuickVoiceModal}
         settings={settings}
+        availableCategories={availableCategories}
         initialPreset={quickVoicePreset}
         autoStartRecording={true}
         onSaveNewNote={handleQuickVoiceSave}
+        onAddCustomCategory={handleAddCustomCategory}
         onOpenSettings={() => openSettings('general')}
         onClose={() => setShowQuickVoiceModal(false)}
       />
@@ -1533,6 +1556,7 @@ export default function App() {
         initialOpenVoice={editingOpenVoice}
         accessToken={accessToken}
         settings={settings}
+        availableCategories={availableCategories}
         linedPaper={settings.linedPaper}
         fontSize={settings.fontSize}
         alarmTone={settings.alarmTone}
@@ -1541,6 +1565,7 @@ export default function App() {
           setSettings((s) => ({ ...s, linedPaper: !s.linedPaper }))
         }
         onChangeFontSize={(fontSize) => setSettings((s) => ({ ...s, fontSize }))}
+        onAddCustomCategory={handleAddCustomCategory}
         onSave={handleSaveNote}
         onClose={() => {
           setEditingNoteId(null);
