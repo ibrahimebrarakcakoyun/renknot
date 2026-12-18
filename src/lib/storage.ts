@@ -180,3 +180,40 @@ export function saveNotes(_accountEmail: string | null | undefined, notes: Note[
     // ignore storage quota errors
   }
 }
+
+const DELETED_NOTES_KEY = 'renknot_deleted_notes_v1';
+const DELETED_RETENTION_MS = 60 * 24 * 60 * 60 * 1000; // 60 days
+
+export function loadDeletedNoteIds(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(DELETED_NOTES_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, number>;
+    if (!parsed || typeof parsed !== 'object') return {};
+    const cutoff = Date.now() - DELETED_RETENTION_MS;
+    const cleaned: Record<string, number> = {};
+    for (const [id, ts] of Object.entries(parsed)) {
+      if (typeof ts === 'number' && ts > cutoff) {
+        cleaned[id] = ts;
+      }
+    }
+    return cleaned;
+  } catch {
+    return {};
+  }
+}
+
+export function saveDeletedNoteIds(deletedIds: Record<string, number>) {
+  try {
+    const cutoff = Date.now() - DELETED_RETENTION_MS;
+    const pruned: Record<string, number> = {};
+    for (const [id, ts] of Object.entries(deletedIds)) {
+      if (typeof ts === 'number' && ts > cutoff) {
+        pruned[id] = ts;
+      }
+    }
+    localStorage.setItem(DELETED_NOTES_KEY, JSON.stringify(pruned));
+  } catch {
+    // ignore storage quota errors
+  }
+}

@@ -239,6 +239,17 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
     finalizeRef.current = finalizeAndSave;
   }, [finalizeAndSave]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onAndroidBack = (ev: Event) => {
+      if (stage === 'saving') {
+        ev.preventDefault();
+      }
+    };
+    window.addEventListener('renknot:android-back', onAndroidBack);
+    return () => window.removeEventListener('renknot:android-back', onAndroidBack);
+  }, [open, stage]);
+
   const startRecording = useCallback(async () => {
     setErrorMsg(null);
     setLiveSpeechText('');

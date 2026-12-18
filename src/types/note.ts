@@ -128,5 +128,6 @@ export interface BackupPayload {
   exportedAt: number;
   accountEmail?: string | null;
   notes: Note[];
+  deletedNoteIds?: Record<string, number>;
   settings: AppSettings;
 }

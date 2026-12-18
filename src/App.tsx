@@ -54,9 +54,11 @@ import {
 } from './lib/quickVoice';
 import { playAlarmTone } from './lib/sound';
 import {
+  loadDeletedNoteIds,
   loadNotes,
   loadSettings,
   PRESET_CATEGORIES,
+  saveDeletedNoteIds,
   saveNotes,
   saveSettings,
 } from './lib/storage';
@@ -97,9 +99,12 @@ export default function App() {
   const [confirmEmptyTrash, setConfirmEmptyTrash] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [deletedNoteIds, setDeletedNoteIds] = useState<Record<string, number>>(loadDeletedNoteIds);
 
   const notesRef = useRef(notes);
   notesRef.current = notes;
+  const deletedNoteIdsRef = useRef(deletedNoteIds);
+  deletedNoteIdsRef.current = deletedNoteIds;
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
   const userRef = useRef(user);
@@ -110,6 +115,11 @@ export default function App() {
   const hasInitialSyncedRef = useRef(false);
   const syncInFlightRef = useRef(false);
   const primarySyncFileIdRef = useRef<string | null>(null);
+  const lastRemoteModifiedTimeRef = useRef<string | null>(null);
+  const lastSyncCheckAtRef = useRef(0);
+  const hasPendingLocalPushRef = useRef(false);
+  const localEditVersionRef = useRef(0);
+  const isNotesMountEffectRef = useRef(true);
   const skipNextAutoPushRef = useRef(false);
 
   const openSettings = useCallback((tab: SettingsTab = 'general') => {
@@ -145,6 +155,7 @@ export default function App() {
         setAccessToken(token);
         setAuthNotice(null);
         setSyncError(null);
+        skipNextAutoPushRef.current = true;
         setNotes(loadNotes(signedInUser.email));
       },
       (lastUser) => {
@@ -155,11 +166,15 @@ export default function App() {
     return unsubscribe;
   }, []);
 
-  // Persist notes to localStorage & sync Android native alarms whenever changed
+  // Persist notes & deleted IDs locally + sync Android native alarms
   useEffect(() => {
     saveNotes(user?.email, notes);
     syncAndroidNativeAlarms(notes);
   }, [notes, user]);
+
+  useEffect(() => {
+    saveDeletedNoteIds(deletedNoteIds);
+  }, [deletedNoteIds]);
 
   // Handle launches from Android home-screen widget or reminder notification
   useEffect(() => {
@@ -244,12 +259,14 @@ export default function App() {
   }, []);
 
   const runTwoWaySync = useCallback(
-    async (notifySuccess = false) => {
+    async (notifySuccess = false, forceDownload = false) => {
       const currentToken = accessTokenRef.current;
       const currentUser = userRef.current;
       if (!currentToken || !currentUser || syncInFlightRef.current) return;
 
       syncInFlightRef.current = true;
+      lastSyncCheckAtRef.current = Date.now();
+      const startVersion = localEditVersionRef.current;
       setIsSyncing(true);
       setSyncError(null);
 
@@ -258,12 +275,24 @@ export default function App() {
           tokenToUse,
           notesRef.current,
           settingsRef.current,
-          currentUser.email
+          currentUser.email,
+          {
+            knownRemoteModifiedTime: lastRemoteModifiedTimeRef.current,
+            hasPendingLocalChanges: hasPendingLocalPushRef.current,
+            forceDownload,
+            localDeletedIds: deletedNoteIdsRef.current,
+          }
         );
         primarySyncFileIdRef.current = result.syncFile.id;
-        if (result.localChanged) {
-          skipNextAutoPushRef.current = true;
-          setNotes(result.mergedNotes);
+        lastRemoteModifiedTimeRef.current = result.syncFile.modifiedTime;
+        hasPendingLocalPushRef.current = localEditVersionRef.current !== startVersion;
+
+        if (!result.skippedDownload) {
+          setDeletedNoteIds(result.mergedDeletedIds);
+          if (result.localChanged && localEditVersionRef.current === startVersion) {
+            skipNextAutoPushRef.current = true;
+            setNotes(result.mergedNotes);
+          }
         }
         setSettings((s) => ({ ...s, lastGoogleSyncAt: result.syncedAt }));
         if (notifySuccess) {
@@ -301,17 +330,75 @@ export default function App() {
     [handleReAuthNeeded]
   );
 
+  const flushLocalPushToDrive = useCallback(async () => {
+    const token = accessTokenRef.current;
+    const currentUser = userRef.current;
+    if (syncInFlightRef.current || !token || !currentUser || !hasPendingLocalPushRef.current) {
+      return;
+    }
+
+    syncInFlightRef.current = true;
+    const startVersion = localEditVersionRef.current;
+    setIsSyncing(true);
+    setSyncError(null);
+
+    const attemptPush = async (tokenToUse: string) => {
+      const res = await pushAutoSyncToDrive(
+        tokenToUse,
+        notesRef.current,
+        settingsRef.current,
+        currentUser.email,
+        primarySyncFileIdRef.current,
+        deletedNoteIdsRef.current
+      );
+      primarySyncFileIdRef.current = res.syncFile.id;
+      lastRemoteModifiedTimeRef.current = res.syncFile.modifiedTime;
+      hasPendingLocalPushRef.current = localEditVersionRef.current !== startVersion;
+      setSettings((s) => ({ ...s, lastGoogleSyncAt: res.syncedAt }));
+    };
+
+    try {
+      await attemptPush(token);
+    } catch (err) {
+      if (err instanceof DriveAuthExpiredError) {
+        const refreshed = await trySilentGoogleRefresh(currentUser.email);
+        if (refreshed) {
+          setUser(refreshed.user);
+          setAccessToken(refreshed.accessToken);
+          try {
+            await attemptPush(refreshed.accessToken);
+            return;
+          } catch {
+            // fall through below
+          }
+        }
+        handleReAuthNeeded();
+        return;
+      }
+      setSyncError(err instanceof Error ? err.message : 'Otomatik eşitleme hatası.');
+    } finally {
+      syncInFlightRef.current = false;
+      setIsSyncing(false);
+      if (hasPendingLocalPushRef.current && accessTokenRef.current && settingsRef.current.autoGoogleSync) {
+        window.setTimeout(() => {
+          void flushLocalPushToDrive();
+        }, 400);
+      }
+    }
+  }, [handleReAuthNeeded]);
+
   // Automatic startup sync once Google session is active
   useEffect(() => {
     if (user && accessToken && settings.autoGoogleSync && !hasInitialSyncedRef.current) {
       hasInitialSyncedRef.current = true;
-      void runTwoWaySync(false);
+      void runTwoWaySync(false, true);
     }
   }, [user, accessToken, settings.autoGoogleSync, runTwoWaySync]);
 
-  // Debounced background push when notes change while auto-sync is active
+  // Fast 1s debounced background push whenever local notes or deletions change
   useEffect(() => {
-    if (!user || !accessToken || !settings.autoGoogleSync || !hasInitialSyncedRef.current) {
+    if (isNotesMountEffectRef.current) {
+      isNotesMountEffectRef.current = false;
       return;
     }
     if (skipNextAutoPushRef.current) {
@@ -319,53 +406,142 @@ export default function App() {
       return;
     }
 
-    const timer = window.setTimeout(() => {
-      const token = accessTokenRef.current;
-      if (syncInFlightRef.current || !token || !userRef.current) return;
-      void (async () => {
-        syncInFlightRef.current = true;
-        setIsSyncing(true);
-        setSyncError(null);
-        const attemptPush = async (tokenToUse: string) => {
-          const res = await pushAutoSyncToDrive(
-            tokenToUse,
-            notesRef.current,
-            settingsRef.current,
-            userRef.current?.email,
-            primarySyncFileIdRef.current
-          );
-          primarySyncFileIdRef.current = res.syncFile.id;
-          setSettings((s) => ({ ...s, lastGoogleSyncAt: res.syncedAt }));
-        };
+    localEditVersionRef.current += 1;
+    hasPendingLocalPushRef.current = true;
 
-        try {
-          await attemptPush(token);
-        } catch (err) {
-          if (err instanceof DriveAuthExpiredError) {
-            const refreshed = await trySilentGoogleRefresh(userRef.current?.email);
-            if (refreshed) {
-              setUser(refreshed.user);
-              setAccessToken(refreshed.accessToken);
-              try {
-                await attemptPush(refreshed.accessToken);
-                return;
-              } catch {
-                // fall through below
-              }
-            }
-            handleReAuthNeeded();
-            return;
-          }
-          setSyncError(err instanceof Error ? err.message : 'Otomatik eşitleme hatası.');
-        } finally {
-          syncInFlightRef.current = false;
-          setIsSyncing(false);
-        }
-      })();
-    }, 3500);
+    if (!user || !accessToken || !settings.autoGoogleSync || !hasInitialSyncedRef.current) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      void flushLocalPushToDrive();
+    }, 1000);
 
     return () => window.clearTimeout(timer);
-  }, [notes, user, accessToken, settings.autoGoogleSync, handleReAuthNeeded]);
+  }, [notes, deletedNoteIds, user, accessToken, settings.autoGoogleSync, flushLocalPushToDrive]);
+
+  // Real-time live cross-device sync: poll every 8s while visible & sync immediately on resume/focus/online
+  useEffect(() => {
+    if (!user || !accessToken || !settings.autoGoogleSync) return;
+
+    const triggerCheck = () => {
+      if (document.visibilityState === 'hidden') return;
+      if (Date.now() - lastSyncCheckAtRef.current < 1500) return;
+      void runTwoWaySync(false, false);
+    };
+
+    const pollInterval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void runTwoWaySync(false, false);
+      }
+    }, 8000);
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        triggerCheck();
+      } else if (hasPendingLocalPushRef.current) {
+        void flushLocalPushToDrive();
+      }
+    };
+
+    const onPageHide = () => {
+      if (hasPendingLocalPushRef.current) {
+        void flushLocalPushToDrive();
+      }
+    };
+
+    window.addEventListener('focus', triggerCheck);
+    window.addEventListener('online', triggerCheck);
+    window.addEventListener('renknot:app-resume', triggerCheck);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onPageHide);
+
+    return () => {
+      window.clearInterval(pollInterval);
+      window.removeEventListener('focus', triggerCheck);
+      window.removeEventListener('online', triggerCheck);
+      window.removeEventListener('renknot:app-resume', triggerCheck);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onPageHide);
+    };
+  }, [user, accessToken, settings.autoGoogleSync, runTwoWaySync, flushLocalPushToDrive]);
+
+  // Android hardware/gesture Back button handler: closes open overlays/pages before exiting
+  useEffect(() => {
+    const win = window as unknown as { __renknotHandleAndroidBack?: () => boolean };
+    win.__renknotHandleAndroidBack = () => {
+      const backEvent = new CustomEvent('renknot:android-back', { cancelable: true });
+      const notPrevented = window.dispatchEvent(backEvent);
+      if (!notPrevented) {
+        return true;
+      }
+      if (confirmPermanentDeleteId !== null) {
+        setConfirmPermanentDeleteId(null);
+        return true;
+      }
+      if (confirmEmptyTrash) {
+        setConfirmEmptyTrash(false);
+        return true;
+      }
+      if (showQuickVoiceModal) {
+        setShowQuickVoiceModal(false);
+        return true;
+      }
+      if (editingNoteId !== null) {
+        setEditingNoteId(null);
+        setEditingOpenVoice(false);
+        return true;
+      }
+      if (showSettingsModal) {
+        setShowSettingsModal(false);
+        return true;
+      }
+      if (notesRef.current.some((n) => !n.trashed && n.reminder?.enabled && n.reminder?.isRinging) && !alarmMinimized) {
+        setAlarmMinimized(true);
+        return true;
+      }
+      if (showNewMenu) {
+        setShowNewMenu(false);
+        return true;
+      }
+      if (folderFilter !== 'notes') {
+        setFolderFilter('notes');
+        return true;
+      }
+      if (settings.viewMode !== 'grid') {
+        setSettings((s) => ({ ...s, viewMode: 'grid' }));
+        return true;
+      }
+      if (
+        searchQuery.trim() !== '' ||
+        selectedColorFilter !== 'all' ||
+        selectedCategoryFilter !== 'all'
+      ) {
+        setSearchQuery('');
+        setSelectedColorFilter('all');
+        setSelectedCategoryFilter('all');
+        return true;
+      }
+      return false;
+    };
+
+    return () => {
+      delete win.__renknotHandleAndroidBack;
+    };
+  }, [
+    confirmPermanentDeleteId,
+    confirmEmptyTrash,
+    showQuickVoiceModal,
+    editingNoteId,
+    showSettingsModal,
+    alarmMinimized,
+    showNewMenu,
+    folderFilter,
+    settings.viewMode,
+    searchQuery,
+    selectedColorFilter,
+    selectedCategoryFilter,
+  ]);
 
   const handleLogin = async () => {
     setIsSigningIn(true);
@@ -374,8 +550,10 @@ export default function App() {
       const result = await googleSignIn();
       hasInitialSyncedRef.current = false;
       primarySyncFileIdRef.current = null;
+      lastRemoteModifiedTimeRef.current = null;
       setUser(result.user);
       setAccessToken(result.accessToken);
+      skipNextAutoPushRef.current = true;
       setNotes(loadNotes(result.user.email));
     } catch (err) {
       const rawMessage = err instanceof Error ? err.message : '';
@@ -398,8 +576,10 @@ export default function App() {
       const result = await switchGoogleAccount();
       hasInitialSyncedRef.current = false;
       primarySyncFileIdRef.current = null;
+      lastRemoteModifiedTimeRef.current = null;
       setUser(result.user);
       setAccessToken(result.accessToken);
+      skipNextAutoPushRef.current = true;
       setNotes(loadNotes(result.user.email));
     } catch (err) {
       setAuthNotice(
@@ -416,6 +596,8 @@ export default function App() {
     await logout();
     hasInitialSyncedRef.current = false;
     primarySyncFileIdRef.current = null;
+    lastRemoteModifiedTimeRef.current = null;
+    hasPendingLocalPushRef.current = false;
     setUser(null);
     setAccessToken(null);
     setAuthNotice(null);
@@ -540,6 +722,12 @@ export default function App() {
   };
 
   const handleRestoreFromTrash = (noteId: string) => {
+    setDeletedNoteIds((prev) => {
+      if (!(noteId in prev)) return prev;
+      const next = { ...prev };
+      delete next[noteId];
+      return next;
+    });
     setNotes((prev) =>
       prev.map((n) =>
         n.id === noteId
@@ -550,11 +738,24 @@ export default function App() {
   };
 
   const handlePermanentDelete = (noteId: string) => {
+    const now = Date.now();
+    setDeletedNoteIds((prev) => ({ ...prev, [noteId]: now }));
     setNotes((prev) => prev.filter((n) => n.id !== noteId));
     setConfirmPermanentDeleteId(null);
   };
 
   const handleEmptyTrash = () => {
+    const now = Date.now();
+    const trashedIds = notesRef.current.filter((n) => n.trashed).map((n) => n.id);
+    if (trashedIds.length > 0) {
+      setDeletedNoteIds((prev) => {
+        const next = { ...prev };
+        for (const id of trashedIds) {
+          next[id] = now;
+        }
+        return next;
+      });
+    }
     setNotes((prev) => prev.filter((n) => !n.trashed));
     setConfirmEmptyTrash(false);
   };
@@ -1322,7 +1523,7 @@ export default function App() {
         onSwitchAccount={handleSwitchAccount}
         onLogout={handleLogout}
         onReAuthNeeded={handleReAuthNeeded}
-        onSyncNow={() => runTwoWaySync(true)}
+        onSyncNow={() => runTwoWaySync(true, true)}
         onRestoreNotes={handleRestoreFromBackup}
         onClose={() => setShowSettingsModal(false)}
       />

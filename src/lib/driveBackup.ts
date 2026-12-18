@@ -46,6 +46,7 @@ export async function listDriveBackups(accessToken: string): Promise<DriveBackup
   const res = await fetch(
     `${DRIVE_FILES_API}?q=${q}&fields=${fields}&orderBy=${orderBy}&pageSize=50`,
     {
+      cache: 'no-store',
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
@@ -154,6 +155,7 @@ export async function downloadDriveBackup(
   fileId: string
 ): Promise<BackupPayload> {
   const res = await fetch(`${DRIVE_FILES_API}/${encodeURIComponent(fileId)}?alt=media`, {
+    cache: 'no-store',
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
@@ -181,12 +183,28 @@ export async function deleteDriveBackup(
 
 export function mergeNotesByUpdatedAt(
   localNotes: Note[],
-  remoteNotes: Note[]
+  remoteNotes: Note[],
+  localDeletedIds: Record<string, number> = {},
+  remoteDeletedIds: Record<string, number> = {}
 ): {
   merged: Note[];
+  mergedDeletedIds: Record<string, number>;
   localChanged: boolean;
   remoteChanged: boolean;
 } {
+  const mergedDeletedIds: Record<string, number> = { ...localDeletedIds };
+  let remoteDeletedDiff = false;
+  for (const [id, ts] of Object.entries(remoteDeletedIds)) {
+    if (typeof ts === 'number' && (!mergedDeletedIds[id] || ts > mergedDeletedIds[id])) {
+      mergedDeletedIds[id] = ts;
+    }
+  }
+  for (const [id, ts] of Object.entries(localDeletedIds)) {
+    if (!remoteDeletedIds[id] || ts > remoteDeletedIds[id]) {
+      remoteDeletedDiff = true;
+    }
+  }
+
   const localMap = new Map<string, Note>();
   for (const n of localNotes) {
     localMap.set(n.id, n);
@@ -199,33 +217,50 @@ export function mergeNotesByUpdatedAt(
 
   const mergedMap = new Map<string, Note>();
   let localChanged = false;
-  let remoteChanged = false;
+  let remoteChanged = remoteDeletedDiff;
 
   for (const localNote of localNotes) {
     const remoteNote = remoteMap.get(localNote.id);
+    const deletedAt = mergedDeletedIds[localNote.id] ?? 0;
+
     if (!remoteNote) {
-      mergedMap.set(localNote.id, localNote);
-      remoteChanged = true;
-    } else if (remoteNote.updatedAt > localNote.updatedAt) {
-      mergedMap.set(localNote.id, remoteNote);
-      localChanged = true;
-    } else {
-      mergedMap.set(localNote.id, localNote);
-      if (localNote.updatedAt > remoteNote.updatedAt) {
+      if (deletedAt >= localNote.updatedAt) {
+        localChanged = true;
+      } else {
+        mergedMap.set(localNote.id, localNote);
         remoteChanged = true;
+      }
+    } else {
+      const winner = remoteNote.updatedAt > localNote.updatedAt ? remoteNote : localNote;
+      if (deletedAt >= winner.updatedAt) {
+        localChanged = true;
+        remoteChanged = true;
+      } else {
+        mergedMap.set(localNote.id, winner);
+        if (remoteNote.updatedAt > localNote.updatedAt) {
+          localChanged = true;
+        } else if (localNote.updatedAt > remoteNote.updatedAt) {
+          remoteChanged = true;
+        }
       }
     }
   }
 
   for (const remoteNote of remoteNotes) {
     if (!localMap.has(remoteNote.id)) {
-      mergedMap.set(remoteNote.id, remoteNote);
-      localChanged = true;
+      const deletedAt = mergedDeletedIds[remoteNote.id] ?? 0;
+      if (deletedAt >= remoteNote.updatedAt) {
+        remoteChanged = true;
+      } else {
+        mergedMap.set(remoteNote.id, remoteNote);
+        localChanged = true;
+      }
     }
   }
 
   return {
     merged: Array.from(mergedMap.values()),
+    mergedDeletedIds,
     localChanged,
     remoteChanged,
   };
@@ -233,30 +268,69 @@ export function mergeNotesByUpdatedAt(
 
 export interface SyncWithDriveResult {
   mergedNotes: Note[];
+  mergedDeletedIds: Record<string, number>;
   localChanged: boolean;
   remoteChanged: boolean;
   syncedAt: number;
   syncFile: DriveBackupFile;
+  skippedDownload?: boolean;
+}
+
+export interface SyncWithDriveOptions {
+  knownRemoteModifiedTime?: string | null;
+  hasPendingLocalChanges?: boolean;
+  forceDownload?: boolean;
+  localDeletedIds?: Record<string, number>;
 }
 
 export async function syncNotesWithDrive(
   accessToken: string,
   localNotes: Note[],
   settings: AppSettings,
-  accountEmail?: string | null
+  accountEmail?: string | null,
+  options: SyncWithDriveOptions = {}
 ): Promise<SyncWithDriveResult> {
+  const {
+    knownRemoteModifiedTime = null,
+    hasPendingLocalChanges = false,
+    forceDownload = false,
+    localDeletedIds = {},
+  } = options;
+
   const files = (await listDriveBackups(accessToken)) as RawDriveFile[];
   const primaryFile =
     files.find((f) => f.appProperties?.syncType === SYNC_TYPE_PRIMARY) ||
     files.find((f) => f.name === AUTO_SYNC_FILENAME) ||
     null;
 
+  if (
+    primaryFile &&
+    !forceDownload &&
+    !hasPendingLocalChanges &&
+    knownRemoteModifiedTime &&
+    primaryFile.modifiedTime === knownRemoteModifiedTime
+  ) {
+    return {
+      mergedNotes: localNotes,
+      mergedDeletedIds: localDeletedIds,
+      localChanged: false,
+      remoteChanged: false,
+      syncedAt: Date.now(),
+      syncFile: primaryFile,
+      skippedDownload: true,
+    };
+  }
+
   const sourceToPull = primaryFile || files[0] || null;
   let remoteNotes: Note[] = [];
+  let remoteDeletedIds: Record<string, number> = {};
   if (sourceToPull) {
     try {
       const payload = await downloadDriveBackup(accessToken, sourceToPull.id);
       remoteNotes = Array.isArray(payload.notes) ? payload.notes : [];
+      if (payload.deletedNoteIds && typeof payload.deletedNoteIds === 'object') {
+        remoteDeletedIds = payload.deletedNoteIds;
+      }
     } catch (err) {
       if (err instanceof DriveAuthExpiredError) {
         throw err;
@@ -265,9 +339,11 @@ export async function syncNotesWithDrive(
     }
   }
 
-  const { merged, localChanged, remoteChanged } = mergeNotesByUpdatedAt(
+  const { merged, mergedDeletedIds, localChanged, remoteChanged } = mergeNotesByUpdatedAt(
     localNotes,
-    remoteNotes
+    remoteNotes,
+    localDeletedIds,
+    remoteDeletedIds
   );
 
   const now = Date.now();
@@ -277,6 +353,7 @@ export async function syncNotesWithDrive(
     exportedAt: now,
     accountEmail: accountEmail ?? null,
     notes: merged,
+    deletedNoteIds: mergedDeletedIds,
     settings,
   };
 
@@ -299,6 +376,7 @@ export async function syncNotesWithDrive(
 
   return {
     mergedNotes: merged,
+    mergedDeletedIds,
     localChanged,
     remoteChanged: remoteChanged || !primaryFile,
     syncedAt: now,
@@ -311,7 +389,8 @@ export async function pushAutoSyncToDrive(
   localNotes: Note[],
   settings: AppSettings,
   accountEmail?: string | null,
-  knownPrimaryFileId?: string | null
+  knownPrimaryFileId?: string | null,
+  deletedNoteIds: Record<string, number> = {}
 ): Promise<{ syncedAt: number; syncFile: DriveBackupFile }> {
   let targetFileId = knownPrimaryFileId || null;
 
@@ -331,6 +410,7 @@ export async function pushAutoSyncToDrive(
     exportedAt: now,
     accountEmail: accountEmail ?? null,
     notes: localNotes,
+    deletedNoteIds,
     settings,
   };
 

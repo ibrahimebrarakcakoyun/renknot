@@ -23739,7 +23739,10 @@ async function ensureOk$1(res) {
 }
 async function listDriveBackups(accessToken) {
 	const q = encodeURIComponent(`trashed = false and appProperties has { key='app' and value='${BACKUP_APP_TAG}' }`);
-	const res = await fetch(`${DRIVE_FILES_API}?q=${q}&fields=${encodeURIComponent("files(id,name,createdTime,modifiedTime,size,appProperties)")}&orderBy=${encodeURIComponent("modifiedTime desc")}&pageSize=50`, { headers: { Authorization: `Bearer ${accessToken}` } });
+	const res = await fetch(`${DRIVE_FILES_API}?q=${q}&fields=${encodeURIComponent("files(id,name,createdTime,modifiedTime,size,appProperties)")}&orderBy=${encodeURIComponent("modifiedTime desc")}&pageSize=50`, {
+		cache: "no-store",
+		headers: { Authorization: `Bearer ${accessToken}` }
+	});
 	await ensureOk$1(res);
 	const data = await res.json();
 	return Array.isArray(data.files) ? data.files : [];
@@ -23797,7 +23800,10 @@ async function updateDriveBackup(accessToken, fileId, payload, newFileName, opti
 	return res.json();
 }
 async function downloadDriveBackup(accessToken, fileId) {
-	const res = await fetch(`${DRIVE_FILES_API}/${encodeURIComponent(fileId)}?alt=media`, { headers: { Authorization: `Bearer ${accessToken}` } });
+	const res = await fetch(`${DRIVE_FILES_API}/${encodeURIComponent(fileId)}?alt=media`, {
+		cache: "no-store",
+		headers: { Authorization: `Bearer ${accessToken}` }
+	});
 	await ensureOk$1(res);
 	const data = await res.json();
 	if (!data || !Array.isArray(data.notes)) throw new Error("Geçersiz RenkNot yedek dosyası formatı.");
@@ -23809,53 +23815,83 @@ async function deleteDriveBackup(accessToken, fileId) {
 		headers: { Authorization: `Bearer ${accessToken}` }
 	}));
 }
-function mergeNotesByUpdatedAt(localNotes, remoteNotes) {
+function mergeNotesByUpdatedAt(localNotes, remoteNotes, localDeletedIds = {}, remoteDeletedIds = {}) {
+	const mergedDeletedIds = { ...localDeletedIds };
+	let remoteDeletedDiff = false;
+	for (const [id, ts] of Object.entries(remoteDeletedIds)) if (typeof ts === "number" && (!mergedDeletedIds[id] || ts > mergedDeletedIds[id])) mergedDeletedIds[id] = ts;
+	for (const [id, ts] of Object.entries(localDeletedIds)) if (!remoteDeletedIds[id] || ts > remoteDeletedIds[id]) remoteDeletedDiff = true;
 	const localMap = /* @__PURE__ */ new Map();
 	for (const n of localNotes) localMap.set(n.id, n);
 	const remoteMap = /* @__PURE__ */ new Map();
 	for (const n of remoteNotes) remoteMap.set(n.id, n);
 	const mergedMap = /* @__PURE__ */ new Map();
 	let localChanged = false;
-	let remoteChanged = false;
+	let remoteChanged = remoteDeletedDiff;
 	for (const localNote of localNotes) {
+		var _mergedDeletedIds$loc;
 		const remoteNote = remoteMap.get(localNote.id);
+		const deletedAt = (_mergedDeletedIds$loc = mergedDeletedIds[localNote.id]) !== null && _mergedDeletedIds$loc !== void 0 ? _mergedDeletedIds$loc : 0;
 		if (!remoteNote) {
-			mergedMap.set(localNote.id, localNote);
-			remoteChanged = true;
-		} else if (remoteNote.updatedAt > localNote.updatedAt) {
-			mergedMap.set(localNote.id, remoteNote);
-			localChanged = true;
+			if (deletedAt >= localNote.updatedAt) localChanged = true;
+			else {
+				mergedMap.set(localNote.id, localNote);
+				remoteChanged = true;
+			}
 		} else {
-			mergedMap.set(localNote.id, localNote);
-			if (localNote.updatedAt > remoteNote.updatedAt) remoteChanged = true;
+			const winner = remoteNote.updatedAt > localNote.updatedAt ? remoteNote : localNote;
+			if (deletedAt >= winner.updatedAt) {
+				localChanged = true;
+				remoteChanged = true;
+			} else {
+				mergedMap.set(localNote.id, winner);
+				if (remoteNote.updatedAt > localNote.updatedAt) localChanged = true;
+				else if (localNote.updatedAt > remoteNote.updatedAt) remoteChanged = true;
+			}
 		}
 	}
 	for (const remoteNote of remoteNotes) if (!localMap.has(remoteNote.id)) {
-		mergedMap.set(remoteNote.id, remoteNote);
-		localChanged = true;
+		var _mergedDeletedIds$rem;
+		if (((_mergedDeletedIds$rem = mergedDeletedIds[remoteNote.id]) !== null && _mergedDeletedIds$rem !== void 0 ? _mergedDeletedIds$rem : 0) >= remoteNote.updatedAt) remoteChanged = true;
+		else {
+			mergedMap.set(remoteNote.id, remoteNote);
+			localChanged = true;
+		}
 	}
 	return {
 		merged: Array.from(mergedMap.values()),
+		mergedDeletedIds,
 		localChanged,
 		remoteChanged
 	};
 }
-async function syncNotesWithDrive(accessToken, localNotes, settings, accountEmail) {
+async function syncNotesWithDrive(accessToken, localNotes, settings, accountEmail, options = {}) {
+	const { knownRemoteModifiedTime = null, hasPendingLocalChanges = false, forceDownload = false, localDeletedIds = {} } = options;
 	const files = await listDriveBackups(accessToken);
 	const primaryFile = files.find((f) => {
 		var _f$appProperties;
 		return ((_f$appProperties = f.appProperties) === null || _f$appProperties === void 0 ? void 0 : _f$appProperties.syncType) === SYNC_TYPE_PRIMARY;
 	}) || files.find((f) => f.name === "RenkNot_Otomatik_Senkron.json") || null;
+	if (primaryFile && !forceDownload && !hasPendingLocalChanges && knownRemoteModifiedTime && primaryFile.modifiedTime === knownRemoteModifiedTime) return {
+		mergedNotes: localNotes,
+		mergedDeletedIds: localDeletedIds,
+		localChanged: false,
+		remoteChanged: false,
+		syncedAt: Date.now(),
+		syncFile: primaryFile,
+		skippedDownload: true
+	};
 	const sourceToPull = primaryFile || files[0] || null;
 	let remoteNotes = [];
+	let remoteDeletedIds = {};
 	if (sourceToPull) try {
 		const payload = await downloadDriveBackup(accessToken, sourceToPull.id);
 		remoteNotes = Array.isArray(payload.notes) ? payload.notes : [];
+		if (payload.deletedNoteIds && typeof payload.deletedNoteIds === "object") remoteDeletedIds = payload.deletedNoteIds;
 	} catch (err) {
 		if (err instanceof DriveAuthExpiredError) throw err;
 		remoteNotes = [];
 	}
-	const { merged, localChanged, remoteChanged } = mergeNotesByUpdatedAt(localNotes, remoteNotes);
+	const { merged, mergedDeletedIds, localChanged, remoteChanged } = mergeNotesByUpdatedAt(localNotes, remoteNotes, localDeletedIds, remoteDeletedIds);
 	const now = Date.now();
 	const payloadToUpload = {
 		version: 1,
@@ -23863,6 +23899,7 @@ async function syncNotesWithDrive(accessToken, localNotes, settings, accountEmai
 		exportedAt: now,
 		accountEmail: accountEmail !== null && accountEmail !== void 0 ? accountEmail : null,
 		notes: merged,
+		deletedNoteIds: mergedDeletedIds,
 		settings
 	};
 	let syncFile;
@@ -23871,13 +23908,14 @@ async function syncNotesWithDrive(accessToken, localNotes, settings, accountEmai
 	else syncFile = primaryFile;
 	return {
 		mergedNotes: merged,
+		mergedDeletedIds,
 		localChanged,
 		remoteChanged: remoteChanged || !primaryFile,
 		syncedAt: now,
 		syncFile
 	};
 }
-async function pushAutoSyncToDrive(accessToken, localNotes, settings, accountEmail, knownPrimaryFileId) {
+async function pushAutoSyncToDrive(accessToken, localNotes, settings, accountEmail, knownPrimaryFileId, deletedNoteIds = {}) {
 	let targetFileId = knownPrimaryFileId || null;
 	if (!targetFileId) {
 		var _primaryFile$id;
@@ -23895,6 +23933,7 @@ async function pushAutoSyncToDrive(accessToken, localNotes, settings, accountEma
 		exportedAt: now,
 		accountEmail: accountEmail !== null && accountEmail !== void 0 ? accountEmail : null,
 		notes: localNotes,
+		deletedNoteIds,
 		settings
 	};
 	return {
@@ -24585,6 +24624,30 @@ function saveNotes(_accountEmail, notes) {
 		localStorage.setItem(key, JSON.stringify(notes));
 	} catch {}
 }
+var DELETED_NOTES_KEY = "renknot_deleted_notes_v1";
+var DELETED_RETENTION_MS = 5184e6;
+function loadDeletedNoteIds() {
+	try {
+		const raw = localStorage.getItem(DELETED_NOTES_KEY);
+		if (!raw) return {};
+		const parsed = JSON.parse(raw);
+		if (!parsed || typeof parsed !== "object") return {};
+		const cutoff = Date.now() - DELETED_RETENTION_MS;
+		const cleaned = {};
+		for (const [id, ts] of Object.entries(parsed)) if (typeof ts === "number" && ts > cutoff) cleaned[id] = ts;
+		return cleaned;
+	} catch {
+		return {};
+	}
+}
+function saveDeletedNoteIds(deletedIds) {
+	try {
+		const cutoff = Date.now() - DELETED_RETENTION_MS;
+		const pruned = {};
+		for (const [id, ts] of Object.entries(deletedIds)) if (typeof ts === "number" && ts > cutoff) pruned[id] = ts;
+		localStorage.setItem(DELETED_NOTES_KEY, JSON.stringify(pruned));
+	} catch {}
+}
 // node_modules/react/cjs/react-jsx-runtime.production.js
 /**
 * @license React
@@ -24923,7 +24986,7 @@ async function getWhisperTranscriber(onProgress) {
 	cachedTranscriberPromise = (async () => {
 		onProgress === null || onProgress === void 0 || onProgress("Yerel ses tanıma motoru başlatılıyor...");
 		const { pipeline, env } = await __vitePreload(async () => {
-			const { pipeline, env } = await import("./transformers.web-BL2omr8L.js");
+			const { pipeline, env } = await import("./transformers.web-BVoot5Hw.js");
 			return {
 				pipeline,
 				env
@@ -25353,6 +25416,26 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 			stopActiveRecordingCleanup();
 		};
 	}, []);
+	(0, import_react.useEffect)(() => {
+		if (!note) return;
+		const onAndroidBack = (ev) => {
+			if (confirmCalendarExport) {
+				ev.preventDefault();
+				setConfirmCalendarExport(false);
+				return;
+			}
+			if (showPinSetup) {
+				ev.preventDefault();
+				setShowPinSetup(false);
+			}
+		};
+		window.addEventListener("renknot:android-back", onAndroidBack);
+		return () => window.removeEventListener("renknot:android-back", onAndroidBack);
+	}, [
+		note,
+		confirmCalendarExport,
+		showPinSetup
+	]);
 	if (!draft) return null;
 	const color = getNoteColorTheme(draft.color);
 	const commitDraft = (next) => {
@@ -25365,12 +25448,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 		onSave(stamped);
 	};
 	const handleClose = () => {
-		var _draftRef$current;
 		stopActiveRecordingCleanup();
-		onSave({
-			...(_draftRef$current = draftRef.current) !== null && _draftRef$current !== void 0 ? _draftRef$current : draft,
-			updatedAt: Date.now()
-		});
 		onClose();
 	};
 	const handleUnlock = (e) => {
@@ -25556,7 +25634,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 		setTranscribeProgress("Ses kaydı hazırlanıyor...");
 		setVoiceError(null);
 		try {
-			var _draftRef$current2, _currentLatest$voiceC;
+			var _draftRef$current, _currentLatest$voiceC;
 			let text = "";
 			let backendUnavailableMsg = null;
 			try {
@@ -25571,7 +25649,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 				else setVoiceError("Ses kaydında anlaşılır konuşma tespit edilemedi.");
 				return;
 			}
-			const currentLatest = (_draftRef$current2 = draftRef.current) !== null && _draftRef$current2 !== void 0 ? _draftRef$current2 : targetNote;
+			const currentLatest = (_draftRef$current = draftRef.current) !== null && _draftRef$current !== void 0 ? _draftRef$current : targetNote;
 			const updatedClips = ((_currentLatest$voiceC = currentLatest.voiceClips) !== null && _currentLatest$voiceC !== void 0 ? _currentLatest$voiceC : []).map((c) => c.id === clipId ? {
 				...c,
 				transcript: text
@@ -25589,9 +25667,9 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 		}
 	};
 	const handleInsertTranscriptToNote = (text) => {
-		var _draftRef$current3;
+		var _draftRef$current2;
 		if (!text.trim()) return;
-		const latest = (_draftRef$current3 = draftRef.current) !== null && _draftRef$current3 !== void 0 ? _draftRef$current3 : draft;
+		const latest = (_draftRef$current2 = draftRef.current) !== null && _draftRef$current2 !== void 0 ? _draftRef$current2 : draft;
 		if (latest.type === "text") {
 			const separator = latest.content.trim() ? "\n\n" : "";
 			commitDraft({
@@ -25692,7 +25770,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 					return;
 				}
 				try {
-					var _draftRef$current4, _currentDraft$voiceCl;
+					var _draftRef$current3, _currentDraft$voiceCl;
 					const dataUrl = await blobToDataUrl(blob);
 					const clip = {
 						id: `voice_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -25701,7 +25779,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 						durationSec,
 						createdAt: Date.now()
 					};
-					const currentDraft = (_draftRef$current4 = draftRef.current) !== null && _draftRef$current4 !== void 0 ? _draftRef$current4 : draft;
+					const currentDraft = (_draftRef$current3 = draftRef.current) !== null && _draftRef$current3 !== void 0 ? _draftRef$current3 : draft;
 					const updatedNote = {
 						...currentDraft,
 						voiceClips: [...(_currentDraft$voiceCl = currentDraft.voiceClips) !== null && _currentDraft$voiceCl !== void 0 ? _currentDraft$voiceCl : [], clip],
@@ -27649,6 +27727,14 @@ var QuickVoiceModal = ({ open, settings, initialPreset = "none", autoStartRecord
 	(0, import_react.useEffect)(() => {
 		finalizeRef.current = finalizeAndSave;
 	}, [finalizeAndSave]);
+	(0, import_react.useEffect)(() => {
+		if (!open) return;
+		const onAndroidBack = (ev) => {
+			if (stage === "saving") ev.preventDefault();
+		};
+		window.addEventListener("renknot:android-back", onAndroidBack);
+		return () => window.removeEventListener("renknot:android-back", onAndroidBack);
+	}, [open, stage]);
 	const startRecording = (0, import_react.useCallback)(async () => {
 		var _navigator$mediaDevic;
 		setErrorMsg(null);
@@ -28157,6 +28243,21 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 			setError(null);
 		}
 	}, [open, initialTab]);
+	(0, import_react.useEffect)(() => {
+		if (!open) return;
+		const onAndroidBack = (ev) => {
+			if (pendingAction && !busy) {
+				ev.preventDefault();
+				setPendingAction(null);
+			}
+		};
+		window.addEventListener("renknot:android-back", onAndroidBack);
+		return () => window.removeEventListener("renknot:android-back", onAndroidBack);
+	}, [
+		open,
+		pendingAction,
+		busy
+	]);
 	const fetchBackups = (0, import_react.useCallback)(async () => {
 		if (!accessToken) {
 			setBackups([]);
@@ -29165,8 +29266,11 @@ function App() {
 	const [confirmEmptyTrash, setConfirmEmptyTrash] = (0, import_react.useState)(false);
 	const [isSyncing, setIsSyncing] = (0, import_react.useState)(false);
 	const [syncError, setSyncError] = (0, import_react.useState)(null);
+	const [deletedNoteIds, setDeletedNoteIds] = (0, import_react.useState)(loadDeletedNoteIds);
 	const notesRef = (0, import_react.useRef)(notes);
 	notesRef.current = notes;
+	const deletedNoteIdsRef = (0, import_react.useRef)(deletedNoteIds);
+	deletedNoteIdsRef.current = deletedNoteIds;
 	const settingsRef = (0, import_react.useRef)(settings);
 	settingsRef.current = settings;
 	const userRef = (0, import_react.useRef)(user);
@@ -29176,6 +29280,11 @@ function App() {
 	const hasInitialSyncedRef = (0, import_react.useRef)(false);
 	const syncInFlightRef = (0, import_react.useRef)(false);
 	const primarySyncFileIdRef = (0, import_react.useRef)(null);
+	const lastRemoteModifiedTimeRef = (0, import_react.useRef)(null);
+	const lastSyncCheckAtRef = (0, import_react.useRef)(0);
+	const hasPendingLocalPushRef = (0, import_react.useRef)(false);
+	const localEditVersionRef = (0, import_react.useRef)(0);
+	const isNotesMountEffectRef = (0, import_react.useRef)(true);
 	const skipNextAutoPushRef = (0, import_react.useRef)(false);
 	const openSettings = (0, import_react.useCallback)((tab = "general") => {
 		setSettingsTab(tab);
@@ -29199,6 +29308,7 @@ function App() {
 			setAccessToken(token);
 			setAuthNotice(null);
 			setSyncError(null);
+			skipNextAutoPushRef.current = true;
 			setNotes(loadNotes(signedInUser.email));
 		}, (lastUser) => {
 			setUser(lastUser);
@@ -29209,6 +29319,9 @@ function App() {
 		saveNotes(user === null || user === void 0 ? void 0 : user.email, notes);
 		syncAndroidNativeAlarms(notes);
 	}, [notes, user]);
+	(0, import_react.useEffect)(() => {
+		saveDeletedNoteIds(deletedNoteIds);
+	}, [deletedNoteIds]);
 	(0, import_react.useEffect)(() => {
 		const applyLaunch = () => {
 			const payload = consumeNativeLaunchPayload();
@@ -29275,19 +29388,31 @@ function App() {
 		setAccessToken(null);
 		setAuthNotice("Google Drive oturumunuzun süresi doldu. Lütfen tekrar hesabınızı seçin.");
 	}, []);
-	const runTwoWaySync = (0, import_react.useCallback)(async (notifySuccess = false) => {
+	const runTwoWaySync = (0, import_react.useCallback)(async (notifySuccess = false, forceDownload = false) => {
 		const currentToken = accessTokenRef.current;
 		const currentUser = userRef.current;
 		if (!currentToken || !currentUser || syncInFlightRef.current) return;
 		syncInFlightRef.current = true;
+		lastSyncCheckAtRef.current = Date.now();
+		const startVersion = localEditVersionRef.current;
 		setIsSyncing(true);
 		setSyncError(null);
 		const attempt = async (tokenToUse) => {
-			const result = await syncNotesWithDrive(tokenToUse, notesRef.current, settingsRef.current, currentUser.email);
+			const result = await syncNotesWithDrive(tokenToUse, notesRef.current, settingsRef.current, currentUser.email, {
+				knownRemoteModifiedTime: lastRemoteModifiedTimeRef.current,
+				hasPendingLocalChanges: hasPendingLocalPushRef.current,
+				forceDownload,
+				localDeletedIds: deletedNoteIdsRef.current
+			});
 			primarySyncFileIdRef.current = result.syncFile.id;
-			if (result.localChanged) {
-				skipNextAutoPushRef.current = true;
-				setNotes(result.mergedNotes);
+			lastRemoteModifiedTimeRef.current = result.syncFile.modifiedTime;
+			hasPendingLocalPushRef.current = localEditVersionRef.current !== startVersion;
+			if (!result.skippedDownload) {
+				setDeletedNoteIds(result.mergedDeletedIds);
+				if (result.localChanged && localEditVersionRef.current === startVersion) {
+					skipNextAutoPushRef.current = true;
+					setNotes(result.mergedNotes);
+				}
 			}
 			setSettings((s) => ({
 				...s,
@@ -29320,10 +29445,53 @@ function App() {
 			setIsSyncing(false);
 		}
 	}, [handleReAuthNeeded]);
+	const flushLocalPushToDrive = (0, import_react.useCallback)(async () => {
+		const token = accessTokenRef.current;
+		const currentUser = userRef.current;
+		if (syncInFlightRef.current || !token || !currentUser || !hasPendingLocalPushRef.current) return;
+		syncInFlightRef.current = true;
+		const startVersion = localEditVersionRef.current;
+		setIsSyncing(true);
+		setSyncError(null);
+		const attemptPush = async (tokenToUse) => {
+			const res = await pushAutoSyncToDrive(tokenToUse, notesRef.current, settingsRef.current, currentUser.email, primarySyncFileIdRef.current, deletedNoteIdsRef.current);
+			primarySyncFileIdRef.current = res.syncFile.id;
+			lastRemoteModifiedTimeRef.current = res.syncFile.modifiedTime;
+			hasPendingLocalPushRef.current = localEditVersionRef.current !== startVersion;
+			setSettings((s) => ({
+				...s,
+				lastGoogleSyncAt: res.syncedAt
+			}));
+		};
+		try {
+			await attemptPush(token);
+		} catch (err) {
+			if (err instanceof DriveAuthExpiredError) {
+				const refreshed = await trySilentGoogleRefresh(currentUser.email);
+				if (refreshed) {
+					setUser(refreshed.user);
+					setAccessToken(refreshed.accessToken);
+					try {
+						await attemptPush(refreshed.accessToken);
+						return;
+					} catch {}
+				}
+				handleReAuthNeeded();
+				return;
+			}
+			setSyncError(err instanceof Error ? err.message : "Otomatik eşitleme hatası.");
+		} finally {
+			syncInFlightRef.current = false;
+			setIsSyncing(false);
+			if (hasPendingLocalPushRef.current && accessTokenRef.current && settingsRef.current.autoGoogleSync) window.setTimeout(() => {
+				flushLocalPushToDrive();
+			}, 400);
+		}
+	}, [handleReAuthNeeded]);
 	(0, import_react.useEffect)(() => {
 		if (user && accessToken && settings.autoGoogleSync && !hasInitialSyncedRef.current) {
 			hasInitialSyncedRef.current = true;
-			runTwoWaySync(false);
+			runTwoWaySync(false, true);
 		}
 	}, [
 		user,
@@ -29332,58 +29500,138 @@ function App() {
 		runTwoWaySync
 	]);
 	(0, import_react.useEffect)(() => {
-		if (!user || !accessToken || !settings.autoGoogleSync || !hasInitialSyncedRef.current) return;
+		if (isNotesMountEffectRef.current) {
+			isNotesMountEffectRef.current = false;
+			return;
+		}
 		if (skipNextAutoPushRef.current) {
 			skipNextAutoPushRef.current = false;
 			return;
 		}
+		localEditVersionRef.current += 1;
+		hasPendingLocalPushRef.current = true;
+		if (!user || !accessToken || !settings.autoGoogleSync || !hasInitialSyncedRef.current) return;
 		const timer = window.setTimeout(() => {
-			const token = accessTokenRef.current;
-			if (syncInFlightRef.current || !token || !userRef.current) return;
-			(async () => {
-				syncInFlightRef.current = true;
-				setIsSyncing(true);
-				setSyncError(null);
-				const attemptPush = async (tokenToUse) => {
-					var _userRef$current;
-					const res = await pushAutoSyncToDrive(tokenToUse, notesRef.current, settingsRef.current, (_userRef$current = userRef.current) === null || _userRef$current === void 0 ? void 0 : _userRef$current.email, primarySyncFileIdRef.current);
-					primarySyncFileIdRef.current = res.syncFile.id;
-					setSettings((s) => ({
-						...s,
-						lastGoogleSyncAt: res.syncedAt
-					}));
-				};
-				try {
-					await attemptPush(token);
-				} catch (err) {
-					if (err instanceof DriveAuthExpiredError) {
-						var _userRef$current2;
-						const refreshed = await trySilentGoogleRefresh((_userRef$current2 = userRef.current) === null || _userRef$current2 === void 0 ? void 0 : _userRef$current2.email);
-						if (refreshed) {
-							setUser(refreshed.user);
-							setAccessToken(refreshed.accessToken);
-							try {
-								await attemptPush(refreshed.accessToken);
-								return;
-							} catch {}
-						}
-						handleReAuthNeeded();
-						return;
-					}
-					setSyncError(err instanceof Error ? err.message : "Otomatik eşitleme hatası.");
-				} finally {
-					syncInFlightRef.current = false;
-					setIsSyncing(false);
-				}
-			})();
-		}, 3500);
+			flushLocalPushToDrive();
+		}, 1e3);
 		return () => window.clearTimeout(timer);
 	}, [
 		notes,
+		deletedNoteIds,
 		user,
 		accessToken,
 		settings.autoGoogleSync,
-		handleReAuthNeeded
+		flushLocalPushToDrive
+	]);
+	(0, import_react.useEffect)(() => {
+		if (!user || !accessToken || !settings.autoGoogleSync) return;
+		const triggerCheck = () => {
+			if (document.visibilityState === "hidden") return;
+			if (Date.now() - lastSyncCheckAtRef.current < 1500) return;
+			runTwoWaySync(false, false);
+		};
+		const pollInterval = window.setInterval(() => {
+			if (document.visibilityState === "visible") runTwoWaySync(false, false);
+		}, 8e3);
+		const onVisibility = () => {
+			if (document.visibilityState === "visible") triggerCheck();
+			else if (hasPendingLocalPushRef.current) flushLocalPushToDrive();
+		};
+		const onPageHide = () => {
+			if (hasPendingLocalPushRef.current) flushLocalPushToDrive();
+		};
+		window.addEventListener("focus", triggerCheck);
+		window.addEventListener("online", triggerCheck);
+		window.addEventListener("renknot:app-resume", triggerCheck);
+		document.addEventListener("visibilitychange", onVisibility);
+		window.addEventListener("pagehide", onPageHide);
+		return () => {
+			window.clearInterval(pollInterval);
+			window.removeEventListener("focus", triggerCheck);
+			window.removeEventListener("online", triggerCheck);
+			window.removeEventListener("renknot:app-resume", triggerCheck);
+			document.removeEventListener("visibilitychange", onVisibility);
+			window.removeEventListener("pagehide", onPageHide);
+		};
+	}, [
+		user,
+		accessToken,
+		settings.autoGoogleSync,
+		runTwoWaySync,
+		flushLocalPushToDrive
+	]);
+	(0, import_react.useEffect)(() => {
+		const win = window;
+		win.__renknotHandleAndroidBack = () => {
+			const backEvent = new CustomEvent("renknot:android-back", { cancelable: true });
+			if (!window.dispatchEvent(backEvent)) return true;
+			if (confirmPermanentDeleteId !== null) {
+				setConfirmPermanentDeleteId(null);
+				return true;
+			}
+			if (confirmEmptyTrash) {
+				setConfirmEmptyTrash(false);
+				return true;
+			}
+			if (showQuickVoiceModal) {
+				setShowQuickVoiceModal(false);
+				return true;
+			}
+			if (editingNoteId !== null) {
+				setEditingNoteId(null);
+				setEditingOpenVoice(false);
+				return true;
+			}
+			if (showSettingsModal) {
+				setShowSettingsModal(false);
+				return true;
+			}
+			if (notesRef.current.some((n) => {
+				var _n$reminder, _n$reminder2;
+				return !n.trashed && ((_n$reminder = n.reminder) === null || _n$reminder === void 0 ? void 0 : _n$reminder.enabled) && ((_n$reminder2 = n.reminder) === null || _n$reminder2 === void 0 ? void 0 : _n$reminder2.isRinging);
+			}) && !alarmMinimized) {
+				setAlarmMinimized(true);
+				return true;
+			}
+			if (showNewMenu) {
+				setShowNewMenu(false);
+				return true;
+			}
+			if (folderFilter !== "notes") {
+				setFolderFilter("notes");
+				return true;
+			}
+			if (settings.viewMode !== "grid") {
+				setSettings((s) => ({
+					...s,
+					viewMode: "grid"
+				}));
+				return true;
+			}
+			if (searchQuery.trim() !== "" || selectedColorFilter !== "all" || selectedCategoryFilter !== "all") {
+				setSearchQuery("");
+				setSelectedColorFilter("all");
+				setSelectedCategoryFilter("all");
+				return true;
+			}
+			return false;
+		};
+		return () => {
+			delete win.__renknotHandleAndroidBack;
+		};
+	}, [
+		confirmPermanentDeleteId,
+		confirmEmptyTrash,
+		showQuickVoiceModal,
+		editingNoteId,
+		showSettingsModal,
+		alarmMinimized,
+		showNewMenu,
+		folderFilter,
+		settings.viewMode,
+		searchQuery,
+		selectedColorFilter,
+		selectedCategoryFilter
 	]);
 	const handleLogin = async () => {
 		setIsSigningIn(true);
@@ -29392,8 +29640,10 @@ function App() {
 			const result = await googleSignIn();
 			hasInitialSyncedRef.current = false;
 			primarySyncFileIdRef.current = null;
+			lastRemoteModifiedTimeRef.current = null;
 			setUser(result.user);
 			setAccessToken(result.accessToken);
+			skipNextAutoPushRef.current = true;
 			setNotes(loadNotes(result.user.email));
 		} catch (err) {
 			const rawMessage = err instanceof Error ? err.message : "";
@@ -29411,8 +29661,10 @@ function App() {
 			const result = await switchGoogleAccount();
 			hasInitialSyncedRef.current = false;
 			primarySyncFileIdRef.current = null;
+			lastRemoteModifiedTimeRef.current = null;
 			setUser(result.user);
 			setAccessToken(result.accessToken);
+			skipNextAutoPushRef.current = true;
 			setNotes(loadNotes(result.user.email));
 		} catch (err) {
 			setAuthNotice(err instanceof Error && err.message ? err.message : "Hesap değiştirme işlemi iptal edildi.");
@@ -29424,6 +29676,8 @@ function App() {
 		await logout();
 		hasInitialSyncedRef.current = false;
 		primarySyncFileIdRef.current = null;
+		lastRemoteModifiedTimeRef.current = null;
+		hasPendingLocalPushRef.current = false;
 		setUser(null);
 		setAccessToken(null);
 		setAuthNotice(null);
@@ -29527,6 +29781,12 @@ function App() {
 		} : n));
 	};
 	const handleRestoreFromTrash = (noteId) => {
+		setDeletedNoteIds((prev) => {
+			if (!(noteId in prev)) return prev;
+			const next = { ...prev };
+			delete next[noteId];
+			return next;
+		});
 		setNotes((prev) => prev.map((n) => n.id === noteId ? {
 			...n,
 			trashed: false,
@@ -29535,10 +29795,22 @@ function App() {
 		} : n));
 	};
 	const handlePermanentDelete = (noteId) => {
+		const now = Date.now();
+		setDeletedNoteIds((prev) => ({
+			...prev,
+			[noteId]: now
+		}));
 		setNotes((prev) => prev.filter((n) => n.id !== noteId));
 		setConfirmPermanentDeleteId(null);
 	};
 	const handleEmptyTrash = () => {
+		const now = Date.now();
+		const trashedIds = notesRef.current.filter((n) => n.trashed).map((n) => n.id);
+		if (trashedIds.length > 0) setDeletedNoteIds((prev) => {
+			const next = { ...prev };
+			for (const id of trashedIds) next[id] = now;
+			return next;
+		});
 		setNotes((prev) => prev.filter((n) => !n.trashed));
 		setConfirmEmptyTrash(false);
 	};
@@ -29678,12 +29950,12 @@ function App() {
 		})).filter((group) => group.items.length > 0);
 	}, [filteredNotes]);
 	const ringingNotes = (0, import_react.useMemo)(() => notes.filter((n) => {
-		var _n$reminder, _n$reminder2;
-		return !n.trashed && ((_n$reminder = n.reminder) === null || _n$reminder === void 0 ? void 0 : _n$reminder.enabled) && ((_n$reminder2 = n.reminder) === null || _n$reminder2 === void 0 ? void 0 : _n$reminder2.isRinging);
+		var _n$reminder3, _n$reminder4;
+		return !n.trashed && ((_n$reminder3 = n.reminder) === null || _n$reminder3 === void 0 ? void 0 : _n$reminder3.enabled) && ((_n$reminder4 = n.reminder) === null || _n$reminder4 === void 0 ? void 0 : _n$reminder4.isRinging);
 	}), [notes]);
 	const activeReminderCount = (0, import_react.useMemo)(() => notes.filter((n) => {
-		var _n$reminder3;
-		return !n.trashed && ((_n$reminder3 = n.reminder) === null || _n$reminder3 === void 0 ? void 0 : _n$reminder3.enabled);
+		var _n$reminder5;
+		return !n.trashed && ((_n$reminder5 = n.reminder) === null || _n$reminder5 === void 0 ? void 0 : _n$reminder5.enabled);
 	}).length, [notes]);
 	const editingNote = (0, import_react.useMemo)(() => {
 		var _notes$find;
@@ -30173,7 +30445,7 @@ function App() {
 				onSwitchAccount: handleSwitchAccount,
 				onLogout: handleLogout,
 				onReAuthNeeded: handleReAuthNeeded,
-				onSyncNow: () => runTwoWaySync(true),
+				onSyncNow: () => runTwoWaySync(true, true),
 				onRestoreNotes: handleRestoreFromBackup,
 				onClose: () => setShowSettingsModal(false)
 			}),

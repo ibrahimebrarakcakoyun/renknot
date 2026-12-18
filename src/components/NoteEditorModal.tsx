@@ -204,6 +204,23 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
     };
   }, []);
 
+  useEffect(() => {
+    if (!note) return;
+    const onAndroidBack = (ev: Event) => {
+      if (confirmCalendarExport) {
+        ev.preventDefault();
+        setConfirmCalendarExport(false);
+        return;
+      }
+      if (showPinSetup) {
+        ev.preventDefault();
+        setShowPinSetup(false);
+      }
+    };
+    window.addEventListener('renknot:android-back', onAndroidBack);
+    return () => window.removeEventListener('renknot:android-back', onAndroidBack);
+  }, [note, confirmCalendarExport, showPinSetup]);
+
   if (!draft) return null;
 
   const color = getNoteColorTheme(draft.color);
@@ -217,8 +234,6 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
 
   const handleClose = () => {
     stopActiveRecordingCleanup();
-    const current = draftRef.current ?? draft;
-    onSave({ ...current, updatedAt: Date.now() });
     onClose();
   };
 

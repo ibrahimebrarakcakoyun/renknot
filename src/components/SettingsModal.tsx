@@ -112,6 +112,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     }
   }, [open, initialTab]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onAndroidBack = (ev: Event) => {
+      if (pendingAction && !busy) {
+        ev.preventDefault();
+        setPendingAction(null);
+      }
+    };
+    window.addEventListener('renknot:android-back', onAndroidBack);
+    return () => window.removeEventListener('renknot:android-back', onAndroidBack);
+  }, [open, pendingAction, busy]);
+
   const fetchBackups = useCallback(async () => {
     if (!accessToken) {
       setBackups([]);

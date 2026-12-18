@@ -35,6 +35,7 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.app.ActivityCompat;
@@ -193,6 +194,47 @@ public class MainActivity extends BridgeActivity {
                 return true;
             }
         });
+
+        getOnBackPressedDispatcher().addCallback(
+            this,
+            new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                    if (bridge == null || bridge.getWebView() == null) {
+                        setEnabled(false);
+                        getOnBackPressedDispatcher().onBackPressed();
+                        setEnabled(true);
+                        return;
+                    }
+                    bridge.getWebView().evaluateJavascript(
+                        "(function(){ try { return window.__renknotHandleAndroidBack ? Boolean(window.__renknotHandleAndroidBack()) : false; } catch(e) { return false; } })()",
+                        value -> {
+                            if ("true".equals(value)) {
+                                return;
+                            }
+                            setEnabled(false);
+                            getOnBackPressedDispatcher().onBackPressed();
+                            setEnabled(true);
+                        }
+                    );
+                }
+            }
+        );
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (this.bridge != null && this.bridge.getWebView() != null) {
+            this.bridge.getWebView().post(() -> {
+                if (this.bridge != null && this.bridge.getWebView() != null) {
+                    this.bridge.getWebView().evaluateJavascript(
+                        "window.dispatchEvent(new Event('renknot:app-resume'));",
+                        null
+                    );
+                }
+            });
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
