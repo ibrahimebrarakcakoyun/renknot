@@ -12162,6 +12162,26 @@ var Laptop = createLucideIcon("laptop", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Layers = createLucideIcon("layers", [
+	["path", {
+		d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
+		key: "zw3jo"
+	}],
+	["path", {
+		d: "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12",
+		key: "1wduqc"
+	}],
+	["path", {
+		d: "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17",
+		key: "kqbvx6"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var LayoutGrid = createLucideIcon("layout-grid", [
 	["rect", {
 		width: "7",
@@ -12388,12 +12408,43 @@ var Palette = createLucideIcon("palette", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Pause = createLucideIcon("pause", [["rect", {
+	x: "14",
+	y: "3",
+	width: "5",
+	height: "18",
+	rx: "1",
+	key: "kaeet6"
+}], ["rect", {
+	x: "5",
+	y: "3",
+	width: "5",
+	height: "18",
+	rx: "1",
+	key: "1wsw3u"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Pin = createLucideIcon("pin", [["path", {
 	d: "M12 17v5",
 	key: "bb1du9"
 }], ["path", {
 	d: "M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z",
 	key: "1nkz8b"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Play = createLucideIcon("play", [["path", {
+	d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z",
+	key: "10ikf1"
 }]]);
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12460,6 +12511,93 @@ var Search = createLucideIcon("search", [["path", {
 	r: "8",
 	key: "4ej97u"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Settings2 = createLucideIcon("settings-2", [
+	["path", {
+		d: "M14 17H5",
+		key: "gfn3mx"
+	}],
+	["path", {
+		d: "M19 7h-9",
+		key: "6i9tg"
+	}],
+	["circle", {
+		cx: "17",
+		cy: "17",
+		r: "3",
+		key: "18b49y"
+	}],
+	["circle", {
+		cx: "7",
+		cy: "7",
+		r: "3",
+		key: "dfmy0x"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Settings = createLucideIcon("settings", [["path", {
+	d: "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915",
+	key: "1i5ecw"
+}], ["circle", {
+	cx: "12",
+	cy: "12",
+	r: "3",
+	key: "1v7zrd"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var SlidersVertical = createLucideIcon("sliders-vertical", [
+	["path", {
+		d: "M10 8h4",
+		key: "1sr2af"
+	}],
+	["path", {
+		d: "M12 21v-9",
+		key: "17s77i"
+	}],
+	["path", {
+		d: "M12 8V3",
+		key: "13r4qs"
+	}],
+	["path", {
+		d: "M17 16h4",
+		key: "h1uq16"
+	}],
+	["path", {
+		d: "M19 12V3",
+		key: "o1uvq1"
+	}],
+	["path", {
+		d: "M19 21v-5",
+		key: "qua636"
+	}],
+	["path", {
+		d: "M3 14h4",
+		key: "bcjad9"
+	}],
+	["path", {
+		d: "M5 10V3",
+		key: "cb8scm"
+	}],
+	["path", {
+		d: "M5 21v-7",
+		key: "1w1uti"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -23143,6 +23281,8 @@ var firebase_applet_config_default = {
 };
 // src/lib/googleAuth.ts
 var SCOPES = ["https://www.googleapis.com/auth/drive.file", "https://www.googleapis.com/auth/calendar.events"];
+var SESSION_STORAGE_KEY = "renknot_google_session_v1";
+var TOKEN_SAFETY_BUFFER_MS = 9e4;
 var auth = getAuth(initializeApp(firebase_applet_config_default));
 function getDesktopBridge() {
 	var _window$renknotDeskto;
@@ -23153,6 +23293,62 @@ function getAndroidAuthBridge() {
 	var _window$RenkNotAndroi;
 	if (typeof window === "undefined") return null;
 	return (_window$RenkNotAndroi = window.RenkNotAndroidAuth) !== null && _window$RenkNotAndroi !== void 0 ? _window$RenkNotAndroi : null;
+}
+function getAndroidSystemBridge() {
+	var _window$RenkNotAndroi2;
+	if (typeof window === "undefined") return null;
+	return (_window$RenkNotAndroi2 = window.RenkNotAndroidSystem) !== null && _window$RenkNotAndroi2 !== void 0 ? _window$RenkNotAndroi2 : null;
+}
+function openExternalUrl(url) {
+	if (!url) return;
+	const androidSys = getAndroidSystemBridge();
+	if (androidSys === null || androidSys === void 0 ? void 0 : androidSys.openExternalUrl) try {
+		androidSys.openExternalUrl(url);
+		return;
+	} catch {}
+	const desktop = getDesktopBridge();
+	if (desktop === null || desktop === void 0 ? void 0 : desktop.openExternal) {
+		desktop.openExternal(url).catch(() => {
+			window.open(url, "_blank", "noopener,noreferrer");
+		});
+		return;
+	}
+	window.open(url, "_blank", "noopener,noreferrer");
+}
+function readStoredSession() {
+	if (typeof window === "undefined") return null;
+	try {
+		const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+		if (!raw) return null;
+		const parsed = JSON.parse(raw);
+		if (!parsed || !parsed.user || typeof parsed.user.uid !== "string") return null;
+		return parsed;
+	} catch {
+		return null;
+	}
+}
+function writeStoredSession(user, accessToken, expiresInSec = 3600) {
+	if (typeof window === "undefined") return;
+	try {
+		var _user$email, _user$displayName, _user$photoURL;
+		const payload = {
+			user: {
+				uid: user.uid,
+				email: (_user$email = user.email) !== null && _user$email !== void 0 ? _user$email : null,
+				displayName: (_user$displayName = user.displayName) !== null && _user$displayName !== void 0 ? _user$displayName : null,
+				photoURL: (_user$photoURL = user.photoURL) !== null && _user$photoURL !== void 0 ? _user$photoURL : null
+			},
+			accessToken,
+			expiresAt: accessToken ? Date.now() + expiresInSec * 1e3 : 0
+		};
+		localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(payload));
+	} catch {}
+}
+function clearStoredSession() {
+	if (typeof window === "undefined") return;
+	try {
+		localStorage.removeItem(SESSION_STORAGE_KEY);
+	} catch {}
 }
 var createGoogleProvider = () => {
 	const provider = new GoogleAuthProvider();
@@ -23211,7 +23407,7 @@ function generateRandomState() {
 	}
 	return `${Date.now()}_${Math.random().toString(36).slice(2)}`;
 }
-async function signInViaDesktopApp() {
+async function signInViaDesktopApp(options) {
 	const desktop = getDesktopBridge();
 	if (!(desktop === null || desktop === void 0 ? void 0 : desktop.signInWithGoogle)) throw new Error("Masaüstü Google oturum köprüsü bulunamadı.");
 	const result = await desktop.signInWithGoogle([
@@ -23219,24 +23415,29 @@ async function signInViaDesktopApp() {
 		"email",
 		"profile",
 		...SCOPES
-	]);
+	], options);
 	const token = result === null || result === void 0 ? void 0 : result.accessToken;
 	if (!token) throw new Error("Google erişim anahtarı alınamadı.");
+	const expiresIn = typeof (result === null || result === void 0 ? void 0 : result.expiresIn) === "number" && result.expiresIn > 0 ? result.expiresIn : 3600;
 	cachedAccessToken = token;
+	cachedExpiresAt = Date.now() + expiresIn * 1e3;
 	const userInfo = await fetchGoogleUserInfo(token);
 	cachedOAuthUser = userInfo;
+	writeStoredSession(userInfo, token, expiresIn);
 	return {
 		user: userInfo,
-		accessToken: token
+		accessToken: token,
+		expiresIn
 	};
 }
-function signInViaAndroidApp() {
+function signInViaAndroidApp(options) {
 	const androidBridge = getAndroidAuthBridge();
 	const cfg = firebase_applet_config_default;
-	if (!(androidBridge === null || androidBridge === void 0 ? void 0 : androidBridge.startGoogleSignIn) || !cfg.oAuthClientId || !cfg.authDomain) return Promise.reject(/* @__PURE__ */ new Error("Android uygulama içi Google oturum köprüsü hazır değil."));
+	const silent = (options === null || options === void 0 ? void 0 : options.silent) === true;
+	if (!cfg.oAuthClientId || !cfg.authDomain || (silent ? !(androidBridge === null || androidBridge === void 0 ? void 0 : androidBridge.trySilentGoogleSignIn) : !(androidBridge === null || androidBridge === void 0 ? void 0 : androidBridge.startGoogleSignIn))) return Promise.reject(/* @__PURE__ */ new Error("Android uygulama içi Google oturum köprüsü hazır değil."));
 	const redirectUri = `https://${cfg.authDomain}/__/auth/handler`;
 	const state = generateRandomState();
-	const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
+	const params = new URLSearchParams({
 		client_id: cfg.oAuthClientId,
 		redirect_uri: redirectUri,
 		response_type: "token",
@@ -23246,10 +23447,12 @@ function signInViaAndroidApp() {
 			"profile",
 			...SCOPES
 		].join(" "),
-		prompt: "select_account",
+		prompt: silent ? "none" : "select_account",
 		include_granted_scopes: "true",
 		state
-	}).toString()}`;
+	});
+	if (options === null || options === void 0 ? void 0 : options.loginHint) params.set("login_hint", options.loginHint);
+	const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
 	return new Promise((resolve, reject) => {
 		const win = window;
 		win.__renknotAndroidAuthCallback = async (rawJson) => {
@@ -23261,30 +23464,36 @@ function signInViaAndroidApp() {
 					return;
 				}
 				const token = parsed.accessToken;
+				const expiresIn = typeof parsed.expiresIn === "number" && parsed.expiresIn > 0 ? parsed.expiresIn : 3600;
 				cachedAccessToken = token;
+				cachedExpiresAt = Date.now() + expiresIn * 1e3;
 				const userInfo = await fetchGoogleUserInfo(token);
 				cachedOAuthUser = userInfo;
+				writeStoredSession(userInfo, token, expiresIn);
 				resolve({
 					user: userInfo,
-					accessToken: token
+					accessToken: token,
+					expiresIn
 				});
 			} catch {
 				reject(/* @__PURE__ */ new Error("Google oturum yanıtı okunamadı."));
 			}
 		};
 		try {
-			androidBridge.startGoogleSignIn(authUrl, redirectUri, state);
+			if (silent) androidBridge.trySilentGoogleSignIn(authUrl, redirectUri, state);
+			else androidBridge.startGoogleSignIn(authUrl, redirectUri, state);
 		} catch {
 			delete win.__renknotAndroidAuthCallback;
 			reject(/* @__PURE__ */ new Error("Android Google giriş penceresi başlatılamadı."));
 		}
 	});
 }
-function signInViaGoogleIdentityPopup() {
+function signInViaGoogleIdentityPopup(options) {
 	var _win$google2;
 	const clientId = firebase_applet_config_default.oAuthClientId;
 	const initTokenClient = (_win$google2 = window.google) === null || _win$google2 === void 0 || (_win$google2 = _win$google2.accounts) === null || _win$google2 === void 0 || (_win$google2 = _win$google2.oauth2) === null || _win$google2 === void 0 ? void 0 : _win$google2.initTokenClient;
 	if (!clientId || !initTokenClient) return Promise.reject(/* @__PURE__ */ new Error("Google hesap seçme penceresi şu anda başlatılamıyor. Lütfen açılır pencerelere izin verin."));
+	const silent = (options === null || options === void 0 ? void 0 : options.silent) === true;
 	return new Promise((resolve, reject) => {
 		initTokenClient({
 			client_id: clientId,
@@ -23295,19 +23504,25 @@ function signInViaGoogleIdentityPopup() {
 				...SCOPES
 			].join(" "),
 			ux_mode: "popup",
-			prompt: "select_account",
+			prompt: silent ? "" : "select_account",
+			login_hint: options === null || options === void 0 ? void 0 : options.loginHint,
 			callback: async (response) => {
 				if (response.error || !response.access_token) {
 					reject(new Error(response.error_description || response.error || "Google oturumu tamamlanamadı."));
 					return;
 				}
 				const token = response.access_token;
+				const parsedExp = Number(response.expires_in);
+				const expiresIn = Number.isFinite(parsedExp) && parsedExp > 0 ? parsedExp : 3600;
 				cachedAccessToken = token;
+				cachedExpiresAt = Date.now() + expiresIn * 1e3;
 				const userInfo = await fetchGoogleUserInfo(token);
 				cachedOAuthUser = userInfo;
+				writeStoredSession(userInfo, token, expiresIn);
 				resolve({
 					user: userInfo,
-					accessToken: token
+					accessToken: token,
+					expiresIn
 				});
 			},
 			error_callback: (err) => {
@@ -23315,46 +23530,139 @@ function signInViaGoogleIdentityPopup() {
 				else if ((err === null || err === void 0 ? void 0 : err.type) === "popup_failed_to_open") reject(/* @__PURE__ */ new Error("Açılır pencere engellendi. Lütfen tarayıcı ayarlarından açılır pencerelere izin verip tekrar deneyin."));
 				else reject(new Error((err === null || err === void 0 ? void 0 : err.message) || "Google hesap penceresi açılamadı."));
 			}
-		}).requestAccessToken({ prompt: "select_account" });
+		}).requestAccessToken({
+			prompt: silent ? "" : "select_account",
+			...(options === null || options === void 0 ? void 0 : options.loginHint) ? { login_hint: options.loginHint } : {}
+		});
 	});
 }
 var isSigningIn = false;
 var cachedAccessToken = null;
 var cachedOAuthUser = null;
+var cachedExpiresAt = 0;
+async function trySilentGoogleRefresh(loginHint) {
+	var _readStoredSession;
+	if (isSigningIn) return null;
+	const hint = (loginHint || (cachedOAuthUser === null || cachedOAuthUser === void 0 ? void 0 : cachedOAuthUser.email) || ((_readStoredSession = readStoredSession()) === null || _readStoredSession === void 0 ? void 0 : _readStoredSession.user.email) || "").trim();
+	if (!hint) return null;
+	try {
+		var _getDesktopBridge2, _getAndroidAuthBridge2;
+		if ((_getDesktopBridge2 = getDesktopBridge()) === null || _getDesktopBridge2 === void 0 ? void 0 : _getDesktopBridge2.signInWithGoogle) {
+			const res = await signInViaDesktopApp({
+				silent: true,
+				loginHint: hint
+			});
+			return {
+				user: res.user,
+				accessToken: res.accessToken
+			};
+		}
+		if ((_getAndroidAuthBridge2 = getAndroidAuthBridge()) === null || _getAndroidAuthBridge2 === void 0 ? void 0 : _getAndroidAuthBridge2.trySilentGoogleSignIn) {
+			const res = await signInViaAndroidApp({
+				silent: true,
+				loginHint: hint
+			});
+			return {
+				user: res.user,
+				accessToken: res.accessToken
+			};
+		}
+		const host = typeof window !== "undefined" ? window.location.hostname : "";
+		if (!(host === "localhost" || host === "127.0.0.1")) {
+			if (await preloadGoogleIdentityScript()) {
+				const res = await signInViaGoogleIdentityPopup({
+					silent: true,
+					loginHint: hint
+				});
+				return {
+					user: res.user,
+					accessToken: res.accessToken
+				};
+			}
+		}
+	} catch {}
+	return null;
+}
 var initAuth = (onAuthSuccess, onAuthFailure) => {
 	preloadGoogleIdentityScript();
-	return onAuthStateChanged(auth, async (user) => {
+	let cancelled = false;
+	const stored = readStoredSession();
+	if (stored === null || stored === void 0 ? void 0 : stored.user) {
+		cachedOAuthUser = stored.user;
+		if (stored.accessToken && stored.expiresAt > Date.now() + TOKEN_SAFETY_BUFFER_MS) {
+			cachedAccessToken = stored.accessToken;
+			cachedExpiresAt = stored.expiresAt;
+			if (onAuthSuccess) onAuthSuccess(stored.user, stored.accessToken);
+		} else if (stored.user.email) (async () => {
+			const refreshed = await trySilentGoogleRefresh(stored.user.email);
+			if (cancelled) return;
+			if (refreshed) {
+				if (onAuthSuccess) onAuthSuccess(refreshed.user, refreshed.accessToken);
+			} else {
+				cachedAccessToken = null;
+				cachedExpiresAt = 0;
+				if (onAuthFailure) onAuthFailure(stored.user);
+			}
+		})();
+	}
+	const unsubscribe = onAuthStateChanged(auth, async (user) => {
+		if (cancelled) return;
 		if (user) {
-			if (cachedAccessToken) {
+			if (cachedAccessToken && cachedExpiresAt > Date.now() + TOKEN_SAFETY_BUFFER_MS) {
 				if (onAuthSuccess) onAuthSuccess(user, cachedAccessToken);
 			} else if (!isSigningIn && !cachedOAuthUser) {
 				cachedAccessToken = null;
 				if (onAuthFailure) onAuthFailure(user);
 			}
-		} else if (cachedOAuthUser && cachedAccessToken) {
+		} else if (cachedOAuthUser && cachedAccessToken && cachedExpiresAt > Date.now() + TOKEN_SAFETY_BUFFER_MS) {
 			if (onAuthSuccess) onAuthSuccess(cachedOAuthUser, cachedAccessToken);
-		} else {
+		} else if (!cachedOAuthUser) {
 			cachedAccessToken = null;
 			if (onAuthFailure) onAuthFailure(null);
 		}
 	});
+	return () => {
+		cancelled = true;
+		unsubscribe();
+	};
 };
 var googleSignIn = async () => {
 	try {
-		var _getDesktopBridge2, _getAndroidAuthBridge2;
+		var _getDesktopBridge3, _getAndroidAuthBridge3;
 		isSigningIn = true;
-		if ((_getDesktopBridge2 = getDesktopBridge()) === null || _getDesktopBridge2 === void 0 ? void 0 : _getDesktopBridge2.signInWithGoogle) return await signInViaDesktopApp();
-		if ((_getAndroidAuthBridge2 = getAndroidAuthBridge()) === null || _getAndroidAuthBridge2 === void 0 ? void 0 : _getAndroidAuthBridge2.startGoogleSignIn) return await signInViaAndroidApp();
+		if ((_getDesktopBridge3 = getDesktopBridge()) === null || _getDesktopBridge3 === void 0 ? void 0 : _getDesktopBridge3.signInWithGoogle) {
+			const res = await signInViaDesktopApp();
+			return {
+				user: res.user,
+				accessToken: res.accessToken
+			};
+		}
+		if ((_getAndroidAuthBridge3 = getAndroidAuthBridge()) === null || _getAndroidAuthBridge3 === void 0 ? void 0 : _getAndroidAuthBridge3.startGoogleSignIn) {
+			const res = await signInViaAndroidApp();
+			return {
+				user: res.user,
+				accessToken: res.accessToken
+			};
+		}
 		const provider = createGoogleProvider();
 		try {
 			const result = await signInWithPopup(auth, provider);
 			const credential = GoogleAuthProvider.credentialFromResult(result);
 			if (!(credential === null || credential === void 0 ? void 0 : credential.accessToken)) throw new Error("Google erişim anahtarı alınamadı.");
-			cachedAccessToken = credential.accessToken;
-			cachedOAuthUser = null;
+			const token = credential.accessToken;
+			const simpleUser = {
+				uid: result.user.uid,
+				email: result.user.email,
+				displayName: result.user.displayName,
+				photoURL: result.user.photoURL
+			};
+			cachedAccessToken = token;
+			cachedExpiresAt = Date.now() + 36e5;
+			cachedOAuthUser = simpleUser;
+			writeStoredSession(simpleUser, token, 3600);
 			return {
-				user: result.user,
-				accessToken: cachedAccessToken
+				user: simpleUser,
+				accessToken: token
 			};
 		} catch (err) {
 			var _win$google3;
@@ -23363,7 +23671,13 @@ var googleSignIn = async () => {
 			if (code === "auth/popup-blocked") throw new Error("Açılır pencere tarayıcı tarafından engellendi. Lütfen açılır pencerelere izin verip tekrar deneyin.");
 			const host = typeof window !== "undefined" ? window.location.hostname : "";
 			const isLocalhostOrigin = host === "localhost" || host === "127.0.0.1";
-			if (!isLocalhostOrigin && ((_win$google3 = window.google) === null || _win$google3 === void 0 || (_win$google3 = _win$google3.accounts) === null || _win$google3 === void 0 || (_win$google3 = _win$google3.oauth2) === null || _win$google3 === void 0 ? void 0 : _win$google3.initTokenClient)) return await signInViaGoogleIdentityPopup();
+			if (!isLocalhostOrigin && ((_win$google3 = window.google) === null || _win$google3 === void 0 || (_win$google3 = _win$google3.accounts) === null || _win$google3 === void 0 || (_win$google3 = _win$google3.oauth2) === null || _win$google3 === void 0 ? void 0 : _win$google3.initTokenClient)) {
+				const res = await signInViaGoogleIdentityPopup();
+				return {
+					user: res.user,
+					accessToken: res.accessToken
+				};
+			}
 			if (code === "auth/unauthorized-domain" && isLocalhostOrigin) throw new Error("Yerel tarayıcı adresinde Google OAuth alan adı yetkisi bulunmuyor. Masaüstü (.exe), Android APK veya yayınlanan web adresi üzerinden bağlanabilirsiniz.");
 			throw err;
 		}
@@ -23373,17 +23687,22 @@ var googleSignIn = async () => {
 };
 var switchGoogleAccount = async () => {
 	cachedAccessToken = null;
+	cachedExpiresAt = 0;
 	cachedOAuthUser = null;
+	clearStoredSession();
 	return googleSignIn();
 };
 var clearAccessToken = () => {
 	cachedAccessToken = null;
-	cachedOAuthUser = null;
+	cachedExpiresAt = 0;
+	if (cachedOAuthUser) writeStoredSession(cachedOAuthUser, null, 0);
 };
 var logout = async () => {
 	const tokenToRevoke = cachedAccessToken;
 	cachedAccessToken = null;
+	cachedExpiresAt = 0;
 	cachedOAuthUser = null;
+	clearStoredSession();
 	if (tokenToRevoke) {
 		const win = window;
 		try {
@@ -23393,6 +23712,196 @@ var logout = async () => {
 	}
 	await auth.signOut();
 };
+// src/lib/driveBackup.ts
+var DRIVE_FILES_API = "https://www.googleapis.com/drive/v3/files";
+var DRIVE_UPLOAD_API = "https://www.googleapis.com/upload/drive/v3/files";
+var BACKUP_APP_TAG = "renknot-backup-v1";
+var AUTO_SYNC_FILENAME = "RenkNot_Otomatik_Senkron.json";
+var SYNC_TYPE_PRIMARY = "auto-primary";
+var DriveAuthExpiredError = class extends Error {
+	constructor() {
+		super("Google oturum süresi doldu. Lütfen tekrar e-posta seçerek bağlanın.");
+		this.name = "DriveAuthExpiredError";
+	}
+};
+async function ensureOk$1(res) {
+	if (res.status === 401) throw new DriveAuthExpiredError();
+	if (!res.ok) {
+		let message = `Google Drive hatası (${res.status})`;
+		try {
+			var _errJson$error;
+			const errJson = await res.json();
+			if (errJson === null || errJson === void 0 || (_errJson$error = errJson.error) === null || _errJson$error === void 0 ? void 0 : _errJson$error.message) message = errJson.error.message;
+		} catch {}
+		throw new Error(message);
+	}
+	return res;
+}
+async function listDriveBackups(accessToken) {
+	const q = encodeURIComponent(`trashed = false and appProperties has { key='app' and value='${BACKUP_APP_TAG}' }`);
+	const res = await fetch(`${DRIVE_FILES_API}?q=${q}&fields=${encodeURIComponent("files(id,name,createdTime,modifiedTime,size,appProperties)")}&orderBy=${encodeURIComponent("modifiedTime desc")}&pageSize=50`, { headers: { Authorization: `Bearer ${accessToken}` } });
+	await ensureOk$1(res);
+	const data = await res.json();
+	return Array.isArray(data.files) ? data.files : [];
+}
+function buildMultipartBody(metadata, jsonContent) {
+	const boundary = `renknot_boundary_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+	return {
+		body: `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${jsonContent}\r\n--${boundary}--`,
+		boundary
+	};
+}
+async function createDriveBackup(accessToken, payload, fileName, options) {
+	const { body, boundary } = buildMultipartBody({
+		name: fileName,
+		mimeType: "application/json",
+		description: (options === null || options === void 0 ? void 0 : options.isAutoSync) ? `RenkNot otomatik senkron (${payload.notes.length} not)` : `RenkNot yedeği (${payload.notes.length} not)`,
+		appProperties: {
+			app: BACKUP_APP_TAG,
+			noteCount: String(payload.notes.length),
+			syncType: (options === null || options === void 0 ? void 0 : options.isAutoSync) ? SYNC_TYPE_PRIMARY : "manual"
+		}
+	}, JSON.stringify(payload, null, 2));
+	const res = await fetch(`${DRIVE_UPLOAD_API}?uploadType=multipart&fields=id,name,createdTime,modifiedTime,size,appProperties`, {
+		method: "POST",
+		headers: {
+			Authorization: `Bearer ${accessToken}`,
+			"Content-Type": `multipart/related; boundary=${boundary}`
+		},
+		body
+	});
+	await ensureOk$1(res);
+	return res.json();
+}
+async function updateDriveBackup(accessToken, fileId, payload, newFileName, options) {
+	const metadata = {
+		mimeType: "application/json",
+		description: (options === null || options === void 0 ? void 0 : options.isAutoSync) ? `RenkNot otomatik senkron (${payload.notes.length} not)` : `RenkNot yedeği (${payload.notes.length} not)`,
+		appProperties: {
+			app: BACKUP_APP_TAG,
+			noteCount: String(payload.notes.length),
+			...(options === null || options === void 0 ? void 0 : options.isAutoSync) ? { syncType: SYNC_TYPE_PRIMARY } : {}
+		}
+	};
+	if (newFileName) metadata.name = newFileName;
+	const { body, boundary } = buildMultipartBody(metadata, JSON.stringify(payload, null, 2));
+	const res = await fetch(`${DRIVE_UPLOAD_API}/${encodeURIComponent(fileId)}?uploadType=multipart&fields=id,name,createdTime,modifiedTime,size,appProperties`, {
+		method: "PATCH",
+		headers: {
+			Authorization: `Bearer ${accessToken}`,
+			"Content-Type": `multipart/related; boundary=${boundary}`
+		},
+		body
+	});
+	await ensureOk$1(res);
+	return res.json();
+}
+async function downloadDriveBackup(accessToken, fileId) {
+	const res = await fetch(`${DRIVE_FILES_API}/${encodeURIComponent(fileId)}?alt=media`, { headers: { Authorization: `Bearer ${accessToken}` } });
+	await ensureOk$1(res);
+	const data = await res.json();
+	if (!data || !Array.isArray(data.notes)) throw new Error("Geçersiz RenkNot yedek dosyası formatı.");
+	return data;
+}
+async function deleteDriveBackup(accessToken, fileId) {
+	await ensureOk$1(await fetch(`${DRIVE_FILES_API}/${encodeURIComponent(fileId)}`, {
+		method: "DELETE",
+		headers: { Authorization: `Bearer ${accessToken}` }
+	}));
+}
+function mergeNotesByUpdatedAt(localNotes, remoteNotes) {
+	const localMap = /* @__PURE__ */ new Map();
+	for (const n of localNotes) localMap.set(n.id, n);
+	const remoteMap = /* @__PURE__ */ new Map();
+	for (const n of remoteNotes) remoteMap.set(n.id, n);
+	const mergedMap = /* @__PURE__ */ new Map();
+	let localChanged = false;
+	let remoteChanged = false;
+	for (const localNote of localNotes) {
+		const remoteNote = remoteMap.get(localNote.id);
+		if (!remoteNote) {
+			mergedMap.set(localNote.id, localNote);
+			remoteChanged = true;
+		} else if (remoteNote.updatedAt > localNote.updatedAt) {
+			mergedMap.set(localNote.id, remoteNote);
+			localChanged = true;
+		} else {
+			mergedMap.set(localNote.id, localNote);
+			if (localNote.updatedAt > remoteNote.updatedAt) remoteChanged = true;
+		}
+	}
+	for (const remoteNote of remoteNotes) if (!localMap.has(remoteNote.id)) {
+		mergedMap.set(remoteNote.id, remoteNote);
+		localChanged = true;
+	}
+	return {
+		merged: Array.from(mergedMap.values()),
+		localChanged,
+		remoteChanged
+	};
+}
+async function syncNotesWithDrive(accessToken, localNotes, settings, accountEmail) {
+	const files = await listDriveBackups(accessToken);
+	const primaryFile = files.find((f) => {
+		var _f$appProperties;
+		return ((_f$appProperties = f.appProperties) === null || _f$appProperties === void 0 ? void 0 : _f$appProperties.syncType) === SYNC_TYPE_PRIMARY;
+	}) || files.find((f) => f.name === "RenkNot_Otomatik_Senkron.json") || null;
+	const sourceToPull = primaryFile || files[0] || null;
+	let remoteNotes = [];
+	if (sourceToPull) try {
+		const payload = await downloadDriveBackup(accessToken, sourceToPull.id);
+		remoteNotes = Array.isArray(payload.notes) ? payload.notes : [];
+	} catch (err) {
+		if (err instanceof DriveAuthExpiredError) throw err;
+		remoteNotes = [];
+	}
+	const { merged, localChanged, remoteChanged } = mergeNotesByUpdatedAt(localNotes, remoteNotes);
+	const now = Date.now();
+	const payloadToUpload = {
+		version: 1,
+		app: "RenkNot",
+		exportedAt: now,
+		accountEmail: accountEmail !== null && accountEmail !== void 0 ? accountEmail : null,
+		notes: merged,
+		settings
+	};
+	let syncFile;
+	if (!primaryFile) syncFile = await createDriveBackup(accessToken, payloadToUpload, AUTO_SYNC_FILENAME, { isAutoSync: true });
+	else if (remoteChanged || (sourceToPull === null || sourceToPull === void 0 ? void 0 : sourceToPull.id) !== primaryFile.id) syncFile = await updateDriveBackup(accessToken, primaryFile.id, payloadToUpload, AUTO_SYNC_FILENAME, { isAutoSync: true });
+	else syncFile = primaryFile;
+	return {
+		mergedNotes: merged,
+		localChanged,
+		remoteChanged: remoteChanged || !primaryFile,
+		syncedAt: now,
+		syncFile
+	};
+}
+async function pushAutoSyncToDrive(accessToken, localNotes, settings, accountEmail, knownPrimaryFileId) {
+	let targetFileId = knownPrimaryFileId || null;
+	if (!targetFileId) {
+		var _primaryFile$id;
+		const files = await listDriveBackups(accessToken);
+		const primaryFile = files.find((f) => {
+			var _f$appProperties2;
+			return ((_f$appProperties2 = f.appProperties) === null || _f$appProperties2 === void 0 ? void 0 : _f$appProperties2.syncType) === SYNC_TYPE_PRIMARY;
+		}) || files.find((f) => f.name === "RenkNot_Otomatik_Senkron.json") || null;
+		targetFileId = (_primaryFile$id = primaryFile === null || primaryFile === void 0 ? void 0 : primaryFile.id) !== null && _primaryFile$id !== void 0 ? _primaryFile$id : null;
+	}
+	const now = Date.now();
+	const payloadToUpload = {
+		version: 1,
+		app: "RenkNot",
+		exportedAt: now,
+		accountEmail: accountEmail !== null && accountEmail !== void 0 ? accountEmail : null,
+		notes: localNotes,
+		settings
+	};
+	return {
+		syncedAt: now,
+		syncFile: targetFileId ? await updateDriveBackup(accessToken, targetFileId, payloadToUpload, AUTO_SYNC_FILENAME, { isAutoSync: true }) : await createDriveBackup(accessToken, payloadToUpload, AUTO_SYNC_FILENAME, { isAutoSync: true })
+	};
+}
 // src/lib/reminderEngine.ts
 var WEEKDAY_LABELS_SHORT = [
 	"Paz",
@@ -23650,6 +24159,210 @@ function sendBrowserNotification(note) {
 		});
 	} catch {}
 }
+// src/lib/quickVoice.ts
+var QUICK_REMINDER_OPTIONS = [
+	{
+		id: "none",
+		label: "Hatırlatıcı Yok",
+		shortLabel: "Yok",
+		getTimeHint: () => "Sadece kaydet"
+	},
+	{
+		id: "plus1h",
+		label: "+1 Saat",
+		shortLabel: "+1 sa",
+		getTimeHint: (_s, now = /* @__PURE__ */ new Date()) => formatTimeHHMM(computeQuickPresetTargetDate("plus1h", _s, now) || now)
+	},
+	{
+		id: "plus3h",
+		label: "+3 Saat",
+		shortLabel: "+3 sa",
+		getTimeHint: (_s, now = /* @__PURE__ */ new Date()) => formatTimeHHMM(computeQuickPresetTargetDate("plus3h", _s, now) || now)
+	},
+	{
+		id: "plus6h",
+		label: "+6 Saat",
+		shortLabel: "+6 sa",
+		getTimeHint: (_s, now = /* @__PURE__ */ new Date()) => formatTimeHHMM(computeQuickPresetTargetDate("plus6h", _s, now) || now)
+	},
+	{
+		id: "morning",
+		label: "Sabah",
+		shortLabel: "Sabah",
+		getTimeHint: (s) => s.morningTime || "09:00"
+	},
+	{
+		id: "evening",
+		label: "Akşam",
+		shortLabel: "Akşam",
+		getTimeHint: (s) => s.eveningTime || "20:00"
+	},
+	{
+		id: "tomorrowSame",
+		label: "Yarın Aynı Saat",
+		shortLabel: "Yarın",
+		getTimeHint: (_s, now = /* @__PURE__ */ new Date()) => formatTimeHHMM(now)
+	}
+];
+function computeQuickPresetTargetDate(preset, settings, baseDate = /* @__PURE__ */ new Date()) {
+	if (preset === "none") return null;
+	const target = new Date(baseDate.getTime());
+	if (preset === "plus1h") {
+		target.setTime(baseDate.getTime() + 36e5);
+		target.setSeconds(0, 0);
+		return target;
+	}
+	if (preset === "plus3h") {
+		target.setTime(baseDate.getTime() + 108e5);
+		target.setSeconds(0, 0);
+		return target;
+	}
+	if (preset === "plus6h") {
+		target.setTime(baseDate.getTime() + 216e5);
+		target.setSeconds(0, 0);
+		return target;
+	}
+	if (preset === "morning") {
+		const { hours, minutes } = parseTimeHHMM(settings.morningTime || "09:00");
+		target.setHours(hours, minutes, 0, 0);
+		if (target.getTime() <= baseDate.getTime()) target.setDate(target.getDate() + 1);
+		return target;
+	}
+	if (preset === "evening") {
+		const { hours, minutes } = parseTimeHHMM(settings.eveningTime || "20:00");
+		target.setHours(hours, minutes, 0, 0);
+		if (target.getTime() <= baseDate.getTime()) target.setDate(target.getDate() + 1);
+		return target;
+	}
+	if (preset === "tomorrowSame") {
+		target.setDate(target.getDate() + 1);
+		target.setSeconds(0, 0);
+		return target;
+	}
+	return null;
+}
+function createQuickReminderFromPreset(preset, settings, baseDate = /* @__PURE__ */ new Date()) {
+	const target = computeQuickPresetTargetDate(preset, settings, baseDate);
+	if (!target) return null;
+	return {
+		id: `rem_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+		enabled: true,
+		scheduleType: "once",
+		date: formatDateYYYYMMDD(target),
+		time: formatTimeHHMM(target),
+		weekdays: [target.getDay()],
+		monthDay: target.getDate(),
+		intervalMinutes: 60,
+		persistUntilCanceled: settings.quickPersistAlarm,
+		nagIntervalMinutes: 5,
+		soundEnabled: true,
+		isRinging: false,
+		ringCount: 0,
+		lastTriggeredAt: null,
+		snoozedUntil: null,
+		canceledAt: null
+	};
+}
+function formatQuickSaveModeLabel(mode) {
+	switch (mode) {
+		case "text": return "Yazılı Not (Metne Çevir)";
+		case "both": return "Ses + Yazılı Not";
+		default: return "Ses Notu";
+	}
+}
+function formatQuickPresetSummary(preset, settings, baseDate = /* @__PURE__ */ new Date()) {
+	var _option$label;
+	const target = computeQuickPresetTargetDate(preset, settings, baseDate);
+	if (!target) return null;
+	const option = QUICK_REMINDER_OPTIONS.find((o) => o.id === preset);
+	const timeStr = formatTimeHHMM(target);
+	const dateStr = target.toLocaleDateString("tr-TR", {
+		day: "2-digit",
+		month: "short"
+	});
+	return `${(_option$label = option === null || option === void 0 ? void 0 : option.label) !== null && _option$label !== void 0 ? _option$label : ""} (${dateStr} ${timeStr})`.trim();
+}
+function consumeNativeLaunchPayload() {
+	var _win$RenkNotAndroidLa;
+	if (typeof window === "undefined") return null;
+	const validPresets = [
+		"none",
+		"plus1h",
+		"plus3h",
+		"plus6h",
+		"morning",
+		"evening",
+		"tomorrowSame"
+	];
+	const win = window;
+	let rawJson = null;
+	if ((_win$RenkNotAndroidLa = win.RenkNotAndroidLaunch) === null || _win$RenkNotAndroidLa === void 0 ? void 0 : _win$RenkNotAndroidLa.consumePendingLaunch) try {
+		rawJson = win.RenkNotAndroidLaunch.consumePendingLaunch();
+	} catch {
+		rawJson = null;
+	}
+	else if (win.__renknotPendingLaunch) {
+		rawJson = win.__renknotPendingLaunch;
+		delete win.__renknotPendingLaunch;
+	}
+	if (rawJson) try {
+		const parsed = JSON.parse(rawJson);
+		const preset = validPresets.includes(parsed.preset) ? parsed.preset : void 0;
+		if (parsed.quickVoice || parsed.openNoteId || preset) return {
+			quickVoice: Boolean(parsed.quickVoice),
+			preset,
+			openNoteId: parsed.openNoteId || void 0
+		};
+	} catch {}
+	try {
+		const params = new URLSearchParams(window.location.search);
+		const qv = params.get("quickVoice") === "1" || params.get("quickVoice") === "true";
+		const rawPreset = params.get("preset");
+		const preset = rawPreset && validPresets.includes(rawPreset) ? rawPreset : void 0;
+		const openNoteId = params.get("noteId") || void 0;
+		if (qv || preset || openNoteId) return {
+			quickVoice: qv,
+			preset,
+			openNoteId
+		};
+	} catch {}
+	return null;
+}
+function syncAndroidNativeAlarms(notes) {
+	if (typeof window === "undefined") return;
+	const bridge = window.RenkNotAndroidAlarm;
+	if (!(bridge === null || bridge === void 0 ? void 0 : bridge.syncAlarms)) return;
+	const nowMs = Date.now();
+	const upcoming = notes.filter((n) => {
+		var _n$reminder;
+		return !n.trashed && ((_n$reminder = n.reminder) === null || _n$reminder === void 0 ? void 0 : _n$reminder.enabled);
+	}).map((note) => {
+		var _note$voiceClips$leng, _note$voiceClips, _note$reminder;
+		const triggerDate = note.reminder ? getNextTriggerDate(note.reminder, nowMs) : null;
+		if (!triggerDate) return null;
+		const hasVoiceClip = ((_note$voiceClips$leng = (_note$voiceClips = note.voiceClips) === null || _note$voiceClips === void 0 ? void 0 : _note$voiceClips.length) !== null && _note$voiceClips$leng !== void 0 ? _note$voiceClips$leng : 0) > 0;
+		const snippet = note.title.trim() || (hasVoiceClip ? "Sesli hatırlatmanız var" : note.content.trim().slice(0, 80) || "Zamanlanmış not hatırlatıcısı");
+		return {
+			noteId: note.id,
+			title: hasVoiceClip ? "Sesli Hatırlatmanız Var" : "RenkNot Hatırlatıcısı",
+			body: snippet,
+			triggerAtMs: triggerDate.getTime(),
+			soundEnabled: Boolean((_note$reminder = note.reminder) === null || _note$reminder === void 0 ? void 0 : _note$reminder.soundEnabled),
+			hasVoiceClip
+		};
+	}).filter((item) => item !== null).sort((a, b) => a.triggerAtMs - b.triggerAtMs).slice(0, 25);
+	try {
+		bridge.syncAlarms(JSON.stringify(upcoming));
+	} catch {}
+}
+function requestAndroidNotificationPermissionIfNeeded() {
+	if (typeof window === "undefined") return;
+	const bridge = window.RenkNotAndroidAlarm;
+	try {
+		var _bridge$requestNotifi;
+		bridge === null || bridge === void 0 || (_bridge$requestNotifi = bridge.requestNotificationPermission) === null || _bridge$requestNotifi === void 0 || _bridge$requestNotifi.call(bridge);
+	} catch {}
+}
 // src/lib/sound.ts
 var audioCtx = null;
 function getAudioContext() {
@@ -23696,6 +24409,15 @@ function playAlarmTone(tone = "chime") {
 // src/lib/storage.ts
 var SETTINGS_KEY = "renknot_settings_v1";
 var NOTES_KEY_PREFIX = "renknot_notes_v1_";
+var PRESET_CATEGORIES = [
+	"Hızlı Ses",
+	"Genel",
+	"İş",
+	"Alışveriş",
+	"Fikir",
+	"Sağlık",
+	"Kişisel"
+];
 var DEFAULT_SETTINGS = {
 	theme: "light",
 	viewMode: "grid",
@@ -23703,7 +24425,16 @@ var DEFAULT_SETTINGS = {
 	linedPaper: true,
 	fontSize: "base",
 	moveCheckedToBottom: true,
-	alarmTone: "chime"
+	alarmTone: "chime",
+	quickSaveMode: "voice",
+	quickDefaultColor: "purple",
+	quickDefaultCategory: "Hızlı Ses",
+	quickDecisionSeconds: 5,
+	morningTime: "09:00",
+	eveningTime: "20:00",
+	quickPersistAlarm: true,
+	autoGoogleSync: true,
+	lastGoogleSyncAt: null
 };
 function loadSettings() {
 	try {
@@ -23997,6 +24728,13 @@ var NoteCard = ({ note, layout, onOpen, onTogglePin, onToggleChecklistItem, onAr
 							className: "font-mono tabular-nums",
 							children: updatedDateLabel
 						}),
+						note.category && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"aria-hidden": "true",
+							children: "·"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "truncate",
+							children: note.category
+						})] }),
 						note.type === "checklist" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							"aria-hidden": "true",
 							children: "·"
@@ -24070,7 +24808,7 @@ var CalendarAuthExpiredError = class extends Error {
 	}
 };
 var CALENDAR_API_BASE = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
-async function ensureOk$1(res) {
+async function ensureOk(res) {
 	if (res.status === 401 || res.status === 403) throw new CalendarAuthExpiredError();
 	if (!res.ok) {
 		let msg = `Google Takvim hatası (${res.status})`;
@@ -24096,7 +24834,7 @@ async function listMonthCalendarEvents(accessToken, year, monthZeroBased) {
 		maxResults: "250"
 	});
 	const res = await fetch(`${CALENDAR_API_BASE}?${params.toString()}`, { headers: { Authorization: `Bearer ${accessToken}` } });
-	await ensureOk$1(res);
+	await ensureOk(res);
 	const data = await res.json();
 	return Array.isArray(data.items) ? data.items : [];
 }
@@ -24143,11 +24881,11 @@ async function createCalendarEvent(accessToken, input) {
 		},
 		body: JSON.stringify(bodyPayload)
 	});
-	await ensureOk$1(res);
+	await ensureOk(res);
 	return res.json();
 }
 async function deleteCalendarEvent(accessToken, eventId) {
-	await ensureOk$1(await fetch(`${CALENDAR_API_BASE}/${encodeURIComponent(eventId)}`, {
+	await ensureOk(await fetch(`${CALENDAR_API_BASE}/${encodeURIComponent(eventId)}`, {
 		method: "DELETE",
 		headers: { Authorization: `Bearer ${accessToken}` }
 	}));
@@ -24185,7 +24923,7 @@ async function getWhisperTranscriber(onProgress) {
 	cachedTranscriberPromise = (async () => {
 		onProgress === null || onProgress === void 0 || onProgress("Yerel ses tanıma motoru başlatılıyor...");
 		const { pipeline, env } = await __vitePreload(async () => {
-			const { pipeline, env } = await import("./transformers.web-D9O04fh4.js");
+			const { pipeline, env } = await import("./transformers.web-BL2omr8L.js");
 			return {
 				pipeline,
 				env
@@ -24520,7 +25258,7 @@ var ConfirmDialog = ({ open, title, description, confirmLabel, cancelLabel = "Va
 	});
 };
 // src/components/NoteEditorModal.tsx
-var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, linedPaper, fontSize, alarmTone, moveCheckedToBottom, onToggleLinedPaper, onChangeFontSize, onSave, onClose, onDeleteToTrash, onRefreshPermissions }) => {
+var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, linedPaper, fontSize, alarmTone, moveCheckedToBottom, onToggleLinedPaper, onChangeFontSize, onSave, onClose, onDeleteToTrash, onRefreshPermissions }) => {
 	var _draft$voiceClips$len, _draft$voiceClips3, _draft$voiceClips$len2, _draft$voiceClips4, _draft$voiceClips5, _draft$reminder6, _draft$reminder7, _draft$reminder8, _draft$voiceClips$len3, _draft$voiceClips6, _draft$voiceClips7, _draft$voiceClips$len4, _draft$voiceClips8, _draft$voiceClips9, _draft$reminder9, _draft$reminder10, _draft$reminder11, _draft$reminder16, _draft$reminder17;
 	const [draft, setDraft] = (0, import_react.useState)(null);
 	const [newItemText, setNewItemText] = (0, import_react.useState)("");
@@ -25160,9 +25898,24 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, linedPaper
 								children: active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-stone-950 stroke-[2.75]" })
 							}, c.id);
 						})]
-					}), draft.type === "text" && isUnlocked && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-2 text-xs",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					}), isUnlocked && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center gap-2 text-xs",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							value: draft.category || "",
+							onChange: (e) => commitDraft({
+								...draft,
+								category: e.target.value || void 0
+							}),
+							"aria-label": "Not kategorisi",
+							className: `px-2 py-1 rounded-md border border-black/10 dark:border-white/15 bg-black/5 dark:bg-black/25 text-xs font-medium ${color.textLight} ${color.textDark}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "",
+								children: "Kategorisiz"
+							}), PRESET_CATEGORIES.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: cat,
+								children: cat
+							}, cat))]
+						}), draft.type === "text" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: onToggleLinedPaper,
 							className: `px-2.5 py-1 rounded-md border transition-colors whitespace-nowrap ${linedPaper ? "bg-black/15 dark:bg-white/15 border-black/20 dark:border-white/20 font-semibold" : "border-black/10 dark:border-white/10 opacity-75 hover:opacity-100"} ${color.textLight} ${color.textDark}`,
@@ -25179,7 +25932,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, linedPaper
 								className: `px-2 py-1 transition-colors ${fontSize === sz ? "bg-black/15 dark:bg-white/15 font-semibold" : "opacity-70 hover:opacity-100"} ${color.textLight} ${color.textDark}`,
 								children: sz === "sm" ? "A-" : sz === "base" ? "A" : "A+"
 							}, sz))
-						})]
+						})] })]
 					})]
 				}),
 				showPinSetup && isUnlocked && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -25532,6 +26285,34 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, linedPaper
 							}), showReminderPanel && draft.reminder && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "mt-4 p-4 rounded-xl bg-white/75 dark:bg-black/30 border border-black/10 dark:border-white/15 space-y-4 text-stone-900 dark:text-stone-100",
 								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-1.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "text-xs font-semibold text-stone-600 dark:text-stone-300 block",
+											children: "Hızlı Zamanlama Seçenekleri"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "flex flex-wrap gap-1.5",
+											children: QUICK_REMINDER_OPTIONS.filter((o) => o.id !== "none").map((opt) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => {
+													const target = computeQuickPresetTargetDate(opt.id, settings);
+													if (target) handleReminderChange({
+														enabled: true,
+														scheduleType: "once",
+														date: formatDateYYYYMMDD(target),
+														time: formatTimeHHMM(target)
+													});
+												},
+												className: "px-2.5 py-1.5 rounded-lg bg-amber-100/80 dark:bg-amber-500/20 hover:bg-amber-200 dark:hover:bg-amber-500/30 text-amber-950 dark:text-amber-200 text-xs font-semibold transition-colors whitespace-nowrap",
+												children: [
+													opt.label,
+													" (",
+													opt.getTimeHint(settings),
+													")"
+												]
+											}, opt.id))
+										})]
+									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "space-y-1.5",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
@@ -26579,550 +27360,6 @@ var RemindersView = ({ notes, nowMs, onOpenNote, onCancelAlarm, onSnoozeAlarm, o
 		]
 	});
 };
-// src/lib/driveBackup.ts
-var DRIVE_FILES_API = "https://www.googleapis.com/drive/v3/files";
-var DRIVE_UPLOAD_API = "https://www.googleapis.com/upload/drive/v3/files";
-var BACKUP_APP_TAG = "renknot-backup-v1";
-var DriveAuthExpiredError = class extends Error {
-	constructor() {
-		super("Google oturum süresi doldu. Lütfen tekrar e-posta seçerek bağlanın.");
-		this.name = "DriveAuthExpiredError";
-	}
-};
-async function ensureOk(res) {
-	if (res.status === 401) throw new DriveAuthExpiredError();
-	if (!res.ok) {
-		let message = `Google Drive hatası (${res.status})`;
-		try {
-			var _errJson$error;
-			const errJson = await res.json();
-			if (errJson === null || errJson === void 0 || (_errJson$error = errJson.error) === null || _errJson$error === void 0 ? void 0 : _errJson$error.message) message = errJson.error.message;
-		} catch {}
-		throw new Error(message);
-	}
-	return res;
-}
-async function listDriveBackups(accessToken) {
-	const q = encodeURIComponent(`trashed = false and appProperties has { key='app' and value='${BACKUP_APP_TAG}' }`);
-	const res = await fetch(`${DRIVE_FILES_API}?q=${q}&fields=${encodeURIComponent("files(id,name,createdTime,modifiedTime,size)")}&orderBy=${encodeURIComponent("modifiedTime desc")}&pageSize=50`, { headers: { Authorization: `Bearer ${accessToken}` } });
-	await ensureOk(res);
-	const data = await res.json();
-	return Array.isArray(data.files) ? data.files : [];
-}
-function buildMultipartBody(metadata, jsonContent) {
-	const boundary = `renknot_boundary_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-	return {
-		body: `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${jsonContent}\r\n--${boundary}--`,
-		boundary
-	};
-}
-async function createDriveBackup(accessToken, payload, fileName) {
-	const { body, boundary } = buildMultipartBody({
-		name: fileName,
-		mimeType: "application/json",
-		description: `RenkNot yedeği (${payload.notes.length} not)`,
-		appProperties: {
-			app: BACKUP_APP_TAG,
-			noteCount: String(payload.notes.length)
-		}
-	}, JSON.stringify(payload, null, 2));
-	const res = await fetch(`${DRIVE_UPLOAD_API}?uploadType=multipart&fields=id,name,createdTime,modifiedTime,size`, {
-		method: "POST",
-		headers: {
-			Authorization: `Bearer ${accessToken}`,
-			"Content-Type": `multipart/related; boundary=${boundary}`
-		},
-		body
-	});
-	await ensureOk(res);
-	return res.json();
-}
-async function updateDriveBackup(accessToken, fileId, payload, newFileName) {
-	const metadata = {
-		mimeType: "application/json",
-		description: `RenkNot yedeği (${payload.notes.length} not)`,
-		appProperties: {
-			app: BACKUP_APP_TAG,
-			noteCount: String(payload.notes.length)
-		}
-	};
-	if (newFileName) metadata.name = newFileName;
-	const { body, boundary } = buildMultipartBody(metadata, JSON.stringify(payload, null, 2));
-	const res = await fetch(`${DRIVE_UPLOAD_API}/${encodeURIComponent(fileId)}?uploadType=multipart&fields=id,name,createdTime,modifiedTime,size`, {
-		method: "PATCH",
-		headers: {
-			Authorization: `Bearer ${accessToken}`,
-			"Content-Type": `multipart/related; boundary=${boundary}`
-		},
-		body
-	});
-	await ensureOk(res);
-	return res.json();
-}
-async function downloadDriveBackup(accessToken, fileId) {
-	const res = await fetch(`${DRIVE_FILES_API}/${encodeURIComponent(fileId)}?alt=media`, { headers: { Authorization: `Bearer ${accessToken}` } });
-	await ensureOk(res);
-	const data = await res.json();
-	if (!data || !Array.isArray(data.notes)) throw new Error("Geçersiz RenkNot yedek dosyası formatı.");
-	return data;
-}
-async function deleteDriveBackup(accessToken, fileId) {
-	await ensureOk(await fetch(`${DRIVE_FILES_API}/${encodeURIComponent(fileId)}`, {
-		method: "DELETE",
-		headers: { Authorization: `Bearer ${accessToken}` }
-	}));
-}
-// src/components/DriveBackupModal.tsx
-var DriveBackupModal = ({ open, user, accessToken, notes, settings, isSigningIn, authNotice, onClose, onSignIn, onSwitchAccount, onLogout, onReAuthNeeded, onRestoreNotes }) => {
-	const [backups, setBackups] = (0, import_react.useState)([]);
-	const [loading, setLoading] = (0, import_react.useState)(false);
-	const [busy, setBusy] = (0, import_react.useState)(false);
-	const [error, setError] = (0, import_react.useState)(null);
-	const [statusMessage, setStatusMessage] = (0, import_react.useState)(null);
-	const [pendingAction, setPendingAction] = (0, import_react.useState)(null);
-	const fileInputRef = (0, import_react.useRef)(null);
-	const fetchBackups = (0, import_react.useCallback)(async () => {
-		if (!accessToken) {
-			setBackups([]);
-			return;
-		}
-		setLoading(true);
-		setError(null);
-		try {
-			const files = await listDriveBackups(accessToken);
-			setBackups(files);
-		} catch (err) {
-			if (err instanceof DriveAuthExpiredError) {
-				onReAuthNeeded();
-				return;
-			}
-			setError(err instanceof Error ? err.message : "Google Drive yedekleri alınamadı.");
-		} finally {
-			setLoading(false);
-		}
-	}, [accessToken, onReAuthNeeded]);
-	(0, import_react.useEffect)(() => {
-		if (open) {
-			setStatusMessage(null);
-			setError(null);
-			if (accessToken) fetchBackups();
-			else setBackups([]);
-		}
-	}, [
-		open,
-		accessToken,
-		fetchBackups
-	]);
-	if (!open) return null;
-	const isConnected = Boolean(user && accessToken);
-	const buildPayload = () => {
-		var _user$email;
-		return {
-			version: 1,
-			app: "RenkNot",
-			exportedAt: Date.now(),
-			accountEmail: (_user$email = user === null || user === void 0 ? void 0 : user.email) !== null && _user$email !== void 0 ? _user$email : null,
-			notes,
-			settings
-		};
-	};
-	const makeBackupFileName = () => {
-		const d = /* @__PURE__ */ new Date();
-		const pad = (n) => String(n).padStart(2, "0");
-		return `RenkNot_Yedek_${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}.json`;
-	};
-	const executePendingAction = async () => {
-		if (!pendingAction || !accessToken) return;
-		setBusy(true);
-		setError(null);
-		setStatusMessage(null);
-		try {
-			if (pendingAction.type === "create") {
-				const created = await createDriveBackup(accessToken, buildPayload(), makeBackupFileName());
-				setBackups((prev) => [created, ...prev]);
-				setStatusMessage(`Yeni yedek Google Drive’a kaydedildi: ${created.name}`);
-			} else if (pendingAction.type === "update") {
-				const updated = await updateDriveBackup(accessToken, pendingAction.file.id, buildPayload(), makeBackupFileName());
-				setBackups((prev) => prev.map((f) => f.id === updated.id ? updated : f));
-				setStatusMessage(`Yedek güncellendi: ${updated.name}`);
-			} else if (pendingAction.type === "restore") {
-				const payload = await downloadDriveBackup(accessToken, pendingAction.file.id);
-				onRestoreNotes(payload.notes, pendingAction.mode);
-				setStatusMessage(`${payload.notes.length} not "${pendingAction.file.name}" yedeğinden ${pendingAction.mode === "replace" ? "geri yüklendi" : "mevcut notlarla birleştirildi"}.`);
-			} else if (pendingAction.type === "delete") {
-				await deleteDriveBackup(accessToken, pendingAction.file.id);
-				setBackups((prev) => prev.filter((f) => f.id !== pendingAction.file.id));
-				setStatusMessage(`"${pendingAction.file.name}" Google Drive’dan silindi.`);
-			}
-			setPendingAction(null);
-		} catch (err) {
-			if (err instanceof DriveAuthExpiredError) {
-				setPendingAction(null);
-				onReAuthNeeded();
-				return;
-			}
-			setError(err instanceof Error ? err.message : "İşlem başarısız oldu.");
-		} finally {
-			setBusy(false);
-		}
-	};
-	const handleLocalExport = () => {
-		const blob = new Blob([JSON.stringify(buildPayload(), null, 2)], { type: "application/json" });
-		const url = URL.createObjectURL(blob);
-		const a = document.createElement("a");
-		a.href = url;
-		a.download = makeBackupFileName();
-		a.click();
-		URL.revokeObjectURL(url);
-		setStatusMessage("Yerel JSON yedek dosyası indirildi.");
-	};
-	const handleLocalImport = async (e) => {
-		var _e$target$files;
-		const file = (_e$target$files = e.target.files) === null || _e$target$files === void 0 ? void 0 : _e$target$files[0];
-		if (!file) return;
-		try {
-			const text = await file.text();
-			const parsed = JSON.parse(text);
-			if (!parsed || !Array.isArray(parsed.notes)) throw new Error("Geçersiz yedek dosyası.");
-			onRestoreNotes(parsed.notes, "merge");
-			setStatusMessage(`${parsed.notes.length} not yerel dosyadan içe aktarıldı.`);
-		} catch (err) {
-			setError(err instanceof Error ? err.message : "Dosya okunamadı.");
-		} finally {
-			e.target.value = "";
-		}
-	};
-	const getConfirmProps = () => {
-		if (!pendingAction) return {
-			open: false,
-			title: "",
-			description: "",
-			confirmLabel: "",
-			variant: "primary"
-		};
-		if (pendingAction.type === "create") {
-			var _user$email2;
-			return {
-				open: true,
-				title: "Google Drive’a Yeni Yedek Kaydedilsin mi?",
-				description: `Seçili hesabınıza (${(_user$email2 = user === null || user === void 0 ? void 0 : user.email) !== null && _user$email2 !== void 0 ? _user$email2 : "Google"}) ait Google Drive alanına toplam ${notes.length} not ve hatırlatıcı ayarınız yeni bir yedek dosyası olarak kaydedilecektir.`,
-				confirmLabel: "Drive’a Yedekle",
-				variant: "primary"
-			};
-		}
-		if (pendingAction.type === "update") return {
-			open: true,
-			title: "Mevcut Drive Yedeği Güncellensin mi?",
-			description: `"${pendingAction.file.name}" dosyasının içeriği güncel ${notes.length} notunuz ile değiştirilecektir. Bu işlem önceki yedek verisinin üzerine yazar.`,
-			confirmLabel: "Üzerine Yaz",
-			variant: "primary"
-		};
-		if (pendingAction.type === "restore") return {
-			open: true,
-			title: pendingAction.mode === "replace" ? "Tüm Notlar Yedekten Geri Yüklensin mi?" : "Yedekteki Notlar Mevcutlarla Birleştirilsin mi?",
-			description: pendingAction.mode === "replace" ? `"${pendingAction.file.name}" yedeği indirilecek ve cihazdaki mevcut notlarınızın tamamı bu yedekle değiştirilecektir.` : `"${pendingAction.file.name}" yedeğindeki notlar indirilecek ve mevcut notlarınıza eklenecektir (aynı ID’ye sahip notlarda daha yeni olan korunur).`,
-			confirmLabel: pendingAction.mode === "replace" ? "Değiştir ve Yükle" : "Birleştir",
-			variant: pendingAction.mode === "replace" ? "danger" : "primary"
-		};
-		return {
-			open: true,
-			title: "Google Drive Yedeği Silinsin mi?",
-			description: `"${pendingAction.file.name}" dosyası Google Drive hesabınızdan kalıcı olarak silinecektir.`,
-			confirmLabel: "Drive’dan Sil",
-			variant: "danger"
-		};
-	};
-	const confirmProps = getConfirmProps();
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs",
-		role: "dialog",
-		"aria-modal": "true",
-		"aria-label": "Google Drive Yedekleme",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col overflow-hidden",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "px-6 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center gap-2.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cloud, { className: "w-5 h-5" })
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						className: "font-display font-bold text-base text-stone-900 dark:text-stone-100",
-						children: "Google Drive Yedekleme ve Hesap"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-xs text-stone-500 dark:text-stone-400",
-						children: "Notlarınızı, renkleri ve kalıcı hatırlatıcılarınızı buluta yedekleyin."
-					})] })]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: onClose,
-					className: "p-2 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800",
-					"aria-label": "Kapat",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
-				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex-1 overflow-y-auto p-6 space-y-6",
-				children: [
-					!isConnected ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "p-5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-									className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
-									children: "Google Drive Bulut Yedekleme (İsteğe Bağlı)"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs text-stone-600 dark:text-stone-400 leading-relaxed",
-									children: "Google hesabı bağlamadan da tüm notlarınızı, sesli notlarınızı ve kalıcı hatırlatıcılarınızı cihazınızda kullanabilirsiniz. İsterseniz Google Drive’a bulut yedeği almak için hesabınızı bağlayabilirsiniz."
-								})]
-							}),
-							authNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								role: "alert",
-								className: "p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200 leading-relaxed break-words",
-								children: authNotice
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: onSignIn,
-								disabled: isSigningIn,
-								className: "gsi-material-button w-full!",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "gsi-material-button-state" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "gsi-material-button-content-wrapper",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "gsi-material-button-icon",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-												version: "1.1",
-												xmlns: "http://www.w3.org/2000/svg",
-												viewBox: "0 0 48 48",
-												style: { display: "block" },
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-														fill: "#EA4335",
-														d: "M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-														fill: "#4285F4",
-														d: "M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-														fill: "#FBBC05",
-														d: "M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-														fill: "#34A853",
-														d: "M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-														fill: "none",
-														d: "M0 0h48v48H0z"
-													})
-												]
-											})
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "gsi-material-button-contents",
-											children: isSigningIn ? "Google Hesabı Açılıyor..." : "Sign in with Google"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											style: { display: "none" },
-											children: "Sign in with Google"
-										})
-									]
-								})]
-							})
-						]
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-3 min-w-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "w-10 h-10 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 flex items-center justify-center shrink-0",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserCheck, { className: "w-5 h-5" })
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs text-stone-500 dark:text-stone-400",
-									children: "Yedekleme E-posta Hesabı"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "font-display font-semibold text-sm text-stone-900 dark:text-stone-100 truncate",
-									children: (user === null || user === void 0 ? void 0 : user.email) || (user === null || user === void 0 ? void 0 : user.displayName) || "Google Hesabı"
-								})]
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-2 shrink-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: onSwitchAccount,
-								className: "min-h-[36px] px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors",
-								children: "E-posta Değiştir"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: onLogout,
-								title: "Google Bağlantısını Kes",
-								className: "min-h-[36px] px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold flex items-center gap-1 transition-colors",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Bağlantıyı Kes" })]
-							})]
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-wrap items-center justify-between gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => setPendingAction({ type: "create" }),
-							className: "min-h-[42px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-sm font-semibold flex items-center gap-2 hover:opacity-90 transition-opacity",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudUpload, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-								"Google Drive’a Şimdi Yedekle (",
-								notes.length,
-								" not)"
-							] })]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: fetchBackups,
-							disabled: loading,
-							className: "min-h-[40px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1.5 transition-colors",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${loading ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Listeyi Yenile" })]
-						})]
-					})] }),
-					statusMessage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-xs text-emerald-800 dark:text-emerald-200",
-						children: statusMessage
-					}),
-					error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-800 dark:text-rose-200",
-						children: error
-					}),
-					isConnected && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-2.5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-							className: "font-display font-semibold text-sm text-stone-800 dark:text-stone-200",
-							children: "Google Drive’daki Yedekleriniz"
-						}), loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "space-y-2",
-							children: [1, 2].map((i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-16 rounded-xl bg-stone-100 dark:bg-stone-800/60 animate-pulse" }, i))
-						}) : backups.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "p-6 rounded-xl border border-dashed border-stone-300 dark:border-stone-700 text-center text-sm text-stone-500 dark:text-stone-400",
-							children: "Bu Google hesabında henüz oluşturulmuş bir RenkNot yedeği bulunamadı."
-						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "divide-y divide-stone-200 dark:divide-stone-800 rounded-xl border border-stone-200 dark:border-stone-800 overflow-hidden",
-							children: backups.map((file) => {
-								const modDate = new Date(file.modifiedTime).toLocaleString("tr-TR", {
-									day: "2-digit",
-									month: "short",
-									year: "numeric",
-									hour: "2-digit",
-									minute: "2-digit"
-								});
-								const sizeKb = file.size ? `${Math.max(1, Math.round(Number(file.size) / 1024))} KB` : "";
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-3.5 bg-white dark:bg-[#171a21] flex flex-col sm:flex-row sm:items-center justify-between gap-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "font-display font-semibold text-sm text-stone-900 dark:text-stone-100 truncate",
-											children: file.name
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-											className: "text-xs text-stone-500 dark:text-stone-400 font-mono tabular-nums mt-0.5",
-											children: [modDate, sizeKb ? ` · ${sizeKb}` : ""]
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center gap-1.5 shrink-0",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => setPendingAction({
-													type: "restore",
-													file,
-													mode: "merge"
-												}),
-												className: "px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-semibold text-stone-800 dark:text-stone-200 flex items-center gap-1",
-												title: "Mevcut notlara ekle",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Birleştir" })]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => setPendingAction({
-													type: "restore",
-													file,
-													mode: "replace"
-												}),
-												className: "px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-xs font-semibold text-sky-700 dark:text-sky-300 flex items-center gap-1",
-												title: "Cihazdaki tüm notları bu yedekle değiştir",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Geri Yükle" })]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => setPendingAction({
-													type: "update",
-													file
-												}),
-												className: "px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-300",
-												title: "Bu yedek dosyasını güncel notlarla güncelle",
-												children: "Güncelle"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => setPendingAction({
-													type: "delete",
-													file
-												}),
-												className: "p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40",
-												title: "Drive’dan Sil",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4" })
-											})
-										]
-									})]
-								}, file.id);
-							})
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "pt-4 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileJson, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cihaz İçi Dosya Yedeği (İnternetsiz Çalışır)" })]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-2",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: handleLocalExport,
-									className: "px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "JSON İndir" })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => {
-										var _fileInputRef$current;
-										return (_fileInputRef$current = fileInputRef.current) === null || _fileInputRef$current === void 0 ? void 0 : _fileInputRef$current.click();
-									},
-									className: "px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "JSON Yükle" })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									ref: fileInputRef,
-									type: "file",
-									accept: "application/json",
-									onChange: handleLocalImport,
-									className: "hidden"
-								})
-							]
-						})]
-					})
-				]
-			})]
-		})
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
-		open: confirmProps.open,
-		title: confirmProps.title,
-		description: confirmProps.description,
-		confirmLabel: confirmProps.confirmLabel,
-		variant: confirmProps.variant,
-		busy,
-		onConfirm: executePendingAction,
-		onCancel: () => !busy && setPendingAction(null)
-	})] });
-};
 // src/components/PersistentAlarmModal.tsx
 var PersistentAlarmModal = ({ ringingNotes, minimized, onMinimize, onExpand, onCancelAlarm, onSnoozeAlarm, onOpenNote, onPlaySound }) => {
 	if (ringingNotes.length === 0) return null;
@@ -27290,6 +27527,1450 @@ var PersistentAlarmModal = ({ ringingNotes, minimized, onMinimize, onExpand, onC
 			})]
 		})
 	});
+};
+// src/components/QuickVoiceModal.tsx
+var QuickVoiceModal = ({ open, settings, initialPreset = "none", autoStartRecording = true, onSaveNewNote, onOpenSettings, onClose }) => {
+	const [stage, setStage] = (0, import_react.useState)("ready");
+	const [recordSeconds, setRecordSeconds] = (0, import_react.useState)(0);
+	const [liveSpeechText, setLiveSpeechText] = (0, import_react.useState)("");
+	const [errorMsg, setErrorMsg] = (0, import_react.useState)(null);
+	const [savingStatus, setSavingStatus] = (0, import_react.useState)("");
+	const [capturedClip, setCapturedClip] = (0, import_react.useState)(null);
+	const [capturedSpeech, setCapturedSpeech] = (0, import_react.useState)("");
+	const [selectedPreset, setSelectedPreset] = (0, import_react.useState)(initialPreset);
+	const [selectedCategory, setSelectedCategory] = (0, import_react.useState)(settings.quickDefaultCategory || "Hızlı Ses");
+	const [selectedColor, setSelectedColor] = (0, import_react.useState)(settings.quickDefaultColor || "purple");
+	const [secondsLeft, setSecondsLeft] = (0, import_react.useState)(settings.quickDecisionSeconds);
+	const [countdownPaused, setCountdownPaused] = (0, import_react.useState)(false);
+	const mediaRecorderRef = (0, import_react.useRef)(null);
+	const recordStreamRef = (0, import_react.useRef)(null);
+	const recordChunksRef = (0, import_react.useRef)([]);
+	const recordTimerRef = (0, import_react.useRef)(null);
+	const recordSecondsRef = (0, import_react.useRef)(0);
+	const speechRecRef = (0, import_react.useRef)(null);
+	const speechFinalRef = (0, import_react.useRef)("");
+	const speechLatestRef = (0, import_react.useRef)("");
+	const deadlineMsRef = (0, import_react.useRef)(null);
+	const autoSaveTriggeredRef = (0, import_react.useRef)(false);
+	const stageRef = (0, import_react.useRef)("ready");
+	const finalizeRef = (0, import_react.useRef)(async () => {});
+	(0, import_react.useEffect)(() => {
+		stageRef.current = stage;
+	}, [stage]);
+	const stopRecordingHardware = (0, import_react.useCallback)(() => {
+		if (recordTimerRef.current !== null) {
+			window.clearInterval(recordTimerRef.current);
+			recordTimerRef.current = null;
+		}
+		if (speechRecRef.current) {
+			try {
+				speechRecRef.current.onresult = null;
+				speechRecRef.current.onerror = null;
+				speechRecRef.current.onend = null;
+				speechRecRef.current.stop();
+			} catch {}
+			speechRecRef.current = null;
+		}
+		if (recordStreamRef.current) {
+			recordStreamRef.current.getTracks().forEach((t) => t.stop());
+			recordStreamRef.current = null;
+		}
+		mediaRecorderRef.current = null;
+	}, []);
+	const finalizeAndSave = (0, import_react.useCallback)(async (chosenMode) => {
+		if (autoSaveTriggeredRef.current) return;
+		if (!capturedClip) return;
+		autoSaveTriggeredRef.current = true;
+		setStage("saving");
+		setErrorMsg(null);
+		let transcript = capturedSpeech.trim();
+		if (chosenMode === "text" || chosenMode === "both") {
+			setSavingStatus("Konuşmanız metne dönüştürülüyor...");
+			try {
+				const decodedText = await transcribeAudioClip(capturedClip.dataUrl, capturedClip.mimeType, (msg) => setSavingStatus(msg));
+				if (decodedText.trim()) transcript = decodedText.trim();
+			} catch (err) {
+				if (err instanceof SilentAudioError && !transcript) transcript = "";
+			}
+		}
+		const now = Date.now();
+		const dateObj = new Date(now);
+		const timeLabel = dateObj.toLocaleTimeString("tr-TR", {
+			hour: "2-digit",
+			minute: "2-digit"
+		});
+		const dateLabel = dateObj.toLocaleDateString("tr-TR", {
+			day: "2-digit",
+			month: "short"
+		});
+		const reminder = createQuickReminderFromPreset(selectedPreset, settings, dateObj);
+		if (reminder) {
+			requestBrowserNotificationPermission();
+			requestAndroidNotificationPermissionIfNeeded();
+		}
+		const clipWithTranscript = {
+			...capturedClip,
+			transcript: transcript || void 0
+		};
+		const keepAudio = chosenMode === "voice" || chosenMode === "both" || chosenMode === "text" && !transcript;
+		const noteTitle = transcript && transcript.length > 0 ? transcript.split(/[.!?\n]/)[0].trim().slice(0, 46) || `Sesli Not · ${dateLabel} ${timeLabel}` : `Sesli Not · ${dateLabel} ${timeLabel}`;
+		const noteContent = chosenMode === "text" || chosenMode === "both" ? transcript || "Ses kaydı metne çevrilemediği için ses kaydı olarak güvenle saklandı." : transcript ? transcript : "";
+		const newNote = {
+			id: `note_${now}_${Math.random().toString(36).slice(2, 6)}`,
+			type: "text",
+			title: noteTitle,
+			content: noteContent,
+			items: [],
+			voiceClips: keepAudio ? [clipWithTranscript] : [],
+			category: selectedCategory.trim() || "Hızlı Ses",
+			color: selectedColor,
+			pinned: false,
+			archived: false,
+			trashed: false,
+			trashedAt: null,
+			createdAt: now,
+			updatedAt: now,
+			reminder
+		};
+		const reminderSummary = formatQuickPresetSummary(selectedPreset, settings, dateObj);
+		const modeName = chosenMode === "text" && !transcript ? "Ses Notu (koruma amaçlı)" : formatQuickSaveModeLabel(chosenMode);
+		onSaveNewNote(newNote, reminderSummary ? `${modeName} kaydedildi · Hatırlatıcı: ${reminderSummary}` : `${modeName} kaydedildi.`);
+		onClose();
+	}, [
+		capturedClip,
+		capturedSpeech,
+		selectedPreset,
+		selectedCategory,
+		selectedColor,
+		settings,
+		onSaveNewNote,
+		onClose
+	]);
+	(0, import_react.useEffect)(() => {
+		finalizeRef.current = finalizeAndSave;
+	}, [finalizeAndSave]);
+	const startRecording = (0, import_react.useCallback)(async () => {
+		var _navigator$mediaDevic;
+		setErrorMsg(null);
+		setLiveSpeechText("");
+		setCapturedClip(null);
+		setCapturedSpeech("");
+		speechFinalRef.current = "";
+		speechLatestRef.current = "";
+		autoSaveTriggeredRef.current = false;
+		deadlineMsRef.current = null;
+		if (!((_navigator$mediaDevic = navigator.mediaDevices) === null || _navigator$mediaDevic === void 0 ? void 0 : _navigator$mediaDevic.getUserMedia) || typeof MediaRecorder === "undefined") {
+			setErrorMsg("Bu cihazda veya tarayıcıda mikrofon kaydı desteklenmiyor.");
+			setStage("ready");
+			return;
+		}
+		try {
+			const stream = await navigator.mediaDevices.getUserMedia({ audio: {
+				echoCancellation: true,
+				noiseSuppression: true,
+				autoGainControl: true
+			} });
+			recordStreamRef.current = stream;
+			const mimeType = pickSupportedAudioMimeType();
+			const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+			recordChunksRef.current = [];
+			recordSecondsRef.current = 0;
+			setRecordSeconds(0);
+			setStage("recording");
+			const recognizer = createTurkishSpeechRecognizer();
+			if (recognizer) {
+				speechRecRef.current = recognizer;
+				recognizer.onresult = (event) => {
+					let interim = "";
+					let finals = speechFinalRef.current;
+					for (let i = event.resultIndex; i < event.results.length; i++) {
+						var _res$;
+						const res = event.results[i];
+						const piece = ((_res$ = res[0]) === null || _res$ === void 0 ? void 0 : _res$.transcript) || "";
+						if (res.isFinal) finals = `${finals} ${piece}`.trim();
+						else interim = `${interim} ${piece}`.trim();
+					}
+					speechFinalRef.current = finals;
+					const combined = `${finals} ${interim}`.trim();
+					speechLatestRef.current = combined;
+					setLiveSpeechText(combined);
+				};
+				recognizer.onerror = () => {};
+				try {
+					recognizer.start();
+				} catch {
+					speechRecRef.current = null;
+				}
+			}
+			recorder.ondataavailable = (ev) => {
+				if (ev.data && ev.data.size > 0) recordChunksRef.current.push(ev.data);
+			};
+			recorder.onstop = async () => {
+				const finalMime = recorder.mimeType || mimeType || "audio/webm";
+				const durationSec = Math.max(1, recordSecondsRef.current);
+				const blob = new Blob(recordChunksRef.current, { type: finalMime });
+				if (speechRecRef.current) {
+					try {
+						speechRecRef.current.stop();
+					} catch {}
+					await new Promise((r) => setTimeout(r, 240));
+				}
+				const spokenPreview = (speechFinalRef.current || speechLatestRef.current).trim();
+				stopRecordingHardware();
+				if (blob.size === 0) {
+					setErrorMsg("Ses verisi alınamadı. Lütfen mikrofona tekrar konuşun.");
+					setStage("ready");
+					return;
+				}
+				try {
+					const dataUrl = await blobToDataUrl(blob);
+					const clip = {
+						id: `voice_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+						dataUrl,
+						mimeType: finalMime,
+						durationSec,
+						createdAt: Date.now()
+					};
+					setCapturedClip(clip);
+					setCapturedSpeech(spokenPreview);
+					if (settings.quickDecisionSeconds <= 0) {
+						setStage("decision");
+						setTimeout(() => {
+							finalizeRef.current(settings.quickSaveMode);
+						}, 30);
+					} else {
+						setCountdownPaused(false);
+						setSecondsLeft(settings.quickDecisionSeconds);
+						deadlineMsRef.current = Date.now() + settings.quickDecisionSeconds * 1e3;
+						setStage("decision");
+					}
+				} catch {
+					setErrorMsg("Ses kaydı işlenemedi.");
+					setStage("ready");
+				}
+			};
+			mediaRecorderRef.current = recorder;
+			recorder.start();
+			recordTimerRef.current = window.setInterval(() => {
+				recordSecondsRef.current += 1;
+				setRecordSeconds(recordSecondsRef.current);
+			}, 1e3);
+		} catch {
+			stopRecordingHardware();
+			setErrorMsg("Mikrofon izni verilmedi veya mikrofon bulunamadı.");
+			setStage("ready");
+		}
+	}, [
+		settings.quickDecisionSeconds,
+		settings.quickSaveMode,
+		stopRecordingHardware
+	]);
+	(0, import_react.useEffect)(() => {
+		if (!open) {
+			stopRecordingHardware();
+			setStage("ready");
+			setCapturedClip(null);
+			setErrorMsg(null);
+			deadlineMsRef.current = null;
+			autoSaveTriggeredRef.current = false;
+			return;
+		}
+		setSelectedPreset(initialPreset);
+		setSelectedCategory(settings.quickDefaultCategory || "Hızlı Ses");
+		setSelectedColor(settings.quickDefaultColor || "purple");
+		setSecondsLeft(settings.quickDecisionSeconds);
+		setCountdownPaused(false);
+		setErrorMsg(null);
+		if (autoStartRecording) startRecording();
+		else setStage("ready");
+		return () => {
+			stopRecordingHardware();
+		};
+	}, [
+		open,
+		initialPreset,
+		autoStartRecording,
+		settings.quickDefaultCategory,
+		settings.quickDefaultColor,
+		settings.quickDecisionSeconds,
+		startRecording,
+		stopRecordingHardware
+	]);
+	(0, import_react.useEffect)(() => {
+		if (!open || stage !== "decision" || countdownPaused) return;
+		if (!deadlineMsRef.current) deadlineMsRef.current = Date.now() + Math.max(1, secondsLeft) * 1e3;
+		const tickInterval = window.setInterval(() => {
+			if (!deadlineMsRef.current || autoSaveTriggeredRef.current) return;
+			const remainingMs = deadlineMsRef.current - Date.now();
+			if (remainingMs <= 0) {
+				setSecondsLeft(0);
+				window.clearInterval(tickInterval);
+				finalizeRef.current(settings.quickSaveMode);
+			} else setSecondsLeft(Math.ceil(remainingMs / 1e3));
+		}, 150);
+		const handleVisibilityOrHide = () => {
+			if ((document.visibilityState === "hidden" || document.hidden) && stageRef.current === "decision" && !autoSaveTriggeredRef.current) finalizeRef.current(settings.quickSaveMode);
+		};
+		document.addEventListener("visibilitychange", handleVisibilityOrHide);
+		window.addEventListener("pagehide", handleVisibilityOrHide);
+		return () => {
+			window.clearInterval(tickInterval);
+			document.removeEventListener("visibilitychange", handleVisibilityOrHide);
+			window.removeEventListener("pagehide", handleVisibilityOrHide);
+		};
+	}, [
+		open,
+		stage,
+		countdownPaused,
+		secondsLeft,
+		settings.quickSaveMode
+	]);
+	const handleStopRecording = () => {
+		if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") mediaRecorderRef.current.stop();
+		else stopRecordingHardware();
+	};
+	const handlePresetClick = (presetId) => {
+		setSelectedPreset(presetId);
+		if (stage === "decision" && !countdownPaused && settings.quickDecisionSeconds > 0) {
+			const freshSeconds = Math.max(3, settings.quickDecisionSeconds);
+			setSecondsLeft(freshSeconds);
+			deadlineMsRef.current = Date.now() + freshSeconds * 1e3;
+		}
+	};
+	const handleTogglePause = () => {
+		if (countdownPaused) {
+			const resumeSecs = Math.max(2, secondsLeft || settings.quickDecisionSeconds);
+			deadlineMsRef.current = Date.now() + resumeSecs * 1e3;
+			setCountdownPaused(false);
+		} else {
+			deadlineMsRef.current = null;
+			setCountdownPaused(true);
+		}
+	};
+	const handleCancelAndClose = () => {
+		stopRecordingHardware();
+		autoSaveTriggeredRef.current = true;
+		onClose();
+	};
+	if (!open) return null;
+	const progressRatio = settings.quickDecisionSeconds > 0 ? Math.max(0, Math.min(100, secondsLeft / settings.quickDecisionSeconds * 100)) : 0;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-xs",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": "Hızlı Sesli Not Widget'ı",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "w-full sm:max-w-lg max-h-[94vh] rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col overflow-hidden",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "px-5 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2.5 min-w-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "w-9 h-9 rounded-xl bg-amber-400 text-stone-950 flex items-center justify-center shrink-0",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-5 h-5" })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "min-w-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "font-display font-bold text-base text-stone-900 dark:text-stone-50 truncate",
+							children: "Hızlı Sesli Not"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs text-stone-500 dark:text-stone-400 truncate",
+							children: "Konuşun, hatırlatıcı seçin veya cebinize koyun"
+						})]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-1 shrink-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => {
+							handleCancelAndClose();
+							onOpenSettings();
+						},
+						title: "Hızlı Not Ayarları",
+						className: "min-h-[40px] min-w-[40px] rounded-xl text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings2, { className: "w-4 h-4" })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: handleCancelAndClose,
+						title: "Kapat",
+						className: "min-h-[40px] min-w-[40px] rounded-xl text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+					})]
+				})]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex-1 overflow-y-auto p-5 space-y-5",
+				children: [
+					errorMsg && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200",
+						children: errorMsg
+					}),
+					(stage === "ready" || stage === "recording") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "space-y-5",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "p-6 rounded-2xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 text-center space-y-4",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-col items-center gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: stage === "recording" ? handleStopRecording : () => void startRecording(),
+										className: `w-20 h-20 rounded-full flex items-center justify-center transition-transform active:scale-95 shadow-lg ${stage === "recording" ? "bg-rose-600 text-white" : "bg-amber-400 text-stone-950 hover:bg-amber-300"}`,
+										"aria-label": stage === "recording" ? "Kaydı Durdur" : "Kaydı Başlat",
+										children: stage === "recording" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Square, { className: "w-8 h-8 fill-current" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-9 h-9" })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "font-mono tabular-nums text-2xl font-bold text-stone-900 dark:text-stone-50",
+										children: formatDuration(recordSeconds)
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-xs text-stone-500 dark:text-stone-400 mt-1",
+										children: stage === "recording" ? "Dinleniyor... Bitirdiğinizde aşağıdaki düğmeye basın" : "Başlamak için mikrofona dokunun"
+									})] })]
+								}),
+								liveSpeechText && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "p-3 rounded-xl bg-white dark:bg-stone-950/60 border border-stone-200 dark:border-stone-800 text-left text-xs text-stone-700 dark:text-stone-200",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-semibold text-stone-500 dark:text-stone-400 block mb-0.5",
+										children: "Algılanan konuşma:"
+									}), liveSpeechText]
+								}),
+								stage === "recording" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: handleStopRecording,
+									className: "w-full min-h-[48px] px-4 py-3 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 font-display font-bold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-opacity",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Square, { className: "w-4 h-4 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Kaydı Bitir ve Seçenekleri Gör" })]
+								})
+							]
+						})
+					}),
+					stage === "decision" && capturedClip && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-4",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-500/35 space-y-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2.5 min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "w-10 h-10 rounded-xl bg-amber-400 text-stone-950 font-mono tabular-nums font-extrabold text-lg flex items-center justify-center shrink-0",
+											children: countdownPaused ? "||" : secondsLeft
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "min-w-0",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "font-display font-bold text-sm text-stone-900 dark:text-stone-50",
+												children: "Sesi nasıl saklamak istersiniz?"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs text-stone-600 dark:text-stone-300",
+												children: countdownPaused ? "Sayaç duraklatıldı. İstediğiniz seçeneğe dokunun." : `${secondsLeft} sn içinde karar vermezseniz varsayılan (${formatQuickSaveModeLabel(settings.quickSaveMode)}) olarak kaydedilir.`
+											})]
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: handleTogglePause,
+										title: countdownPaused ? "Sayacı Devam Ettir" : "Sayacı Duraklat",
+										className: "min-h-[38px] min-w-[38px] rounded-xl bg-white/80 dark:bg-black/30 border border-amber-300/70 dark:border-amber-500/40 text-stone-800 dark:text-stone-100 flex items-center justify-center shrink-0",
+										children: countdownPaused ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pause, { className: "w-4 h-4" })
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "w-full h-1.5 rounded-full bg-amber-200/80 dark:bg-amber-900/50 overflow-hidden",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "h-full bg-amber-500 transition-[width] duration-150 ease-linear",
+										style: { width: `${progressRatio}%` }
+									})
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-3 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between text-xs text-stone-600 dark:text-stone-300",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-semibold",
+										children: "Kaydedilen Ses"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono tabular-nums",
+										children: formatDuration(capturedClip.durationSec)
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("audio", {
+									controls: true,
+									src: capturedClip.dataUrl,
+									className: "w-full h-9"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => void finalizeAndSave("voice"),
+										className: `min-h-[54px] p-3 rounded-xl border text-left transition-colors flex sm:flex-col items-center sm:items-start justify-between sm:justify-center gap-2 ${settings.quickSaveMode === "voice" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-stone-900 dark:border-amber-400" : "bg-stone-50 dark:bg-stone-900/70 text-stone-900 dark:text-stone-100 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-display font-bold text-sm",
+												children: "Ses Olarak"
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[11px] opacity-80",
+											children: settings.quickSaveMode === "voice" ? "Varsayılan · Hemen sakla" : "Ses kaydı sakla"
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => void finalizeAndSave("text"),
+										className: `min-h-[54px] p-3 rounded-xl border text-left transition-colors flex sm:flex-col items-center sm:items-start justify-between sm:justify-center gap-2 ${settings.quickSaveMode === "text" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-stone-900 dark:border-amber-400" : "bg-stone-50 dark:bg-stone-900/70 text-stone-900 dark:text-stone-100 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-display font-bold text-sm",
+												children: "Yazılı Not"
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[11px] opacity-80",
+											children: settings.quickSaveMode === "text" ? "Varsayılan · Metne çevir" : "Metne dönüştür"
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => void finalizeAndSave("both"),
+										className: `min-h-[54px] p-3 rounded-xl border text-left transition-colors flex sm:flex-col items-center sm:items-start justify-between sm:justify-center gap-2 ${settings.quickSaveMode === "both" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-stone-900 dark:border-amber-400" : "bg-stone-50 dark:bg-stone-900/70 text-stone-900 dark:text-stone-100 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-display font-bold text-sm",
+												children: "Ses + Metin"
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[11px] opacity-80",
+											children: settings.quickSaveMode === "both" ? "Varsayılan · İkisi birden" : "İkisini de sakla"
+										})]
+									})
+								]
+							})
+						]
+					}),
+					stage === "saving" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-8 rounded-2xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 text-center space-y-3",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "w-12 h-12 rounded-2xl bg-amber-400 text-stone-950 flex items-center justify-center mx-auto",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, { className: "w-6 h-6 animate-spin" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "font-display font-bold text-base text-stone-900 dark:text-stone-100",
+								children: "Notunuz Kaydediliyor"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-stone-500 dark:text-stone-400",
+								children: savingStatus || "Lütfen bekleyin..."
+							})
+						]
+					}),
+					stage !== "saving" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-2.5 pt-2 border-t border-stone-200 dark:border-stone-800",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "flex items-center gap-1.5 text-xs font-semibold text-stone-700 dark:text-stone-300",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-3.5 h-3.5 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Hızlı Hatırlatma" })]
+							}), selectedPreset !== "none" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-xs font-mono tabular-nums text-amber-700 dark:text-amber-300",
+								children: formatQuickPresetSummary(selectedPreset, settings)
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "grid grid-cols-2 sm:grid-cols-4 gap-1.5",
+							children: QUICK_REMINDER_OPTIONS.map((opt) => {
+								const active = selectedPreset === opt.id;
+								const hint = opt.getTimeHint(settings);
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => handlePresetClick(opt.id),
+									className: `min-h-[44px] px-2.5 py-2 rounded-xl border text-left transition-colors ${active ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-stone-900 dark:border-amber-400" : "bg-stone-50 dark:bg-stone-900/60 text-stone-800 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800"}`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "block text-xs font-semibold whitespace-nowrap truncate",
+										children: opt.label
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "block text-[10px] font-mono tabular-nums opacity-75 truncate",
+										children: hint
+									})]
+								}, opt.id);
+							})
+						})]
+					}),
+					stage !== "saving" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-3 pt-2 border-t border-stone-200 dark:border-stone-800",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-xs font-semibold text-stone-700 dark:text-stone-300",
+								children: "Kategori"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex flex-wrap gap-1",
+								children: PRESET_CATEGORIES.map((cat) => {
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setSelectedCategory(cat),
+										className: `px-2.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${selectedCategory === cat ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700"}`,
+										children: cat
+									}, cat);
+								})
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-xs font-semibold text-stone-700 dark:text-stone-300",
+								children: "Not Rengi"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex items-center gap-1.5 flex-wrap",
+								children: NOTE_COLORS.map((c) => {
+									const active = selectedColor === c.id;
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setSelectedColor(c.id),
+										title: c.name,
+										"aria-label": `Renk: ${c.name}`,
+										className: `w-6 h-6 rounded-full border-2 flex items-center justify-center transition-transform ${active ? "scale-110 border-stone-900 dark:border-white" : "border-black/15 dark:border-white/20"}`,
+										style: { backgroundColor: c.swatch },
+										children: active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-stone-950 stroke-[2.75]" })
+									}, c.id);
+								})
+							})]
+						})]
+					})
+				]
+			})]
+		})
+	});
+};
+// src/components/SettingsModal.tsx
+var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken, notes, isSigningIn, isSyncing, syncError, authNotice, onChange, onSignIn, onSwitchAccount, onLogout, onReAuthNeeded, onSyncNow, onRestoreNotes, onClose }) => {
+	const [activeTab, setActiveTab] = (0, import_react.useState)(initialTab);
+	const [backups, setBackups] = (0, import_react.useState)([]);
+	const [loadingBackups, setLoadingBackups] = (0, import_react.useState)(false);
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [error, setError] = (0, import_react.useState)(null);
+	const [statusMessage, setStatusMessage] = (0, import_react.useState)(null);
+	const [pendingAction, setPendingAction] = (0, import_react.useState)(null);
+	const fileInputRef = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		if (open) {
+			setActiveTab(initialTab);
+			setStatusMessage(null);
+			setError(null);
+		}
+	}, [open, initialTab]);
+	const fetchBackups = (0, import_react.useCallback)(async () => {
+		if (!accessToken) {
+			setBackups([]);
+			return;
+		}
+		setLoadingBackups(true);
+		setError(null);
+		try {
+			const files = await listDriveBackups(accessToken);
+			setBackups(files);
+		} catch (err) {
+			if (err instanceof DriveAuthExpiredError) {
+				onReAuthNeeded();
+				return;
+			}
+			setError(err instanceof Error ? err.message : "Google Drive yedekleri alınamadı.");
+		} finally {
+			setLoadingBackups(false);
+		}
+	}, [accessToken, onReAuthNeeded]);
+	(0, import_react.useEffect)(() => {
+		if (open && activeTab === "sync") {
+			if (accessToken) fetchBackups();
+			else setBackups([]);
+		}
+	}, [
+		open,
+		activeTab,
+		accessToken,
+		fetchBackups
+	]);
+	if (!open) return null;
+	const isConnected = Boolean(user && accessToken);
+	const buildPayload = () => {
+		var _user$email;
+		return {
+			version: 1,
+			app: "RenkNot",
+			exportedAt: Date.now(),
+			accountEmail: (_user$email = user === null || user === void 0 ? void 0 : user.email) !== null && _user$email !== void 0 ? _user$email : null,
+			notes,
+			settings
+		};
+	};
+	const makeBackupFileName = () => {
+		const d = /* @__PURE__ */ new Date();
+		const pad = (n) => String(n).padStart(2, "0");
+		return `RenkNot_Yedek_${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}.json`;
+	};
+	const executePendingAction = async () => {
+		if (!pendingAction || !accessToken) return;
+		setBusy(true);
+		setError(null);
+		setStatusMessage(null);
+		try {
+			if (pendingAction.type === "create") {
+				const created = await createDriveBackup(accessToken, buildPayload(), makeBackupFileName());
+				setBackups((prev) => [created, ...prev]);
+				setStatusMessage(`Yeni yedek Google Drive’a kaydedildi: ${created.name}`);
+			} else if (pendingAction.type === "update") {
+				const updated = await updateDriveBackup(accessToken, pendingAction.file.id, buildPayload(), makeBackupFileName());
+				setBackups((prev) => prev.map((f) => f.id === updated.id ? updated : f));
+				setStatusMessage(`Yedek güncellendi: ${updated.name}`);
+			} else if (pendingAction.type === "restore") {
+				const payload = await downloadDriveBackup(accessToken, pendingAction.file.id);
+				onRestoreNotes(payload.notes, pendingAction.mode);
+				setStatusMessage(`${payload.notes.length} not "${pendingAction.file.name}" yedeğinden ${pendingAction.mode === "replace" ? "geri yüklendi" : "mevcut notlarla birleştirildi"}.`);
+			} else if (pendingAction.type === "delete") {
+				await deleteDriveBackup(accessToken, pendingAction.file.id);
+				setBackups((prev) => prev.filter((f) => f.id !== pendingAction.file.id));
+				setStatusMessage(`"${pendingAction.file.name}" Google Drive’dan silindi.`);
+			}
+			setPendingAction(null);
+		} catch (err) {
+			if (err instanceof DriveAuthExpiredError) {
+				setPendingAction(null);
+				onReAuthNeeded();
+				return;
+			}
+			setError(err instanceof Error ? err.message : "İşlem başarısız oldu.");
+		} finally {
+			setBusy(false);
+		}
+	};
+	const handleLocalExport = () => {
+		const blob = new Blob([JSON.stringify(buildPayload(), null, 2)], { type: "application/json" });
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement("a");
+		a.href = url;
+		a.download = makeBackupFileName();
+		a.click();
+		URL.revokeObjectURL(url);
+		setStatusMessage("Yerel JSON yedek dosyası indirildi.");
+	};
+	const handleLocalImport = async (e) => {
+		var _e$target$files;
+		const file = (_e$target$files = e.target.files) === null || _e$target$files === void 0 ? void 0 : _e$target$files[0];
+		if (!file) return;
+		try {
+			const text = await file.text();
+			const parsed = JSON.parse(text);
+			if (!parsed || !Array.isArray(parsed.notes)) throw new Error("Geçersiz yedek dosyası.");
+			onRestoreNotes(parsed.notes, "merge");
+			setStatusMessage(`${parsed.notes.length} not yerel dosyadan içe aktarıldı.`);
+		} catch (err) {
+			setError(err instanceof Error ? err.message : "Dosya okunamadı.");
+		} finally {
+			e.target.value = "";
+		}
+	};
+	const getConfirmProps = () => {
+		if (!pendingAction) return {
+			open: false,
+			title: "",
+			description: "",
+			confirmLabel: "",
+			variant: "primary"
+		};
+		if (pendingAction.type === "create") {
+			var _user$email2;
+			return {
+				open: true,
+				title: "Google Drive’a Yeni Yedek Kaydedilsin mi?",
+				description: `Seçili hesabınıza (${(_user$email2 = user === null || user === void 0 ? void 0 : user.email) !== null && _user$email2 !== void 0 ? _user$email2 : "Google"}) ait Google Drive alanına toplam ${notes.length} not ve hatırlatıcı ayarınız yeni bir yedek dosyası olarak kaydedilecektir.`,
+				confirmLabel: "Drive’a Yedekle",
+				variant: "primary"
+			};
+		}
+		if (pendingAction.type === "update") return {
+			open: true,
+			title: "Mevcut Drive Yedeği Güncellensin mi?",
+			description: `"${pendingAction.file.name}" dosyasının içeriği güncel ${notes.length} notunuz ile değiştirilecektir. Bu işlem önceki yedek verisinin üzerine yazar.`,
+			confirmLabel: "Üzerine Yaz",
+			variant: "primary"
+		};
+		if (pendingAction.type === "restore") return {
+			open: true,
+			title: pendingAction.mode === "replace" ? "Tüm Notlar Yedekten Geri Yüklensin mi?" : "Yedekteki Notlar Mevcutlarla Birleştirilsin mi?",
+			description: pendingAction.mode === "replace" ? `"${pendingAction.file.name}" yedeği indirilecek ve cihazdaki mevcut notlarınızın tamamı bu yedekle değiştirilecektir.` : `"${pendingAction.file.name}" yedeğindeki notlar indirilecek ve mevcut notlarınıza eklenecektir (aynı ID’ye sahip notlarda daha yeni olan korunur).`,
+			confirmLabel: pendingAction.mode === "replace" ? "Değiştir ve Yükle" : "Birleştir",
+			variant: pendingAction.mode === "replace" ? "danger" : "primary"
+		};
+		return {
+			open: true,
+			title: "Google Drive Yedeği Silinsin mi?",
+			description: `"${pendingAction.file.name}" dosyası Google Drive hesabınızdan kalıcı olarak silinecektir.`,
+			confirmLabel: "Drive’dan Sil",
+			variant: "danger"
+		};
+	};
+	const confirmProps = getConfirmProps();
+	const lastSyncFormatted = settings.lastGoogleSyncAt ? new Date(settings.lastGoogleSyncAt).toLocaleString("tr-TR", {
+		day: "2-digit",
+		month: "short",
+		hour: "2-digit",
+		minute: "2-digit"
+	}) : null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-xs",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": "RenkNot Ayarları",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "w-full max-w-2xl max-h-[92vh] rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col overflow-hidden",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "px-6 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						className: "font-display font-bold text-base text-stone-900 dark:text-stone-100",
+						children: "Ayarlar"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-stone-500 dark:text-stone-400",
+						children: "Hızlı not, hatırlatıcı saatleri, Google otomatik eşitleme ve yedekleme"
+					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onClose,
+						className: "min-h-[40px] min-w-[40px] rounded-xl text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center",
+						"aria-label": "Kapat",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "px-6 pt-3 pb-2 border-b border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-[#13161c] flex items-center gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => setActiveTab("general"),
+						className: `min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors ${activeTab === "general" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersVertical, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Genel & Hızlı Not" })]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => setActiveTab("sync"),
+						className: `min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors ${activeTab === "sync" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cloud, { className: `w-3.5 h-3.5 ${activeTab !== "sync" && isConnected ? "text-emerald-600 dark:text-emerald-400" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Google Senkron & Yedekleme" })]
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "flex-1 overflow-y-auto p-6 space-y-6",
+					children: activeTab === "general" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+							className: "space-y-4",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
+									children: "Hızlı Sesli Not ve Widget Davranışı"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-xs text-stone-500 dark:text-stone-400 mt-0.5",
+									children: "Konuştuktan sonra seçim yapmazsanız sayaç bittiğinde aşağıdaki varsayılanlarla kaydedilir."
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-semibold text-stone-700 dark:text-stone-300 block",
+										children: "Varsayılan Kayıt Şekli"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "grid grid-cols-1 sm:grid-cols-3 gap-2",
+										children: [
+											{
+												id: "voice",
+												label: "Ses Notu",
+												desc: "Sesi doğrudan saklar",
+												icon: Mic
+											},
+											{
+												id: "text",
+												label: "Yazılı Not",
+												desc: "Konuşmayı metne çevirir",
+												icon: FileText
+											},
+											{
+												id: "both",
+												label: "Ses + Metin",
+												desc: "İkisini birlikte saklar",
+												icon: Layers
+											}
+										].map((opt) => {
+											const Icon = opt.icon;
+											const active = settings.quickSaveMode === opt.id;
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => onChange({ quickSaveMode: opt.id }),
+												className: `p-3 rounded-xl border text-left transition-colors ${active ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-stone-900 dark:border-amber-400" : "bg-stone-50 dark:bg-stone-900/60 text-stone-800 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800"}`,
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center gap-1.5",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "font-display font-bold text-xs",
+														children: opt.label
+													})]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "block text-[11px] opacity-80 mt-1",
+													children: opt.desc
+												})]
+											}, opt.id);
+										})
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-1.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+											className: "text-xs font-semibold text-stone-700 dark:text-stone-300 flex items-center gap-1.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, { className: "w-3.5 h-3.5 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Karar Sayacı Süresi" })]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "flex flex-wrap gap-1.5",
+											children: [
+												0,
+												3,
+												5,
+												8,
+												10
+											].map((sec) => {
+												const active = settings.quickDecisionSeconds === sec;
+												return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													onClick: () => onChange({ quickDecisionSeconds: sec }),
+													className: `min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold font-mono tabular-nums transition-colors ${active ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700"}`,
+													children: sec === 0 ? "Anında (0sn)" : `${sec} sn`
+												}, sec);
+											})
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-1.5",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												htmlFor: "default-cat-input",
+												className: "text-xs font-semibold text-stone-700 dark:text-stone-300 block",
+												children: "Varsayılan Kategori"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												id: "default-cat-input",
+												type: "text",
+												value: settings.quickDefaultCategory,
+												onChange: (e) => onChange({ quickDefaultCategory: e.target.value }),
+												placeholder: "Örn: Hızlı Ses",
+												className: "w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "flex flex-wrap gap-1 pt-0.5",
+												children: PRESET_CATEGORIES.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													onClick: () => onChange({ quickDefaultCategory: cat }),
+													className: `px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${settings.quickDefaultCategory === cat ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300"}`,
+													children: cat
+												}, cat))
+											})
+										]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-semibold text-stone-700 dark:text-stone-300 block",
+										children: "Varsayılan Hızlı Not Rengi"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex items-center gap-2 flex-wrap",
+										children: NOTE_COLORS.map((c) => {
+											const active = settings.quickDefaultColor === c.id;
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => onChange({ quickDefaultColor: c.id }),
+												title: c.name,
+												className: `w-7 h-7 rounded-full border-2 flex items-center justify-center transition-transform ${active ? "scale-110 border-stone-900 dark:border-white" : "border-black/15 dark:border-white/20"}`,
+												style: { backgroundColor: c.swatch },
+												children: active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-stone-950 stroke-[2.75]" })
+											}, c.id);
+										})
+									})]
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+							className: "pt-5 border-t border-stone-200 dark:border-stone-800 space-y-4",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+									className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100 flex items-center gap-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-4 h-4 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Sabah / Akşam Saatleri ve Hatırlatıcı" })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-xs text-stone-500 dark:text-stone-400 mt-0.5",
+									children: "Widget üzerinden \"Sabah\" veya \"Akşam\" seçtiğinizde kullanılacak saatleri belirleyin."
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										htmlFor: "morning-time-input",
+										className: "text-xs font-semibold text-stone-700 dark:text-stone-300 block mb-1",
+										children: "Sabah Saati"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										id: "morning-time-input",
+										type: "time",
+										value: settings.morningTime,
+										onChange: (e) => onChange({ morningTime: e.target.value || "09:00" }),
+										className: "w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-sm font-mono tabular-nums text-stone-900 dark:text-stone-100"
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										htmlFor: "evening-time-input",
+										className: "text-xs font-semibold text-stone-700 dark:text-stone-300 block mb-1",
+										children: "Akşam Saati"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										id: "evening-time-input",
+										type: "time",
+										value: settings.eveningTime,
+										onChange: (e) => onChange({ eveningTime: e.target.value || "20:00" }),
+										className: "w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-sm font-mono tabular-nums text-stone-900 dark:text-stone-100"
+									})] })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-xs font-semibold text-stone-900 dark:text-stone-100",
+										children: "Hızlı Hatırlatıcılarda Kalıcı Alarm"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[11px] text-stone-500 dark:text-stone-400",
+										children: "Bildirim geldiğinde siz iptal edene kadar hatırlatmaya devam eder"
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => onChange({ quickPersistAlarm: !settings.quickPersistAlarm }),
+										className: `min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${settings.quickPersistAlarm ? "bg-amber-400 text-stone-950" : "bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200"}`,
+										children: settings.quickPersistAlarm ? "Açık" : "Kapalı"
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Volume2, { className: "w-4 h-4 text-stone-500" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-xs font-semibold text-stone-700 dark:text-stone-300",
+												children: "Alarm Sesi:"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+												value: settings.alarmTone,
+												onChange: (e) => onChange({ alarmTone: e.target.value }),
+												className: "px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-xs font-medium text-stone-800 dark:text-stone-100",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+														value: "chime",
+														children: "Yumuşak Çan"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+														value: "bell",
+														children: "Klasik Zil"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+														value: "pulse",
+														children: "Dikkat Çekici"
+													})
+												]
+											})
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => playAlarmTone(settings.alarmTone),
+										className: "px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800",
+										children: "Sesi Test Et"
+									})]
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+							className: "pt-5 border-t border-stone-200 dark:border-stone-800 space-y-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
+								children: "Görünüm ve Düzenleyici"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center gap-3",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => onChange({ linedPaper: !settings.linedPaper }),
+										className: `px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${settings.linedPaper ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent" : "border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300"}`,
+										children: ["Çizgili Kağıt: ", settings.linedPaper ? "Açık" : "Kapalı"]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => onChange({ moveCheckedToBottom: !settings.moveCheckedToBottom }),
+										className: `px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${settings.moveCheckedToBottom ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent" : "border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300"}`,
+										children: "Tamamlanan Maddeleri Alta Taşı"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex items-center rounded-lg border border-stone-200 dark:border-stone-700 overflow-hidden text-xs",
+										children: [
+											"sm",
+											"base",
+											"lg"
+										].map((sz) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => onChange({ fontSize: sz }),
+											className: `px-2.5 py-1.5 font-semibold ${settings.fontSize === sz ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "text-stone-600 dark:text-stone-300"}`,
+											children: sz === "sm" ? "Küçük" : sz === "base" ? "Orta" : "Büyük"
+										}, sz))
+									})
+								]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+							className: "pt-5 border-t border-stone-200 dark:border-stone-800",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 flex items-start gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-5 h-5" })
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "font-display font-bold text-xs text-stone-900 dark:text-stone-100",
+										children: "Android Ana Ekran Widget’ı"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "text-xs text-stone-600 dark:text-stone-400 leading-relaxed",
+										children: [
+											"Telefonunuzun ana ekranında boş bir alana basılı tutup",
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Widget’lar → RenkNot Hızlı Ses" }),
+											" seçeneğini ekleyin. Tek dokunuşla sesli not alabilir veya doğrudan",
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "+1 sa, Sabah, Akşam" }),
+											" hatırlatması seçebilirsiniz."
+										]
+									})]
+								})]
+							})
+						})
+					] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-6",
+						children: [
+							!isConnected ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-1.5",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
+												children: "Google Hesabı ve Otomatik Senkronizasyon"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs text-stone-600 dark:text-stone-400 leading-relaxed",
+												children: "Google hesabınızı bir kez bağladığınızda, uygulama her açıldığında notlarınız otomatik olarak Google Drive ile eşitlenir ve yaptığınız değişiklikler buluta kaydedilir."
+											}),
+											(user === null || user === void 0 ? void 0 : user.email) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "text-xs font-medium text-amber-700 dark:text-amber-300",
+												children: [
+													"Kayıtlı hesap: ",
+													user.email,
+													" (yeniden doğrulama bekleniyor)"
+												]
+											})
+										]
+									}),
+									authNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										role: "alert",
+										className: "p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200 leading-relaxed break-words",
+										children: authNotice
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: onSignIn,
+										disabled: isSigningIn,
+										className: "gsi-material-button w-full!",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "gsi-material-button-state" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "gsi-material-button-content-wrapper",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "gsi-material-button-icon",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+														version: "1.1",
+														xmlns: "http://www.w3.org/2000/svg",
+														viewBox: "0 0 48 48",
+														style: { display: "block" },
+														children: [
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+																fill: "#EA4335",
+																d: "M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+																fill: "#4285F4",
+																d: "M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+																fill: "#FBBC05",
+																d: "M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+																fill: "#34A853",
+																d: "M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+																fill: "none",
+																d: "M0 0h48v48H0z"
+															})
+														]
+													})
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "gsi-material-button-contents",
+													children: isSigningIn ? "Google Hesabı Açılıyor..." : "Sign in with Google"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													style: { display: "none" },
+													children: "Sign in with Google"
+												})
+											]
+										})]
+									})
+								]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-3 min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserCheck, { className: "w-5 h-5" })
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "min-w-0",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs text-stone-500 dark:text-stone-400",
+												children: "Bağlı Google Hesabı"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "font-display font-semibold text-sm text-stone-900 dark:text-stone-100 truncate",
+												children: (user === null || user === void 0 ? void 0 : user.email) || (user === null || user === void 0 ? void 0 : user.displayName) || "Google Hesabı"
+											})]
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2 shrink-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: onSwitchAccount,
+											className: "min-h-[36px] px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors",
+											children: "E-posta Değiştir"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: onLogout,
+											title: "Google Bağlantısını Kes",
+											className: "min-h-[36px] px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold flex items-center gap-1 transition-colors",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Bağlantıyı Kes" })]
+										})]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "pt-3 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-xs font-semibold text-stone-900 dark:text-stone-100",
+										children: "Otomatik Google Senkronizasyonu"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "text-[11px] text-stone-500 dark:text-stone-400",
+										children: ["Uygulama açılışında ve not değişikliklerinde otomatik eşitler", lastSyncFormatted ? ` · Son: ${lastSyncFormatted}` : ""]
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => void onSyncNow(),
+											disabled: isSyncing,
+											className: "min-h-[36px] px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-xs font-semibold text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-700 flex items-center gap-1.5 transition-colors",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isSyncing ? "Eşitleniyor..." : "Şimdi Eşitle" })]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => onChange({ autoGoogleSync: !settings.autoGoogleSync }),
+											className: `min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${settings.autoGoogleSync ? "bg-emerald-600 text-white" : "bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200"}`,
+											children: settings.autoGoogleSync ? "Açık" : "Kapalı"
+										})]
+									})]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-between gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => setPendingAction({ type: "create" }),
+									className: "min-h-[40px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs sm:text-sm font-semibold flex items-center gap-2 hover:opacity-90 transition-opacity",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudUpload, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+										"Yeni Drive Yedeği Oluştur (",
+										notes.length,
+										" not)"
+									] })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: fetchBackups,
+									disabled: loadingBackups,
+									className: "min-h-[38px] px-3.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1.5 transition-colors",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${loadingBackups ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Listeyi Yenile" })]
+								})]
+							})] }),
+							syncError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-800 dark:text-rose-200",
+								children: ["Otomatik eşitleme uyarısı: ", syncError]
+							}),
+							statusMessage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-xs text-emerald-800 dark:text-emerald-200",
+								children: statusMessage
+							}),
+							error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-800 dark:text-rose-200",
+								children: error
+							}),
+							isConnected && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									className: "font-display font-semibold text-sm text-stone-800 dark:text-stone-200",
+									children: "Google Drive’daki Yedekleriniz"
+								}), loadingBackups ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "space-y-2",
+									children: [1, 2].map((i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-16 rounded-xl bg-stone-100 dark:bg-stone-800/60 animate-pulse" }, i))
+								}) : backups.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "p-6 rounded-xl border border-dashed border-stone-300 dark:border-stone-700 text-center text-sm text-stone-500 dark:text-stone-400",
+									children: "Bu Google hesabında henüz oluşturulmuş bir RenkNot yedeği bulunamadı."
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "divide-y divide-stone-200 dark:divide-stone-800 rounded-xl border border-stone-200 dark:border-stone-800 overflow-hidden",
+									children: backups.map((file) => {
+										const modDate = new Date(file.modifiedTime).toLocaleString("tr-TR", {
+											day: "2-digit",
+											month: "short",
+											year: "numeric",
+											hour: "2-digit",
+											minute: "2-digit"
+										});
+										const sizeKb = file.size ? `${Math.max(1, Math.round(Number(file.size) / 1024))} KB` : "";
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "p-3.5 bg-white dark:bg-[#171a21] flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "min-w-0",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "font-display font-semibold text-sm text-stone-900 dark:text-stone-100 truncate",
+													children: file.name
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+													className: "text-xs text-stone-500 dark:text-stone-400 font-mono tabular-nums mt-0.5",
+													children: [modDate, sizeKb ? ` · ${sizeKb}` : ""]
+												})]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex flex-wrap items-center gap-1.5 shrink-0",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+														type: "button",
+														onClick: () => setPendingAction({
+															type: "restore",
+															file,
+															mode: "merge"
+														}),
+														className: "px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-semibold text-stone-800 dark:text-stone-200 flex items-center gap-1",
+														title: "Mevcut notlara ekle",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Birleştir" })]
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+														type: "button",
+														onClick: () => setPendingAction({
+															type: "restore",
+															file,
+															mode: "replace"
+														}),
+														className: "px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-xs font-semibold text-sky-700 dark:text-sky-300 flex items-center gap-1",
+														title: "Cihazdaki tüm notları bu yedekle değiştir",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Geri Yükle" })]
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														onClick: () => setPendingAction({
+															type: "update",
+															file
+														}),
+														className: "px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-300",
+														title: "Bu yedek dosyasını güncel notlarla güncelle",
+														children: "Güncelle"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														onClick: () => setPendingAction({
+															type: "delete",
+															file
+														}),
+														className: "p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40",
+														title: "Drive’dan Sil",
+														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4" })
+													})
+												]
+											})]
+										}, file.id);
+									})
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "pt-4 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileJson, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cihaz İçi Dosya Yedeği (İnternetsiz Çalışır)" })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: handleLocalExport,
+											className: "px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "JSON İndir" })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => {
+												var _fileInputRef$current;
+												return (_fileInputRef$current = fileInputRef.current) === null || _fileInputRef$current === void 0 ? void 0 : _fileInputRef$current.click();
+											},
+											className: "px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "JSON Yükle" })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											ref: fileInputRef,
+											type: "file",
+											accept: "application/json",
+											onChange: handleLocalImport,
+											className: "hidden"
+										})
+									]
+								})]
+							})
+						]
+					})
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-[#171a21]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "px-6 py-3 flex justify-end",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: onClose,
+							className: "min-h-[40px] px-5 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-sm font-semibold hover:opacity-90 transition-opacity",
+							children: "Tamam"
+						})
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "px-6 py-3 bg-stone-50 dark:bg-[#12151b] border-t border-stone-200/80 dark:border-stone-800/80 flex items-center justify-center",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "text-xs text-stone-600 dark:text-stone-400 flex items-center gap-1.5 flex-wrap justify-center",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+								href: "https://wa.me/BeceriksizPiyade",
+								target: "_blank",
+								rel: "noopener noreferrer",
+								onClick: (e) => {
+									e.preventDefault();
+									openExternalUrl("https://wa.me/BeceriksizPiyade");
+								},
+								title: "WhatsApp üzerinden iletişime geç (https://wa.me/BeceriksizPiyade)",
+								className: "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 font-display font-bold underline decoration-2 decoration-emerald-500/80 underline-offset-2 transition-colors cursor-pointer",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "IbrahimE" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3 h-3 shrink-0" })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "tarafından yapılmıştır." })]
+						})
+					})]
+				})
+			]
+		})
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
+		open: confirmProps.open,
+		title: confirmProps.title,
+		description: confirmProps.description,
+		confirmLabel: confirmProps.confirmLabel,
+		variant: confirmProps.variant,
+		busy,
+		onConfirm: executePendingAction,
+		onCancel: () => !busy && setPendingAction(null)
+	})] });
 };
 // src/hooks/usePWAInstall.ts
 function usePWAInstall() {
@@ -27459,6 +29140,7 @@ var OfflineIndicator = () => {
 };
 // src/App.tsx
 function App() {
+	var _user$email;
 	const [settings, setSettings] = (0, import_react.useState)(loadSettings);
 	const [user, setUser] = (0, import_react.useState)(null);
 	const [accessToken, setAccessToken] = (0, import_react.useState)(null);
@@ -27467,19 +29149,48 @@ function App() {
 	const [notes, setNotes] = (0, import_react.useState)(() => loadNotes());
 	const [searchQuery, setSearchQuery] = (0, import_react.useState)("");
 	const [selectedColorFilter, setSelectedColorFilter] = (0, import_react.useState)("all");
+	const [selectedCategoryFilter, setSelectedCategoryFilter] = (0, import_react.useState)("all");
 	const [folderFilter, setFolderFilter] = (0, import_react.useState)("notes");
 	const [editingNoteId, setEditingNoteId] = (0, import_react.useState)(null);
 	const [editingOpenVoice, setEditingOpenVoice] = (0, import_react.useState)(false);
 	const [showNewMenu, setShowNewMenu] = (0, import_react.useState)(false);
-	const [showBackupModal, setShowBackupModal] = (0, import_react.useState)(false);
+	const [showSettingsModal, setShowSettingsModal] = (0, import_react.useState)(false);
+	const [settingsTab, setSettingsTab] = (0, import_react.useState)("general");
+	const [showQuickVoiceModal, setShowQuickVoiceModal] = (0, import_react.useState)(false);
+	const [quickVoicePreset, setQuickVoicePreset] = (0, import_react.useState)("none");
+	const [quickNotice, setQuickNotice] = (0, import_react.useState)(null);
 	const [alarmMinimized, setAlarmMinimized] = (0, import_react.useState)(false);
 	const [nowMs, setNowMs] = (0, import_react.useState)(() => Date.now());
 	const [confirmPermanentDeleteId, setConfirmPermanentDeleteId] = (0, import_react.useState)(null);
 	const [confirmEmptyTrash, setConfirmEmptyTrash] = (0, import_react.useState)(false);
+	const [isSyncing, setIsSyncing] = (0, import_react.useState)(false);
+	const [syncError, setSyncError] = (0, import_react.useState)(null);
+	const notesRef = (0, import_react.useRef)(notes);
+	notesRef.current = notes;
+	const settingsRef = (0, import_react.useRef)(settings);
+	settingsRef.current = settings;
+	const userRef = (0, import_react.useRef)(user);
+	userRef.current = user;
+	const accessTokenRef = (0, import_react.useRef)(accessToken);
+	accessTokenRef.current = accessToken;
+	const hasInitialSyncedRef = (0, import_react.useRef)(false);
+	const syncInFlightRef = (0, import_react.useRef)(false);
+	const primarySyncFileIdRef = (0, import_react.useRef)(null);
+	const skipNextAutoPushRef = (0, import_react.useRef)(false);
+	const openSettings = (0, import_react.useCallback)((tab = "general") => {
+		setSettingsTab(tab);
+		setShowSettingsModal(true);
+	}, []);
 	(0, import_react.useEffect)(() => {
+		const isDark = settings.theme === "dark";
 		const root = document.documentElement;
-		if (settings.theme === "dark") root.classList.add("dark");
+		if (isDark) root.classList.add("dark");
 		else root.classList.remove("dark");
+		const sysBridge = window.RenkNotAndroidSystem;
+		try {
+			var _sysBridge$setTheme;
+			sysBridge === null || sysBridge === void 0 || (_sysBridge$setTheme = sysBridge.setTheme) === null || _sysBridge$setTheme === void 0 || _sysBridge$setTheme.call(sysBridge, isDark);
+		} catch {}
 		saveSettings(settings);
 	}, [settings]);
 	(0, import_react.useEffect)(() => {
@@ -27487,15 +29198,41 @@ function App() {
 			setUser(signedInUser);
 			setAccessToken(token);
 			setAuthNotice(null);
+			setSyncError(null);
 			setNotes(loadNotes(signedInUser.email));
-		}, () => {
-			setUser(null);
+		}, (lastUser) => {
+			setUser(lastUser);
 			setAccessToken(null);
 		});
 	}, []);
 	(0, import_react.useEffect)(() => {
 		saveNotes(user === null || user === void 0 ? void 0 : user.email, notes);
+		syncAndroidNativeAlarms(notes);
 	}, [notes, user]);
+	(0, import_react.useEffect)(() => {
+		const applyLaunch = () => {
+			const payload = consumeNativeLaunchPayload();
+			if (!payload) return;
+			if (payload.quickVoice) {
+				var _payload$preset;
+				setEditingNoteId(null);
+				setQuickVoicePreset((_payload$preset = payload.preset) !== null && _payload$preset !== void 0 ? _payload$preset : "none");
+				setShowQuickVoiceModal(true);
+			} else if (payload.openNoteId) {
+				setEditingOpenVoice(false);
+				setEditingNoteId(payload.openNoteId);
+			}
+		};
+		applyLaunch();
+		const onNativeLaunch = () => applyLaunch();
+		window.addEventListener("renknot:native-launch", onNativeLaunch);
+		return () => window.removeEventListener("renknot:native-launch", onNativeLaunch);
+	}, []);
+	(0, import_react.useEffect)(() => {
+		if (!quickNotice) return;
+		const t = window.setTimeout(() => setQuickNotice(null), 5e3);
+		return () => window.clearTimeout(t);
+	}, [quickNotice]);
 	(0, import_react.useEffect)(() => {
 		const interval = setInterval(() => {
 			const currentNow = Date.now();
@@ -27533,11 +29270,128 @@ function App() {
 		}, 1e3);
 		return () => clearInterval(interval);
 	}, [settings.alarmTone]);
+	const handleReAuthNeeded = (0, import_react.useCallback)(() => {
+		clearAccessToken();
+		setAccessToken(null);
+		setAuthNotice("Google Drive oturumunuzun süresi doldu. Lütfen tekrar hesabınızı seçin.");
+	}, []);
+	const runTwoWaySync = (0, import_react.useCallback)(async (notifySuccess = false) => {
+		const currentToken = accessTokenRef.current;
+		const currentUser = userRef.current;
+		if (!currentToken || !currentUser || syncInFlightRef.current) return;
+		syncInFlightRef.current = true;
+		setIsSyncing(true);
+		setSyncError(null);
+		const attempt = async (tokenToUse) => {
+			const result = await syncNotesWithDrive(tokenToUse, notesRef.current, settingsRef.current, currentUser.email);
+			primarySyncFileIdRef.current = result.syncFile.id;
+			if (result.localChanged) {
+				skipNextAutoPushRef.current = true;
+				setNotes(result.mergedNotes);
+			}
+			setSettings((s) => ({
+				...s,
+				lastGoogleSyncAt: result.syncedAt
+			}));
+			if (notifySuccess) setQuickNotice("Google Drive ile eşitleme tamamlandı.");
+		};
+		try {
+			await attempt(currentToken);
+		} catch (err) {
+			if (err instanceof DriveAuthExpiredError) {
+				const refreshed = await trySilentGoogleRefresh(currentUser.email);
+				if (refreshed) {
+					setUser(refreshed.user);
+					setAccessToken(refreshed.accessToken);
+					try {
+						await attempt(refreshed.accessToken);
+						return;
+					} catch (retryErr) {
+						setSyncError(retryErr instanceof Error ? retryErr.message : "Eşitleme başarısız oldu.");
+						return;
+					}
+				}
+				handleReAuthNeeded();
+				return;
+			}
+			setSyncError(err instanceof Error ? err.message : "Google Drive eşitlemesi başarısız.");
+		} finally {
+			syncInFlightRef.current = false;
+			setIsSyncing(false);
+		}
+	}, [handleReAuthNeeded]);
+	(0, import_react.useEffect)(() => {
+		if (user && accessToken && settings.autoGoogleSync && !hasInitialSyncedRef.current) {
+			hasInitialSyncedRef.current = true;
+			runTwoWaySync(false);
+		}
+	}, [
+		user,
+		accessToken,
+		settings.autoGoogleSync,
+		runTwoWaySync
+	]);
+	(0, import_react.useEffect)(() => {
+		if (!user || !accessToken || !settings.autoGoogleSync || !hasInitialSyncedRef.current) return;
+		if (skipNextAutoPushRef.current) {
+			skipNextAutoPushRef.current = false;
+			return;
+		}
+		const timer = window.setTimeout(() => {
+			const token = accessTokenRef.current;
+			if (syncInFlightRef.current || !token || !userRef.current) return;
+			(async () => {
+				syncInFlightRef.current = true;
+				setIsSyncing(true);
+				setSyncError(null);
+				const attemptPush = async (tokenToUse) => {
+					var _userRef$current;
+					const res = await pushAutoSyncToDrive(tokenToUse, notesRef.current, settingsRef.current, (_userRef$current = userRef.current) === null || _userRef$current === void 0 ? void 0 : _userRef$current.email, primarySyncFileIdRef.current);
+					primarySyncFileIdRef.current = res.syncFile.id;
+					setSettings((s) => ({
+						...s,
+						lastGoogleSyncAt: res.syncedAt
+					}));
+				};
+				try {
+					await attemptPush(token);
+				} catch (err) {
+					if (err instanceof DriveAuthExpiredError) {
+						var _userRef$current2;
+						const refreshed = await trySilentGoogleRefresh((_userRef$current2 = userRef.current) === null || _userRef$current2 === void 0 ? void 0 : _userRef$current2.email);
+						if (refreshed) {
+							setUser(refreshed.user);
+							setAccessToken(refreshed.accessToken);
+							try {
+								await attemptPush(refreshed.accessToken);
+								return;
+							} catch {}
+						}
+						handleReAuthNeeded();
+						return;
+					}
+					setSyncError(err instanceof Error ? err.message : "Otomatik eşitleme hatası.");
+				} finally {
+					syncInFlightRef.current = false;
+					setIsSyncing(false);
+				}
+			})();
+		}, 3500);
+		return () => window.clearTimeout(timer);
+	}, [
+		notes,
+		user,
+		accessToken,
+		settings.autoGoogleSync,
+		handleReAuthNeeded
+	]);
 	const handleLogin = async () => {
 		setIsSigningIn(true);
 		setAuthNotice(null);
 		try {
 			const result = await googleSignIn();
+			hasInitialSyncedRef.current = false;
+			primarySyncFileIdRef.current = null;
 			setUser(result.user);
 			setAccessToken(result.accessToken);
 			setNotes(loadNotes(result.user.email));
@@ -27545,7 +29399,7 @@ function App() {
 			const rawMessage = err instanceof Error ? err.message : "";
 			const message = rawMessage.includes("popup") || rawMessage.includes("Açılır pencere") ? "Açılır pencere engellendi veya kapatıldı. Lütfen açılır pencereye izin verip tekrar deneyin." : rawMessage || "Google hesabı bağlanamadı. İnternet veya tarayıcı ayarlarınızı kontrol edin; Google olmadan da tüm notları kullanabilirsiniz.";
 			setAuthNotice(message);
-			setShowBackupModal(true);
+			openSettings("sync");
 		} finally {
 			setIsSigningIn(false);
 		}
@@ -27555,6 +29409,8 @@ function App() {
 		setAuthNotice(null);
 		try {
 			const result = await switchGoogleAccount();
+			hasInitialSyncedRef.current = false;
+			primarySyncFileIdRef.current = null;
 			setUser(result.user);
 			setAccessToken(result.accessToken);
 			setNotes(loadNotes(result.user.email));
@@ -27566,15 +29422,13 @@ function App() {
 	};
 	const handleLogout = async () => {
 		await logout();
+		hasInitialSyncedRef.current = false;
+		primarySyncFileIdRef.current = null;
 		setUser(null);
 		setAccessToken(null);
 		setAuthNotice(null);
+		setSyncError(null);
 	};
-	const handleReAuthNeeded = (0, import_react.useCallback)(() => {
-		clearAccessToken();
-		setAccessToken(null);
-		setAuthNotice("Google Drive oturumunuzun süresi doldu. Lütfen tekrar hesabınızı seçin.");
-	}, []);
 	const toggleTheme = () => {
 		setSettings((s) => ({
 			...s,
@@ -27617,6 +29471,13 @@ function App() {
 		setEditingNoteId(newNote.id);
 		setShowNewMenu(false);
 	};
+	const handleQuickVoiceSave = (newNote, noticeMessage) => {
+		var _newNote$reminder;
+		setNotes((prev) => [newNote, ...prev]);
+		setFolderFilter("notes");
+		setQuickNotice(noticeMessage);
+		if ((_newNote$reminder = newNote.reminder) === null || _newNote$reminder === void 0 ? void 0 : _newNote$reminder.enabled) requestAndroidNotificationPermissionIfNeeded();
+	};
 	const handleSaveNote = (updated) => {
 		setNotes((prev) => prev.map((n) => n.id === updated.id ? updated : n));
 	};
@@ -27651,10 +29512,12 @@ function App() {
 		} : n));
 	};
 	const handleTrashNote = (noteId) => {
+		const now = Date.now();
 		setNotes((prev) => prev.map((n) => n.id === noteId ? {
 			...n,
 			trashed: true,
-			trashedAt: Date.now(),
+			trashedAt: now,
+			updatedAt: now,
 			pinned: false,
 			reminder: n.reminder ? {
 				...n.reminder,
@@ -27686,6 +29549,7 @@ function App() {
 			const isOneTime = n.reminder.scheduleType === "once";
 			return {
 				...n,
+				updatedAt: currentNow,
 				reminder: {
 					...n.reminder,
 					enabled: isOneTime ? false : n.reminder.enabled,
@@ -27698,11 +29562,13 @@ function App() {
 		}));
 	};
 	const handleSnoozeAlarm = (noteId, minutes) => {
-		const snoozeTarget = Date.now() + minutes * 6e4;
+		const now = Date.now();
+		const snoozeTarget = now + minutes * 6e4;
 		setNotes((prev) => prev.map((n) => {
 			if (n.id !== noteId || !n.reminder) return n;
 			return {
 				...n,
+				updatedAt: now,
 				reminder: {
 					...n.reminder,
 					isRinging: false,
@@ -27712,17 +29578,19 @@ function App() {
 		}));
 	};
 	const handleToggleReminderEnabled = (noteId) => {
+		const now = Date.now();
 		setNotes((prev) => prev.map((n) => {
 			if (n.id !== noteId || !n.reminder) return n;
 			const nextEnabled = !n.reminder.enabled;
 			return {
 				...n,
+				updatedAt: now,
 				reminder: {
 					...n.reminder,
 					enabled: nextEnabled,
 					isRinging: false,
 					snoozedUntil: null,
-					canceledAt: nextEnabled ? null : Date.now()
+					canceledAt: nextEnabled ? null : now
 				}
 			};
 		}));
@@ -27755,12 +29623,21 @@ function App() {
 		for (const n of folderNotes) counts[n.color] = (counts[n.color] || 0) + 1;
 		return counts;
 	}, [folderNotes]);
+	const availableCategories = (0, import_react.useMemo)(() => {
+		const set = new Set(PRESET_CATEGORIES);
+		for (const n of notes) {
+			var _n$category;
+			if ((_n$category = n.category) === null || _n$category === void 0 ? void 0 : _n$category.trim()) set.add(n.category.trim());
+		}
+		return Array.from(set);
+	}, [notes]);
 	const filteredNotes = (0, import_react.useMemo)(() => {
 		const q = searchQuery.trim().toLowerCase();
 		const colorOrder = NOTE_COLORS.map((c) => c.id);
 		return folderNotes.filter((n) => {
-			var _n$voiceClips;
+			var _n$voiceClips, _n$category2;
 			if (selectedColorFilter !== "all" && n.color !== selectedColorFilter) return false;
+			if (selectedCategoryFilter !== "all" && (n.category || "").trim() !== selectedCategoryFilter) return false;
 			if (!q) return true;
 			const inTitle = n.title.toLowerCase().includes(q);
 			const inBody = n.content.toLowerCase().includes(q);
@@ -27769,8 +29646,9 @@ function App() {
 				var _v$transcript;
 				return ((_v$transcript = v.transcript) !== null && _v$transcript !== void 0 ? _v$transcript : "").toLowerCase().includes(q);
 			});
+			const inCat = ((_n$category2 = n.category) !== null && _n$category2 !== void 0 ? _n$category2 : "").toLowerCase().includes(q);
 			const inColor = getNoteColorTheme(n.color).name.toLowerCase().includes(q);
-			return inTitle || inBody || inItems || inVoice || inColor;
+			return inTitle || inBody || inItems || inVoice || inCat || inColor;
 		}).sort((a, b) => {
 			if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
 			switch (settings.sortBy) {
@@ -27903,7 +29781,7 @@ function App() {
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-				className: "flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6",
+				className: "flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 pb-24 space-y-6",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "flex md:hidden items-center gap-1 p-1 rounded-xl bg-stone-200/70 dark:bg-stone-800/80 overflow-x-auto",
@@ -27963,17 +29841,22 @@ function App() {
 										className: "min-h-[38px] px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [ringingNotes.length, " Aktif Alarm"] })]
 									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, {}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
-										onClick: () => setShowBackupModal(true),
-										className: "min-h-[38px] px-3.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900/70 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2 transition-colors max-w-[240px]",
-										title: user && accessToken ? `Google Drive Yedekleme (${user.email})` : "Yedekleme ve Google Hesabı (İsteğe Bağlı)",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cloud, { className: `w-4 h-4 shrink-0 ${user && accessToken ? "text-emerald-600 dark:text-emerald-400" : "text-stone-500 dark:text-stone-400"}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "truncate",
-											children: user && accessToken ? user.email || "Google Drive Bağlı" : "Yedekle / Google"
-										})]
+										onClick: () => openSettings("general"),
+										"aria-label": "Ayarlar",
+										title: user && accessToken ? `Ayarlar ve Yedekleme (${(_user$email = user.email) !== null && _user$email !== void 0 ? _user$email : "Google Bağlı"})` : "Ayarlar, Google Senkronizasyon ve Yedekleme",
+										className: "min-h-[38px] px-3.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900/70 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0",
+										children: [
+											isSyncing ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4 text-emerald-600 dark:text-emerald-400 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-4 h-4 text-stone-600 dark:text-stone-300" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ayarlar" }),
+											user && accessToken && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "w-2 h-2 rounded-full bg-emerald-500 shrink-0",
+												title: "Google Senkron Bağlı"
+											})
+										]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, {}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										onClick: toggleTheme,
@@ -28046,6 +29929,19 @@ function App() {
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.label })]
 											}, f.id);
 										})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+										value: selectedCategoryFilter,
+										onChange: (e) => setSelectedCategoryFilter(e.target.value),
+										"aria-label": "Kategori filtresi",
+										className: "px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-xs font-medium text-stone-700 dark:text-stone-200 border border-transparent focus:outline-none",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "all",
+											children: "Tüm Kategoriler"
+										}), availableCategories.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: cat,
+											children: cat
+										}, cat))]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
 										value: settings.sortBy,
@@ -28228,10 +30124,64 @@ function App() {
 					})
 				]
 			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				onClick: () => {
+					setQuickVoicePreset("none");
+					setShowQuickVoiceModal(true);
+				},
+				title: "Tek Dokunuşla Hızlı Sesli Not Al",
+				className: "fixed bottom-5 right-5 z-30 min-h-[48px] px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-display font-bold text-sm shadow-xl flex items-center gap-2 transition-transform active:scale-95 whitespace-nowrap",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-5 h-5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Hızlı Sesli Not" })]
+			}),
+			quickNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				role: "status",
+				className: "fixed bottom-20 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-40 p-3.5 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-950 text-xs font-medium shadow-xl flex items-center justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: quickNotice }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => setQuickNotice(null),
+					"aria-label": "Bildirimi kapat",
+					className: "opacity-70 hover:opacity-100 shrink-0",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuickVoiceModal, {
+				open: showQuickVoiceModal,
+				settings,
+				initialPreset: quickVoicePreset,
+				autoStartRecording: true,
+				onSaveNewNote: handleQuickVoiceSave,
+				onOpenSettings: () => openSettings("general"),
+				onClose: () => setShowQuickVoiceModal(false)
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingsModal, {
+				open: showSettingsModal,
+				initialTab: settingsTab,
+				settings,
+				user,
+				accessToken,
+				notes,
+				isSigningIn,
+				isSyncing,
+				syncError,
+				authNotice,
+				onChange: (patch) => setSettings((s) => ({
+					...s,
+					...patch
+				})),
+				onSignIn: handleLogin,
+				onSwitchAccount: handleSwitchAccount,
+				onLogout: handleLogout,
+				onReAuthNeeded: handleReAuthNeeded,
+				onSyncNow: () => runTwoWaySync(true),
+				onRestoreNotes: handleRestoreFromBackup,
+				onClose: () => setShowSettingsModal(false)
+			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NoteEditorModal, {
 				note: editingNote,
 				initialOpenVoice: editingOpenVoice,
 				accessToken,
+				settings,
 				linedPaper: settings.linedPaper,
 				fontSize: settings.fontSize,
 				alarmTone: settings.alarmTone,
@@ -28251,21 +30201,6 @@ function App() {
 				},
 				onDeleteToTrash: handleTrashNote,
 				onRefreshPermissions: handleLogin
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DriveBackupModal, {
-				open: showBackupModal,
-				user,
-				accessToken,
-				notes,
-				settings,
-				isSigningIn,
-				authNotice,
-				onClose: () => setShowBackupModal(false),
-				onSignIn: handleLogin,
-				onSwitchAccount: handleSwitchAccount,
-				onLogout: handleLogout,
-				onReAuthNeeded: handleReAuthNeeded,
-				onRestoreNotes: handleRestoreFromBackup
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PersistentAlarmModal, {
 				ringingNotes,

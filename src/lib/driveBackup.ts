@@ -1,8 +1,10 @@
-import { BackupPayload, DriveBackupFile } from '../types/note';
+import { AppSettings, BackupPayload, DriveBackupFile, Note } from '../types/note';
 
 const DRIVE_FILES_API = 'https://www.googleapis.com/drive/v3/files';
 const DRIVE_UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3/files';
 const BACKUP_APP_TAG = 'renknot-backup-v1';
+export const AUTO_SYNC_FILENAME = 'RenkNot_Otomatik_Senkron.json';
+const SYNC_TYPE_PRIMARY = 'auto-primary';
 
 export class DriveAuthExpiredError extends Error {
   constructor() {
@@ -30,11 +32,15 @@ async function ensureOk(res: Response): Promise<Response> {
   return res;
 }
 
+interface RawDriveFile extends DriveBackupFile {
+  appProperties?: Record<string, string>;
+}
+
 export async function listDriveBackups(accessToken: string): Promise<DriveBackupFile[]> {
   const q = encodeURIComponent(
     `trashed = false and appProperties has { key='app' and value='${BACKUP_APP_TAG}' }`
   );
-  const fields = encodeURIComponent('files(id,name,createdTime,modifiedTime,size)');
+  const fields = encodeURIComponent('files(id,name,createdTime,modifiedTime,size,appProperties)');
   const orderBy = encodeURIComponent('modifiedTime desc');
 
   const res = await fetch(
@@ -69,22 +75,26 @@ function buildMultipartBody(
 export async function createDriveBackup(
   accessToken: string,
   payload: BackupPayload,
-  fileName: string
+  fileName: string,
+  options?: { isAutoSync?: boolean }
 ): Promise<DriveBackupFile> {
   const metadata = {
     name: fileName,
     mimeType: 'application/json',
-    description: `RenkNot yedeği (${payload.notes.length} not)`,
+    description: options?.isAutoSync
+      ? `RenkNot otomatik senkron (${payload.notes.length} not)`
+      : `RenkNot yedeği (${payload.notes.length} not)`,
     appProperties: {
       app: BACKUP_APP_TAG,
       noteCount: String(payload.notes.length),
+      syncType: options?.isAutoSync ? SYNC_TYPE_PRIMARY : 'manual',
     },
   };
 
   const { body, boundary } = buildMultipartBody(metadata, JSON.stringify(payload, null, 2));
 
   const res = await fetch(
-    `${DRIVE_UPLOAD_API}?uploadType=multipart&fields=id,name,createdTime,modifiedTime,size`,
+    `${DRIVE_UPLOAD_API}?uploadType=multipart&fields=id,name,createdTime,modifiedTime,size,appProperties`,
     {
       method: 'POST',
       headers: {
@@ -103,14 +113,18 @@ export async function updateDriveBackup(
   accessToken: string,
   fileId: string,
   payload: BackupPayload,
-  newFileName?: string
+  newFileName?: string,
+  options?: { isAutoSync?: boolean }
 ): Promise<DriveBackupFile> {
   const metadata: Record<string, unknown> = {
     mimeType: 'application/json',
-    description: `RenkNot yedeği (${payload.notes.length} not)`,
+    description: options?.isAutoSync
+      ? `RenkNot otomatik senkron (${payload.notes.length} not)`
+      : `RenkNot yedeği (${payload.notes.length} not)`,
     appProperties: {
       app: BACKUP_APP_TAG,
       noteCount: String(payload.notes.length),
+      ...(options?.isAutoSync ? { syncType: SYNC_TYPE_PRIMARY } : {}),
     },
   };
   if (newFileName) {
@@ -120,7 +134,7 @@ export async function updateDriveBackup(
   const { body, boundary } = buildMultipartBody(metadata, JSON.stringify(payload, null, 2));
 
   const res = await fetch(
-    `${DRIVE_UPLOAD_API}/${encodeURIComponent(fileId)}?uploadType=multipart&fields=id,name,createdTime,modifiedTime,size`,
+    `${DRIVE_UPLOAD_API}/${encodeURIComponent(fileId)}?uploadType=multipart&fields=id,name,createdTime,modifiedTime,size,appProperties`,
     {
       method: 'PATCH',
       headers: {
@@ -163,4 +177,174 @@ export async function deleteDriveBackup(
     },
   });
   await ensureOk(res);
+}
+
+export function mergeNotesByUpdatedAt(
+  localNotes: Note[],
+  remoteNotes: Note[]
+): {
+  merged: Note[];
+  localChanged: boolean;
+  remoteChanged: boolean;
+} {
+  const localMap = new Map<string, Note>();
+  for (const n of localNotes) {
+    localMap.set(n.id, n);
+  }
+
+  const remoteMap = new Map<string, Note>();
+  for (const n of remoteNotes) {
+    remoteMap.set(n.id, n);
+  }
+
+  const mergedMap = new Map<string, Note>();
+  let localChanged = false;
+  let remoteChanged = false;
+
+  for (const localNote of localNotes) {
+    const remoteNote = remoteMap.get(localNote.id);
+    if (!remoteNote) {
+      mergedMap.set(localNote.id, localNote);
+      remoteChanged = true;
+    } else if (remoteNote.updatedAt > localNote.updatedAt) {
+      mergedMap.set(localNote.id, remoteNote);
+      localChanged = true;
+    } else {
+      mergedMap.set(localNote.id, localNote);
+      if (localNote.updatedAt > remoteNote.updatedAt) {
+        remoteChanged = true;
+      }
+    }
+  }
+
+  for (const remoteNote of remoteNotes) {
+    if (!localMap.has(remoteNote.id)) {
+      mergedMap.set(remoteNote.id, remoteNote);
+      localChanged = true;
+    }
+  }
+
+  return {
+    merged: Array.from(mergedMap.values()),
+    localChanged,
+    remoteChanged,
+  };
+}
+
+export interface SyncWithDriveResult {
+  mergedNotes: Note[];
+  localChanged: boolean;
+  remoteChanged: boolean;
+  syncedAt: number;
+  syncFile: DriveBackupFile;
+}
+
+export async function syncNotesWithDrive(
+  accessToken: string,
+  localNotes: Note[],
+  settings: AppSettings,
+  accountEmail?: string | null
+): Promise<SyncWithDriveResult> {
+  const files = (await listDriveBackups(accessToken)) as RawDriveFile[];
+  const primaryFile =
+    files.find((f) => f.appProperties?.syncType === SYNC_TYPE_PRIMARY) ||
+    files.find((f) => f.name === AUTO_SYNC_FILENAME) ||
+    null;
+
+  const sourceToPull = primaryFile || files[0] || null;
+  let remoteNotes: Note[] = [];
+  if (sourceToPull) {
+    try {
+      const payload = await downloadDriveBackup(accessToken, sourceToPull.id);
+      remoteNotes = Array.isArray(payload.notes) ? payload.notes : [];
+    } catch (err) {
+      if (err instanceof DriveAuthExpiredError) {
+        throw err;
+      }
+      remoteNotes = [];
+    }
+  }
+
+  const { merged, localChanged, remoteChanged } = mergeNotesByUpdatedAt(
+    localNotes,
+    remoteNotes
+  );
+
+  const now = Date.now();
+  const payloadToUpload: BackupPayload = {
+    version: 1,
+    app: 'RenkNot',
+    exportedAt: now,
+    accountEmail: accountEmail ?? null,
+    notes: merged,
+    settings,
+  };
+
+  let syncFile: DriveBackupFile;
+  if (!primaryFile) {
+    syncFile = await createDriveBackup(accessToken, payloadToUpload, AUTO_SYNC_FILENAME, {
+      isAutoSync: true,
+    });
+  } else if (remoteChanged || sourceToPull?.id !== primaryFile.id) {
+    syncFile = await updateDriveBackup(
+      accessToken,
+      primaryFile.id,
+      payloadToUpload,
+      AUTO_SYNC_FILENAME,
+      { isAutoSync: true }
+    );
+  } else {
+    syncFile = primaryFile;
+  }
+
+  return {
+    mergedNotes: merged,
+    localChanged,
+    remoteChanged: remoteChanged || !primaryFile,
+    syncedAt: now,
+    syncFile,
+  };
+}
+
+export async function pushAutoSyncToDrive(
+  accessToken: string,
+  localNotes: Note[],
+  settings: AppSettings,
+  accountEmail?: string | null,
+  knownPrimaryFileId?: string | null
+): Promise<{ syncedAt: number; syncFile: DriveBackupFile }> {
+  let targetFileId = knownPrimaryFileId || null;
+
+  if (!targetFileId) {
+    const files = (await listDriveBackups(accessToken)) as RawDriveFile[];
+    const primaryFile =
+      files.find((f) => f.appProperties?.syncType === SYNC_TYPE_PRIMARY) ||
+      files.find((f) => f.name === AUTO_SYNC_FILENAME) ||
+      null;
+    targetFileId = primaryFile?.id ?? null;
+  }
+
+  const now = Date.now();
+  const payloadToUpload: BackupPayload = {
+    version: 1,
+    app: 'RenkNot',
+    exportedAt: now,
+    accountEmail: accountEmail ?? null,
+    notes: localNotes,
+    settings,
+  };
+
+  const syncFile = targetFileId
+    ? await updateDriveBackup(
+        accessToken,
+        targetFileId,
+        payloadToUpload,
+        AUTO_SYNC_FILENAME,
+        { isAutoSync: true }
+      )
+    : await createDriveBackup(accessToken, payloadToUpload, AUTO_SYNC_FILENAME, {
+        isAutoSync: true,
+      });
+
+  return { syncedAt: now, syncFile };
 }

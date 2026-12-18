@@ -315,6 +315,19 @@ function sanitizeGoogleScopes(rawScopes) {
 }
 
 function registerIpcHandlers() {
+  ipcMain.handle('renknot:open-external', async (event, payload) => {
+    const senderUrl = event.senderFrame?.url || '';
+    if (!appOrigin || !senderUrl.startsWith(appOrigin)) {
+      throw new Error('Yetkisiz istek.');
+    }
+    const targetUrl = typeof payload?.url === 'string' ? payload.url : '';
+    if (!isSafeExternalUrl(targetUrl)) {
+      throw new Error('Geçersiz bağlantı.');
+    }
+    await shell.openExternal(targetUrl);
+    return true;
+  });
+
   ipcMain.handle('renknot:google-signin', async (event, payload) => {
     const senderUrl = event.senderFrame?.url || '';
     if (!appOrigin || !senderUrl.startsWith(appOrigin)) {
@@ -325,26 +338,41 @@ function registerIpcHandlers() {
     const redirectUri = `https://${authDomain}/__/auth/handler`;
     const scopes = sanitizeGoogleScopes(payload?.scopes);
     const expectedState = crypto.randomBytes(16).toString('hex');
+    const silent = payload?.silent === true;
+    const loginHint = typeof payload?.loginHint === 'string' ? payload.loginHint.trim() : '';
 
     const authParams = new URLSearchParams({
       client_id: clientId,
       redirect_uri: redirectUri,
       response_type: 'token',
       scope: scopes.join(' '),
-      prompt: 'select_account',
+      prompt: silent ? 'none' : 'select_account',
       include_granted_scopes: 'true',
       state: expectedState,
     });
+    if (loginHint) {
+      authParams.set('login_hint', loginHint);
+    }
     const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?${authParams.toString()}`;
 
     const iconPath = path.join(__dirname, '..', 'public', 'pwa-512x512.png');
 
     return await new Promise((resolve, reject) => {
       let settled = false;
-      const finishSuccess = (accessToken) => {
+      let silentTimer = null;
+
+      const clearSilentTimer = () => {
+        if (silentTimer) {
+          clearTimeout(silentTimer);
+          silentTimer = null;
+        }
+      };
+
+      const finishSuccess = (accessToken, expiresIn) => {
         if (settled) return;
         settled = true;
-        resolve({ accessToken });
+        clearSilentTimer();
+        resolve({ accessToken, expiresIn });
         if (!authWindow.isDestroyed()) {
           authWindow.close();
         }
@@ -352,6 +380,7 @@ function registerIpcHandlers() {
       const finishError = (message) => {
         if (settled) return;
         settled = true;
+        clearSilentTimer();
         reject(new Error(message));
         if (!authWindow.isDestroyed()) {
           authWindow.close();
@@ -361,6 +390,7 @@ function registerIpcHandlers() {
       const authWindow = new BrowserWindow({
         width: 500,
         height: 680,
+        show: !silent,
         parent: mainWindow || undefined,
         title: 'Google ile Oturum Aç — RenkNot',
         icon: fs.existsSync(iconPath) ? iconPath : undefined,
@@ -374,6 +404,12 @@ function registerIpcHandlers() {
       });
 
       authWindow.setMenuBarVisibility(false);
+
+      if (silent) {
+        silentTimer = setTimeout(() => {
+          finishError('Sessiz oturum yenileme zaman aşımına uğradı.');
+        }, 10000);
+      }
 
       const inspectRedirectUrl = (targetUrl, navEvent) => {
         if (settled || !targetUrl || !targetUrl.startsWith(redirectUri)) {
@@ -389,6 +425,8 @@ function registerIpcHandlers() {
           const params = new URLSearchParams(fragment || parsed.search);
           const returnedState = params.get('state');
           const accessToken = params.get('access_token');
+          const expiresInRaw = Number.parseInt(params.get('expires_in') || '', 10);
+          const expiresIn = Number.isFinite(expiresInRaw) && expiresInRaw > 0 ? expiresInRaw : 3600;
           const oauthError = params.get('error');
 
           if (returnedState !== expectedState) {
@@ -407,7 +445,7 @@ function registerIpcHandlers() {
             finishError('Google erişim anahtarı alınamadı.');
             return true;
           }
-          finishSuccess(accessToken);
+          finishSuccess(accessToken, expiresIn);
           return true;
         } catch {
           finishError('Google oturum yanıtı çözümlenemedi.');
@@ -438,6 +476,7 @@ function registerIpcHandlers() {
       authWindow.on('closed', () => {
         if (!settled) {
           settled = true;
+          clearSilentTimer();
           reject(new Error('Google giriş penceresi kapatıldı.'));
         }
       });

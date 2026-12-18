@@ -170,6 +170,12 @@ export const NoteCard: React.FC<NoteCardProps> = ({
         >
           <div className={`flex items-center gap-1.5 text-[11px] truncate ${color.mutedLight} ${color.mutedDark}`}>
             <span className="font-mono tabular-nums">{updatedDateLabel}</span>
+            {note.category && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="truncate">{note.category}</span>
+              </>
+            )}
             {note.type === 'checklist' && (
               <>
                 <span aria-hidden="true">·</span>

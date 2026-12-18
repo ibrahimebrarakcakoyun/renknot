@@ -1,0 +1,1078 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Bell,
+  Check,
+  Clock,
+  Cloud,
+  CloudUpload,
+  Download,
+  ExternalLink,
+  FileJson,
+  FileText,
+  Layers,
+  LogOut,
+  Mic,
+  RefreshCw,
+  RotateCcw,
+  Sliders,
+  Smartphone,
+  Trash2,
+  Upload,
+  UserCheck,
+  Volume2,
+  X,
+} from 'lucide-react';
+import {
+  AppSettings,
+  BackupPayload,
+  DriveBackupFile,
+  FontSizeOption,
+  Note,
+  NoteColorId,
+  QuickSaveMode,
+} from '../types/note';
+import { NOTE_COLORS } from '../lib/colors';
+import { PRESET_CATEGORIES } from '../lib/storage';
+import { AlarmTone, playAlarmTone } from '../lib/sound';
+import { GoogleAccountUser, openExternalUrl } from '../lib/googleAuth';
+import {
+  createDriveBackup,
+  deleteDriveBackup,
+  downloadDriveBackup,
+  DriveAuthExpiredError,
+  listDriveBackups,
+  updateDriveBackup,
+} from '../lib/driveBackup';
+import { ConfirmDialog } from './ConfirmDialog';
+
+export type SettingsTab = 'general' | 'sync';
+
+interface SettingsModalProps {
+  open: boolean;
+  initialTab?: SettingsTab;
+  settings: AppSettings;
+  user: GoogleAccountUser | null;
+  accessToken: string | null;
+  notes: Note[];
+  isSigningIn: boolean;
+  isSyncing: boolean;
+  syncError: string | null;
+  authNotice: string | null;
+  onChange: (patch: Partial<AppSettings>) => void;
+  onSignIn: () => Promise<void>;
+  onSwitchAccount: () => Promise<void>;
+  onLogout: () => Promise<void>;
+  onReAuthNeeded: () => void;
+  onSyncNow: () => Promise<void>;
+  onRestoreNotes: (restoredNotes: Note[], mode: 'replace' | 'merge') => void;
+  onClose: () => void;
+}
+
+type PendingAction =
+  | { type: 'create' }
+  | { type: 'update'; file: DriveBackupFile }
+  | { type: 'restore'; file: DriveBackupFile; mode: 'replace' | 'merge' }
+  | { type: 'delete'; file: DriveBackupFile }
+  | null;
+
+export const SettingsModal: React.FC<SettingsModalProps> = ({
+  open,
+  initialTab = 'general',
+  settings,
+  user,
+  accessToken,
+  notes,
+  isSigningIn,
+  isSyncing,
+  syncError,
+  authNotice,
+  onChange,
+  onSignIn,
+  onSwitchAccount,
+  onLogout,
+  onReAuthNeeded,
+  onSyncNow,
+  onRestoreNotes,
+  onClose,
+}) => {
+  const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
+  const [backups, setBackups] = useState<DriveBackupFile[]>([]);
+  const [loadingBackups, setLoadingBackups] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [pendingAction, setPendingAction] = useState<PendingAction>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (open) {
+      setActiveTab(initialTab);
+      setStatusMessage(null);
+      setError(null);
+    }
+  }, [open, initialTab]);
+
+  const fetchBackups = useCallback(async () => {
+    if (!accessToken) {
+      setBackups([]);
+      return;
+    }
+    setLoadingBackups(true);
+    setError(null);
+    try {
+      const files = await listDriveBackups(accessToken);
+      setBackups(files);
+    } catch (err) {
+      if (err instanceof DriveAuthExpiredError) {
+        onReAuthNeeded();
+        return;
+      }
+      setError(err instanceof Error ? err.message : 'Google Drive yedekleri alınamadı.');
+    } finally {
+      setLoadingBackups(false);
+    }
+  }, [accessToken, onReAuthNeeded]);
+
+  useEffect(() => {
+    if (open && activeTab === 'sync') {
+      if (accessToken) {
+        void fetchBackups();
+      } else {
+        setBackups([]);
+      }
+    }
+  }, [open, activeTab, accessToken, fetchBackups]);
+
+  if (!open) return null;
+
+  const isConnected = Boolean(user && accessToken);
+
+  const buildPayload = (): BackupPayload => ({
+    version: 1,
+    app: 'RenkNot',
+    exportedAt: Date.now(),
+    accountEmail: user?.email ?? null,
+    notes,
+    settings,
+  });
+
+  const makeBackupFileName = () => {
+    const d = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `RenkNot_Yedek_${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(
+      d.getHours()
+    )}-${pad(d.getMinutes())}.json`;
+  };
+
+  const executePendingAction = async () => {
+    if (!pendingAction || !accessToken) return;
+    setBusy(true);
+    setError(null);
+    setStatusMessage(null);
+
+    try {
+      if (pendingAction.type === 'create') {
+        const created = await createDriveBackup(
+          accessToken,
+          buildPayload(),
+          makeBackupFileName()
+        );
+        setBackups((prev) => [created, ...prev]);
+        setStatusMessage(`Yeni yedek Google Drive’a kaydedildi: ${created.name}`);
+      } else if (pendingAction.type === 'update') {
+        const updated = await updateDriveBackup(
+          accessToken,
+          pendingAction.file.id,
+          buildPayload(),
+          makeBackupFileName()
+        );
+        setBackups((prev) =>
+          prev.map((f) => (f.id === updated.id ? updated : f))
+        );
+        setStatusMessage(`Yedek güncellendi: ${updated.name}`);
+      } else if (pendingAction.type === 'restore') {
+        const payload = await downloadDriveBackup(accessToken, pendingAction.file.id);
+        onRestoreNotes(payload.notes, pendingAction.mode);
+        setStatusMessage(
+          `${payload.notes.length} not "${pendingAction.file.name}" yedeğinden ${
+            pendingAction.mode === 'replace' ? 'geri yüklendi' : 'mevcut notlarla birleştirildi'
+          }.`
+        );
+      } else if (pendingAction.type === 'delete') {
+        await deleteDriveBackup(accessToken, pendingAction.file.id);
+        setBackups((prev) => prev.filter((f) => f.id !== pendingAction.file.id));
+        setStatusMessage(`"${pendingAction.file.name}" Google Drive’dan silindi.`);
+      }
+      setPendingAction(null);
+    } catch (err) {
+      if (err instanceof DriveAuthExpiredError) {
+        setPendingAction(null);
+        onReAuthNeeded();
+        return;
+      }
+      setError(err instanceof Error ? err.message : 'İşlem başarısız oldu.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleLocalExport = () => {
+    const blob = new Blob([JSON.stringify(buildPayload(), null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = makeBackupFileName();
+    a.click();
+    URL.revokeObjectURL(url);
+    setStatusMessage('Yerel JSON yedek dosyası indirildi.');
+  };
+
+  const handleLocalImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as BackupPayload;
+      if (!parsed || !Array.isArray(parsed.notes)) {
+        throw new Error('Geçersiz yedek dosyası.');
+      }
+      onRestoreNotes(parsed.notes, 'merge');
+      setStatusMessage(`${parsed.notes.length} not yerel dosyadan içe aktarıldı.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Dosya okunamadı.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const getConfirmProps = () => {
+    if (!pendingAction) {
+      return {
+        open: false,
+        title: '',
+        description: '',
+        confirmLabel: '',
+        variant: 'primary' as const,
+      };
+    }
+    if (pendingAction.type === 'create') {
+      return {
+        open: true,
+        title: 'Google Drive’a Yeni Yedek Kaydedilsin mi?',
+        description: `Seçili hesabınıza (${user?.email ?? 'Google'}) ait Google Drive alanına toplam ${notes.length} not ve hatırlatıcı ayarınız yeni bir yedek dosyası olarak kaydedilecektir.`,
+        confirmLabel: 'Drive’a Yedekle',
+        variant: 'primary' as const,
+      };
+    }
+    if (pendingAction.type === 'update') {
+      return {
+        open: true,
+        title: 'Mevcut Drive Yedeği Güncellensin mi?',
+        description: `"${pendingAction.file.name}" dosyasının içeriği güncel ${notes.length} notunuz ile değiştirilecektir. Bu işlem önceki yedek verisinin üzerine yazar.`,
+        confirmLabel: 'Üzerine Yaz',
+        variant: 'primary' as const,
+      };
+    }
+    if (pendingAction.type === 'restore') {
+      return {
+        open: true,
+        title:
+          pendingAction.mode === 'replace'
+            ? 'Tüm Notlar Yedekten Geri Yüklensin mi?'
+            : 'Yedekteki Notlar Mevcutlarla Birleştirilsin mi?',
+        description:
+          pendingAction.mode === 'replace'
+            ? `"${pendingAction.file.name}" yedeği indirilecek ve cihazdaki mevcut notlarınızın tamamı bu yedekle değiştirilecektir.`
+            : `"${pendingAction.file.name}" yedeğindeki notlar indirilecek ve mevcut notlarınıza eklenecektir (aynı ID’ye sahip notlarda daha yeni olan korunur).`,
+        confirmLabel: pendingAction.mode === 'replace' ? 'Değiştir ve Yükle' : 'Birleştir',
+        variant: pendingAction.mode === 'replace' ? ('danger' as const) : ('primary' as const),
+      };
+    }
+    return {
+      open: true,
+      title: 'Google Drive Yedeği Silinsin mi?',
+      description: `"${pendingAction.file.name}" dosyası Google Drive hesabınızdan kalıcı olarak silinecektir.`,
+      confirmLabel: 'Drive’dan Sil',
+      variant: 'danger' as const,
+    };
+  };
+
+  const confirmProps = getConfirmProps();
+
+  const lastSyncFormatted = settings.lastGoogleSyncAt
+    ? new Date(settings.lastGoogleSyncAt).toLocaleString('tr-TR', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : null;
+
+  return (
+    <>
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-xs"
+        role="dialog"
+        aria-modal="true"
+        aria-label="RenkNot Ayarları"
+      >
+        <div className="w-full max-w-2xl max-h-[92vh] rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col overflow-hidden">
+          {/* Header */}
+          <div className="px-6 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display font-bold text-base text-stone-900 dark:text-stone-100">
+                Ayarlar
+              </h2>
+              <p className="text-xs text-stone-500 dark:text-stone-400">
+                Hızlı not, hatırlatıcı saatleri, Google otomatik eşitleme ve yedekleme
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[40px] min-w-[40px] rounded-xl text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center"
+              aria-label="Kapat"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Modal Navigation Tabs */}
+          <div className="px-6 pt-3 pb-2 border-b border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-[#13161c] flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveTab('general')}
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors ${
+                activeTab === 'general'
+                  ? 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 shadow-xs'
+                  : 'text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800'
+              }`}
+            >
+              <Sliders className="w-3.5 h-3.5" />
+              <span>Genel & Hızlı Not</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('sync')}
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors ${
+                activeTab === 'sync'
+                  ? 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 shadow-xs'
+                  : 'text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800'
+              }`}
+            >
+              <Cloud
+                className={`w-3.5 h-3.5 ${
+                  activeTab !== 'sync' && isConnected
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : ''
+                }`}
+              />
+              <span>Google Senkron & Yedekleme</span>
+            </button>
+          </div>
+
+          {/* Body */}
+          <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            {activeTab === 'general' ? (
+              <>
+                {/* Quick Voice Defaults */}
+                <section className="space-y-4">
+                  <div>
+                    <h3 className="font-display font-bold text-sm text-stone-900 dark:text-stone-100">
+                      Hızlı Sesli Not ve Widget Davranışı
+                    </h3>
+                    <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                      Konuştuktan sonra seçim yapmazsanız sayaç bittiğinde aşağıdaki varsayılanlarla kaydedilir.
+                    </p>
+                  </div>
+
+                  {/* Default Save Mode */}
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-stone-700 dark:text-stone-300 block">
+                      Varsayılan Kayıt Şekli
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      {(
+                        [
+                          {
+                            id: 'voice' as QuickSaveMode,
+                            label: 'Ses Notu',
+                            desc: 'Sesi doğrudan saklar',
+                            icon: Mic,
+                          },
+                          {
+                            id: 'text' as QuickSaveMode,
+                            label: 'Yazılı Not',
+                            desc: 'Konuşmayı metne çevirir',
+                            icon: FileText,
+                          },
+                          {
+                            id: 'both' as QuickSaveMode,
+                            label: 'Ses + Metin',
+                            desc: 'İkisini birlikte saklar',
+                            icon: Layers,
+                          },
+                        ] as const
+                      ).map((opt) => {
+                        const Icon = opt.icon;
+                        const active = settings.quickSaveMode === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => onChange({ quickSaveMode: opt.id })}
+                            className={`p-3 rounded-xl border text-left transition-colors ${
+                              active
+                                ? 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-stone-900 dark:border-amber-400'
+                                : 'bg-stone-50 dark:bg-stone-900/60 text-stone-800 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800'
+                            }`}
+                          >
+                            <div className="flex items-center gap-1.5">
+                              <Icon className="w-4 h-4 shrink-0" />
+                              <span className="font-display font-bold text-xs">{opt.label}</span>
+                            </div>
+                            <span className="block text-[11px] opacity-80 mt-1">{opt.desc}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Countdown Duration & Default Category */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-semibold text-stone-700 dark:text-stone-300 flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-amber-500" />
+                        <span>Karar Sayacı Süresi</span>
+                      </label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {[0, 3, 5, 8, 10].map((sec) => {
+                          const active = settings.quickDecisionSeconds === sec;
+                          return (
+                            <button
+                              key={sec}
+                              type="button"
+                              onClick={() => onChange({ quickDecisionSeconds: sec })}
+                              className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold font-mono tabular-nums transition-colors ${
+                                active
+                                  ? 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950'
+                                  : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700'
+                              }`}
+                            >
+                              {sec === 0 ? 'Anında (0sn)' : `${sec} sn`}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="default-cat-input"
+                        className="text-xs font-semibold text-stone-700 dark:text-stone-300 block"
+                      >
+                        Varsayılan Kategori
+                      </label>
+                      <input
+                        id="default-cat-input"
+                        type="text"
+                        value={settings.quickDefaultCategory}
+                        onChange={(e) => onChange({ quickDefaultCategory: e.target.value })}
+                        placeholder="Örn: Hızlı Ses"
+                        className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100"
+                      />
+                      <div className="flex flex-wrap gap-1 pt-0.5">
+                        {PRESET_CATEGORIES.map((cat) => (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => onChange({ quickDefaultCategory: cat })}
+                            className={`px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${
+                              settings.quickDefaultCategory === cat
+                                ? 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950'
+                                : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300'
+                            }`}
+                          >
+                            {cat}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Default Color */}
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-stone-700 dark:text-stone-300 block">
+                      Varsayılan Hızlı Not Rengi
+                    </label>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {NOTE_COLORS.map((c) => {
+                        const active = settings.quickDefaultColor === c.id;
+                        return (
+                          <button
+                            key={c.id}
+                            type="button"
+                            onClick={() => onChange({ quickDefaultColor: c.id as NoteColorId })}
+                            title={c.name}
+                            className={`w-7 h-7 rounded-full border-2 flex items-center justify-center transition-transform ${
+                              active
+                                ? 'scale-110 border-stone-900 dark:border-white'
+                                : 'border-black/15 dark:border-white/20'
+                            }`}
+                            style={{ backgroundColor: c.swatch }}
+                          >
+                            {active && <Check className="w-3.5 h-3.5 text-stone-950 stroke-[2.75]" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Morning & Evening Times + Alarm Sound */}
+                <section className="pt-5 border-t border-stone-200 dark:border-stone-800 space-y-4">
+                  <div>
+                    <h3 className="font-display font-bold text-sm text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
+                      <Bell className="w-4 h-4 text-amber-500" />
+                      <span>Sabah / Akşam Saatleri ve Hatırlatıcı</span>
+                    </h3>
+                    <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                      Widget üzerinden "Sabah" veya "Akşam" seçtiğinizde kullanılacak saatleri belirleyin.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        htmlFor="morning-time-input"
+                        className="text-xs font-semibold text-stone-700 dark:text-stone-300 block mb-1"
+                      >
+                        Sabah Saati
+                      </label>
+                      <input
+                        id="morning-time-input"
+                        type="time"
+                        value={settings.morningTime}
+                        onChange={(e) => onChange({ morningTime: e.target.value || '09:00' })}
+                        className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-sm font-mono tabular-nums text-stone-900 dark:text-stone-100"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="evening-time-input"
+                        className="text-xs font-semibold text-stone-700 dark:text-stone-300 block mb-1"
+                      >
+                        Akşam Saati
+                      </label>
+                      <input
+                        id="evening-time-input"
+                        type="time"
+                        value={settings.eveningTime}
+                        onChange={(e) => onChange({ eveningTime: e.target.value || '20:00' })}
+                        className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-sm font-mono tabular-nums text-stone-900 dark:text-stone-100"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800">
+                    <div>
+                      <p className="text-xs font-semibold text-stone-900 dark:text-stone-100">
+                        Hızlı Hatırlatıcılarda Kalıcı Alarm
+                      </p>
+                      <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                        Bildirim geldiğinde siz iptal edene kadar hatırlatmaya devam eder
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onChange({ quickPersistAlarm: !settings.quickPersistAlarm })}
+                      className={`min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                        settings.quickPersistAlarm
+                          ? 'bg-amber-400 text-stone-950'
+                          : 'bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200'
+                      }`}
+                    >
+                      {settings.quickPersistAlarm ? 'Açık' : 'Kapalı'}
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <Volume2 className="w-4 h-4 text-stone-500" />
+                      <span className="text-xs font-semibold text-stone-700 dark:text-stone-300">
+                        Alarm Sesi:
+                      </span>
+                      <select
+                        value={settings.alarmTone}
+                        onChange={(e) => onChange({ alarmTone: e.target.value as AlarmTone })}
+                        className="px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-xs font-medium text-stone-800 dark:text-stone-100"
+                      >
+                        <option value="chime">Yumuşak Çan</option>
+                        <option value="bell">Klasik Zil</option>
+                        <option value="pulse">Dikkat Çekici</option>
+                      </select>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => playAlarmTone(settings.alarmTone)}
+                      className="px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800"
+                    >
+                      Sesi Test Et
+                    </button>
+                  </div>
+                </section>
+
+                {/* Note & Display Preferences */}
+                <section className="pt-5 border-t border-stone-200 dark:border-stone-800 space-y-3">
+                  <h3 className="font-display font-bold text-sm text-stone-900 dark:text-stone-100">
+                    Görünüm ve Düzenleyici
+                  </h3>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => onChange({ linedPaper: !settings.linedPaper })}
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
+                        settings.linedPaper
+                          ? 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent'
+                          : 'border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300'
+                      }`}
+                    >
+                      Çizgili Kağıt: {settings.linedPaper ? 'Açık' : 'Kapalı'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChange({ moveCheckedToBottom: !settings.moveCheckedToBottom })
+                      }
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
+                        settings.moveCheckedToBottom
+                          ? 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent'
+                          : 'border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300'
+                      }`}
+                    >
+                      Tamamlanan Maddeleri Alta Taşı
+                    </button>
+
+                    <div className="flex items-center rounded-lg border border-stone-200 dark:border-stone-700 overflow-hidden text-xs">
+                      {(['sm', 'base', 'lg'] as FontSizeOption[]).map((sz) => (
+                        <button
+                          key={sz}
+                          type="button"
+                          onClick={() => onChange({ fontSize: sz })}
+                          className={`px-2.5 py-1.5 font-semibold ${
+                            settings.fontSize === sz
+                              ? 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950'
+                              : 'text-stone-600 dark:text-stone-300'
+                          }`}
+                        >
+                          {sz === 'sm' ? 'Küçük' : sz === 'base' ? 'Orta' : 'Büyük'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Android Home Screen Widget Guide */}
+                <section className="pt-5 border-t border-stone-200 dark:border-stone-800">
+                  <div className="p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 flex items-start gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+                      <Smartphone className="w-5 h-5" />
+                    </div>
+                    <div className="space-y-1">
+                      <p className="font-display font-bold text-xs text-stone-900 dark:text-stone-100">
+                        Android Ana Ekran Widget’ı
+                      </p>
+                      <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
+                        Telefonunuzun ana ekranında boş bir alana basılı tutup{' '}
+                        <strong>Widget’lar → RenkNot Hızlı Ses</strong> seçeneğini ekleyin. Tek
+                        dokunuşla sesli not alabilir veya doğrudan{' '}
+                        <strong>+1 sa, Sabah, Akşam</strong> hatırlatması seçebilirsiniz.
+                      </p>
+                    </div>
+                  </div>
+                </section>
+              </>
+            ) : (
+              /* Google Sync & Backups Tab */
+              <div className="space-y-6">
+                {!isConnected ? (
+                  <div className="p-5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
+                    <div className="space-y-1.5">
+                      <h3 className="font-display font-bold text-sm text-stone-900 dark:text-stone-100">
+                        Google Hesabı ve Otomatik Senkronizasyon
+                      </h3>
+                      <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
+                        Google hesabınızı bir kez bağladığınızda, uygulama her açıldığında notlarınız
+                        otomatik olarak Google Drive ile eşitlenir ve yaptığınız değişiklikler buluta
+                        kaydedilir.
+                      </p>
+                      {user?.email && (
+                        <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
+                          Kayıtlı hesap: {user.email} (yeniden doğrulama bekleniyor)
+                        </p>
+                      )}
+                    </div>
+
+                    {authNotice && (
+                      <div
+                        role="alert"
+                        className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200 leading-relaxed break-words"
+                      >
+                        {authNotice}
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={onSignIn}
+                      disabled={isSigningIn}
+                      className="gsi-material-button w-full!"
+                    >
+                      <div className="gsi-material-button-state"></div>
+                      <div className="gsi-material-button-content-wrapper">
+                        <div className="gsi-material-button-icon">
+                          <svg
+                            version="1.1"
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 48 48"
+                            style={{ display: 'block' }}
+                          >
+                            <path
+                              fill="#EA4335"
+                              d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+                            ></path>
+                            <path
+                              fill="#4285F4"
+                              d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+                            ></path>
+                            <path
+                              fill="#FBBC05"
+                              d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+                            ></path>
+                            <path
+                              fill="#34A853"
+                              d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+                            ></path>
+                            <path fill="none" d="M0 0h48v48H0z"></path>
+                          </svg>
+                        </div>
+                        <span className="gsi-material-button-contents">
+                          {isSigningIn ? 'Google Hesabı Açılıyor...' : 'Sign in with Google'}
+                        </span>
+                        <span style={{ display: 'none' }}>Sign in with Google</span>
+                      </div>
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    {/* Connected Account */}
+                    <div className="p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                            <UserCheck className="w-5 h-5" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs text-stone-500 dark:text-stone-400">
+                              Bağlı Google Hesabı
+                            </p>
+                            <p className="font-display font-semibold text-sm text-stone-900 dark:text-stone-100 truncate">
+                              {user?.email || user?.displayName || 'Google Hesabı'}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={onSwitchAccount}
+                            className="min-h-[36px] px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors"
+                          >
+                            E-posta Değiştir
+                          </button>
+                          <button
+                            type="button"
+                            onClick={onLogout}
+                            title="Google Bağlantısını Kes"
+                            className="min-h-[36px] px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold flex items-center gap-1 transition-colors"
+                          >
+                            <LogOut className="w-3.5 h-3.5" />
+                            <span>Bağlantıyı Kes</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Auto-Sync Toggle & Sync Now */}
+                      <div className="pt-3 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <p className="text-xs font-semibold text-stone-900 dark:text-stone-100">
+                            Otomatik Google Senkronizasyonu
+                          </p>
+                          <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                            Uygulama açılışında ve not değişikliklerinde otomatik eşitler
+                            {lastSyncFormatted ? ` · Son: ${lastSyncFormatted}` : ''}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => void onSyncNow()}
+                            disabled={isSyncing}
+                            className="min-h-[36px] px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-xs font-semibold text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-700 flex items-center gap-1.5 transition-colors"
+                          >
+                            <RefreshCw
+                              className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`}
+                            />
+                            <span>{isSyncing ? 'Eşitleniyor...' : 'Şimdi Eşitle'}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onChange({ autoGoogleSync: !settings.autoGoogleSync })
+                            }
+                            className={`min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                              settings.autoGoogleSync
+                                ? 'bg-emerald-600 text-white'
+                                : 'bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200'
+                            }`}
+                          >
+                            {settings.autoGoogleSync ? 'Açık' : 'Kapalı'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Manual Drive Snapshot Actions */}
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setPendingAction({ type: 'create' })}
+                        className="min-h-[40px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs sm:text-sm font-semibold flex items-center gap-2 hover:opacity-90 transition-opacity"
+                      >
+                        <CloudUpload className="w-4 h-4" />
+                        <span>Yeni Drive Yedeği Oluştur ({notes.length} not)</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={fetchBackups}
+                        disabled={loadingBackups}
+                        className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1.5 transition-colors"
+                      >
+                        <RefreshCw
+                          className={`w-3.5 h-3.5 ${loadingBackups ? 'animate-spin' : ''}`}
+                        />
+                        <span>Listeyi Yenile</span>
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {syncError && (
+                  <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-800 dark:text-rose-200">
+                    Otomatik eşitleme uyarısı: {syncError}
+                  </div>
+                )}
+
+                {statusMessage && (
+                  <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-xs text-emerald-800 dark:text-emerald-200">
+                    {statusMessage}
+                  </div>
+                )}
+
+                {error && (
+                  <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-800 dark:text-rose-200">
+                    {error}
+                  </div>
+                )}
+
+                {/* Drive Backups List */}
+                {isConnected && (
+                  <div className="space-y-2.5">
+                    <h3 className="font-display font-semibold text-sm text-stone-800 dark:text-stone-200">
+                      Google Drive’daki Yedekleriniz
+                    </h3>
+
+                    {loadingBackups ? (
+                      <div className="space-y-2">
+                        {[1, 2].map((i) => (
+                          <div
+                            key={i}
+                            className="h-16 rounded-xl bg-stone-100 dark:bg-stone-800/60 animate-pulse"
+                          />
+                        ))}
+                      </div>
+                    ) : backups.length === 0 ? (
+                      <div className="p-6 rounded-xl border border-dashed border-stone-300 dark:border-stone-700 text-center text-sm text-stone-500 dark:text-stone-400">
+                        Bu Google hesabında henüz oluşturulmuş bir RenkNot yedeği bulunamadı.
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-stone-200 dark:divide-stone-800 rounded-xl border border-stone-200 dark:border-stone-800 overflow-hidden">
+                        {backups.map((file) => {
+                          const modDate = new Date(file.modifiedTime).toLocaleString('tr-TR', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          });
+                          const sizeKb = file.size
+                            ? `${Math.max(1, Math.round(Number(file.size) / 1024))} KB`
+                            : '';
+                          return (
+                            <div
+                              key={file.id}
+                              className="p-3.5 bg-white dark:bg-[#171a21] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                            >
+                              <div className="min-w-0">
+                                <p className="font-display font-semibold text-sm text-stone-900 dark:text-stone-100 truncate">
+                                  {file.name}
+                                </p>
+                                <p className="text-xs text-stone-500 dark:text-stone-400 font-mono tabular-nums mt-0.5">
+                                  {modDate}
+                                  {sizeKb ? ` · ${sizeKb}` : ''}
+                                </p>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setPendingAction({ type: 'restore', file, mode: 'merge' })
+                                  }
+                                  className="px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-semibold text-stone-800 dark:text-stone-200 flex items-center gap-1"
+                                  title="Mevcut notlara ekle"
+                                >
+                                  <Download className="w-3.5 h-3.5" />
+                                  <span>Birleştir</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setPendingAction({ type: 'restore', file, mode: 'replace' })
+                                  }
+                                  className="px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-xs font-semibold text-sky-700 dark:text-sky-300 flex items-center gap-1"
+                                  title="Cihazdaki tüm notları bu yedekle değiştir"
+                                >
+                                  <RotateCcw className="w-3.5 h-3.5" />
+                                  <span>Geri Yükle</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => setPendingAction({ type: 'update', file })}
+                                  className="px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-300"
+                                  title="Bu yedek dosyasını güncel notlarla güncelle"
+                                >
+                                  Güncelle
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => setPendingAction({ type: 'delete', file })}
+                                  className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                                  title="Drive’dan Sil"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Local JSON Export / Import */}
+                <div className="pt-4 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
+                    <FileJson className="w-4 h-4" />
+                    <span>Cihaz İçi Dosya Yedeği (İnternetsiz Çalışır)</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleLocalExport}
+                      className="px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1.5"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>JSON İndir</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1.5"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>JSON Yükle</span>
+                    </button>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="application/json"
+                      onChange={handleLocalImport}
+                      className="hidden"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Footer: Primary Close + Developer Credit at the Very Bottom */}
+          <div className="border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-[#171a21]">
+            <div className="px-6 py-3 flex justify-end">
+              <button
+                type="button"
+                onClick={onClose}
+                className="min-h-[40px] px-5 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-sm font-semibold hover:opacity-90 transition-opacity"
+              >
+                Tamam
+              </button>
+            </div>
+
+            <div className="px-6 py-3 bg-stone-50 dark:bg-[#12151b] border-t border-stone-200/80 dark:border-stone-800/80 flex items-center justify-center">
+              <p className="text-xs text-stone-600 dark:text-stone-400 flex items-center gap-1.5 flex-wrap justify-center">
+                <a
+                  href="https://wa.me/BeceriksizPiyade"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openExternalUrl('https://wa.me/BeceriksizPiyade');
+                  }}
+                  title="WhatsApp üzerinden iletişime geç (https://wa.me/BeceriksizPiyade)"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 font-display font-bold underline decoration-2 decoration-emerald-500/80 underline-offset-2 transition-colors cursor-pointer"
+                >
+                  <span>IbrahimE</span>
+                  <ExternalLink className="w-3 h-3 shrink-0" />
+                </a>
+                <span>tarafından yapılmıştır.</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ConfirmDialog
+        open={confirmProps.open}
+        title={confirmProps.title}
+        description={confirmProps.description}
+        confirmLabel={confirmProps.confirmLabel}
+        variant={confirmProps.variant}
+        busy={busy}
+        onConfirm={executePendingAction}
+        onCancel={() => !busy && setPendingAction(null)}
+      />
+    </>
+  );
+};

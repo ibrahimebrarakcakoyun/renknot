@@ -68,6 +68,7 @@ export interface Note {
   content: string;
   items: ChecklistItem[];
   voiceClips?: VoiceClip[];
+  category?: string;
   color: NoteColorId;
   pinned: boolean;
   archived: boolean;
@@ -84,6 +85,15 @@ export type ViewMode = 'grid' | 'list' | 'color-groups' | 'calendar' | 'reminder
 export type FolderFilter = 'notes' | 'archive' | 'trash';
 export type SortOption = 'updated' | 'created' | 'color' | 'title' | 'reminder';
 export type FontSizeOption = 'sm' | 'base' | 'lg';
+export type QuickSaveMode = 'voice' | 'text' | 'both';
+export type QuickReminderPreset =
+  | 'none'
+  | 'plus1h'
+  | 'plus3h'
+  | 'plus6h'
+  | 'morning'
+  | 'evening'
+  | 'tomorrowSame';
 
 export interface AppSettings {
   theme: 'light' | 'dark';
@@ -93,6 +103,15 @@ export interface AppSettings {
   fontSize: FontSizeOption;
   moveCheckedToBottom: boolean;
   alarmTone: 'chime' | 'bell' | 'pulse';
+  quickSaveMode: QuickSaveMode;
+  quickDefaultColor: NoteColorId;
+  quickDefaultCategory: string;
+  quickDecisionSeconds: number;
+  morningTime: string;
+  eveningTime: string;
+  quickPersistAlarm: boolean;
+  autoGoogleSync: boolean;
+  lastGoogleSyncAt: number | null;
 }
 
 export interface DriveBackupFile {

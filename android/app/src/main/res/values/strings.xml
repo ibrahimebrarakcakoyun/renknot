@@ -4,4 +4,5 @@
     <string name="title_activity_main">RenkNot</string>
     <string name="package_name">com.renknot.app</string>
     <string name="custom_url_scheme">com.renknot.app</string>
+    <string name="quick_widget_description">Tek dokunuşla hızlı sesli not alın ve hatırlatıcı kurun.</string>
 </resources>

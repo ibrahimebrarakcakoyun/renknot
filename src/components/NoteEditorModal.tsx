@@ -24,19 +24,27 @@ import {
   X,
 } from 'lucide-react';
 import {
+  AppSettings,
   ChecklistItem,
   FontSizeOption,
   Note,
   NoteColorId,
   NoteReminder,
+  QuickReminderPreset,
   ReminderScheduleType,
   VoiceClip,
 } from '../types/note';
 import { getNoteColorTheme, NOTE_COLORS } from '../lib/colors';
+import { PRESET_CATEGORIES } from '../lib/storage';
+import {
+  computeQuickPresetTargetDate,
+  QUICK_REMINDER_OPTIONS,
+} from '../lib/quickVoice';
 import {
   createDefaultReminder,
   formatDateYYYYMMDD,
   formatReminderSummary,
+  formatTimeHHMM,
   requestBrowserNotificationPermission,
   WEEKDAY_LABELS_ORDER,
   WEEKDAY_LABELS_SHORT,
@@ -64,6 +72,7 @@ interface NoteEditorModalProps {
   note: Note | null;
   initialOpenVoice?: boolean;
   accessToken: string | null;
+  settings: AppSettings;
   linedPaper: boolean;
   fontSize: FontSizeOption;
   alarmTone: AlarmTone;
@@ -80,6 +89,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
   note,
   initialOpenVoice = false,
   accessToken,
+  settings,
   linedPaper,
   fontSize,
   alarmTone,
@@ -903,35 +913,55 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
             })}
           </div>
 
-          {draft.type === 'text' && isUnlocked && (
-            <div className="flex items-center gap-2 text-xs">
-              <button
-                type="button"
-                onClick={onToggleLinedPaper}
-                className={`px-2.5 py-1 rounded-md border transition-colors whitespace-nowrap ${
-                  linedPaper
-                    ? 'bg-black/15 dark:bg-white/15 border-black/20 dark:border-white/20 font-semibold'
-                    : 'border-black/10 dark:border-white/10 opacity-75 hover:opacity-100'
-                } ${color.textLight} ${color.textDark}`}
+          {isUnlocked && (
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <select
+                value={draft.category || ''}
+                onChange={(e) =>
+                  commitDraft({ ...draft, category: e.target.value || undefined })
+                }
+                aria-label="Not kategorisi"
+                className={`px-2 py-1 rounded-md border border-black/10 dark:border-white/15 bg-black/5 dark:bg-black/25 text-xs font-medium ${color.textLight} ${color.textDark}`}
               >
-                Çizgili Kağıt
-              </button>
-              <div className="flex items-center rounded-md border border-black/10 dark:border-white/10 overflow-hidden">
-                {(['sm', 'base', 'lg'] as FontSizeOption[]).map((sz) => (
+                <option value="">Kategorisiz</option>
+                {PRESET_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+
+              {draft.type === 'text' && (
+                <>
                   <button
-                    key={sz}
                     type="button"
-                    onClick={() => onChangeFontSize(sz)}
-                    className={`px-2 py-1 transition-colors ${
-                      fontSize === sz
-                        ? 'bg-black/15 dark:bg-white/15 font-semibold'
-                        : 'opacity-70 hover:opacity-100'
+                    onClick={onToggleLinedPaper}
+                    className={`px-2.5 py-1 rounded-md border transition-colors whitespace-nowrap ${
+                      linedPaper
+                        ? 'bg-black/15 dark:bg-white/15 border-black/20 dark:border-white/20 font-semibold'
+                        : 'border-black/10 dark:border-white/10 opacity-75 hover:opacity-100'
                     } ${color.textLight} ${color.textDark}`}
                   >
-                    {sz === 'sm' ? 'A-' : sz === 'base' ? 'A' : 'A+'}
+                    Çizgili Kağıt
                   </button>
-                ))}
-              </div>
+                  <div className="flex items-center rounded-md border border-black/10 dark:border-white/10 overflow-hidden">
+                    {(['sm', 'base', 'lg'] as FontSizeOption[]).map((sz) => (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={() => onChangeFontSize(sz)}
+                        className={`px-2 py-1 transition-colors ${
+                          fontSize === sz
+                            ? 'bg-black/15 dark:bg-white/15 font-semibold'
+                            : 'opacity-70 hover:opacity-100'
+                        } ${color.textLight} ${color.textDark}`}
+                      >
+                        {sz === 'sm' ? 'A-' : sz === 'base' ? 'A' : 'A+'}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -1342,6 +1372,38 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
 
               {showReminderPanel && draft.reminder && (
                 <div className="mt-4 p-4 rounded-xl bg-white/75 dark:bg-black/30 border border-black/10 dark:border-white/15 space-y-4 text-stone-900 dark:text-stone-100">
+                  {/* Quick Reminder Presets */}
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 block">
+                      Hızlı Zamanlama Seçenekleri
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {QUICK_REMINDER_OPTIONS.filter((o) => o.id !== 'none').map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            const target = computeQuickPresetTargetDate(
+                              opt.id as QuickReminderPreset,
+                              settings
+                            );
+                            if (target) {
+                              handleReminderChange({
+                                enabled: true,
+                                scheduleType: 'once',
+                                date: formatDateYYYYMMDD(target),
+                                time: formatTimeHHMM(target),
+                              });
+                            }
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg bg-amber-100/80 dark:bg-amber-500/20 hover:bg-amber-200 dark:hover:bg-amber-500/30 text-amber-950 dark:text-amber-200 text-xs font-semibold transition-colors whitespace-nowrap"
+                        >
+                          {opt.label} ({opt.getTimeHint(settings)})
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   {/* Schedule Type Tabs */}
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 block">

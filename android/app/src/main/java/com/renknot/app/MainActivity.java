@@ -1,18 +1,30 @@
 package com.renknot.app;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlarmManager;
 import android.app.Dialog;
+import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.speech.RecognizerIntent;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -25,19 +37,31 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebChromeClient;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
 
+    private static final String ALARM_PREFS_NAME = "renknot_alarm_prefs";
+    private static final String ALARM_IDS_KEY = "scheduled_alarm_ids";
+    private static final int REQ_POST_NOTIFICATIONS = 9001;
+
     private String cleanUserAgent = "";
     private Dialog activeAuthDialog = null;
+    private volatile String pendingLaunchJson = null;
 
     private final ActivityResultLauncher<Intent> speechLauncher = registerForActivityResult(
         new ActivityResultContracts.StartActivityForResult(),
@@ -63,6 +87,30 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        ReminderAlarmReceiver.ensureChannel(this);
+        captureLaunchIntent(getIntent(), false);
+
+        boolean initialDark =
+            (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES;
+        applySystemBarTheme(initialDark);
+
+        View contentView = findViewById(android.R.id.content);
+        if (contentView != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(contentView, (v, windowInsets) -> {
+                int mask =
+                    WindowInsetsCompat.Type.systemBars() |
+                    WindowInsetsCompat.Type.displayCutout();
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    mask |= WindowInsetsCompat.Type.ime();
+                }
+                Insets bars = windowInsets.getInsets(mask);
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return WindowInsetsCompat.CONSUMED;
+            });
+            ViewCompat.requestApplyInsets(contentView);
+        }
+
         if (this.bridge == null || this.bridge.getWebView() == null) {
             return;
         }
@@ -82,6 +130,9 @@ public class MainActivity extends BridgeActivity {
 
         mainWebView.addJavascriptInterface(new AndroidOAuthBridge(), "RenkNotAndroidAuth");
         mainWebView.addJavascriptInterface(new AndroidSpeechBridge(), "RenkNotAndroidSpeech");
+        mainWebView.addJavascriptInterface(new AndroidLaunchBridge(), "RenkNotAndroidLaunch");
+        mainWebView.addJavascriptInterface(new AndroidAlarmBridge(), "RenkNotAndroidAlarm");
+        mainWebView.addJavascriptInterface(new AndroidSystemBridge(), "RenkNotAndroidSystem");
 
         mainWebView.setWebChromeClient(new BridgeWebChromeClient(this.bridge) {
             @Override
@@ -104,6 +155,23 @@ public class MainActivity extends BridgeActivity {
                 popupWebView.setWebViewClient(new WebViewClient() {
                     @Override
                     public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                        Uri uri = request != null ? request.getUrl() : null;
+                        String target = uri != null ? uri.toString() : "";
+                        String host = uri != null && uri.getHost() != null
+                            ? uri.getHost().toLowerCase()
+                            : "";
+                        boolean isAuthHost =
+                            host.equals("accounts.google.com") ||
+                            host.endsWith(".google.com") ||
+                            host.endsWith(".firebaseapp.com") ||
+                            host.endsWith(".web.app");
+                        if (!target.isEmpty() && !isAuthHost) {
+                            openUrlExternally(target);
+                            if (dialog.isShowing()) {
+                                dialog.dismiss();
+                            }
+                            return true;
+                        }
                         return false;
                     }
                 });
@@ -202,6 +270,26 @@ public class MainActivity extends BridgeActivity {
         root.addView(popupWebView, webParams);
         authDialog.setContentView(root);
 
+        Window dialogWindow = authDialog.getWindow();
+        if (dialogWindow != null) {
+            int dialogBarColor = Color.parseColor(
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? "#FAF8F5" : "#1C1917"
+            );
+            int dialogNavColor = Color.parseColor(
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? "#FAF8F5" : "#1C1917"
+            );
+            dialogWindow.setStatusBarColor(dialogBarColor);
+            dialogWindow.setNavigationBarColor(dialogNavColor);
+            WindowInsetsControllerCompat dialogCtrl = WindowCompat.getInsetsController(
+                dialogWindow,
+                dialogWindow.getDecorView()
+            );
+            if (dialogCtrl != null) {
+                dialogCtrl.setAppearanceLightStatusBars(Build.VERSION.SDK_INT >= Build.VERSION_CODES.M);
+                dialogCtrl.setAppearanceLightNavigationBars(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O);
+            }
+        }
+
         authDialog.setOnCancelListener(d -> {
             if (onUserCancel != null) {
                 onUserCancel.run();
@@ -218,6 +306,16 @@ public class MainActivity extends BridgeActivity {
 
         activeAuthDialog = authDialog;
         return authDialog;
+    }
+
+    private Integer parseExpiresIn(String raw) {
+        if (raw == null || raw.isEmpty()) return 3600;
+        try {
+            int val = Integer.parseInt(raw);
+            return val > 0 ? val : 3600;
+        } catch (NumberFormatException ignored) {
+            return 3600;
+        }
     }
 
     private class AndroidOAuthBridge {
@@ -237,7 +335,7 @@ public class MainActivity extends BridgeActivity {
 
                 Runnable sendCancel = () -> {
                     if (handled.compareAndSet(false, true)) {
-                        deliverAuthResult(null, "Google giriş penceresi kapatıldı.");
+                        deliverAuthResult(null, null, "Google giriş penceresi kapatıldı.");
                     }
                 };
 
@@ -270,22 +368,23 @@ public class MainActivity extends BridgeActivity {
                             Uri parsed = Uri.parse("https://localhost/?" + queryPart);
                             String returnedState = parsed.getQueryParameter("state");
                             String accessToken = parsed.getQueryParameter("access_token");
+                            Integer expiresIn = parseExpiresIn(parsed.getQueryParameter("expires_in"));
                             String oauthError = parsed.getQueryParameter("error");
 
                             if (expectedState != null && !expectedState.equals(returnedState)) {
-                                deliverAuthResult(null, "Güvenlik doğrulaması başarısız oldu. Lütfen tekrar deneyin.");
+                                deliverAuthResult(null, null, "Güvenlik doğrulaması başarısız oldu. Lütfen tekrar deneyin.");
                             } else if (oauthError != null && !oauthError.isEmpty()) {
                                 String msg = "access_denied".equals(oauthError)
                                     ? "Google hesap izni verilmedi."
                                     : "Google oturum hatası: " + oauthError;
-                                deliverAuthResult(null, msg);
+                                deliverAuthResult(null, null, msg);
                             } else if (accessToken == null || accessToken.isEmpty()) {
-                                deliverAuthResult(null, "Google erişim anahtarı alınamadı.");
+                                deliverAuthResult(null, null, "Google erişim anahtarı alınamadı.");
                             } else {
-                                deliverAuthResult(accessToken, null);
+                                deliverAuthResult(accessToken, expiresIn, null);
                             }
                         } catch (Exception ex) {
-                            deliverAuthResult(null, "Google oturum yanıtı çözümlenemedi.");
+                            deliverAuthResult(null, null, "Google oturum yanıtı çözümlenemedi.");
                         }
 
                         if (authDialog.isShowing()) {
@@ -322,9 +421,101 @@ public class MainActivity extends BridgeActivity {
                 authDialog.show();
             });
         }
+
+        @JavascriptInterface
+        @SuppressLint("SetJavaScriptEnabled")
+        public void trySilentGoogleSignIn(
+            final String authUrl,
+            final String redirectPrefix,
+            final String expectedState
+        ) {
+            runOnUiThread(() -> {
+                final AtomicBoolean handled = new AtomicBoolean(false);
+                final WebView silentWebView = new WebView(MainActivity.this);
+                WebSettings ws = silentWebView.getSettings();
+                ws.setJavaScriptEnabled(true);
+                ws.setDomStorageEnabled(true);
+                ws.setDatabaseEnabled(true);
+                ws.setUserAgentString(cleanUserAgent);
+                CookieManager.getInstance().setAcceptThirdPartyCookies(silentWebView, true);
+
+                final Runnable cleanup = () -> {
+                    silentWebView.stopLoading();
+                    silentWebView.destroy();
+                };
+
+                final Handler timeoutHandler = new Handler(Looper.getMainLooper());
+                final Runnable timeoutTask = () -> {
+                    if (handled.compareAndSet(false, true)) {
+                        deliverAuthResult(null, null, "Sessiz oturum yenileme zaman aşımına uğradı.");
+                        cleanup.run();
+                    }
+                };
+                timeoutHandler.postDelayed(timeoutTask, 10_000L);
+
+                silentWebView.setWebViewClient(new WebViewClient() {
+                    private boolean inspectUrl(String targetUrl) {
+                        if (targetUrl == null || !targetUrl.startsWith(redirectPrefix)) {
+                            return false;
+                        }
+                        if (!handled.compareAndSet(false, true)) {
+                            return true;
+                        }
+                        timeoutHandler.removeCallbacks(timeoutTask);
+
+                        try {
+                            String queryPart = "";
+                            int hashIdx = targetUrl.indexOf('#');
+                            int qIdx = targetUrl.indexOf('?');
+                            if (hashIdx >= 0 && hashIdx + 1 < targetUrl.length()) {
+                                queryPart = targetUrl.substring(hashIdx + 1);
+                            } else if (qIdx >= 0 && qIdx + 1 < targetUrl.length()) {
+                                queryPart = targetUrl.substring(qIdx + 1);
+                            }
+
+                            Uri parsed = Uri.parse("https://localhost/?" + queryPart);
+                            String returnedState = parsed.getQueryParameter("state");
+                            String accessToken = parsed.getQueryParameter("access_token");
+                            Integer expiresIn = parseExpiresIn(parsed.getQueryParameter("expires_in"));
+                            String oauthError = parsed.getQueryParameter("error");
+
+                            if (expectedState != null && !expectedState.equals(returnedState)) {
+                                deliverAuthResult(null, null, "Güvenlik doğrulaması başarısız.");
+                            } else if (oauthError != null && !oauthError.isEmpty()) {
+                                deliverAuthResult(null, null, "Google oturum hatası: " + oauthError);
+                            } else if (accessToken == null || accessToken.isEmpty()) {
+                                deliverAuthResult(null, null, "Google erişim anahtarı alınamadı.");
+                            } else {
+                                deliverAuthResult(accessToken, expiresIn, null);
+                            }
+                        } catch (Exception ex) {
+                            deliverAuthResult(null, null, "Google oturum yanıtı çözümlenemedi.");
+                        }
+
+                        cleanup.run();
+                        return true;
+                    }
+
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                        Uri url = request != null ? request.getUrl() : null;
+                        return inspectUrl(url != null ? url.toString() : null);
+                    }
+
+                    @Override
+                    public void onPageStarted(WebView view, String url, Bitmap favicon) {
+                        if (inspectUrl(url)) {
+                            view.stopLoading();
+                        }
+                    }
+                });
+
+                silentWebView.loadUrl(authUrl);
+            });
+        }
     }
 
-    private void deliverAuthResult(String accessToken, String errorMessage) {
+    private void deliverAuthResult(String accessToken, Integer expiresIn, String errorMessage) {
         if (this.bridge == null || this.bridge.getWebView() == null) {
             return;
         }
@@ -332,6 +523,9 @@ public class MainActivity extends BridgeActivity {
             JSONObject payload = new JSONObject();
             if (accessToken != null) {
                 payload.put("accessToken", accessToken);
+            }
+            if (expiresIn != null) {
+                payload.put("expiresIn", expiresIn);
             }
             if (errorMessage != null) {
                 payload.put("error", errorMessage);
@@ -397,6 +591,252 @@ public class MainActivity extends BridgeActivity {
             );
         } catch (Exception ignored) {
             // ignore JSON/WebView delivery error
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        captureLaunchIntent(intent, true);
+    }
+
+    private void captureLaunchIntent(Intent intent, boolean notifyWebView) {
+        if (intent == null) return;
+        boolean quickVoice = intent.getBooleanExtra(RenkNotQuickWidget.EXTRA_QUICK_VOICE, false);
+        String preset = intent.getStringExtra(RenkNotQuickWidget.EXTRA_QUICK_PRESET);
+        String openNoteId = intent.getStringExtra(RenkNotQuickWidget.EXTRA_OPEN_NOTE_ID);
+
+        if (!quickVoice && preset == null && openNoteId == null) {
+            return;
+        }
+
+        try {
+            JSONObject payload = new JSONObject();
+            payload.put("quickVoice", quickVoice);
+            if (preset != null) {
+                payload.put("preset", preset);
+            }
+            if (openNoteId != null) {
+                payload.put("openNoteId", openNoteId);
+            }
+            pendingLaunchJson = payload.toString();
+
+            if (notifyWebView && this.bridge != null && this.bridge.getWebView() != null) {
+                final String js =
+                    "window.__renknotPendingLaunch = " +
+                    JSONObject.quote(pendingLaunchJson) +
+                    "; window.dispatchEvent(new CustomEvent('renknot:native-launch'));";
+                this.bridge.getWebView().post(() ->
+                    this.bridge.getWebView().evaluateJavascript(js, null)
+                );
+            }
+        } catch (Exception ignored) {
+            // ignore JSON error
+        }
+    }
+
+    private class AndroidLaunchBridge {
+
+        @JavascriptInterface
+        public String consumePendingLaunch() {
+            String value = pendingLaunchJson;
+            pendingLaunchJson = null;
+            return value != null ? value : "";
+        }
+    }
+
+    private class AndroidAlarmBridge {
+
+        @JavascriptInterface
+        public void requestNotificationPermission() {
+            if (Build.VERSION.SDK_INT >= 33) {
+                runOnUiThread(() -> {
+                    if (
+                        ContextCompat.checkSelfPermission(
+                            MainActivity.this,
+                            Manifest.permission.POST_NOTIFICATIONS
+                        ) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        ActivityCompat.requestPermissions(
+                            MainActivity.this,
+                            new String[] { Manifest.permission.POST_NOTIFICATIONS },
+                            REQ_POST_NOTIFICATIONS
+                        );
+                    }
+                });
+            }
+        }
+
+        @JavascriptInterface
+        public void syncAlarms(final String alarmsJson) {
+            AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            if (alarmManager == null) return;
+
+            SharedPreferences prefs = getSharedPreferences(ALARM_PREFS_NAME, Context.MODE_PRIVATE);
+            Set<String> prevIds = prefs.getStringSet(ALARM_IDS_KEY, new HashSet<>());
+            int baseFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                baseFlags |= PendingIntent.FLAG_IMMUTABLE;
+            }
+
+            if (prevIds != null) {
+                for (String idStr : prevIds) {
+                    try {
+                        int reqCode = Integer.parseInt(idStr);
+                        Intent cancelIntent = new Intent(MainActivity.this, ReminderAlarmReceiver.class);
+                        PendingIntent pi = PendingIntent.getBroadcast(
+                            MainActivity.this,
+                            reqCode,
+                            cancelIntent,
+                            baseFlags
+                        );
+                        if (pi != null) {
+                            alarmManager.cancel(pi);
+                            pi.cancel();
+                        }
+                    } catch (Exception ignored) {
+                        // ignore cancel failure
+                    }
+                }
+            }
+
+            Set<String> nextIds = new HashSet<>();
+            try {
+                JSONArray array = new JSONArray(alarmsJson != null ? alarmsJson : "[]");
+                long nowMs = System.currentTimeMillis();
+
+                for (int i = 0; i < array.length(); i++) {
+                    JSONObject item = array.optJSONObject(i);
+                    if (item == null) continue;
+
+                    String noteId = item.optString("noteId", "");
+                    String title = item.optString("title", "Sesli Hatırlatmanız Var");
+                    String body = item.optString("body", "RenkNot hatırlatıcısı");
+                    long triggerAtMs = item.optLong("triggerAtMs", 0L);
+                    boolean soundEnabled = item.optBoolean("soundEnabled", true);
+
+                    if (noteId.isEmpty() || triggerAtMs <= nowMs - 60_000L) {
+                        continue;
+                    }
+
+                    long safeTriggerAtMs = Math.max(nowMs + 1_000L, triggerAtMs);
+                    int reqCode = (noteId.hashCode() & 0x7fffffff);
+                    if (reqCode == 0) reqCode = i + 500;
+                    nextIds.add(String.valueOf(reqCode));
+
+                    Intent alarmIntent = new Intent(MainActivity.this, ReminderAlarmReceiver.class);
+                    alarmIntent.putExtra(ReminderAlarmReceiver.EXTRA_NOTE_ID, noteId);
+                    alarmIntent.putExtra(ReminderAlarmReceiver.EXTRA_TITLE, title);
+                    alarmIntent.putExtra(ReminderAlarmReceiver.EXTRA_BODY, body);
+                    alarmIntent.putExtra(ReminderAlarmReceiver.EXTRA_SOUND, soundEnabled);
+                    alarmIntent.putExtra(ReminderAlarmReceiver.EXTRA_NOTIFICATION_ID, reqCode);
+
+                    PendingIntent pi = PendingIntent.getBroadcast(
+                        MainActivity.this,
+                        reqCode,
+                        alarmIntent,
+                        baseFlags
+                    );
+
+                    boolean canExact = true;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        canExact = alarmManager.canScheduleExactAlarms();
+                    }
+
+                    try {
+                        if (canExact && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            alarmManager.setExactAndAllowWhileIdle(
+                                AlarmManager.RTC_WAKEUP,
+                                safeTriggerAtMs,
+                                pi
+                            );
+                        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            alarmManager.setAndAllowWhileIdle(
+                                AlarmManager.RTC_WAKEUP,
+                                safeTriggerAtMs,
+                                pi
+                            );
+                        } else {
+                            alarmManager.setExact(AlarmManager.RTC_WAKEUP, safeTriggerAtMs, pi);
+                        }
+                    } catch (SecurityException secEx) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            alarmManager.setAndAllowWhileIdle(
+                                AlarmManager.RTC_WAKEUP,
+                                safeTriggerAtMs,
+                                pi
+                            );
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+                // ignore JSON errors
+            }
+
+            prefs.edit().putStringSet(ALARM_IDS_KEY, nextIds).apply();
+        }
+    }
+
+    private void applySystemBarTheme(boolean isDark) {
+        Window window = getWindow();
+        if (window == null) return;
+
+        // Android 5.1 (API 22) always renders white status bar icons; Android 6-7 (API 23-25)
+        // always render white navigation bar buttons. Use dark bar backgrounds where light
+        // icon appearance is unsupported so system icons never turn invisible.
+        boolean supportsLightStatus = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M;
+        boolean supportsLightNav = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O;
+
+        int statusColor = Color.parseColor(
+            isDark ? "#0F1115" : (supportsLightStatus ? "#FAFAF9" : "#1C1917")
+        );
+        int navColor = Color.parseColor(
+            isDark ? "#0F1115" : (supportsLightNav ? "#FAFAF9" : "#1C1917")
+        );
+        int rootBgColor = Color.parseColor(isDark ? "#0F1115" : "#FAFAF9");
+
+        View decorView = window.getDecorView();
+        decorView.setBackgroundColor(rootBgColor);
+
+        View contentView = findViewById(android.R.id.content);
+        if (contentView != null) {
+            contentView.setBackgroundColor(rootBgColor);
+        }
+
+        window.setStatusBarColor(statusColor);
+        window.setNavigationBarColor(navColor);
+
+        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, decorView);
+        if (controller != null) {
+            controller.setAppearanceLightStatusBars(!isDark && supportsLightStatus);
+            controller.setAppearanceLightNavigationBars(!isDark && supportsLightNav);
+        }
+    }
+
+    private void openUrlExternally(String url) {
+        if (url == null || (!url.startsWith("https://") && !url.startsWith("http://"))) {
+            return;
+        }
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Exception ignored) {
+            // ignore external URL launch failure
+        }
+    }
+
+    private class AndroidSystemBridge {
+
+        @JavascriptInterface
+        public void setTheme(final boolean isDark) {
+            runOnUiThread(() -> applySystemBarTheme(isDark));
+        }
+
+        @JavascriptInterface
+        public void openExternalUrl(final String url) {
+            runOnUiThread(() -> openUrlExternally(url));
         }
     }
 

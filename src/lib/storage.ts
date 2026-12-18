@@ -4,6 +4,16 @@ import { formatDateYYYYMMDD } from './reminderEngine';
 const SETTINGS_KEY = 'renknot_settings_v1';
 const NOTES_KEY_PREFIX = 'renknot_notes_v1_';
 
+export const PRESET_CATEGORIES = [
+  'Hızlı Ses',
+  'Genel',
+  'İş',
+  'Alışveriş',
+  'Fikir',
+  'Sağlık',
+  'Kişisel',
+];
+
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
   viewMode: 'grid',
@@ -12,6 +22,15 @@ export const DEFAULT_SETTINGS: AppSettings = {
   fontSize: 'base',
   moveCheckedToBottom: true,
   alarmTone: 'chime',
+  quickSaveMode: 'voice',
+  quickDefaultColor: 'purple',
+  quickDefaultCategory: 'Hızlı Ses',
+  quickDecisionSeconds: 5,
+  morningTime: '09:00',
+  eveningTime: '20:00',
+  quickPersistAlarm: true,
+  autoGoogleSync: true,
+  lastGoogleSyncAt: null,
 };
 
 export function loadSettings(): AppSettings {

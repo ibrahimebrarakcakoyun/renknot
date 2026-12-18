@@ -1,9 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Archive,
   BellRing,
   CheckSquare,
-  Cloud,
   FileText,
   FolderOpen,
   LayoutGrid,
@@ -12,7 +11,9 @@ import {
   Moon,
   Palette,
   Plus,
+  RefreshCw,
   Search,
+  Settings,
   Sun,
   Trash2,
   X,
@@ -22,6 +23,7 @@ import {
   Note,
   NoteColorId,
   NoteType,
+  QuickReminderPreset,
   SortOption,
   ViewMode,
 } from './types/note';
@@ -33,16 +35,28 @@ import {
   initAuth,
   logout,
   switchGoogleAccount,
+  trySilentGoogleRefresh,
 } from './lib/googleAuth';
+import {
+  DriveAuthExpiredError,
+  pushAutoSyncToDrive,
+  syncNotesWithDrive,
+} from './lib/driveBackup';
 import {
   createDefaultReminder,
   sendBrowserNotification,
   shouldReminderFireNow,
 } from './lib/reminderEngine';
+import {
+  consumeNativeLaunchPayload,
+  requestAndroidNotificationPermissionIfNeeded,
+  syncAndroidNativeAlarms,
+} from './lib/quickVoice';
 import { playAlarmTone } from './lib/sound';
 import {
   loadNotes,
   loadSettings,
+  PRESET_CATEGORIES,
   saveNotes,
   saveSettings,
 } from './lib/storage';
@@ -50,8 +64,9 @@ import { NoteCard } from './components/NoteCard';
 import { NoteEditorModal } from './components/NoteEditorModal';
 import { CalendarView } from './components/CalendarView';
 import { RemindersView } from './components/RemindersView';
-import { DriveBackupModal } from './components/DriveBackupModal';
 import { PersistentAlarmModal } from './components/PersistentAlarmModal';
+import { QuickVoiceModal } from './components/QuickVoiceModal';
+import { SettingsModal, SettingsTab } from './components/SettingsModal';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -66,48 +81,112 @@ export default function App() {
   const [notes, setNotes] = useState<Note[]>(() => loadNotes());
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedColorFilter, setSelectedColorFilter] = useState<NoteColorId | 'all'>('all');
+  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all');
   const [folderFilter, setFolderFilter] = useState<FolderFilter>('notes');
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [editingOpenVoice, setEditingOpenVoice] = useState(false);
   const [showNewMenu, setShowNewMenu] = useState(false);
-  const [showBackupModal, setShowBackupModal] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
+  const [showQuickVoiceModal, setShowQuickVoiceModal] = useState(false);
+  const [quickVoicePreset, setQuickVoicePreset] = useState<QuickReminderPreset>('none');
+  const [quickNotice, setQuickNotice] = useState<string | null>(null);
   const [alarmMinimized, setAlarmMinimized] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [confirmPermanentDeleteId, setConfirmPermanentDeleteId] = useState<string | null>(null);
   const [confirmEmptyTrash, setConfirmEmptyTrash] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
 
-  // Sync dark mode class on <html>
+  const notesRef = useRef(notes);
+  notesRef.current = notes;
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+  const userRef = useRef(user);
+  userRef.current = user;
+  const accessTokenRef = useRef(accessToken);
+  accessTokenRef.current = accessToken;
+
+  const hasInitialSyncedRef = useRef(false);
+  const syncInFlightRef = useRef(false);
+  const primarySyncFileIdRef = useRef<string | null>(null);
+  const skipNextAutoPushRef = useRef(false);
+
+  const openSettings = useCallback((tab: SettingsTab = 'general') => {
+    setSettingsTab(tab);
+    setShowSettingsModal(true);
+  }, []);
+
+  // Sync dark mode class on <html> and Android status/navigation bars
   useEffect(() => {
+    const isDark = settings.theme === 'dark';
     const root = document.documentElement;
-    if (settings.theme === 'dark') {
+    if (isDark) {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
     }
+    const sysBridge = (
+      window as unknown as { RenkNotAndroidSystem?: { setTheme?: (dark: boolean) => void } }
+    ).RenkNotAndroidSystem;
+    try {
+      sysBridge?.setTheme?.(isDark);
+    } catch {
+      // ignore on web/desktop
+    }
     saveSettings(settings);
   }, [settings]);
 
-  // Auth listener (optional Google Drive & Calendar integration)
+  // Auth listener (persistent Google session + optional silent token renewal)
   useEffect(() => {
     const unsubscribe = initAuth(
       (signedInUser, token) => {
         setUser(signedInUser);
         setAccessToken(token);
         setAuthNotice(null);
+        setSyncError(null);
         setNotes(loadNotes(signedInUser.email));
       },
-      () => {
-        setUser(null);
+      (lastUser) => {
+        setUser(lastUser);
         setAccessToken(null);
       }
     );
     return unsubscribe;
   }, []);
 
-  // Persist notes to localStorage whenever changed
+  // Persist notes to localStorage & sync Android native alarms whenever changed
   useEffect(() => {
     saveNotes(user?.email, notes);
+    syncAndroidNativeAlarms(notes);
   }, [notes, user]);
+
+  // Handle launches from Android home-screen widget or reminder notification
+  useEffect(() => {
+    const applyLaunch = () => {
+      const payload = consumeNativeLaunchPayload();
+      if (!payload) return;
+      if (payload.quickVoice) {
+        setEditingNoteId(null);
+        setQuickVoicePreset(payload.preset ?? 'none');
+        setShowQuickVoiceModal(true);
+      } else if (payload.openNoteId) {
+        setEditingOpenVoice(false);
+        setEditingNoteId(payload.openNoteId);
+      }
+    };
+
+    applyLaunch();
+    const onNativeLaunch = () => applyLaunch();
+    window.addEventListener('renknot:native-launch', onNativeLaunch);
+    return () => window.removeEventListener('renknot:native-launch', onNativeLaunch);
+  }, []);
+
+  useEffect(() => {
+    if (!quickNotice) return;
+    const t = window.setTimeout(() => setQuickNotice(null), 5000);
+    return () => window.clearTimeout(t);
+  }, [quickNotice]);
 
   // Persistent reminder scheduler tick (every 1s)
   useEffect(() => {
@@ -158,11 +237,143 @@ export default function App() {
     return () => clearInterval(interval);
   }, [settings.alarmTone]);
 
+  const handleReAuthNeeded = useCallback(() => {
+    clearAccessToken();
+    setAccessToken(null);
+    setAuthNotice('Google Drive oturumunuzun süresi doldu. Lütfen tekrar hesabınızı seçin.');
+  }, []);
+
+  const runTwoWaySync = useCallback(
+    async (notifySuccess = false) => {
+      const currentToken = accessTokenRef.current;
+      const currentUser = userRef.current;
+      if (!currentToken || !currentUser || syncInFlightRef.current) return;
+
+      syncInFlightRef.current = true;
+      setIsSyncing(true);
+      setSyncError(null);
+
+      const attempt = async (tokenToUse: string) => {
+        const result = await syncNotesWithDrive(
+          tokenToUse,
+          notesRef.current,
+          settingsRef.current,
+          currentUser.email
+        );
+        primarySyncFileIdRef.current = result.syncFile.id;
+        if (result.localChanged) {
+          skipNextAutoPushRef.current = true;
+          setNotes(result.mergedNotes);
+        }
+        setSettings((s) => ({ ...s, lastGoogleSyncAt: result.syncedAt }));
+        if (notifySuccess) {
+          setQuickNotice('Google Drive ile eşitleme tamamlandı.');
+        }
+      };
+
+      try {
+        await attempt(currentToken);
+      } catch (err) {
+        if (err instanceof DriveAuthExpiredError) {
+          const refreshed = await trySilentGoogleRefresh(currentUser.email);
+          if (refreshed) {
+            setUser(refreshed.user);
+            setAccessToken(refreshed.accessToken);
+            try {
+              await attempt(refreshed.accessToken);
+              return;
+            } catch (retryErr) {
+              setSyncError(
+                retryErr instanceof Error ? retryErr.message : 'Eşitleme başarısız oldu.'
+              );
+              return;
+            }
+          }
+          handleReAuthNeeded();
+          return;
+        }
+        setSyncError(err instanceof Error ? err.message : 'Google Drive eşitlemesi başarısız.');
+      } finally {
+        syncInFlightRef.current = false;
+        setIsSyncing(false);
+      }
+    },
+    [handleReAuthNeeded]
+  );
+
+  // Automatic startup sync once Google session is active
+  useEffect(() => {
+    if (user && accessToken && settings.autoGoogleSync && !hasInitialSyncedRef.current) {
+      hasInitialSyncedRef.current = true;
+      void runTwoWaySync(false);
+    }
+  }, [user, accessToken, settings.autoGoogleSync, runTwoWaySync]);
+
+  // Debounced background push when notes change while auto-sync is active
+  useEffect(() => {
+    if (!user || !accessToken || !settings.autoGoogleSync || !hasInitialSyncedRef.current) {
+      return;
+    }
+    if (skipNextAutoPushRef.current) {
+      skipNextAutoPushRef.current = false;
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      const token = accessTokenRef.current;
+      if (syncInFlightRef.current || !token || !userRef.current) return;
+      void (async () => {
+        syncInFlightRef.current = true;
+        setIsSyncing(true);
+        setSyncError(null);
+        const attemptPush = async (tokenToUse: string) => {
+          const res = await pushAutoSyncToDrive(
+            tokenToUse,
+            notesRef.current,
+            settingsRef.current,
+            userRef.current?.email,
+            primarySyncFileIdRef.current
+          );
+          primarySyncFileIdRef.current = res.syncFile.id;
+          setSettings((s) => ({ ...s, lastGoogleSyncAt: res.syncedAt }));
+        };
+
+        try {
+          await attemptPush(token);
+        } catch (err) {
+          if (err instanceof DriveAuthExpiredError) {
+            const refreshed = await trySilentGoogleRefresh(userRef.current?.email);
+            if (refreshed) {
+              setUser(refreshed.user);
+              setAccessToken(refreshed.accessToken);
+              try {
+                await attemptPush(refreshed.accessToken);
+                return;
+              } catch {
+                // fall through below
+              }
+            }
+            handleReAuthNeeded();
+            return;
+          }
+          setSyncError(err instanceof Error ? err.message : 'Otomatik eşitleme hatası.');
+        } finally {
+          syncInFlightRef.current = false;
+          setIsSyncing(false);
+        }
+      })();
+    }, 3500);
+
+    return () => window.clearTimeout(timer);
+  }, [notes, user, accessToken, settings.autoGoogleSync, handleReAuthNeeded]);
+
   const handleLogin = async () => {
     setIsSigningIn(true);
     setAuthNotice(null);
     try {
       const result = await googleSignIn();
+      hasInitialSyncedRef.current = false;
+      primarySyncFileIdRef.current = null;
       setUser(result.user);
       setAccessToken(result.accessToken);
       setNotes(loadNotes(result.user.email));
@@ -174,7 +385,7 @@ export default function App() {
           : rawMessage ||
             'Google hesabı bağlanamadı. İnternet veya tarayıcı ayarlarınızı kontrol edin; Google olmadan da tüm notları kullanabilirsiniz.';
       setAuthNotice(message);
-      setShowBackupModal(true);
+      openSettings('sync');
     } finally {
       setIsSigningIn(false);
     }
@@ -185,6 +396,8 @@ export default function App() {
     setAuthNotice(null);
     try {
       const result = await switchGoogleAccount();
+      hasInitialSyncedRef.current = false;
+      primarySyncFileIdRef.current = null;
       setUser(result.user);
       setAccessToken(result.accessToken);
       setNotes(loadNotes(result.user.email));
@@ -201,16 +414,13 @@ export default function App() {
 
   const handleLogout = async () => {
     await logout();
+    hasInitialSyncedRef.current = false;
+    primarySyncFileIdRef.current = null;
     setUser(null);
     setAccessToken(null);
     setAuthNotice(null);
+    setSyncError(null);
   };
-
-  const handleReAuthNeeded = useCallback(() => {
-    clearAccessToken();
-    setAccessToken(null);
-    setAuthNotice('Google Drive oturumunuzun süresi doldu. Lütfen tekrar hesabınızı seçin.');
-  }, []);
 
   const toggleTheme = () => {
     setSettings((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }));
@@ -263,6 +473,15 @@ export default function App() {
     setShowNewMenu(false);
   };
 
+  const handleQuickVoiceSave = (newNote: Note, noticeMessage: string) => {
+    setNotes((prev) => [newNote, ...prev]);
+    setFolderFilter('notes');
+    setQuickNotice(noticeMessage);
+    if (newNote.reminder?.enabled) {
+      requestAndroidNotificationPermissionIfNeeded();
+    }
+  };
+
   const handleSaveNote = (updated: Note) => {
     setNotes((prev) => prev.map((n) => (n.id === updated.id ? updated : n)));
   };
@@ -301,13 +520,15 @@ export default function App() {
   };
 
   const handleTrashNote = (noteId: string) => {
+    const now = Date.now();
     setNotes((prev) =>
       prev.map((n) =>
         n.id === noteId
           ? {
               ...n,
               trashed: true,
-              trashedAt: Date.now(),
+              trashedAt: now,
+              updatedAt: now,
               pinned: false,
               reminder: n.reminder
                 ? { ...n.reminder, enabled: false, isRinging: false }
@@ -346,6 +567,7 @@ export default function App() {
         const isOneTime = n.reminder.scheduleType === 'once';
         return {
           ...n,
+          updatedAt: currentNow,
           reminder: {
             ...n.reminder,
             enabled: isOneTime ? false : n.reminder.enabled,
@@ -360,12 +582,14 @@ export default function App() {
   };
 
   const handleSnoozeAlarm = (noteId: string, minutes: number) => {
-    const snoozeTarget = Date.now() + minutes * 60_000;
+    const now = Date.now();
+    const snoozeTarget = now + minutes * 60_000;
     setNotes((prev) =>
       prev.map((n) => {
         if (n.id !== noteId || !n.reminder) return n;
         return {
           ...n,
+          updatedAt: now,
           reminder: {
             ...n.reminder,
             isRinging: false,
@@ -377,18 +601,20 @@ export default function App() {
   };
 
   const handleToggleReminderEnabled = (noteId: string) => {
+    const now = Date.now();
     setNotes((prev) =>
       prev.map((n) => {
         if (n.id !== noteId || !n.reminder) return n;
         const nextEnabled = !n.reminder.enabled;
         return {
           ...n,
+          updatedAt: now,
           reminder: {
             ...n.reminder,
             enabled: nextEnabled,
             isRinging: false,
             snoozedUntil: null,
-            canceledAt: nextEnabled ? null : Date.now(),
+            canceledAt: nextEnabled ? null : now,
           },
         };
       })
@@ -433,6 +659,16 @@ export default function App() {
     return counts;
   }, [folderNotes]);
 
+  const availableCategories = useMemo(() => {
+    const set = new Set<string>(PRESET_CATEGORIES);
+    for (const n of notes) {
+      if (n.category?.trim()) {
+        set.add(n.category.trim());
+      }
+    }
+    return Array.from(set);
+  }, [notes]);
+
   const filteredNotes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const colorOrder = NOTE_COLORS.map((c) => c.id);
@@ -442,6 +678,12 @@ export default function App() {
         if (selectedColorFilter !== 'all' && n.color !== selectedColorFilter) {
           return false;
         }
+        if (
+          selectedCategoryFilter !== 'all' &&
+          (n.category || '').trim() !== selectedCategoryFilter
+        ) {
+          return false;
+        }
         if (!q) return true;
         const inTitle = n.title.toLowerCase().includes(q);
         const inBody = n.content.toLowerCase().includes(q);
@@ -449,8 +691,9 @@ export default function App() {
         const inVoice = (n.voiceClips ?? []).some((v) =>
           (v.transcript ?? '').toLowerCase().includes(q)
         );
+        const inCat = (n.category ?? '').toLowerCase().includes(q);
         const inColor = getNoteColorTheme(n.color).name.toLowerCase().includes(q);
-        return inTitle || inBody || inItems || inVoice || inColor;
+        return inTitle || inBody || inItems || inVoice || inCat || inColor;
       })
       .sort((a, b) => {
         if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
@@ -619,7 +862,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 pb-24 space-y-6">
         {/* Mobile Nav Tabs */}
         <div className="flex md:hidden items-center gap-1 p-1 rounded-xl bg-stone-200/70 dark:bg-stone-800/80 overflow-x-auto">
           {(
@@ -671,7 +914,7 @@ export default function App() {
               )}
             </div>
 
-            {/* Utility Controls: Google Drive Backup, Alarm Ringing shortcut, Dark Theme */}
+            {/* Utility Controls: Alarm Ringing shortcut, Install, Settings (includes Sync & Backup), Dark Theme */}
             <div className="flex flex-wrap items-center gap-2">
               {ringingNotes.length > 0 && (
                 <button
@@ -684,29 +927,32 @@ export default function App() {
                 </button>
               )}
 
+              <PWAInstallButton />
+
               <button
                 type="button"
-                onClick={() => setShowBackupModal(true)}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900/70 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2 transition-colors max-w-[240px]"
+                onClick={() => openSettings('general')}
+                aria-label="Ayarlar"
                 title={
                   user && accessToken
-                    ? `Google Drive Yedekleme (${user.email})`
-                    : 'Yedekleme ve Google Hesabı (İsteğe Bağlı)'
+                    ? `Ayarlar ve Yedekleme (${user.email ?? 'Google Bağlı'})`
+                    : 'Ayarlar, Google Senkronizasyon ve Yedekleme'
                 }
+                className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900/70 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
               >
-                <Cloud
-                  className={`w-4 h-4 shrink-0 ${
-                    user && accessToken
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-stone-500 dark:text-stone-400'
-                  }`}
-                />
-                <span className="truncate">
-                  {user && accessToken ? user.email || 'Google Drive Bağlı' : 'Yedekle / Google'}
-                </span>
+                {isSyncing ? (
+                  <RefreshCw className="w-4 h-4 text-emerald-600 dark:text-emerald-400 animate-spin" />
+                ) : (
+                  <Settings className="w-4 h-4 text-stone-600 dark:text-stone-300" />
+                )}
+                <span>Ayarlar</span>
+                {user && accessToken && (
+                  <span
+                    className="w-2 h-2 rounded-full bg-emerald-500 shrink-0"
+                    title="Google Senkron Bağlı"
+                  />
+                )}
               </button>
-
-              <PWAInstallButton />
 
               <button
                 type="button"
@@ -803,6 +1049,20 @@ export default function App() {
                     );
                   })}
                 </div>
+
+                <select
+                  value={selectedCategoryFilter}
+                  onChange={(e) => setSelectedCategoryFilter(e.target.value)}
+                  aria-label="Kategori filtresi"
+                  className="px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-xs font-medium text-stone-700 dark:text-stone-200 border border-transparent focus:outline-none"
+                >
+                  <option value="all">Tüm Kategoriler</option>
+                  {availableCategories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
 
                 <select
                   value={settings.sortBy}
@@ -1003,11 +1263,75 @@ export default function App() {
         )}
       </main>
 
+      {/* Floating Quick Voice Widget Button */}
+      <button
+        type="button"
+        onClick={() => {
+          setQuickVoicePreset('none');
+          setShowQuickVoiceModal(true);
+        }}
+        title="Tek Dokunuşla Hızlı Sesli Not Al"
+        className="fixed bottom-5 right-5 z-30 min-h-[48px] px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-display font-bold text-sm shadow-xl flex items-center gap-2 transition-transform active:scale-95 whitespace-nowrap"
+      >
+        <Mic className="w-5 h-5" />
+        <span>Hızlı Sesli Not</span>
+      </button>
+
+      {/* Quick Save Confirmation Notice */}
+      {quickNotice && (
+        <div
+          role="status"
+          className="fixed bottom-20 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-40 p-3.5 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-950 text-xs font-medium shadow-xl flex items-center justify-between gap-3"
+        >
+          <span>{quickNotice}</span>
+          <button
+            type="button"
+            onClick={() => setQuickNotice(null)}
+            aria-label="Bildirimi kapat"
+            className="opacity-70 hover:opacity-100 shrink-0"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* Modals */}
+      <QuickVoiceModal
+        open={showQuickVoiceModal}
+        settings={settings}
+        initialPreset={quickVoicePreset}
+        autoStartRecording={true}
+        onSaveNewNote={handleQuickVoiceSave}
+        onOpenSettings={() => openSettings('general')}
+        onClose={() => setShowQuickVoiceModal(false)}
+      />
+
+      <SettingsModal
+        open={showSettingsModal}
+        initialTab={settingsTab}
+        settings={settings}
+        user={user}
+        accessToken={accessToken}
+        notes={notes}
+        isSigningIn={isSigningIn}
+        isSyncing={isSyncing}
+        syncError={syncError}
+        authNotice={authNotice}
+        onChange={(patch) => setSettings((s) => ({ ...s, ...patch }))}
+        onSignIn={handleLogin}
+        onSwitchAccount={handleSwitchAccount}
+        onLogout={handleLogout}
+        onReAuthNeeded={handleReAuthNeeded}
+        onSyncNow={() => runTwoWaySync(true)}
+        onRestoreNotes={handleRestoreFromBackup}
+        onClose={() => setShowSettingsModal(false)}
+      />
+
       <NoteEditorModal
         note={editingNote}
         initialOpenVoice={editingOpenVoice}
         accessToken={accessToken}
+        settings={settings}
         linedPaper={settings.linedPaper}
         fontSize={settings.fontSize}
         alarmTone={settings.alarmTone}
@@ -1023,22 +1347,6 @@ export default function App() {
         }}
         onDeleteToTrash={handleTrashNote}
         onRefreshPermissions={handleLogin}
-      />
-
-      <DriveBackupModal
-        open={showBackupModal}
-        user={user}
-        accessToken={accessToken}
-        notes={notes}
-        settings={settings}
-        isSigningIn={isSigningIn}
-        authNotice={authNotice}
-        onClose={() => setShowBackupModal(false)}
-        onSignIn={handleLogin}
-        onSwitchAccount={handleSwitchAccount}
-        onLogout={handleLogout}
-        onReAuthNeeded={handleReAuthNeeded}
-        onRestoreNotes={handleRestoreFromBackup}
       />
 
       <PersistentAlarmModal
