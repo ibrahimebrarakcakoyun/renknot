@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Archive,
+  ArrowUpCircle,
   BellRing,
   CheckSquare,
+  Download,
   FileText,
   FolderOpen,
   LayoutGrid,
@@ -52,6 +54,18 @@ import {
   requestAndroidNotificationPermissionIfNeeded,
   syncAndroidNativeAlarms,
 } from './lib/quickVoice';
+import { deleteAttachmentBlobs } from './lib/attachmentStore';
+import { formatFileSize } from './lib/attachments';
+import {
+  checkForGitHubUpdate,
+  getInstalledAppInfo,
+  GitHubReleaseAsset,
+  normalizeGitHubRepo,
+  startUpdateDownloadAndInstall,
+  subscribeUpdateProgress,
+  UpdateCheckResult,
+  UpdateProgressState,
+} from './lib/appUpdater';
 import { playAlarmTone } from './lib/sound';
 import {
   loadDeletedNoteIds,
@@ -100,6 +114,22 @@ export default function App() {
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [deletedNoteIds, setDeletedNoteIds] = useState<Record<string, number>>(loadDeletedNoteIds);
+
+  const [installedVersionInfo, setInstalledVersionInfo] = useState<{
+    versionName: string;
+    platform: 'android' | 'desktop' | 'web';
+    isPortable: boolean;
+  } | null>(null);
+  const [availableUpdate, setAvailableUpdate] = useState<UpdateCheckResult | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateError, setUpdateError] = useState<string | null>(null);
+  const [updateProgress, setUpdateProgress] = useState<UpdateProgressState>({
+    status: 'idle',
+    percent: 0,
+    downloadedBytes: 0,
+    totalBytes: 0,
+  });
+  const [dismissedUpdateTag, setDismissedUpdateTag] = useState<string | null>(null);
 
   const notesRef = useRef(notes);
   notesRef.current = notes;
@@ -202,6 +232,65 @@ export default function App() {
     const t = window.setTimeout(() => setQuickNotice(null), 5000);
     return () => window.clearTimeout(t);
   }, [quickNotice]);
+
+  // App version info + native/desktop update progress listener
+  useEffect(() => {
+    void getInstalledAppInfo().then((info) => {
+      setInstalledVersionInfo({
+        versionName: info.versionName,
+        platform: info.platform,
+        isPortable: info.isPortable,
+      });
+    });
+
+    const unsub = subscribeUpdateProgress((progress) => {
+      setUpdateProgress(progress);
+      if (progress.status === 'error' && progress.message) {
+        setUpdateError(progress.message);
+      }
+    });
+    return unsub;
+  }, []);
+
+  const handleCheckUpdates = useCallback(async (repoOverride?: string) => {
+    setCheckingUpdate(true);
+    setUpdateError(null);
+    try {
+      const result = await checkForGitHubUpdate(repoOverride ?? settingsRef.current.githubRepo);
+      setAvailableUpdate(result);
+    } catch (err) {
+      setUpdateError(err instanceof Error ? err.message : 'Güncelleme kontrolü başarısız.');
+    } finally {
+      setCheckingUpdate(false);
+    }
+  }, []);
+
+  const handleStartUpdate = useCallback(async (asset: GitHubReleaseAsset) => {
+    setUpdateError(null);
+    try {
+      await startUpdateDownloadAndInstall(asset);
+    } catch (err) {
+      setUpdateError(err instanceof Error ? err.message : 'Güncelleme indirilemedi.');
+    }
+  }, []);
+
+  // Silent startup update check when GitHub repo is configured
+  useEffect(() => {
+    if (settings.autoCheckUpdates === false) return;
+    const repo = normalizeGitHubRepo(settings.githubRepo);
+    if (!repo) return;
+    const timer = window.setTimeout(() => {
+      if (!navigator.onLine) return;
+      void checkForGitHubUpdate(repo)
+        .then((res) => {
+          setAvailableUpdate(res);
+        })
+        .catch(() => {
+          // Silent background startup check should not pop intrusive errors
+        });
+    }, 2500);
+    return () => window.clearTimeout(timer);
+  }, [settings.autoCheckUpdates, settings.githubRepo]);
 
   // Persistent reminder scheduler tick (every 1s)
   useEffect(() => {
@@ -738,6 +827,11 @@ export default function App() {
   };
 
   const handlePermanentDelete = (noteId: string) => {
+    const target = notesRef.current.find((n) => n.id === noteId);
+    const attIds = (target?.attachments ?? []).map((a) => a.id);
+    if (attIds.length > 0) {
+      void deleteAttachmentBlobs(attIds);
+    }
     const now = Date.now();
     setDeletedNoteIds((prev) => ({ ...prev, [noteId]: now }));
     setNotes((prev) => prev.filter((n) => n.id !== noteId));
@@ -746,7 +840,12 @@ export default function App() {
 
   const handleEmptyTrash = () => {
     const now = Date.now();
-    const trashedIds = notesRef.current.filter((n) => n.trashed).map((n) => n.id);
+    const trashedNotes = notesRef.current.filter((n) => n.trashed);
+    const trashedIds = trashedNotes.map((n) => n.id);
+    const attIds = trashedNotes.flatMap((n) => (n.attachments ?? []).map((a) => a.id));
+    if (attIds.length > 0) {
+      void deleteAttachmentBlobs(attIds);
+    }
     if (trashedIds.length > 0) {
       setDeletedNoteIds((prev) => {
         const next = { ...prev };
@@ -1111,6 +1210,72 @@ export default function App() {
           ))}
         </div>
 
+        {/* GitHub Update Available / Progress Banner */}
+        {((availableUpdate?.hasUpdate && dismissedUpdateTag !== availableUpdate.latestVersion) ||
+          updateProgress.status === 'downloading' ||
+          updateProgress.status === 'installing' ||
+          updateProgress.status === 'permission_required') && (
+          <section className="rounded-2xl bg-amber-50 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-700/60 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-amber-400 text-stone-950 flex items-center justify-center shrink-0">
+                <ArrowUpCircle className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-display font-bold text-xs sm:text-sm text-stone-900 dark:text-stone-100">
+                  {updateProgress.status === 'downloading'
+                    ? `Güncelleme İndiriliyor (%${updateProgress.percent})...`
+                    : updateProgress.status === 'installing'
+                    ? 'Kurulum Başlatılıyor...'
+                    : updateProgress.status === 'permission_required'
+                    ? 'Yükleme İzni Bekleniyor'
+                    : `Yeni RenkNot Sürümü Hazır: v${availableUpdate?.latestVersion}`}
+                </p>
+                <p className="text-[11px] sm:text-xs text-stone-700 dark:text-stone-300 truncate">
+                  {updateProgress.status !== 'idle' && updateProgress.message
+                    ? updateProgress.message
+                    : availableUpdate?.recommendedAsset
+                    ? `${availableUpdate.recommendedAsset.name} · ${formatFileSize(
+                        availableUpdate.recommendedAsset.size
+                      )}`
+                    : `Mevcut: v${availableUpdate?.currentVersion ?? '1.0.0'}`}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {availableUpdate?.recommendedAsset &&
+                updateProgress.status !== 'downloading' &&
+                updateProgress.status !== 'installing' && (
+                  <button
+                    type="button"
+                    onClick={() => void handleStartUpdate(availableUpdate.recommendedAsset!)}
+                    className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-display font-bold flex items-center gap-1.5 transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Şimdi Güncelle</span>
+                  </button>
+                )}
+              <button
+                type="button"
+                onClick={() => openSettings('updates')}
+                className="min-h-[36px] px-3 py-1.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-white/80 dark:bg-stone-900/70 text-xs font-semibold text-stone-800 dark:text-stone-100 hover:bg-white dark:hover:bg-stone-800 transition-colors"
+              >
+                Detaylar
+              </button>
+              {availableUpdate?.hasUpdate && (
+                <button
+                  type="button"
+                  onClick={() => setDismissedUpdateTag(availableUpdate.latestVersion)}
+                  aria-label="Güncelleme uyarısını kapat"
+                  className="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </section>
+        )}
+
         {/* Workspace Toolbar: Search, Backup, Theme, Folder, Color Filter */}
         <section className="rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1168,12 +1333,17 @@ export default function App() {
                   <Settings className="w-4 h-4 text-stone-600 dark:text-stone-300" />
                 )}
                 <span>Ayarlar</span>
-                {user && accessToken && (
+                {availableUpdate?.hasUpdate ? (
+                  <span
+                    className="w-2 h-2 rounded-full bg-amber-500 shrink-0"
+                    title={`Yeni sürüm mevcut: v${availableUpdate.latestVersion}`}
+                  />
+                ) : user && accessToken ? (
                   <span
                     className="w-2 h-2 rounded-full bg-emerald-500 shrink-0"
                     title="Google Senkron Bağlı"
                   />
-                )}
+                ) : null}
               </button>
 
               <button
@@ -1541,6 +1711,11 @@ export default function App() {
         isSyncing={isSyncing}
         syncError={syncError}
         authNotice={authNotice}
+        installedVersionInfo={installedVersionInfo}
+        availableUpdate={availableUpdate}
+        checkingUpdate={checkingUpdate}
+        updateError={updateError}
+        updateProgress={updateProgress}
         onChange={(patch) => setSettings((s) => ({ ...s, ...patch }))}
         onSignIn={handleLogin}
         onSwitchAccount={handleSwitchAccount}
@@ -1548,6 +1723,8 @@ export default function App() {
         onReAuthNeeded={handleReAuthNeeded}
         onSyncNow={() => runTwoWaySync(true, true)}
         onRestoreNotes={handleRestoreFromBackup}
+        onCheckUpdates={handleCheckUpdates}
+        onStartUpdate={handleStartUpdate}
         onClose={() => setShowSettingsModal(false)}
       />
 

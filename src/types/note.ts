@@ -80,6 +80,9 @@ export interface NoteAttachment {
   size: number;
   kind: AttachmentKind;
   dataUrl: string;
+  thumbnailDataUrl?: string;
+  storage?: 'inline' | 'indexeddb';
+  driveFileId?: string;
   addedAt: number;
 }
 
@@ -136,6 +139,8 @@ export interface AppSettings {
   autoGoogleSync: boolean;
   lastGoogleSyncAt: number | null;
   customCategories?: string[];
+  githubRepo?: string;
+  autoCheckUpdates?: boolean;
 }
 
 export interface DriveBackupFile {

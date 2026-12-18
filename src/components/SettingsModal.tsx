@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AlertCircle,
+  ArrowUpCircle,
   Bell,
   Check,
+  CheckCircle2,
   Clock,
   Cloud,
   CloudUpload,
@@ -34,6 +37,14 @@ import {
 import { NOTE_COLORS } from '../lib/colors';
 import { PRESET_CATEGORIES } from '../lib/storage';
 import { AlarmTone, playAlarmTone } from '../lib/sound';
+import { formatFileSize } from '../lib/attachments';
+import {
+  getDefaultGitHubRepo,
+  GitHubReleaseAsset,
+  normalizeGitHubRepo,
+  UpdateCheckResult,
+  UpdateProgressState,
+} from '../lib/appUpdater';
 import { GoogleAccountUser, openExternalUrl } from '../lib/googleAuth';
 import {
   createDriveBackup,
@@ -45,7 +56,7 @@ import {
 } from '../lib/driveBackup';
 import { ConfirmDialog } from './ConfirmDialog';
 
-export type SettingsTab = 'general' | 'sync';
+export type SettingsTab = 'general' | 'sync' | 'updates';
 
 interface SettingsModalProps {
   open: boolean;
@@ -58,6 +69,15 @@ interface SettingsModalProps {
   isSyncing: boolean;
   syncError: string | null;
   authNotice: string | null;
+  installedVersionInfo: {
+    versionName: string;
+    platform: 'android' | 'desktop' | 'web';
+    isPortable: boolean;
+  } | null;
+  availableUpdate: UpdateCheckResult | null;
+  checkingUpdate: boolean;
+  updateError: string | null;
+  updateProgress: UpdateProgressState;
   onChange: (patch: Partial<AppSettings>) => void;
   onSignIn: () => Promise<void>;
   onSwitchAccount: () => Promise<void>;
@@ -65,6 +85,8 @@ interface SettingsModalProps {
   onReAuthNeeded: () => void;
   onSyncNow: () => Promise<void>;
   onRestoreNotes: (restoredNotes: Note[], mode: 'replace' | 'merge') => void;
+  onCheckUpdates: (repoOverride?: string) => Promise<void>;
+  onStartUpdate: (asset: GitHubReleaseAsset) => Promise<void>;
   onClose: () => void;
 }
 
@@ -86,6 +108,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   isSyncing,
   syncError,
   authNotice,
+  installedVersionInfo,
+  availableUpdate,
+  checkingUpdate,
+  updateError,
+  updateProgress,
   onChange,
   onSignIn,
   onSwitchAccount,
@@ -93,6 +120,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onReAuthNeeded,
   onSyncNow,
   onRestoreNotes,
+  onCheckUpdates,
+  onStartUpdate,
   onClose,
 }) => {
   const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
@@ -338,7 +367,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 Ayarlar
               </h2>
               <p className="text-xs text-stone-500 dark:text-stone-400">
-                Hızlı not, hatırlatıcı saatleri, Google otomatik eşitleme ve yedekleme
+                Hızlı not, hatırlatıcı saatleri, Google eşitleme ve GitHub güncelleme
               </p>
             </div>
             <button
@@ -352,11 +381,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           {/* Modal Navigation Tabs */}
-          <div className="px-6 pt-3 pb-2 border-b border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-[#13161c] flex items-center gap-2">
+          <div className="px-6 pt-3 pb-2 border-b border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-[#13161c] flex items-center gap-2 overflow-x-auto">
             <button
               type="button"
               onClick={() => setActiveTab('general')}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors ${
                 activeTab === 'general'
                   ? 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 shadow-xs'
                   : 'text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800'
@@ -368,7 +397,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('sync')}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors ${
                 activeTab === 'sync'
                   ? 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 shadow-xs'
                   : 'text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800'
@@ -382,6 +411,27 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 }`}
               />
               <span>Google Senkron & Yedekleme</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('updates')}
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors ${
+                activeTab === 'updates'
+                  ? 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 shadow-xs'
+                  : 'text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800'
+              }`}
+            >
+              <ArrowUpCircle
+                className={`w-3.5 h-3.5 ${
+                  activeTab !== 'updates' && availableUpdate?.hasUpdate
+                    ? 'text-amber-500'
+                    : ''
+                }`}
+              />
+              <span>Güncelleme</span>
+              {availableUpdate?.hasUpdate && (
+                <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+              )}
             </button>
           </div>
 
@@ -709,7 +759,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
                 </section>
               </>
-            ) : (
+            ) : activeTab === 'sync' ? (
               /* Google Sync & Backups Tab */
               <div className="space-y-6">
                 {!isConnected ? (
@@ -1035,6 +1085,276 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       className="hidden"
                     />
                   </div>
+                </div>
+              </div>
+            ) : (
+              /* GitHub Auto-Update Tab */
+              <div className="space-y-5">
+                {/* Current App Version & Platform */}
+                <div className="p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] uppercase tracking-wider font-semibold text-stone-500 dark:text-stone-400">
+                      Mevcut Kurulum
+                    </p>
+                    <p className="font-display font-bold text-sm text-stone-900 dark:text-stone-100 mt-0.5">
+                      RenkNot v{installedVersionInfo?.versionName ?? '1.0.0'} ·{' '}
+                      {installedVersionInfo?.platform === 'android'
+                        ? 'Android (.apk)'
+                        : installedVersionInfo?.platform === 'desktop'
+                        ? installedVersionInfo.isPortable
+                          ? 'Windows Masaüstü (Taşınabilir .exe)'
+                          : 'Windows Masaüstü (Kurulum .exe)'
+                        : 'Web / PWA'}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => void onCheckUpdates(settings.githubRepo)}
+                    disabled={checkingUpdate}
+                    className="min-h-[38px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-semibold flex items-center gap-2 hover:opacity-90 disabled:opacity-60 transition-opacity"
+                  >
+                    <RefreshCw
+                      className={`w-3.5 h-3.5 ${checkingUpdate ? 'animate-spin' : ''}`}
+                    />
+                    <span>
+                      {checkingUpdate ? 'Kontrol Ediliyor...' : 'Güncellemeleri Denetle'}
+                    </span>
+                  </button>
+                </div>
+
+                {/* GitHub Repo Configuration & Auto-Check */}
+                <div className="p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-3">
+                  <div>
+                    <label
+                      htmlFor="renknot-github-repo"
+                      className="block text-xs font-semibold text-stone-800 dark:text-stone-200 mb-1.5"
+                    >
+                      GitHub Depo Adresi (kullanici/depo)
+                    </label>
+                    <input
+                      id="renknot-github-repo"
+                      type="text"
+                      value={settings.githubRepo ?? ''}
+                      onChange={(e) => onChange({ githubRepo: e.target.value })}
+                      placeholder={getDefaultGitHubRepo() || 'ornek: IbrahimE/RenkNot'}
+                      className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#0f1115] border border-stone-200 dark:border-stone-700 text-xs sm:text-sm font-mono text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                    />
+                    <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-1.5">
+                      {normalizeGitHubRepo(settings.githubRepo)
+                        ? `Aktif güncelleme kaynağı: github.com/${normalizeGitHubRepo(
+                            settings.githubRepo
+                          )}`
+                        : 'GitHub Actions ile derlendiğinde depo adresi otomatik gömülür; yerel derlemelerde buraya yazabilirsiniz.'}
+                    </p>
+                  </div>
+
+                  <div className="pt-2 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold text-stone-900 dark:text-stone-100">
+                        Açılışta Otomatik Güncelleme Denetle
+                      </p>
+                      <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                        Yeni sürüm yayınlandığında üst kısımda bildirim gösterir
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChange({
+                          autoCheckUpdates: !(settings.autoCheckUpdates !== false),
+                        })
+                      }
+                      className={`min-h-[34px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                        settings.autoCheckUpdates !== false
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200'
+                      }`}
+                    >
+                      {settings.autoCheckUpdates !== false ? 'Açık' : 'Kapalı'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Live Download & Install Progress */}
+                {updateProgress.status !== 'idle' && (
+                  <div
+                    className={`p-4 rounded-xl border space-y-2.5 ${
+                      updateProgress.status === 'error'
+                        ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-200'
+                        : updateProgress.status === 'permission_required'
+                        ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200'
+                        : 'bg-sky-50 dark:bg-sky-950/30 border-sky-200 dark:border-sky-800/60 text-sky-900 dark:text-sky-100'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+                      <span>
+                        {updateProgress.message ||
+                          (updateProgress.status === 'downloading'
+                            ? 'Güncelleme indiriliyor...'
+                            : updateProgress.status === 'installing'
+                            ? 'Kurulum başlatılıyor...'
+                            : 'İşlem durumu')}
+                      </span>
+                      {updateProgress.totalBytes > 0 && (
+                        <span className="font-mono tabular-nums">
+                          {updateProgress.percent}% ({formatFileSize(updateProgress.downloadedBytes)} /{' '}
+                          {formatFileSize(updateProgress.totalBytes)})
+                        </span>
+                      )}
+                    </div>
+                    {(updateProgress.status === 'downloading' ||
+                      updateProgress.status === 'installing') && (
+                      <div className="w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-sky-600 dark:bg-amber-400 transition-all duration-200"
+                          style={{
+                            width: `${Math.min(100, Math.max(4, updateProgress.percent))}%`,
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {updateError && (
+                  <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{updateError}</span>
+                  </div>
+                )}
+
+                {/* Update Check Result */}
+                {availableUpdate && (
+                  <div
+                    className={`p-4 rounded-xl border space-y-3 ${
+                      availableUpdate.hasUpdate
+                        ? 'bg-amber-50/80 dark:bg-amber-950/25 border-amber-300 dark:border-amber-700/60'
+                        : 'bg-emerald-50/80 dark:bg-emerald-950/25 border-emerald-200 dark:border-emerald-800/60'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-2.5">
+                        {availableUpdate.hasUpdate ? (
+                          <ArrowUpCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                        ) : (
+                          <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                        )}
+                        <div>
+                          <p className="font-display font-bold text-sm text-stone-900 dark:text-stone-100">
+                            {availableUpdate.hasUpdate
+                              ? `Yeni Sürüm Hazır: v${availableUpdate.latestVersion}`
+                              : `Uygulamanız Güncel (v${availableUpdate.latestVersion})`}
+                          </p>
+                          <p className="text-xs text-stone-600 dark:text-stone-400 mt-0.5">
+                            {availableUpdate.releaseName}
+                            {availableUpdate.publishedAt
+                              ? ` · ${new Date(availableUpdate.publishedAt).toLocaleDateString(
+                                  'tr-TR'
+                                )}`
+                              : ''}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {availableUpdate.recommendedAsset && (
+                      <button
+                        type="button"
+                        onClick={() => void onStartUpdate(availableUpdate.recommendedAsset!)}
+                        disabled={
+                          updateProgress.status === 'downloading' ||
+                          updateProgress.status === 'installing'
+                        }
+                        className="w-full min-h-[42px] px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-stone-950 font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-colors"
+                      >
+                        <Download className="w-4 h-4" />
+                        <span>
+                          {availableUpdate.platform === 'android'
+                            ? `APK İndir ve Kur (${formatFileSize(
+                                availableUpdate.recommendedAsset.size
+                              )})`
+                            : `Windows EXE İndir ve Kur (${formatFileSize(
+                                availableUpdate.recommendedAsset.size
+                              )})`}
+                        </span>
+                      </button>
+                    )}
+
+                    {/* Direct Assets List for manual choice */}
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      {availableUpdate.apkAsset && (
+                        <button
+                          type="button"
+                          onClick={() => void onStartUpdate(availableUpdate.apkAsset!)}
+                          className="px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 flex items-center gap-1.5"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Android APK ({formatFileSize(availableUpdate.apkAsset.size)})</span>
+                        </button>
+                      )}
+                      {availableUpdate.exeSetupAsset && (
+                        <button
+                          type="button"
+                          onClick={() => void onStartUpdate(availableUpdate.exeSetupAsset!)}
+                          className="px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 flex items-center gap-1.5"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>
+                            Windows Kurulum EXE ({formatFileSize(availableUpdate.exeSetupAsset.size)})
+                          </span>
+                        </button>
+                      )}
+                      {availableUpdate.exePortableAsset && (
+                        <button
+                          type="button"
+                          onClick={() => void onStartUpdate(availableUpdate.exePortableAsset!)}
+                          className="px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 flex items-center gap-1.5"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>
+                            Taşınabilir EXE ({formatFileSize(availableUpdate.exePortableAsset.size)})
+                          </span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => openExternalUrl(availableUpdate.releasePageUrl)}
+                        className="px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1"
+                      >
+                        <span>GitHub Release</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </button>
+                    </div>
+
+                    {availableUpdate.releaseNotes && (
+                      <div className="pt-2 border-t border-black/10 dark:border-white/10">
+                        <p className="text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
+                          Sürüm Notları
+                        </p>
+                        <pre className="whitespace-pre-wrap text-[11px] text-stone-600 dark:text-stone-400 font-sans leading-relaxed max-h-36 overflow-y-auto">
+                          {availableUpdate.releaseNotes}
+                        </pre>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* GitHub Release Instructions */}
+                <div className="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 text-[11px] text-stone-600 dark:text-stone-400 leading-relaxed space-y-1">
+                  <p className="font-semibold text-stone-800 dark:text-stone-200">
+                    GitHub Üzerinden Otomatik Dağıtım Notları:
+                  </p>
+                  <p>
+                    1. GitHub deponuzun <strong>Public</strong> olması ve{' '}
+                    <strong>Settings → Actions → General → Workflow permissions</strong> bölümünde{' '}
+                    <strong>Read and write permissions</strong> seçeneğinin açık olması gerekir.
+                  </p>
+                  <p>
+                    2. <code>main</code> veya <code>master</code> dalına her kod gönderdiğinizde{' '}
+                    <code>build-and-release.yml</code> hem <strong>.apk</strong> hem{' '}
+                    <strong>.exe</strong> paketlerini derleyip tek bir Release altında yayınlar.
+                  </p>
                 </div>
               </div>
             )}

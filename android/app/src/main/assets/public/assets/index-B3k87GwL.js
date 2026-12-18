@@ -11919,6 +11919,56 @@ var ChevronRight = createLucideIcon("chevron-right", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var CircleAlert = createLucideIcon("circle-alert", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "10",
+		key: "1mglay"
+	}],
+	["line", {
+		x1: "12",
+		x2: "12",
+		y1: "8",
+		y2: "12",
+		key: "1pkeuh"
+	}],
+	["line", {
+		x1: "12",
+		x2: "12.01",
+		y1: "16",
+		y2: "16",
+		key: "4dfq90"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var CircleArrowUp = createLucideIcon("circle-arrow-up", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "10",
+		key: "1mglay"
+	}],
+	["path", {
+		d: "m16 12-4-4-4 4",
+		key: "177agl"
+	}],
+	["path", {
+		d: "M12 16V8",
+		key: "1sbj14"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var CircleCheck = createLucideIcon("circle-check", [["circle", {
 	cx: "12",
 	cy: "12",
@@ -15584,15 +15634,15 @@ function registerVersion(libraryKeyOrName, version, variant) {
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
-var DB_NAME$1 = "firebase-heartbeat-database";
-var DB_VERSION$1 = 1;
-var STORE_NAME = "firebase-heartbeat-store";
+var DB_NAME$2 = "firebase-heartbeat-database";
+var DB_VERSION$2 = 1;
+var STORE_NAME$1 = "firebase-heartbeat-store";
 var dbPromise = null;
 function getDbPromise() {
-	if (!dbPromise) dbPromise = openDB(DB_NAME$1, DB_VERSION$1, { upgrade: (db, oldVersion) => {
+	if (!dbPromise) dbPromise = openDB(DB_NAME$2, DB_VERSION$2, { upgrade: (db, oldVersion) => {
 		switch (oldVersion) {
 			case 0: try {
-				db.createObjectStore(STORE_NAME);
+				db.createObjectStore(STORE_NAME$1);
 			} catch (e) {
 				console.warn(e);
 			}
@@ -15604,8 +15654,8 @@ function getDbPromise() {
 }
 async function readHeartbeatsFromIndexedDB(app) {
 	try {
-		const tx = (await getDbPromise()).transaction(STORE_NAME);
-		const result = await tx.objectStore(STORE_NAME).get(computeKey(app));
+		const tx = (await getDbPromise()).transaction(STORE_NAME$1);
+		const result = await tx.objectStore(STORE_NAME$1).get(computeKey(app));
 		await tx.done;
 		return result;
 	} catch (e) {
@@ -15618,8 +15668,8 @@ async function readHeartbeatsFromIndexedDB(app) {
 }
 async function writeHeartbeatsToIndexedDB(app, heartbeatObject) {
 	try {
-		const tx = (await getDbPromise()).transaction(STORE_NAME, "readwrite");
-		await tx.objectStore(STORE_NAME).put(heartbeatObject, computeKey(app));
+		const tx = (await getDbPromise()).transaction(STORE_NAME$1, "readwrite");
+		await tx.objectStore(STORE_NAME$1).put(heartbeatObject, computeKey(app));
 		await tx.done;
 	} catch (e) {
 		if (e instanceof FirebaseError) logger.warn(e.message);
@@ -21092,8 +21142,8 @@ function _getWorkerGlobalScope() {
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
-var DB_NAME = "firebaseLocalStorageDb";
-var DB_VERSION = 1;
+var DB_NAME$1 = "firebaseLocalStorageDb";
+var DB_VERSION$1 = 1;
 var DB_OBJECTSTORE_NAME = "firebaseLocalStorage";
 var DB_DATA_KEYPATH = "fbase_key";
 var _BROADCAST_CHANNEL_NAME = "firebase:auth:idb";
@@ -21158,10 +21208,10 @@ function getObjectStore(db, isReadWrite) {
 	return db.transaction([DB_OBJECTSTORE_NAME], isReadWrite ? "readwrite" : "readonly").objectStore(DB_OBJECTSTORE_NAME);
 }
 function _deleteDatabase() {
-	return new DBPromise(indexedDB.deleteDatabase(DB_NAME)).toPromise();
+	return new DBPromise(indexedDB.deleteDatabase(DB_NAME$1)).toPromise();
 }
 function _openDatabase() {
-	const request = indexedDB.open(DB_NAME, DB_VERSION);
+	const request = indexedDB.open(DB_NAME$1, DB_VERSION$1);
 	return new Promise((resolve, reject) => {
 		let settled = false;
 		const timer = setTimeout(() => {
@@ -23923,6 +23973,115 @@ var logout = async () => {
 	}
 	await auth.signOut();
 };
+// src/lib/attachmentStore.ts
+var DB_NAME = "renknot_attachments_v1";
+var DB_VERSION = 1;
+var STORE_NAME = "blobs";
+function openAttachmentDb() {
+	return new Promise((resolve, reject) => {
+		if (typeof indexedDB === "undefined") {
+			reject(/* @__PURE__ */ new Error("Bu cihazda IndexedDB depolama desteği bulunamadı."));
+			return;
+		}
+		const req = indexedDB.open(DB_NAME, DB_VERSION);
+		req.onupgradeneeded = () => {
+			const db = req.result;
+			if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+		};
+		req.onsuccess = () => resolve(req.result);
+		req.onerror = () => reject(req.error || /* @__PURE__ */ new Error("Ek dosya veritabanı açılamadı."));
+	});
+}
+async function saveAttachmentBlob(id, blob) {
+	const db = await openAttachmentDb();
+	return await new Promise((resolve, reject) => {
+		const tx = db.transaction(STORE_NAME, "readwrite");
+		tx.objectStore(STORE_NAME).put(blob, id);
+		tx.oncomplete = () => {
+			db.close();
+			resolve();
+		};
+		tx.onerror = () => {
+			const err = tx.error;
+			db.close();
+			reject(err || /* @__PURE__ */ new Error("Dosya cihaz depolamasına kaydedilemedi."));
+		};
+	});
+}
+async function getAttachmentBlob(id) {
+	try {
+		const db = await openAttachmentDb();
+		return await new Promise((resolve, reject) => {
+			const tx = db.transaction(STORE_NAME, "readonly");
+			const req = tx.objectStore(STORE_NAME).get(id);
+			req.onsuccess = () => {
+				const res = req.result;
+				resolve(res instanceof Blob ? res : null);
+			};
+			req.onerror = () => reject(req.error);
+			tx.oncomplete = () => db.close();
+			tx.onerror = () => db.close();
+		});
+	} catch {
+		return null;
+	}
+}
+async function deleteAttachmentBlob(id) {
+	try {
+		const db = await openAttachmentDb();
+		await new Promise((resolve) => {
+			const tx = db.transaction(STORE_NAME, "readwrite");
+			tx.objectStore(STORE_NAME).delete(id);
+			tx.oncomplete = () => {
+				db.close();
+				resolve();
+			};
+			tx.onerror = () => {
+				db.close();
+				resolve();
+			};
+		});
+	} catch {}
+}
+async function deleteAttachmentBlobs(ids) {
+	if (ids.length === 0) return;
+	try {
+		const db = await openAttachmentDb();
+		await new Promise((resolve) => {
+			const tx = db.transaction(STORE_NAME, "readwrite");
+			const store = tx.objectStore(STORE_NAME);
+			for (const id of ids) store.delete(id);
+			tx.oncomplete = () => {
+				db.close();
+				resolve();
+			};
+			tx.onerror = () => {
+				db.close();
+				resolve();
+			};
+		});
+	} catch {}
+}
+function uint8ArrayToBase64$1(bytes) {
+	const step = 32768;
+	let binary = "";
+	for (let i = 0; i < bytes.length; i += step) {
+		const slice = bytes.subarray(i, Math.min(i + step, bytes.length));
+		binary += String.fromCharCode(...slice);
+	}
+	return btoa(binary);
+}
+/**
+* Streams a Blob in 3-byte-aligned base64 chunks (384 KB raw -> 512 KB base64)
+* so Android WebView can write 200 MB files without JNI OOM crashes.
+*/
+async function streamBlobAsBase64Chunks(blob, onChunk, chunkBytes = 393216) {
+	const alignedSize = Math.max(3, chunkBytes - chunkBytes % 3);
+	for (let offset = 0; offset < blob.size; offset += alignedSize) {
+		const buffer = await blob.slice(offset, Math.min(offset + alignedSize, blob.size)).arrayBuffer();
+		onChunk(uint8ArrayToBase64$1(new Uint8Array(buffer)));
+	}
+}
 // src/lib/driveBackup.ts
 var DRIVE_FILES_API = "https://www.googleapis.com/drive/v3/files";
 var DRIVE_UPLOAD_API = "https://www.googleapis.com/upload/drive/v3/files";
@@ -23963,6 +24122,78 @@ function buildMultipartBody(metadata, jsonContent) {
 	return {
 		body: `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${jsonContent}\r\n--${boundary}--`,
 		boundary
+	};
+}
+async function uploadAttachmentBlobToDrive(accessToken, attachmentId, fileName, mimeType, blob) {
+	const initRes = await fetch(`${DRIVE_UPLOAD_API}?uploadType=resumable&fields=id`, {
+		method: "POST",
+		headers: {
+			Authorization: `Bearer ${accessToken}`,
+			"Content-Type": "application/json; charset=UTF-8",
+			"X-Upload-Content-Type": mimeType || "application/octet-stream",
+			"X-Upload-Content-Length": String(blob.size)
+		},
+		body: JSON.stringify({
+			name: `RenkNot_Ek_${attachmentId}_${fileName}`,
+			mimeType: mimeType || "application/octet-stream",
+			appProperties: {
+				app: BACKUP_APP_TAG,
+				kind: "attachment",
+				attachmentId
+			}
+		})
+	});
+	await ensureOk$1(initRes);
+	const uploadUrl = initRes.headers.get("Location");
+	if (!uploadUrl) throw new Error("Google Drive ek yükleme bağlantısı alınamadı.");
+	const uploadRes = await fetch(uploadUrl, {
+		method: "PUT",
+		headers: { "Content-Type": mimeType || "application/octet-stream" },
+		body: blob
+	});
+	await ensureOk$1(uploadRes);
+	const uploaded = await uploadRes.json();
+	if (!(uploaded === null || uploaded === void 0 ? void 0 : uploaded.id)) throw new Error("Google Drive ek kimliği alınamadı.");
+	return uploaded.id;
+}
+async function ensureLargeAttachmentsBackedUp(accessToken, notes) {
+	let anyChanged = false;
+	const updatedNotes = [];
+	for (const note of notes) {
+		const atts = note.attachments;
+		if (!atts || atts.length === 0) {
+			updatedNotes.push(note);
+			continue;
+		}
+		let noteChanged = false;
+		const nextAtts = [];
+		for (const att of atts) {
+			if (att.storage === "indexeddb" && !att.driveFileId) {
+				const blob = await getAttachmentBlob(att.id);
+				if (blob) try {
+					const driveFileId = await uploadAttachmentBlobToDrive(accessToken, att.id, att.name, att.mimeType, blob);
+					nextAtts.push({
+						...att,
+						driveFileId,
+						dataUrl: ""
+					});
+					noteChanged = true;
+					anyChanged = true;
+					continue;
+				} catch (err) {
+					if (err instanceof DriveAuthExpiredError) throw err;
+				}
+			}
+			nextAtts.push(att);
+		}
+		updatedNotes.push(noteChanged ? {
+			...note,
+			attachments: nextAtts
+		} : note);
+	}
+	return {
+		notes: updatedNotes,
+		changed: anyChanged
 	};
 }
 async function createDriveBackup(accessToken, payload, fileName, options) {
@@ -24103,25 +24334,29 @@ async function syncNotesWithDrive(accessToken, localNotes, settings, accountEmai
 		remoteNotes = [];
 	}
 	const { merged, mergedDeletedIds, localChanged, remoteChanged } = mergeNotesByUpdatedAt(localNotes, remoteNotes, localDeletedIds, remoteDeletedIds);
+	const attSync = await ensureLargeAttachmentsBackedUp(accessToken, merged);
+	const finalMerged = attSync.notes;
+	const finalLocalChanged = localChanged || attSync.changed;
+	const finalRemoteChanged = remoteChanged || attSync.changed;
 	const now = Date.now();
 	const payloadToUpload = {
 		version: 1,
 		app: "RenkNot",
 		exportedAt: now,
 		accountEmail: accountEmail !== null && accountEmail !== void 0 ? accountEmail : null,
-		notes: merged,
+		notes: finalMerged,
 		deletedNoteIds: mergedDeletedIds,
 		settings
 	};
 	let syncFile;
 	if (!primaryFile) syncFile = await createDriveBackup(accessToken, payloadToUpload, AUTO_SYNC_FILENAME, { isAutoSync: true });
-	else if (remoteChanged || (sourceToPull === null || sourceToPull === void 0 ? void 0 : sourceToPull.id) !== primaryFile.id) syncFile = await updateDriveBackup(accessToken, primaryFile.id, payloadToUpload, AUTO_SYNC_FILENAME, { isAutoSync: true });
+	else if (finalRemoteChanged || (sourceToPull === null || sourceToPull === void 0 ? void 0 : sourceToPull.id) !== primaryFile.id) syncFile = await updateDriveBackup(accessToken, primaryFile.id, payloadToUpload, AUTO_SYNC_FILENAME, { isAutoSync: true });
 	else syncFile = primaryFile;
 	return {
-		mergedNotes: merged,
+		mergedNotes: finalMerged,
 		mergedDeletedIds,
-		localChanged,
-		remoteChanged: remoteChanged || !primaryFile,
+		localChanged: finalLocalChanged,
+		remoteChanged: finalRemoteChanged || !primaryFile,
 		syncedAt: now,
 		syncFile
 	};
@@ -24137,13 +24372,14 @@ async function pushAutoSyncToDrive(accessToken, localNotes, settings, accountEma
 		}) || files.find((f) => f.name === "RenkNot_Otomatik_Senkron.json") || null;
 		targetFileId = (_primaryFile$id = primaryFile === null || primaryFile === void 0 ? void 0 : primaryFile.id) !== null && _primaryFile$id !== void 0 ? _primaryFile$id : null;
 	}
+	const attSync = await ensureLargeAttachmentsBackedUp(accessToken, localNotes);
 	const now = Date.now();
 	const payloadToUpload = {
 		version: 1,
 		app: "RenkNot",
 		exportedAt: now,
 		accountEmail: accountEmail !== null && accountEmail !== void 0 ? accountEmail : null,
-		notes: localNotes,
+		notes: attSync.notes,
 		deletedNoteIds,
 		settings
 	};
@@ -24613,6 +24849,459 @@ function requestAndroidNotificationPermissionIfNeeded() {
 		bridge === null || bridge === void 0 || (_bridge$requestNotifi = bridge.requestNotificationPermission) === null || _bridge$requestNotifi === void 0 || _bridge$requestNotifi.call(bridge);
 	} catch {}
 }
+var INLINE_STORAGE_THRESHOLD = 262144;
+var MAX_IMAGE_DIMENSION = 1600;
+var AUTO_COMPRESS_IMAGE_THRESHOLD = 460800;
+var THUMB_MAX_DIMENSION = 360;
+function getFileExtension(fileName) {
+	const idx = fileName.lastIndexOf(".");
+	if (idx < 0 || idx === fileName.length - 1) return "";
+	return fileName.slice(idx + 1).toLowerCase();
+}
+function classifyAttachmentKind(mimeType, fileName) {
+	const mime = (mimeType || "").toLowerCase();
+	const ext = getFileExtension(fileName);
+	if (mime.startsWith("image/") || [
+		"jpg",
+		"jpeg",
+		"png",
+		"gif",
+		"webp",
+		"bmp",
+		"svg",
+		"heic",
+		"heif",
+		"avif",
+		"ico"
+	].includes(ext)) return "image";
+	if (mime.startsWith("video/") || [
+		"mp4",
+		"webm",
+		"mov",
+		"mkv",
+		"avi",
+		"m4v",
+		"3gp"
+	].includes(ext)) return "video";
+	if (mime.startsWith("audio/") || [
+		"mp3",
+		"wav",
+		"ogg",
+		"m4a",
+		"aac",
+		"flac",
+		"opus"
+	].includes(ext)) return "audio";
+	if (mime === "application/pdf" || ext === "pdf") return "pdf";
+	if (mime.includes("spreadsheet") || mime.includes("excel") || mime === "text/csv" || [
+		"xls",
+		"xlsx",
+		"csv",
+		"ods",
+		"numbers",
+		"tsv"
+	].includes(ext)) return "spreadsheet";
+	if (mime.includes("presentation") || mime.includes("powerpoint") || [
+		"ppt",
+		"pptx",
+		"odp",
+		"key"
+	].includes(ext)) return "presentation";
+	if (mime.includes("wordprocessing") || mime.includes("msword") || mime === "text/plain" || mime === "application/rtf" || [
+		"doc",
+		"docx",
+		"txt",
+		"rtf",
+		"odt",
+		"pages",
+		"md"
+	].includes(ext)) return "document";
+	if (mime.includes("zip") || mime.includes("compressed") || mime.includes("archive") || [
+		"zip",
+		"rar",
+		"7z",
+		"tar",
+		"gz",
+		"bz2"
+	].includes(ext)) return "archive";
+	if (mime.includes("json") || mime.includes("javascript") || mime.includes("typescript") || mime.includes("xml") || mime.includes("html") || [
+		"json",
+		"xml",
+		"html",
+		"css",
+		"js",
+		"jsx",
+		"ts",
+		"tsx",
+		"py",
+		"java",
+		"c",
+		"cpp",
+		"yml",
+		"yaml",
+		"sql",
+		"sh"
+	].includes(ext)) return "code";
+	return "file";
+}
+function formatFileSize(bytes) {
+	if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+	if (bytes < 1024) return `${bytes} B`;
+	if (bytes < 1048576) return `${Math.round(bytes / 1024)} KB`;
+	return `${(bytes / 1048576).toFixed(1)} MB`;
+}
+function getAttachmentKindLabel(kind, fileName) {
+	const ext = getFileExtension(fileName).toUpperCase();
+	switch (kind) {
+		case "image": return ext || "FOTO";
+		case "video": return ext || "VİDEO";
+		case "audio": return ext || "SES";
+		case "pdf": return "PDF";
+		case "document": return ext || "BELGE";
+		case "spreadsheet": return ext || "TABLO";
+		case "presentation": return ext || "SUNUM";
+		case "archive": return ext || "ARŞİV";
+		case "code": return ext || "KOD";
+		default: return ext || "DOSYA";
+	}
+}
+function blobToDataUrl$1(blob) {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onload = () => {
+			if (typeof reader.result === "string") resolve(reader.result);
+			else reject(/* @__PURE__ */ new Error("Dosya okunamadı."));
+		};
+		reader.onerror = () => reject(/* @__PURE__ */ new Error("Dosya okuma hatası oluştu."));
+		reader.readAsDataURL(blob);
+	});
+}
+function canvasToBlob(canvas, mime, quality) {
+	return new Promise((resolve) => {
+		canvas.toBlob((blob) => resolve(blob), mime, quality);
+	});
+}
+async function processImageFile(file) {
+	const mime = (file.type || "image/jpeg").toLowerCase();
+	const fallback = {
+		blob: file,
+		mimeType: file.type || "image/png"
+	};
+	if (mime === "image/svg+xml" || mime === "image/gif" || file.size > 31457280) return fallback;
+	const objectUrl = URL.createObjectURL(file);
+	try {
+		const img = await new Promise((resolve, reject) => {
+			const el = new Image();
+			el.onload = () => resolve(el);
+			el.onerror = () => reject(/* @__PURE__ */ new Error("Görsel çözümlenemedi."));
+			el.src = objectUrl;
+		});
+		let thumbnailDataUrl;
+		try {
+			const tScale = Math.min(1, THUMB_MAX_DIMENSION / Math.max(img.width, img.height, 1));
+			const tw = Math.max(1, Math.round(img.width * tScale));
+			const th = Math.max(1, Math.round(img.height * tScale));
+			const thumbCanvas = document.createElement("canvas");
+			thumbCanvas.width = tw;
+			thumbCanvas.height = th;
+			const tCtx = thumbCanvas.getContext("2d");
+			if (tCtx) {
+				tCtx.drawImage(img, 0, 0, tw, th);
+				thumbnailDataUrl = thumbCanvas.toDataURL("image/jpeg", .72);
+			}
+		} catch {
+			thumbnailDataUrl = void 0;
+		}
+		if (file.size <= AUTO_COMPRESS_IMAGE_THRESHOLD) return {
+			blob: file,
+			mimeType: file.type || "image/jpeg",
+			thumbnailDataUrl
+		};
+		let { width, height } = img;
+		if (width > MAX_IMAGE_DIMENSION || height > MAX_IMAGE_DIMENSION) {
+			const scale = Math.min(MAX_IMAGE_DIMENSION / width, MAX_IMAGE_DIMENSION / height);
+			width = Math.max(1, Math.round(width * scale));
+			height = Math.max(1, Math.round(height * scale));
+		}
+		const canvas = document.createElement("canvas");
+		canvas.width = width;
+		canvas.height = height;
+		const ctx = canvas.getContext("2d");
+		if (!ctx) return {
+			...fallback,
+			thumbnailDataUrl
+		};
+		ctx.drawImage(img, 0, 0, width, height);
+		const outMime = mime === "image/png" ? "image/webp" : "image/jpeg";
+		const compressedBlob = await canvasToBlob(canvas, outMime, .84);
+		if (compressedBlob && compressedBlob.size < file.size) return {
+			blob: compressedBlob,
+			mimeType: outMime,
+			thumbnailDataUrl
+		};
+		return {
+			...fallback,
+			thumbnailDataUrl
+		};
+	} catch {
+		return fallback;
+	} finally {
+		URL.revokeObjectURL(objectUrl);
+	}
+}
+async function fileToNoteAttachment(file) {
+	if (file.size > 0xc800000) throw new Error(`"${file.name}" (${formatFileSize(file.size)}) çok büyük. Tek dosya sınırı 200 MB'dır.`);
+	const id = `att_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+	const kind = classifyAttachmentKind(file.type, file.name);
+	const safeName = file.name || (kind === "image" ? `fotograf_${Date.now()}.jpg` : `dosya_${Date.now()}`);
+	let finalBlob = file;
+	let finalMime = file.type || "application/octet-stream";
+	let thumbnailDataUrl;
+	if (kind === "image") {
+		const processed = await processImageFile(file);
+		finalBlob = processed.blob;
+		finalMime = processed.mimeType;
+		thumbnailDataUrl = processed.thumbnailDataUrl;
+	}
+	if (finalBlob.size <= INLINE_STORAGE_THRESHOLD) {
+		const dataUrl = await blobToDataUrl$1(finalBlob);
+		return {
+			id,
+			name: safeName,
+			mimeType: finalMime,
+			size: finalBlob.size,
+			kind,
+			dataUrl,
+			thumbnailDataUrl,
+			storage: "inline",
+			addedAt: Date.now()
+		};
+	}
+	await saveAttachmentBlob(id, finalBlob);
+	return {
+		id,
+		name: safeName,
+		mimeType: finalMime,
+		size: finalBlob.size,
+		kind,
+		dataUrl: "",
+		thumbnailDataUrl,
+		storage: "indexeddb",
+		addedAt: Date.now()
+	};
+}
+function dataUrlToBlob(dataUrl) {
+	const parts = dataUrl.split(",");
+	const header = parts[0] || "";
+	const body = parts[1] || "";
+	const mimeMatch = header.match(/data:([^;]+)/);
+	const mime = mimeMatch ? mimeMatch[1] : "application/octet-stream";
+	const binary = atob(body);
+	const len = binary.length;
+	const bytes = new Uint8Array(len);
+	for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+	return new Blob([bytes], { type: mime });
+}
+async function resolveAttachmentBlob(attachment, accessToken) {
+	if (attachment.dataUrl) return dataUrlToBlob(attachment.dataUrl);
+	const localBlob = await getAttachmentBlob(attachment.id);
+	if (localBlob) return localBlob;
+	if (attachment.driveFileId && accessToken) {
+		const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(attachment.driveFileId)}?alt=media`, { headers: { Authorization: `Bearer ${accessToken}` } });
+		if (res.ok) {
+			const remoteBlob = await res.blob();
+			await saveAttachmentBlob(attachment.id, remoteBlob);
+			return remoteBlob;
+		}
+	}
+	return null;
+}
+async function resolveAttachmentObjectUrl(attachment, accessToken) {
+	if (attachment.dataUrl) return {
+		url: attachment.dataUrl,
+		revoke: false
+	};
+	const blob = await resolveAttachmentBlob(attachment, accessToken);
+	if (!blob) return null;
+	return {
+		url: URL.createObjectURL(blob),
+		revoke: true
+	};
+}
+async function triggerAttachmentOpenOrDownload(attachment, accessToken) {
+	const blob = await resolveAttachmentBlob(attachment, accessToken);
+	if (!blob) throw new Error(`"${attachment.name}" bu cihazda bulunamadı. Başka bir cihazdan eklendiyse Google hesabınızı bağlayıp tekrar deneyin.`);
+	const sysBridge = window.RenkNotAndroidSystem;
+	if ((sysBridge === null || sysBridge === void 0 ? void 0 : sysBridge.beginAttachmentWrite) && (sysBridge === null || sysBridge === void 0 ? void 0 : sysBridge.appendAttachmentChunk) && (sysBridge === null || sysBridge === void 0 ? void 0 : sysBridge.finishAttachmentOpen)) {
+		const handle = sysBridge.beginAttachmentWrite(attachment.name);
+		if (handle) {
+			await streamBlobAsBase64Chunks(blob, (chunk) => {
+				var _sysBridge$appendAtta;
+				(_sysBridge$appendAtta = sysBridge.appendAttachmentChunk) === null || _sysBridge$appendAtta === void 0 || _sysBridge$appendAtta.call(sysBridge, handle, chunk);
+			});
+			sysBridge.finishAttachmentOpen(handle, attachment.name, attachment.mimeType);
+			return;
+		}
+	}
+	if ((sysBridge === null || sysBridge === void 0 ? void 0 : sysBridge.openAttachment) && blob.size <= 3145728) try {
+		const dataUrl = await blobToDataUrl$1(blob);
+		sysBridge.openAttachment(attachment.name, attachment.mimeType, dataUrl);
+		return;
+	} catch {}
+	const objectUrl = URL.createObjectURL(blob);
+	const a = document.createElement("a");
+	a.href = objectUrl;
+	a.download = attachment.name;
+	document.body.appendChild(a);
+	a.click();
+	document.body.removeChild(a);
+	window.setTimeout(() => URL.revokeObjectURL(objectUrl), 6e4);
+}
+// src/lib/appUpdater.ts
+function getDefaultGitHubRepo() {
+	return "ibrahimebrarakcakoyun/renknot".trim();
+}
+function normalizeGitHubRepo(input) {
+	const raw = (input || "").trim() || getDefaultGitHubRepo();
+	if (!raw) return "";
+	const parts = raw.replace(/^https?:\/\/(www\.)?github\.com\//i, "").replace(/\.git$/i, "").replace(/^\/+|\/+$/g, "").split("/").filter(Boolean);
+	if (parts.length < 2) return "";
+	return `${parts[0]}/${parts[1]}`;
+}
+function detectRuntimePlatform() {
+	var _win$renknotDesktop;
+	const win = window;
+	if (win.RenkNotAndroidUpdater || win.RenkNotAndroidSystem) return "android";
+	if ((_win$renknotDesktop = win.renknotDesktop) === null || _win$renknotDesktop === void 0 ? void 0 : _win$renknotDesktop.isDesktop) return "desktop";
+	return "web";
+}
+async function getInstalledAppInfo() {
+	var _win$RenkNotAndroidUp, _win$renknotDesktop2;
+	const win = window;
+	if ((_win$RenkNotAndroidUp = win.RenkNotAndroidUpdater) === null || _win$RenkNotAndroidUp === void 0 ? void 0 : _win$RenkNotAndroidUp.getAppVersion) try {
+		const parsed = JSON.parse(win.RenkNotAndroidUpdater.getAppVersion());
+		return {
+			versionName: parsed.versionName || "1.0.0",
+			versionCode: Number(parsed.versionCode) || 1,
+			platform: "android",
+			isPortable: false
+		};
+	} catch {
+		return {
+			versionName: "1.0.0",
+			versionCode: 1,
+			platform: "android",
+			isPortable: false
+		};
+	}
+	if ((_win$renknotDesktop2 = win.renknotDesktop) === null || _win$renknotDesktop2 === void 0 ? void 0 : _win$renknotDesktop2.isDesktop) try {
+		var _win$renknotDesktop$g, _win$renknotDesktop3;
+		const info = await ((_win$renknotDesktop$g = (_win$renknotDesktop3 = win.renknotDesktop).getAppInfo) === null || _win$renknotDesktop$g === void 0 ? void 0 : _win$renknotDesktop$g.call(_win$renknotDesktop3));
+		return {
+			versionName: (info === null || info === void 0 ? void 0 : info.version) || "1.0.0",
+			versionCode: 1,
+			platform: "desktop",
+			isPortable: Boolean(info === null || info === void 0 ? void 0 : info.isPortable)
+		};
+	} catch {
+		return {
+			versionName: "1.0.0",
+			versionCode: 1,
+			platform: "desktop",
+			isPortable: false
+		};
+	}
+	return {
+		versionName: "1.0.0",
+		versionCode: 1,
+		platform: detectRuntimePlatform(),
+		isPortable: false
+	};
+}
+function compareVersions(remoteVersion, localVersion) {
+	const clean = (v) => v.trim().replace(/^v/i, "").split(/[-+]/)[0].split(".").map((n) => Number.parseInt(n, 10) || 0);
+	const a = clean(remoteVersion);
+	const b = clean(localVersion);
+	const len = Math.max(a.length, b.length);
+	for (let i = 0; i < len; i++) {
+		var _a$i, _b$i;
+		const va = (_a$i = a[i]) !== null && _a$i !== void 0 ? _a$i : 0;
+		const vb = (_b$i = b[i]) !== null && _b$i !== void 0 ? _b$i : 0;
+		if (va > vb) return 1;
+		if (va < vb) return -1;
+	}
+	return 0;
+}
+async function checkForGitHubUpdate(repoInput) {
+	var _release$assets, _rawAssets$find, _ref, _exeAssets$find, _exeAssets$find2;
+	const repo = normalizeGitHubRepo(repoInput);
+	if (!repo) throw new Error("GitHub depo adresi tanımlı değil. Ayarlar içinden \"kullanici/depo\" şeklinde GitHub adresinizi girin.");
+	const installed = await getInstalledAppInfo();
+	const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+		cache: "no-store",
+		headers: { Accept: "application/vnd.github+json" }
+	});
+	if (res.status === 404) throw new Error(`"${repo}" deposunda henüz yayınlanmış bir Release bulunamadı veya depo gizli (Private).`);
+	if (!res.ok) throw new Error(`GitHub güncelleme kontrolü başarısız (HTTP ${res.status}).`);
+	const release = await res.json();
+	const rawAssets = ((_release$assets = release.assets) !== null && _release$assets !== void 0 ? _release$assets : []).filter((a) => a.name && a.browser_download_url).map((a) => ({
+		name: a.name,
+		size: Number(a.size) || 0,
+		downloadUrl: a.browser_download_url
+	}));
+	const apkAsset = (_rawAssets$find = rawAssets.find((a) => a.name.toLowerCase().endsWith(".apk"))) !== null && _rawAssets$find !== void 0 ? _rawAssets$find : null;
+	const exeAssets = rawAssets.filter((a) => a.name.toLowerCase().endsWith(".exe"));
+	const exeSetupAsset = (_ref = (_exeAssets$find = exeAssets.find((a) => a.name.toLowerCase().includes("kurulum") || a.name.toLowerCase().includes("setup"))) !== null && _exeAssets$find !== void 0 ? _exeAssets$find : exeAssets[0]) !== null && _ref !== void 0 ? _ref : null;
+	const exePortableAsset = (_exeAssets$find2 = exeAssets.find((a) => a.name.toLowerCase().includes("tasinabilir") || a.name.toLowerCase().includes("portable"))) !== null && _exeAssets$find2 !== void 0 ? _exeAssets$find2 : null;
+	const recommendedAsset = installed.platform === "android" ? apkAsset : installed.platform === "desktop" ? installed.isPortable ? exePortableAsset || exeSetupAsset : exeSetupAsset || exePortableAsset : null;
+	const latestVersion = (release.tag_name || release.name || "").replace(/^v/i, "").trim();
+	const hasUpdate = Boolean(latestVersion) && compareVersions(latestVersion, installed.versionName) > 0;
+	return {
+		repo,
+		currentVersion: installed.versionName,
+		latestVersion: latestVersion || installed.versionName,
+		releaseName: release.name || `v${latestVersion}`,
+		releaseNotes: (release.body || "").trim(),
+		releasePageUrl: release.html_url || `https://github.com/${repo}/releases`,
+		publishedAt: release.published_at || "",
+		platform: installed.platform,
+		isPortable: installed.isPortable,
+		hasUpdate,
+		apkAsset,
+		exeSetupAsset,
+		exePortableAsset,
+		recommendedAsset
+	};
+}
+function subscribeUpdateProgress(callback) {
+	var _win$renknotDesktop4, _win$renknotDesktop4$;
+	const win = window;
+	const prevGlobal = win.__renknotUpdateProgress;
+	win.__renknotUpdateProgress = (payload) => {
+		try {
+			callback(typeof payload === "string" ? JSON.parse(payload) : payload);
+		} catch {}
+	};
+	const unsubDesktop = (_win$renknotDesktop4 = win.renknotDesktop) === null || _win$renknotDesktop4 === void 0 || (_win$renknotDesktop4$ = _win$renknotDesktop4.onUpdateProgress) === null || _win$renknotDesktop4$ === void 0 ? void 0 : _win$renknotDesktop4$.call(_win$renknotDesktop4, callback);
+	return () => {
+		if (prevGlobal) win.__renknotUpdateProgress = prevGlobal;
+		else delete win.__renknotUpdateProgress;
+		unsubDesktop === null || unsubDesktop === void 0 || unsubDesktop();
+	};
+}
+async function startUpdateDownloadAndInstall(asset) {
+	var _win$RenkNotAndroidUp2, _win$renknotDesktop5;
+	const win = window;
+	if ((_win$RenkNotAndroidUp2 = win.RenkNotAndroidUpdater) === null || _win$RenkNotAndroidUp2 === void 0 ? void 0 : _win$RenkNotAndroidUp2.downloadAndInstallApk) {
+		win.RenkNotAndroidUpdater.downloadAndInstallApk(asset.downloadUrl, asset.name);
+		return;
+	}
+	if ((_win$renknotDesktop5 = win.renknotDesktop) === null || _win$renknotDesktop5 === void 0 ? void 0 : _win$renknotDesktop5.downloadAndInstallUpdate) {
+		await win.renknotDesktop.downloadAndInstallUpdate(asset.downloadUrl, asset.name);
+		return;
+	}
+	openExternalUrl(asset.downloadUrl);
+}
 // src/lib/sound.ts
 var audioCtx = null;
 function getAudioContext() {
@@ -24685,7 +25374,9 @@ var DEFAULT_SETTINGS = {
 	quickPersistAlarm: true,
 	autoGoogleSync: true,
 	lastGoogleSyncAt: null,
-	customCategories: []
+	customCategories: [],
+	githubRepo: "".trim(),
+	autoCheckUpdates: true
 };
 function loadSettings() {
 	try {
@@ -25014,12 +25705,16 @@ var NoteCard = ({ note, layout, onOpen, onTogglePin, onToggleChecklistItem, onAr
 						className: "grid grid-cols-3 gap-1.5 pt-1",
 						children: imageAttachments.slice(0, 3).map((img, idx) => {
 							const extra = imageAttachments.length - 3;
+							const previewSrc = img.thumbnailDataUrl || img.dataUrl;
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "relative aspect-square rounded-lg overflow-hidden border border-black/10 dark:border-white/10 bg-black/5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-									src: img.dataUrl,
+								children: [previewSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+									src: previewSrc,
 									alt: img.name,
 									className: "w-full h-full object-cover"
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "w-full h-full flex items-center justify-center text-[10px] font-semibold opacity-70 px-1 text-center truncate",
+									children: img.name
 								}), idx === 2 && extra > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "absolute inset-0 bg-black/55 text-white text-xs font-bold flex items-center justify-center",
 									children: ["+", extra]
@@ -25121,226 +25816,6 @@ var NoteCard = ({ note, layout, onOpen, onTogglePin, onToggleChecklistItem, onAr
 		})]
 	});
 };
-var MAX_IMAGE_DIMENSION = 1600;
-var AUTO_COMPRESS_IMAGE_THRESHOLD = 460800;
-function getFileExtension(fileName) {
-	const idx = fileName.lastIndexOf(".");
-	if (idx < 0 || idx === fileName.length - 1) return "";
-	return fileName.slice(idx + 1).toLowerCase();
-}
-function classifyAttachmentKind(mimeType, fileName) {
-	const mime = (mimeType || "").toLowerCase();
-	const ext = getFileExtension(fileName);
-	if (mime.startsWith("image/") || [
-		"jpg",
-		"jpeg",
-		"png",
-		"gif",
-		"webp",
-		"bmp",
-		"svg",
-		"heic",
-		"heif",
-		"avif",
-		"ico"
-	].includes(ext)) return "image";
-	if (mime.startsWith("video/") || [
-		"mp4",
-		"webm",
-		"mov",
-		"mkv",
-		"avi",
-		"m4v",
-		"3gp"
-	].includes(ext)) return "video";
-	if (mime.startsWith("audio/") || [
-		"mp3",
-		"wav",
-		"ogg",
-		"m4a",
-		"aac",
-		"flac",
-		"opus"
-	].includes(ext)) return "audio";
-	if (mime === "application/pdf" || ext === "pdf") return "pdf";
-	if (mime.includes("spreadsheet") || mime.includes("excel") || mime === "text/csv" || [
-		"xls",
-		"xlsx",
-		"csv",
-		"ods",
-		"numbers",
-		"tsv"
-	].includes(ext)) return "spreadsheet";
-	if (mime.includes("presentation") || mime.includes("powerpoint") || [
-		"ppt",
-		"pptx",
-		"odp",
-		"key"
-	].includes(ext)) return "presentation";
-	if (mime.includes("wordprocessing") || mime.includes("msword") || mime === "text/plain" || mime === "application/rtf" || [
-		"doc",
-		"docx",
-		"txt",
-		"rtf",
-		"odt",
-		"pages",
-		"md"
-	].includes(ext)) return "document";
-	if (mime.includes("zip") || mime.includes("compressed") || mime.includes("archive") || [
-		"zip",
-		"rar",
-		"7z",
-		"tar",
-		"gz",
-		"bz2"
-	].includes(ext)) return "archive";
-	if (mime.includes("json") || mime.includes("javascript") || mime.includes("typescript") || mime.includes("xml") || mime.includes("html") || [
-		"json",
-		"xml",
-		"html",
-		"css",
-		"js",
-		"jsx",
-		"ts",
-		"tsx",
-		"py",
-		"java",
-		"c",
-		"cpp",
-		"yml",
-		"yaml",
-		"sql",
-		"sh"
-	].includes(ext)) return "code";
-	return "file";
-}
-function formatFileSize(bytes) {
-	if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
-	if (bytes < 1024) return `${bytes} B`;
-	if (bytes < 1048576) return `${Math.round(bytes / 1024)} KB`;
-	return `${(bytes / 1048576).toFixed(1)} MB`;
-}
-function getAttachmentKindLabel(kind, fileName) {
-	const ext = getFileExtension(fileName).toUpperCase();
-	switch (kind) {
-		case "image": return ext || "FOTO";
-		case "video": return ext || "VİDEO";
-		case "audio": return ext || "SES";
-		case "pdf": return "PDF";
-		case "document": return ext || "BELGE";
-		case "spreadsheet": return ext || "TABLO";
-		case "presentation": return ext || "SUNUM";
-		case "archive": return ext || "ARŞİV";
-		case "code": return ext || "KOD";
-		default: return ext || "DOSYA";
-	}
-}
-function readFileAsDataUrl(file) {
-	return new Promise((resolve, reject) => {
-		const reader = new FileReader();
-		reader.onload = () => {
-			if (typeof reader.result === "string") resolve(reader.result);
-			else reject(/* @__PURE__ */ new Error("Dosya okunamadı."));
-		};
-		reader.onerror = () => reject(/* @__PURE__ */ new Error("Dosya okuma hatası oluştu."));
-		reader.readAsDataURL(file);
-	});
-}
-async function compressImageIfNeeded(file) {
-	const rawDataUrl = await readFileAsDataUrl(file);
-	const mime = (file.type || "image/jpeg").toLowerCase();
-	if (mime === "image/svg+xml" || mime === "image/gif" || file.size <= AUTO_COMPRESS_IMAGE_THRESHOLD) return {
-		dataUrl: rawDataUrl,
-		mimeType: file.type || "image/png",
-		size: file.size
-	};
-	return await new Promise((resolve) => {
-		const img = new Image();
-		img.onload = () => {
-			let { width, height } = img;
-			if (width > MAX_IMAGE_DIMENSION || height > MAX_IMAGE_DIMENSION) {
-				const scale = Math.min(MAX_IMAGE_DIMENSION / width, MAX_IMAGE_DIMENSION / height);
-				width = Math.max(1, Math.round(width * scale));
-				height = Math.max(1, Math.round(height * scale));
-			}
-			const canvas = document.createElement("canvas");
-			canvas.width = width;
-			canvas.height = height;
-			const ctx = canvas.getContext("2d");
-			if (!ctx) {
-				resolve({
-					dataUrl: rawDataUrl,
-					mimeType: file.type || "image/jpeg",
-					size: file.size
-				});
-				return;
-			}
-			ctx.drawImage(img, 0, 0, width, height);
-			const outMime = mime === "image/png" ? "image/webp" : "image/jpeg";
-			const compressedUrl = canvas.toDataURL(outMime, .84);
-			const base64Part = compressedUrl.split(",")[1] || "";
-			const estimatedBytes = Math.round(base64Part.length * 3 / 4);
-			if (estimatedBytes < file.size) resolve({
-				dataUrl: compressedUrl,
-				mimeType: outMime,
-				size: estimatedBytes
-			});
-			else resolve({
-				dataUrl: rawDataUrl,
-				mimeType: file.type || "image/jpeg",
-				size: file.size
-			});
-		};
-		img.onerror = () => {
-			resolve({
-				dataUrl: rawDataUrl,
-				mimeType: file.type || "image/jpeg",
-				size: file.size
-			});
-		};
-		img.src = rawDataUrl;
-	});
-}
-async function fileToNoteAttachment(file) {
-	const kind = classifyAttachmentKind(file.type, file.name);
-	if (kind === "image") {
-		if (file.size > 20971520) throw new Error(`"${file.name}" fotoğrafı çok büyük (en fazla 20 MB).`);
-		const { dataUrl, mimeType, size } = await compressImageIfNeeded(file);
-		return {
-			id: `att_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-			name: file.name || `fotograf_${Date.now()}.jpg`,
-			mimeType,
-			size,
-			kind,
-			dataUrl,
-			addedAt: Date.now()
-		};
-	}
-	if (file.size > 8388608) throw new Error(`"${file.name}" (${formatFileSize(file.size)}) çok büyük. Tek dosya sınırı 8 MB'dır.`);
-	const dataUrl = await readFileAsDataUrl(file);
-	return {
-		id: `att_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-		name: file.name || `dosya_${Date.now()}`,
-		mimeType: file.type || "application/octet-stream",
-		size: file.size,
-		kind,
-		dataUrl,
-		addedAt: Date.now()
-	};
-}
-function triggerAttachmentOpenOrDownload(attachment) {
-	const sysBridge = window.RenkNotAndroidSystem;
-	if (sysBridge === null || sysBridge === void 0 ? void 0 : sysBridge.openAttachment) try {
-		sysBridge.openAttachment(attachment.name, attachment.mimeType, attachment.dataUrl);
-		return;
-	} catch {}
-	const a = document.createElement("a");
-	a.href = attachment.dataUrl;
-	a.download = attachment.name;
-	document.body.appendChild(a);
-	a.click();
-	document.body.removeChild(a);
-}
 // src/lib/googleCalendar.ts
 var CalendarAuthExpiredError = class extends Error {
 	constructor() {
@@ -25464,7 +25939,7 @@ async function getWhisperTranscriber(onProgress) {
 	cachedTranscriberPromise = (async () => {
 		onProgress === null || onProgress === void 0 || onProgress("Yerel ses tanıma motoru başlatılıyor...");
 		const { pipeline, env } = await __vitePreload(async () => {
-			const { pipeline, env } = await import("./transformers.web-CUoGCVcK.js");
+			const { pipeline, env } = await import("./transformers.web-CGjerphL.js");
 			return {
 				pipeline,
 				env
@@ -25799,6 +26274,40 @@ var ConfirmDialog = ({ open, title, description, confirmLabel, cancelLabel = "Va
 	});
 };
 // src/components/NoteEditorModal.tsx
+var AttachmentVideoPlayer = ({ attachment, accessToken }) => {
+	const [videoSrc, setVideoSrc] = (0, import_react.useState)(attachment.dataUrl || null);
+	(0, import_react.useEffect)(() => {
+		let active = true;
+		let revokeFn = null;
+		if (attachment.dataUrl) {
+			setVideoSrc(attachment.dataUrl);
+			return;
+		}
+		resolveAttachmentObjectUrl(attachment, accessToken).then((res) => {
+			if (!active) {
+				if ((res === null || res === void 0 ? void 0 : res.revoke) && res.url) URL.revokeObjectURL(res.url);
+				return;
+			}
+			if (res) {
+				setVideoSrc(res.url);
+				if (res.revoke) revokeFn = () => URL.revokeObjectURL(res.url);
+			}
+		});
+		return () => {
+			active = false;
+			revokeFn === null || revokeFn === void 0 || revokeFn();
+		};
+	}, [attachment, accessToken]);
+	if (!videoSrc) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+		className: "text-[11px] text-stone-500 dark:text-stone-400",
+		children: "Video önizlemesi cihaz depolamasından yükleniyor veya indirilmeyi bekliyor..."
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
+		controls: true,
+		src: videoSrc,
+		className: "w-full max-h-52 rounded-lg bg-black"
+	});
+};
 var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, availableCategories, linedPaper, fontSize, alarmTone, moveCheckedToBottom, onToggleLinedPaper, onChangeFontSize, onAddCustomCategory, onSave, onClose, onDeleteToTrash, onRefreshPermissions }) => {
 	var _draft$category, _draft$attachments, _draft$voiceClips$len, _draft$voiceClips3, _draft$voiceClips$len2, _draft$voiceClips4, _draft$voiceClips5, _draft$reminder6, _draft$reminder7, _draft$reminder8, _draft$voiceClips$len3, _draft$voiceClips6, _draft$voiceClips7, _draft$voiceClips$len4, _draft$voiceClips8, _draft$voiceClips9, _draft$reminder9, _draft$reminder10, _draft$reminder11, _draft$reminder16, _draft$reminder17;
 	const [draft, setDraft] = (0, import_react.useState)(null);
@@ -25839,6 +26348,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 	const [attachmentError, setAttachmentError] = (0, import_react.useState)(null);
 	const [isDraggingFiles, setIsDraggingFiles] = (0, import_react.useState)(false);
 	const [lightboxAttachment, setLightboxAttachment] = (0, import_react.useState)(null);
+	const [lightboxSrc, setLightboxSrc] = (0, import_react.useState)(null);
 	const photoInputRef = (0, import_react.useRef)(null);
 	const mediaInputRef = (0, import_react.useRef)(null);
 	const docInputRef = (0, import_react.useRef)(null);
@@ -25912,6 +26422,29 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 			stopActiveRecordingCleanup();
 		};
 	}, []);
+	(0, import_react.useEffect)(() => {
+		if (!lightboxAttachment) {
+			setLightboxSrc(null);
+			return;
+		}
+		let active = true;
+		let revokeUrl = null;
+		setLightboxSrc(lightboxAttachment.dataUrl || lightboxAttachment.thumbnailDataUrl || null);
+		if (!lightboxAttachment.dataUrl) resolveAttachmentObjectUrl(lightboxAttachment, accessToken).then((res) => {
+			if (!active) {
+				if ((res === null || res === void 0 ? void 0 : res.revoke) && res.url) URL.revokeObjectURL(res.url);
+				return;
+			}
+			if (res === null || res === void 0 ? void 0 : res.url) {
+				setLightboxSrc(res.url);
+				if (res.revoke) revokeUrl = res.url;
+			}
+		});
+		return () => {
+			active = false;
+			if (revokeUrl) URL.revokeObjectURL(revokeUrl);
+		};
+	}, [lightboxAttachment, accessToken]);
 	(0, import_react.useEffect)(() => {
 		if (!note) return;
 		const onAndroidBack = (ev) => {
@@ -26410,7 +26943,16 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 			...latest,
 			attachments: ((_latest$attachments2 = latest.attachments) !== null && _latest$attachments2 !== void 0 ? _latest$attachments2 : []).filter((a) => a.id !== attId)
 		});
+		deleteAttachmentBlob(attId);
 		if ((lightboxAttachment === null || lightboxAttachment === void 0 ? void 0 : lightboxAttachment.id) === attId) setLightboxAttachment(null);
+	};
+	const handleOpenOrDownloadAttachment = async (att) => {
+		setAttachmentError(null);
+		try {
+			await triggerAttachmentOpenOrDownload(att, accessToken);
+		} catch (err) {
+			setAttachmentError(err instanceof Error ? err.message : `"${att.name}" açılamadı.`);
+		}
 	};
 	const handleEditorPaste = (e) => {
 		var _e$clipboardData$file, _e$clipboardData;
@@ -27124,7 +27666,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 												className: "text-[11px] text-stone-500 dark:text-stone-400",
-												children: "Fotoğraf, PDF, Word, Excel, PowerPoint, ZIP/RAR, video ve neredeyse tüm dosya türlerini ekleyebilir, sürükleyip bırakabilir veya görseli panodan (Ctrl+V) yapıştırabilirsiniz."
+												children: "Fotoğraf, PDF, Word, Excel, PowerPoint, ZIP/RAR, video ve neredeyse tüm dosya türlerini ekleyebilir (tek dosya en fazla 200 MB), sürükleyip bırakabilir veya görseli panodan (Ctrl+V) yapıştırabilirsiniz."
 											}),
 											attachmentBusy && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "p-2.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 text-xs font-medium text-sky-900 dark:text-sky-100",
@@ -27145,52 +27687,61 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 													]
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5",
-													children: imageAttachments.map((img) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "group relative rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-900",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-															type: "button",
-															onClick: () => setLightboxAttachment(img),
-															title: "Tam ekranda görüntüle",
-															className: "block w-full aspect-square overflow-hidden",
-															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-																src: img.dataUrl,
-																alt: img.name,
-																className: "w-full h-full object-cover transition-transform duration-150 group-hover:scale-105"
-															})
-														}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															className: "px-2 py-1.5 bg-white/95 dark:bg-stone-900/95 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between gap-1",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "text-[11px] font-medium truncate text-stone-700 dark:text-stone-200",
-																title: `${img.name} (${formatFileSize(img.size)})`,
-																children: img.name
+													children: imageAttachments.map((img) => {
+														const previewSrc = img.thumbnailDataUrl || img.dataUrl;
+														return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "group relative rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-900",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+																type: "button",
+																onClick: () => setLightboxAttachment(img),
+																title: "Tam ekranda görüntüle",
+																className: "block w-full aspect-square overflow-hidden",
+																children: previewSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+																	src: previewSrc,
+																	alt: img.name,
+																	className: "w-full h-full object-cover transition-transform duration-150 group-hover:scale-105"
+																}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																	className: "w-full h-full flex flex-col items-center justify-center gap-1 text-stone-500 dark:text-stone-400 p-2",
+																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image$1, { className: "w-6 h-6" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																		className: "text-[10px] truncate max-w-full",
+																		children: img.name
+																	})]
+																})
 															}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																className: "flex items-center gap-0.5 shrink-0",
-																children: [
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																		type: "button",
-																		onClick: () => setLightboxAttachment(img),
-																		title: "Büyüt",
-																		className: "p-1 rounded text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800",
-																		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Maximize2, { className: "w-3 h-3" })
-																	}),
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																		type: "button",
-																		onClick: () => triggerAttachmentOpenOrDownload(img),
-																		title: "Aç / İndir",
-																		className: "p-1 rounded text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800",
-																		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3 h-3" })
-																	}),
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																		type: "button",
-																		onClick: () => handleDeleteAttachment(img.id),
-																		title: "Sil",
-																		className: "p-1 rounded text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40",
-																		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3 h-3" })
-																	})
-																]
+																className: "px-2 py-1.5 bg-white/95 dark:bg-stone-900/95 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between gap-1",
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	className: "text-[11px] font-medium truncate text-stone-700 dark:text-stone-200",
+																	title: `${img.name} (${formatFileSize(img.size)})`,
+																	children: img.name
+																}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																	className: "flex items-center gap-0.5 shrink-0",
+																	children: [
+																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+																			type: "button",
+																			onClick: () => setLightboxAttachment(img),
+																			title: "Büyüt",
+																			className: "p-1 rounded text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800",
+																			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Maximize2, { className: "w-3 h-3" })
+																		}),
+																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+																			type: "button",
+																			onClick: () => void handleOpenOrDownloadAttachment(img),
+																			title: "Aç / İndir",
+																			className: "p-1 rounded text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800",
+																			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3 h-3" })
+																		}),
+																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+																			type: "button",
+																			onClick: () => handleDeleteAttachment(img.id),
+																			title: "Sil",
+																			className: "p-1 rounded text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40",
+																			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3 h-3" })
+																		})
+																	]
+																})]
 															})]
-														})]
-													}, img.id))
+														}, img.id);
+													})
 												})]
 											}),
 											otherAttachments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -27228,7 +27779,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 																className: "flex items-center gap-1 shrink-0",
 																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 																	type: "button",
-																	onClick: () => triggerAttachmentOpenOrDownload(att),
+																	onClick: () => void handleOpenOrDownloadAttachment(att),
 																	className: "px-2.5 py-1 rounded-lg bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-[11px] font-semibold flex items-center gap-1 whitespace-nowrap",
 																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Aç / İndir" })]
 																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -27239,10 +27790,9 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" })
 																})]
 															})]
-														}), att.kind === "video" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
-															controls: true,
-															src: att.dataUrl,
-															className: "w-full max-h-52 rounded-lg bg-black"
+														}), att.kind === "video" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttachmentVideoPlayer, {
+															attachment: att,
+															accessToken
 														})]
 													}, att.id))
 												})]
@@ -27606,7 +28156,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 							className: "flex items-center gap-2 shrink-0",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
-								onClick: () => triggerAttachmentOpenOrDownload(lightboxAttachment),
+								onClick: () => void handleOpenOrDownloadAttachment(lightboxAttachment),
 								className: "px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 text-xs font-semibold flex items-center gap-1.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Aç / İndir" })]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -27617,10 +28167,13 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
 							})]
 						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-						src: lightboxAttachment.dataUrl,
+					}), lightboxSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+						src: lightboxSrc,
 						alt: lightboxAttachment.name,
 						className: "max-h-[80vh] w-auto max-w-full rounded-xl object-contain shadow-2xl border border-white/15"
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "p-10 rounded-xl bg-white/10 text-white text-sm",
+						children: "Fotoğraf yükleniyor..."
 					})]
 				})
 			})
@@ -29238,7 +29791,8 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 	});
 };
 // src/components/SettingsModal.tsx
-var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken, notes, isSigningIn, isSyncing, syncError, authNotice, onChange, onSignIn, onSwitchAccount, onLogout, onReAuthNeeded, onSyncNow, onRestoreNotes, onClose }) => {
+var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken, notes, isSigningIn, isSyncing, syncError, authNotice, installedVersionInfo, availableUpdate, checkingUpdate, updateError, updateProgress, onChange, onSignIn, onSwitchAccount, onLogout, onReAuthNeeded, onSyncNow, onRestoreNotes, onCheckUpdates, onStartUpdate, onClose }) => {
+	var _installedVersionInfo, _settings$githubRepo;
 	const [activeTab, setActiveTab] = (0, import_react.useState)(initialTab);
 	const [backups, setBackups] = (0, import_react.useState)([]);
 	const [loadingBackups, setLoadingBackups] = (0, import_react.useState)(false);
@@ -29441,7 +29995,7 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 						children: "Ayarlar"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "text-xs text-stone-500 dark:text-stone-400",
-						children: "Hızlı not, hatırlatıcı saatleri, Google otomatik eşitleme ve yedekleme"
+						children: "Hızlı not, hatırlatıcı saatleri, Google eşitleme ve GitHub güncelleme"
 					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: onClose,
@@ -29451,18 +30005,31 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "px-6 pt-3 pb-2 border-b border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-[#13161c] flex items-center gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: () => setActiveTab("general"),
-						className: `min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors ${activeTab === "general" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800"}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersVertical, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Genel & Hızlı Not" })]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: () => setActiveTab("sync"),
-						className: `min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors ${activeTab === "sync" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800"}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cloud, { className: `w-3.5 h-3.5 ${activeTab !== "sync" && isConnected ? "text-emerald-600 dark:text-emerald-400" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Google Senkron & Yedekleme" })]
-					})]
+					className: "px-6 pt-3 pb-2 border-b border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-[#13161c] flex items-center gap-2 overflow-x-auto",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setActiveTab("general"),
+							className: `min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors ${activeTab === "general" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersVertical, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Genel & Hızlı Not" })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setActiveTab("sync"),
+							className: `min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors ${activeTab === "sync" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cloud, { className: `w-3.5 h-3.5 ${activeTab !== "sync" && isConnected ? "text-emerald-600 dark:text-emerald-400" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Google Senkron & Yedekleme" })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setActiveTab("updates"),
+							className: `min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors ${activeTab === "updates" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800"}`,
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleArrowUp, { className: `w-3.5 h-3.5 ${activeTab !== "updates" && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) ? "text-amber-500" : ""}` }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Güncelleme" }),
+								(availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2 h-2 rounded-full bg-amber-500 shrink-0" })
+							]
+						})
+					]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "flex-1 overflow-y-auto p-6 space-y-6",
@@ -29750,7 +30317,7 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 								})]
 							})
 						})
-					] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					] }) : activeTab === "sync" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "space-y-6",
 						children: [
 							!isConnected ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -30040,6 +30607,207 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 								})]
 							})
 						]
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-5",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-[11px] uppercase tracking-wider font-semibold text-stone-500 dark:text-stone-400",
+									children: "Mevcut Kurulum"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100 mt-0.5",
+									children: [
+										"RenkNot v",
+										(_installedVersionInfo = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo !== void 0 ? _installedVersionInfo : "1.0.0",
+										" ·",
+										" ",
+										(installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) === "android" ? "Android (.apk)" : (installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) === "desktop" ? installedVersionInfo.isPortable ? "Windows Masaüstü (Taşınabilir .exe)" : "Windows Masaüstü (Kurulum .exe)" : "Web / PWA"
+									]
+								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => void onCheckUpdates(settings.githubRepo),
+									disabled: checkingUpdate,
+									className: "min-h-[38px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-semibold flex items-center gap-2 hover:opacity-90 disabled:opacity-60 transition-opacity",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${checkingUpdate ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: checkingUpdate ? "Kontrol Ediliyor..." : "Güncellemeleri Denetle" })]
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										htmlFor: "renknot-github-repo",
+										className: "block text-xs font-semibold text-stone-800 dark:text-stone-200 mb-1.5",
+										children: "GitHub Depo Adresi (kullanici/depo)"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										id: "renknot-github-repo",
+										type: "text",
+										value: (_settings$githubRepo = settings.githubRepo) !== null && _settings$githubRepo !== void 0 ? _settings$githubRepo : "",
+										onChange: (e) => onChange({ githubRepo: e.target.value }),
+										placeholder: getDefaultGitHubRepo() || "ornek: IbrahimE/RenkNot",
+										className: "w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#0f1115] border border-stone-200 dark:border-stone-700 text-xs sm:text-sm font-mono text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[11px] text-stone-500 dark:text-stone-400 mt-1.5",
+										children: normalizeGitHubRepo(settings.githubRepo) ? `Aktif güncelleme kaynağı: github.com/${normalizeGitHubRepo(settings.githubRepo)}` : "GitHub Actions ile derlendiğinde depo adresi otomatik gömülür; yerel derlemelerde buraya yazabilirsiniz."
+									})
+								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "pt-2 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-xs font-semibold text-stone-900 dark:text-stone-100",
+										children: "Açılışta Otomatik Güncelleme Denetle"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[11px] text-stone-500 dark:text-stone-400",
+										children: "Yeni sürüm yayınlandığında üst kısımda bildirim gösterir"
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => onChange({ autoCheckUpdates: !(settings.autoCheckUpdates !== false) }),
+										className: `min-h-[34px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${settings.autoCheckUpdates !== false ? "bg-emerald-600 text-white" : "bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200"}`,
+										children: settings.autoCheckUpdates !== false ? "Açık" : "Kapalı"
+									})]
+								})]
+							}),
+							updateProgress.status !== "idle" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: `p-4 rounded-xl border space-y-2.5 ${updateProgress.status === "error" ? "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-200" : updateProgress.status === "permission_required" ? "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200" : "bg-sky-50 dark:bg-sky-950/30 border-sky-200 dark:border-sky-800/60 text-sky-900 dark:text-sky-100"}`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between gap-2 text-xs font-semibold",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: updateProgress.message || (updateProgress.status === "downloading" ? "Güncelleme indiriliyor..." : updateProgress.status === "installing" ? "Kurulum başlatılıyor..." : "İşlem durumu") }), updateProgress.totalBytes > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono tabular-nums",
+										children: [
+											updateProgress.percent,
+											"% (",
+											formatFileSize(updateProgress.downloadedBytes),
+											" /",
+											" ",
+											formatFileSize(updateProgress.totalBytes),
+											")"
+										]
+									})]
+								}), (updateProgress.status === "downloading" || updateProgress.status === "installing") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "h-full rounded-full bg-sky-600 dark:bg-amber-400 transition-all duration-200",
+										style: { width: `${Math.min(100, Math.max(4, updateProgress.percent))}%` }
+									})
+								})]
+							}),
+							updateError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "w-4 h-4 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: updateError })]
+							}),
+							availableUpdate && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: `p-4 rounded-xl border space-y-3 ${availableUpdate.hasUpdate ? "bg-amber-50/80 dark:bg-amber-950/25 border-amber-300 dark:border-amber-700/60" : "bg-emerald-50/80 dark:bg-emerald-950/25 border-emerald-200 dark:border-emerald-800/60"}`,
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex items-start justify-between gap-3",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-start gap-2.5",
+											children: [availableUpdate.hasUpdate ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleArrowUp, { className: "w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
+												children: availableUpdate.hasUpdate ? `Yeni Sürüm Hazır: v${availableUpdate.latestVersion}` : `Uygulamanız Güncel (v${availableUpdate.latestVersion})`
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "text-xs text-stone-600 dark:text-stone-400 mt-0.5",
+												children: [availableUpdate.releaseName, availableUpdate.publishedAt ? ` · ${new Date(availableUpdate.publishedAt).toLocaleDateString("tr-TR")}` : ""]
+											})] })]
+										})
+									}),
+									availableUpdate.recommendedAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => void onStartUpdate(availableUpdate.recommendedAsset),
+										disabled: updateProgress.status === "downloading" || updateProgress.status === "installing",
+										className: "w-full min-h-[42px] px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-stone-950 font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-colors",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: availableUpdate.platform === "android" ? `APK İndir ve Kur (${formatFileSize(availableUpdate.recommendedAsset.size)})` : `Windows EXE İndir ve Kur (${formatFileSize(availableUpdate.recommendedAsset.size)})` })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-2 pt-1",
+										children: [
+											availableUpdate.apkAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => void onStartUpdate(availableUpdate.apkAsset),
+												className: "px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 flex items-center gap-1.5",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+													"Android APK (",
+													formatFileSize(availableUpdate.apkAsset.size),
+													")"
+												] })]
+											}),
+											availableUpdate.exeSetupAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => void onStartUpdate(availableUpdate.exeSetupAsset),
+												className: "px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 flex items-center gap-1.5",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+													"Windows Kurulum EXE (",
+													formatFileSize(availableUpdate.exeSetupAsset.size),
+													")"
+												] })]
+											}),
+											availableUpdate.exePortableAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => void onStartUpdate(availableUpdate.exePortableAsset),
+												className: "px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 flex items-center gap-1.5",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+													"Taşınabilir EXE (",
+													formatFileSize(availableUpdate.exePortableAsset.size),
+													")"
+												] })]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => openExternalUrl(availableUpdate.releasePageUrl),
+												className: "px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "GitHub Release" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3 h-3" })]
+											})
+										]
+									}),
+									availableUpdate.releaseNotes && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "pt-2 border-t border-black/10 dark:border-white/10",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1",
+											children: "Sürüm Notları"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
+											className: "whitespace-pre-wrap text-[11px] text-stone-600 dark:text-stone-400 font-sans leading-relaxed max-h-36 overflow-y-auto",
+											children: availableUpdate.releaseNotes
+										})]
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 text-[11px] text-stone-600 dark:text-stone-400 leading-relaxed space-y-1",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "font-semibold text-stone-800 dark:text-stone-200",
+										children: "GitHub Üzerinden Otomatik Dağıtım Notları:"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+										"1. GitHub deponuzun ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Public" }),
+										" olması ve",
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Settings → Actions → General → Workflow permissions" }),
+										" bölümünde",
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Read and write permissions" }),
+										" seçeneğinin açık olması gerekir."
+									] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+										"2. ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "main" }),
+										" veya ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "master" }),
+										" dalına her kod gönderdiğinizde",
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "build-and-release.yml" }),
+										" hem ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: ".apk" }),
+										" hem",
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: ".exe" }),
+										" paketlerini derleyip tek bir Release altında yayınlar."
+									] })
+								]
+							})
+						]
 					})
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -30252,7 +31020,7 @@ var OfflineIndicator = () => {
 };
 // src/App.tsx
 function App() {
-	var _user$email;
+	var _availableUpdate$curr, _user$email;
 	const [settings, setSettings] = (0, import_react.useState)(loadSettings);
 	const [user, setUser] = (0, import_react.useState)(null);
 	const [accessToken, setAccessToken] = (0, import_react.useState)(null);
@@ -30278,6 +31046,17 @@ function App() {
 	const [isSyncing, setIsSyncing] = (0, import_react.useState)(false);
 	const [syncError, setSyncError] = (0, import_react.useState)(null);
 	const [deletedNoteIds, setDeletedNoteIds] = (0, import_react.useState)(loadDeletedNoteIds);
+	const [installedVersionInfo, setInstalledVersionInfo] = (0, import_react.useState)(null);
+	const [availableUpdate, setAvailableUpdate] = (0, import_react.useState)(null);
+	const [checkingUpdate, setCheckingUpdate] = (0, import_react.useState)(false);
+	const [updateError, setUpdateError] = (0, import_react.useState)(null);
+	const [updateProgress, setUpdateProgress] = (0, import_react.useState)({
+		status: "idle",
+		percent: 0,
+		downloadedBytes: 0,
+		totalBytes: 0
+	});
+	const [dismissedUpdateTag, setDismissedUpdateTag] = (0, import_react.useState)(null);
 	const notesRef = (0, import_react.useRef)(notes);
 	notesRef.current = notes;
 	const deletedNoteIdsRef = (0, import_react.useRef)(deletedNoteIds);
@@ -30357,6 +31136,51 @@ function App() {
 		const t = window.setTimeout(() => setQuickNotice(null), 5e3);
 		return () => window.clearTimeout(t);
 	}, [quickNotice]);
+	(0, import_react.useEffect)(() => {
+		getInstalledAppInfo().then((info) => {
+			setInstalledVersionInfo({
+				versionName: info.versionName,
+				platform: info.platform,
+				isPortable: info.isPortable
+			});
+		});
+		return subscribeUpdateProgress((progress) => {
+			setUpdateProgress(progress);
+			if (progress.status === "error" && progress.message) setUpdateError(progress.message);
+		});
+	}, []);
+	const handleCheckUpdates = (0, import_react.useCallback)(async (repoOverride) => {
+		setCheckingUpdate(true);
+		setUpdateError(null);
+		try {
+			const result = await checkForGitHubUpdate(repoOverride !== null && repoOverride !== void 0 ? repoOverride : settingsRef.current.githubRepo);
+			setAvailableUpdate(result);
+		} catch (err) {
+			setUpdateError(err instanceof Error ? err.message : "Güncelleme kontrolü başarısız.");
+		} finally {
+			setCheckingUpdate(false);
+		}
+	}, []);
+	const handleStartUpdate = (0, import_react.useCallback)(async (asset) => {
+		setUpdateError(null);
+		try {
+			await startUpdateDownloadAndInstall(asset);
+		} catch (err) {
+			setUpdateError(err instanceof Error ? err.message : "Güncelleme indirilemedi.");
+		}
+	}, []);
+	(0, import_react.useEffect)(() => {
+		if (settings.autoCheckUpdates === false) return;
+		const repo = normalizeGitHubRepo(settings.githubRepo);
+		if (!repo) return;
+		const timer = window.setTimeout(() => {
+			if (!navigator.onLine) return;
+			checkForGitHubUpdate(repo).then((res) => {
+				setAvailableUpdate(res);
+			}).catch(() => {});
+		}, 2500);
+		return () => window.clearTimeout(timer);
+	}, [settings.autoCheckUpdates, settings.githubRepo]);
 	(0, import_react.useEffect)(() => {
 		const interval = setInterval(() => {
 			const currentNow = Date.now();
@@ -30806,6 +31630,10 @@ function App() {
 		} : n));
 	};
 	const handlePermanentDelete = (noteId) => {
+		var _target$attachments;
+		const target = notesRef.current.find((n) => n.id === noteId);
+		const attIds = ((_target$attachments = target === null || target === void 0 ? void 0 : target.attachments) !== null && _target$attachments !== void 0 ? _target$attachments : []).map((a) => a.id);
+		if (attIds.length > 0) deleteAttachmentBlobs(attIds);
 		const now = Date.now();
 		setDeletedNoteIds((prev) => ({
 			...prev,
@@ -30816,7 +31644,13 @@ function App() {
 	};
 	const handleEmptyTrash = () => {
 		const now = Date.now();
-		const trashedIds = notesRef.current.filter((n) => n.trashed).map((n) => n.id);
+		const trashedNotes = notesRef.current.filter((n) => n.trashed);
+		const trashedIds = trashedNotes.map((n) => n.id);
+		const attIds = trashedNotes.flatMap((n) => {
+			var _n$attachments;
+			return ((_n$attachments = n.attachments) !== null && _n$attachments !== void 0 ? _n$attachments : []).map((a) => a.id);
+		});
+		if (attIds.length > 0) deleteAttachmentBlobs(attIds);
 		if (trashedIds.length > 0) setDeletedNoteIds((prev) => {
 			const next = { ...prev };
 			for (const id of trashedIds) next[id] = now;
@@ -30933,7 +31767,7 @@ function App() {
 		const q = searchQuery.trim().toLowerCase();
 		const colorOrder = NOTE_COLORS.map((c) => c.id);
 		return folderNotes.filter((n) => {
-			var _n$voiceClips, _n$attachments, _n$category2;
+			var _n$voiceClips, _n$attachments2, _n$category2;
 			if (selectedColorFilter !== "all" && n.color !== selectedColorFilter) return false;
 			if (selectedCategoryFilter !== "all" && (n.category || "").trim() !== selectedCategoryFilter) return false;
 			if (!q) return true;
@@ -30944,7 +31778,7 @@ function App() {
 				var _v$transcript;
 				return ((_v$transcript = v.transcript) !== null && _v$transcript !== void 0 ? _v$transcript : "").toLowerCase().includes(q);
 			});
-			const inAtt = ((_n$attachments = n.attachments) !== null && _n$attachments !== void 0 ? _n$attachments : []).some((a) => a.name.toLowerCase().includes(q));
+			const inAtt = ((_n$attachments2 = n.attachments) !== null && _n$attachments2 !== void 0 ? _n$attachments2 : []).some((a) => a.name.toLowerCase().includes(q));
 			const inCat = ((_n$category2 = n.category) !== null && _n$category2 !== void 0 ? _n$category2 : "").toLowerCase().includes(q);
 			const inColor = getNoteColorTheme(n.color).name.toLowerCase().includes(q);
 			return inTitle || inBody || inItems || inVoice || inAtt || inCat || inColor;
@@ -31109,6 +31943,48 @@ function App() {
 							children: tab.label
 						}, tab.id))
 					}),
+					((availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) && dismissedUpdateTag !== availableUpdate.latestVersion || updateProgress.status === "downloading" || updateProgress.status === "installing" || updateProgress.status === "permission_required") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+						className: "rounded-2xl bg-amber-50 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-700/60 px-4 py-3 flex flex-wrap items-center justify-between gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-3 min-w-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "w-9 h-9 rounded-xl bg-amber-400 text-stone-950 flex items-center justify-center shrink-0",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleArrowUp, { className: "w-5 h-5" })
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "font-display font-bold text-xs sm:text-sm text-stone-900 dark:text-stone-100",
+									children: updateProgress.status === "downloading" ? `Güncelleme İndiriliyor (%${updateProgress.percent})...` : updateProgress.status === "installing" ? "Kurulum Başlatılıyor..." : updateProgress.status === "permission_required" ? "Yükleme İzni Bekleniyor" : `Yeni RenkNot Sürümü Hazır: v${availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.latestVersion}`
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-[11px] sm:text-xs text-stone-700 dark:text-stone-300 truncate",
+									children: updateProgress.status !== "idle" && updateProgress.message ? updateProgress.message : (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.recommendedAsset) ? `${availableUpdate.recommendedAsset.name} · ${formatFileSize(availableUpdate.recommendedAsset.size)}` : `Mevcut: v${(_availableUpdate$curr = availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.currentVersion) !== null && _availableUpdate$curr !== void 0 ? _availableUpdate$curr : "1.0.0"}`
+								})]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2 shrink-0",
+							children: [
+								(availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.recommendedAsset) && updateProgress.status !== "downloading" && updateProgress.status !== "installing" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => void handleStartUpdate(availableUpdate.recommendedAsset),
+									className: "min-h-[36px] px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-display font-bold flex items-center gap-1.5 transition-colors",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Şimdi Güncelle" })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => openSettings("updates"),
+									className: "min-h-[36px] px-3 py-1.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-white/80 dark:bg-stone-900/70 text-xs font-semibold text-stone-800 dark:text-stone-100 hover:bg-white dark:hover:bg-stone-800 transition-colors",
+									children: "Detaylar"
+								}),
+								(availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setDismissedUpdateTag(availableUpdate.latestVersion),
+									"aria-label": "Güncelleme uyarısını kapat",
+									className: "p-1.5 rounded-lg text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+								})
+							]
+						})]
+					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 						className: "rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 p-4 space-y-4",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -31151,10 +32027,13 @@ function App() {
 										children: [
 											isSyncing ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4 text-emerald-600 dark:text-emerald-400 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-4 h-4 text-stone-600 dark:text-stone-300" }),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ayarlar" }),
-											user && accessToken && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											(availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "w-2 h-2 rounded-full bg-amber-500 shrink-0",
+												title: `Yeni sürüm mevcut: v${availableUpdate.latestVersion}`
+											}) : user && accessToken ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "w-2 h-2 rounded-full bg-emerald-500 shrink-0",
 												title: "Google Senkron Bağlı"
-											})
+											}) : null
 										]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -31467,6 +32346,11 @@ function App() {
 				isSyncing,
 				syncError,
 				authNotice,
+				installedVersionInfo,
+				availableUpdate,
+				checkingUpdate,
+				updateError,
+				updateProgress,
 				onChange: (patch) => setSettings((s) => ({
 					...s,
 					...patch
@@ -31477,6 +32361,8 @@ function App() {
 				onReAuthNeeded: handleReAuthNeeded,
 				onSyncNow: () => runTwoWaySync(true, true),
 				onRestoreNotes: handleRestoreFromBackup,
+				onCheckUpdates: handleCheckUpdates,
+				onStartUpdate: handleStartUpdate,
 				onClose: () => setShowSettingsModal(false)
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NoteEditorModal, {

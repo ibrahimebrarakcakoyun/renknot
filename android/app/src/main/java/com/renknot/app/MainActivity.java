@@ -10,6 +10,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
@@ -20,6 +21,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
+import android.provider.Settings;
 import android.speech.RecognizerIntent;
 import android.view.Gravity;
 import android.util.Base64;
@@ -51,9 +53,14 @@ import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebChromeClient;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -67,6 +74,10 @@ public class MainActivity extends BridgeActivity {
     private String cleanUserAgent = "";
     private Dialog activeAuthDialog = null;
     private volatile String pendingLaunchJson = null;
+    private volatile File pendingUpdateApkFile = null;
+    private final AtomicBoolean updateDownloadActive = new AtomicBoolean(false);
+    private final ConcurrentHashMap<String, FileOutputStream> attachmentStreams = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, File> attachmentFiles = new ConcurrentHashMap<>();
 
     private final ActivityResultLauncher<Intent> speechLauncher = registerForActivityResult(
         new ActivityResultContracts.StartActivityForResult(),
@@ -138,6 +149,7 @@ public class MainActivity extends BridgeActivity {
         mainWebView.addJavascriptInterface(new AndroidLaunchBridge(), "RenkNotAndroidLaunch");
         mainWebView.addJavascriptInterface(new AndroidAlarmBridge(), "RenkNotAndroidAlarm");
         mainWebView.addJavascriptInterface(new AndroidSystemBridge(), "RenkNotAndroidSystem");
+        mainWebView.addJavascriptInterface(new AndroidUpdaterBridge(), "RenkNotAndroidUpdater");
 
         mainWebView.setWebChromeClient(new BridgeWebChromeClient(this.bridge) {
             @Override
@@ -229,6 +241,13 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
+        if (pendingUpdateApkFile != null && pendingUpdateApkFile.exists()) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getPackageManager().canRequestPackageInstalls()) {
+                File readyFile = pendingUpdateApkFile;
+                pendingUpdateApkFile = null;
+                launchApkInstaller(readyFile);
+            }
+        }
         if (this.bridge != null && this.bridge.getWebView() != null) {
             this.bridge.getWebView().post(() -> {
                 if (this.bridge != null && this.bridge.getWebView() != null) {
@@ -873,6 +892,39 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private void launchAttachmentFile(File outFile, String safeName, String mimeType) {
+        if (outFile == null || !outFile.exists()) return;
+        try {
+            Uri uri = FileProvider.getUriForFile(
+                MainActivity.this,
+                getPackageName() + ".fileprovider",
+                outFile
+            );
+            String resolvedMime = (mimeType != null && !mimeType.trim().isEmpty())
+                ? mimeType.trim()
+                : "*/*";
+
+            Intent viewIntent = new Intent(Intent.ACTION_VIEW);
+            viewIntent.setDataAndType(uri, resolvedMime);
+            viewIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(viewIntent, safeName));
+        } catch (Exception ignored) {
+            try {
+                Uri uri = FileProvider.getUriForFile(
+                    MainActivity.this,
+                    getPackageName() + ".fileprovider",
+                    outFile
+                );
+                Intent fallback = new Intent(Intent.ACTION_VIEW);
+                fallback.setDataAndType(uri, "*/*");
+                fallback.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(fallback, safeName));
+            } catch (Exception ignoredInner) {
+                // ignore if no app can open file
+            }
+        }
+    }
+
     private void openAttachmentFile(String fileName, String mimeType, String dataUrl) {
         if (dataUrl == null || dataUrl.isEmpty()) return;
         try {
@@ -898,40 +950,9 @@ public class MainActivity extends BridgeActivity {
                 fos.flush();
             }
 
-            Uri uri = FileProvider.getUriForFile(
-                MainActivity.this,
-                getPackageName() + ".fileprovider",
-                outFile
-            );
-            String resolvedMime = (mimeType != null && !mimeType.trim().isEmpty())
-                ? mimeType.trim()
-                : "*/*";
-
-            Intent viewIntent = new Intent(Intent.ACTION_VIEW);
-            viewIntent.setDataAndType(uri, resolvedMime);
-            viewIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            startActivity(Intent.createChooser(viewIntent, safeName));
+            launchAttachmentFile(outFile, safeName, mimeType);
         } catch (Exception ignored) {
-            // fallback: try generic MIME chooser if specific viewer is missing
-            try {
-                String safeName = (fileName != null && !fileName.trim().isEmpty())
-                    ? fileName.trim().replaceAll("[^a-zA-Z0-9._-]", "_")
-                    : "renknot_dosya";
-                File outFile = new File(new File(getCacheDir(), "attachments"), safeName);
-                if (outFile.exists()) {
-                    Uri uri = FileProvider.getUriForFile(
-                        MainActivity.this,
-                        getPackageName() + ".fileprovider",
-                        outFile
-                    );
-                    Intent fallback = new Intent(Intent.ACTION_VIEW);
-                    fallback.setDataAndType(uri, "*/*");
-                    fallback.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    startActivity(Intent.createChooser(fallback, safeName));
-                }
-            } catch (Exception ignoredInner) {
-                // ignore if no app can open file
-            }
+            // ignore write error
         }
     }
 
@@ -954,6 +975,297 @@ public class MainActivity extends BridgeActivity {
             final String dataUrl
         ) {
             runOnUiThread(() -> openAttachmentFile(fileName, mimeType, dataUrl));
+        }
+
+        @JavascriptInterface
+        public String beginAttachmentWrite(final String fileName) {
+            try {
+                String safeName = (fileName != null && !fileName.trim().isEmpty())
+                    ? fileName.trim().replaceAll("[^a-zA-Z0-9._-]", "_")
+                    : ("renknot_dosya_" + System.currentTimeMillis());
+                File dir = new File(getCacheDir(), "attachments");
+                if (!dir.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    dir.mkdirs();
+                }
+                File outFile = new File(dir, safeName);
+                FileOutputStream fos = new FileOutputStream(outFile);
+                String handle = UUID.randomUUID().toString();
+                attachmentStreams.put(handle, fos);
+                attachmentFiles.put(handle, outFile);
+                return handle;
+            } catch (Exception ex) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean appendAttachmentChunk(final String handle, final String base64Chunk) {
+            FileOutputStream fos = handle != null ? attachmentStreams.get(handle) : null;
+            if (fos == null || base64Chunk == null) return false;
+            try {
+                byte[] bytes = Base64.decode(base64Chunk, Base64.DEFAULT);
+                fos.write(bytes);
+                return true;
+            } catch (Exception ex) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void finishAttachmentOpen(
+            final String handle,
+            final String fileName,
+            final String mimeType
+        ) {
+            if (handle == null) return;
+            FileOutputStream fos = attachmentStreams.remove(handle);
+            File outFile = attachmentFiles.remove(handle);
+            if (fos != null) {
+                try {
+                    fos.flush();
+                    fos.close();
+                } catch (Exception ignored) {
+                    // ignore close error
+                }
+            }
+            if (outFile != null && outFile.exists()) {
+                String safeName = (fileName != null && !fileName.trim().isEmpty())
+                    ? fileName.trim().replaceAll("[^a-zA-Z0-9._-]", "_")
+                    : outFile.getName();
+                runOnUiThread(() -> launchAttachmentFile(outFile, safeName, mimeType));
+            }
+        }
+    }
+
+    private void deliverUpdateProgress(
+        String status,
+        int percent,
+        long downloadedBytes,
+        long totalBytes,
+        String message
+    ) {
+        if (this.bridge == null || this.bridge.getWebView() == null) return;
+        try {
+            JSONObject payload = new JSONObject();
+            payload.put("status", status);
+            payload.put("percent", percent);
+            payload.put("downloadedBytes", downloadedBytes);
+            payload.put("totalBytes", totalBytes);
+            if (message != null) {
+                payload.put("message", message);
+            }
+            final String js =
+                "window.__renknotUpdateProgress && window.__renknotUpdateProgress(" +
+                JSONObject.quote(payload.toString()) +
+                ");";
+            this.bridge.getWebView().post(() ->
+                this.bridge.getWebView().evaluateJavascript(js, null)
+            );
+        } catch (Exception ignored) {
+            // ignore WebView JS callback error
+        }
+    }
+
+    private void launchApkInstaller(File apkFile) {
+        if (apkFile == null || !apkFile.exists()) return;
+        try {
+            Uri uri = FileProvider.getUriForFile(
+                MainActivity.this,
+                getPackageName() + ".fileprovider",
+                apkFile
+            );
+            Intent installIntent = new Intent(Intent.ACTION_VIEW);
+            installIntent.setDataAndType(uri, "application/vnd.android.package-archive");
+            installIntent.addFlags(
+                Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK
+            );
+            startActivity(installIntent);
+            deliverUpdateProgress(
+                "installing",
+                100,
+                apkFile.length(),
+                apkFile.length(),
+                "APK kurulum ekranı açıldı."
+            );
+        } catch (Exception ex) {
+            deliverUpdateProgress(
+                "error",
+                0,
+                0,
+                0,
+                "APK kurulum ekranı açılamadı: " + ex.getMessage()
+            );
+        }
+    }
+
+    private void installOrRequestApkPermission(File apkFile) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+            pendingUpdateApkFile = apkFile;
+            deliverUpdateProgress(
+                "permission_required",
+                100,
+                apkFile.length(),
+                apkFile.length(),
+                "APK kurulumu için 'Bu kaynaktan uygulamalara izin ver' ayarını açın; geri döndüğünüzde kurulum başlayacaktır."
+            );
+            try {
+                Intent permIntent = new Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + getPackageName())
+                );
+                permIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(permIntent);
+            } catch (Exception ex) {
+                deliverUpdateProgress(
+                    "error",
+                    0,
+                    0,
+                    0,
+                    "Bilinmeyen kaynak izni ekranı açılamadı."
+                );
+            }
+            return;
+        }
+        launchApkInstaller(apkFile);
+    }
+
+    private static boolean isAllowedGitHubDownloadUrl(String rawUrl) {
+        if (rawUrl == null || !rawUrl.startsWith("https://")) return false;
+        try {
+            String host = Uri.parse(rawUrl).getHost();
+            if (host == null) return false;
+            String lower = host.toLowerCase();
+            return (
+                lower.equals("github.com") ||
+                lower.endsWith(".github.com") ||
+                lower.endsWith(".githubusercontent.com")
+            );
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
+    private class AndroidUpdaterBridge {
+
+        @JavascriptInterface
+        public String getAppVersion() {
+            try {
+                PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+                long code = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                    ? info.getLongVersionCode()
+                    : info.versionCode;
+                JSONObject obj = new JSONObject();
+                obj.put("versionName", info.versionName != null ? info.versionName : "1.0.0");
+                obj.put("versionCode", code);
+                return obj.toString();
+            } catch (Exception ex) {
+                return "{\"versionName\":\"1.0.0\",\"versionCode\":1}";
+            }
+        }
+
+        @JavascriptInterface
+        public void downloadAndInstallApk(final String apkUrl, final String fileName) {
+            if (!isAllowedGitHubDownloadUrl(apkUrl)) {
+                deliverUpdateProgress("error", 0, 0, 0, "Geçersiz GitHub indirme adresi.");
+                return;
+            }
+            if (!updateDownloadActive.compareAndSet(false, true)) {
+                return;
+            }
+
+            deliverUpdateProgress("downloading", 0, 0, 0, "GitHub'dan APK indiriliyor...");
+
+            new Thread(() -> {
+                HttpURLConnection conn = null;
+                try {
+                    String currentUrl = apkUrl;
+                    for (int hops = 0; hops < 6; hops++) {
+                        conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+                        conn.setInstanceFollowRedirects(false);
+                        conn.setConnectTimeout(15_000);
+                        conn.setReadTimeout(60_000);
+                        conn.setRequestProperty("User-Agent", "RenkNot-Android-Updater");
+                        int code = conn.getResponseCode();
+                        if (code >= 300 && code < 400) {
+                            String next = conn.getHeaderField("Location");
+                            conn.disconnect();
+                            if (next == null || !isAllowedGitHubDownloadUrl(next)) {
+                                throw new Exception("Güvenli yönlendirme doğrulanamadı.");
+                            }
+                            currentUrl = next;
+                            continue;
+                        }
+                        if (code < 200 || code >= 300) {
+                            throw new Exception("GitHub APK indirilemedi (HTTP " + code + ").");
+                        }
+                        break;
+                    }
+
+                    if (conn == null) {
+                        throw new Exception("Bağlantı kurulamadı.");
+                    }
+
+                    long totalBytes = conn.getContentLengthLong();
+                    String safeName = (fileName != null && !fileName.trim().isEmpty())
+                        ? fileName.trim().replaceAll("[^a-zA-Z0-9._-]", "_")
+                        : "RenkNot-Guncelleme.apk";
+                    if (!safeName.endsWith(".apk")) {
+                        safeName = safeName + ".apk";
+                    }
+
+                    File updateDir = new File(getCacheDir(), "updates");
+                    if (!updateDir.exists()) {
+                        //noinspection ResultOfMethodCallIgnored
+                        updateDir.mkdirs();
+                    }
+                    File outFile = new File(updateDir, safeName);
+
+                    long downloaded = 0;
+                    long lastNotifyAt = 0;
+                    byte[] buffer = new byte[32 * 1024];
+                    try (
+                        InputStream in = conn.getInputStream();
+                        FileOutputStream fos = new FileOutputStream(outFile)
+                    ) {
+                        int read;
+                        while ((read = in.read(buffer)) != -1) {
+                            fos.write(buffer, 0, read);
+                            downloaded += read;
+                            long now = System.currentTimeMillis();
+                            if (now - lastNotifyAt > 250) {
+                                lastNotifyAt = now;
+                                int pct = totalBytes > 0
+                                    ? (int) Math.min(99, (downloaded * 100L) / totalBytes)
+                                    : 0;
+                                deliverUpdateProgress(
+                                    "downloading",
+                                    pct,
+                                    downloaded,
+                                    totalBytes,
+                                    "APK indiriliyor..."
+                                );
+                            }
+                        }
+                        fos.flush();
+                    }
+
+                    runOnUiThread(() -> installOrRequestApkPermission(outFile));
+                } catch (Exception ex) {
+                    deliverUpdateProgress(
+                        "error",
+                        0,
+                        0,
+                        0,
+                        ex.getMessage() != null ? ex.getMessage() : "APK güncellenemedi."
+                    );
+                } finally {
+                    if (conn != null) {
+                        conn.disconnect();
+                    }
+                    updateDownloadActive.set(false);
+                }
+            }).start();
         }
     }
 

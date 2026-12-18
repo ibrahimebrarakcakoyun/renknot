@@ -50,8 +50,10 @@ import {
   fileToNoteAttachment,
   formatFileSize,
   getAttachmentKindLabel,
+  resolveAttachmentObjectUrl,
   triggerAttachmentOpenOrDownload,
 } from '../lib/attachments';
+import { deleteAttachmentBlob } from '../lib/attachmentStore';
 import {
   computeQuickPresetTargetDate,
   QUICK_REMINDER_OPTIONS,
@@ -83,6 +85,48 @@ import {
   TranscribeBackendUnavailableError,
 } from '../lib/voiceRecorder';
 import { ConfirmDialog } from './ConfirmDialog';
+
+const AttachmentVideoPlayer: React.FC<{
+  attachment: NoteAttachment;
+  accessToken: string | null;
+}> = ({ attachment, accessToken }) => {
+  const [videoSrc, setVideoSrc] = useState<string | null>(attachment.dataUrl || null);
+
+  useEffect(() => {
+    let active = true;
+    let revokeFn: (() => void) | null = null;
+    if (attachment.dataUrl) {
+      setVideoSrc(attachment.dataUrl);
+      return;
+    }
+    void resolveAttachmentObjectUrl(attachment, accessToken).then((res) => {
+      if (!active) {
+        if (res?.revoke && res.url) URL.revokeObjectURL(res.url);
+        return;
+      }
+      if (res) {
+        setVideoSrc(res.url);
+        if (res.revoke) {
+          revokeFn = () => URL.revokeObjectURL(res.url);
+        }
+      }
+    });
+    return () => {
+      active = false;
+      revokeFn?.();
+    };
+  }, [attachment, accessToken]);
+
+  if (!videoSrc) {
+    return (
+      <p className="text-[11px] text-stone-500 dark:text-stone-400">
+        Video önizlemesi cihaz depolamasından yükleniyor veya indirilmeyi bekliyor...
+      </p>
+    );
+  }
+
+  return <video controls src={videoSrc} className="w-full max-h-52 rounded-lg bg-black" />;
+};
 
 interface NoteEditorModalProps {
   note: Note | null;
@@ -165,6 +209,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const [lightboxAttachment, setLightboxAttachment] = useState<NoteAttachment | null>(null);
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const mediaInputRef = useRef<HTMLInputElement>(null);
   const docInputRef = useRef<HTMLInputElement>(null);
@@ -245,6 +290,34 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
       stopActiveRecordingCleanup();
     };
   }, []);
+
+  useEffect(() => {
+    if (!lightboxAttachment) {
+      setLightboxSrc(null);
+      return;
+    }
+    let active = true;
+    let revokeUrl: string | null = null;
+    setLightboxSrc(lightboxAttachment.dataUrl || lightboxAttachment.thumbnailDataUrl || null);
+
+    if (!lightboxAttachment.dataUrl) {
+      void resolveAttachmentObjectUrl(lightboxAttachment, accessToken).then((res) => {
+        if (!active) {
+          if (res?.revoke && res.url) URL.revokeObjectURL(res.url);
+          return;
+        }
+        if (res?.url) {
+          setLightboxSrc(res.url);
+          if (res.revoke) revokeUrl = res.url;
+        }
+      });
+    }
+
+    return () => {
+      active = false;
+      if (revokeUrl) URL.revokeObjectURL(revokeUrl);
+    };
+  }, [lightboxAttachment, accessToken]);
 
   useEffect(() => {
     if (!note) return;
@@ -831,8 +904,20 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
       ...latest,
       attachments: (latest.attachments ?? []).filter((a) => a.id !== attId),
     });
+    void deleteAttachmentBlob(attId);
     if (lightboxAttachment?.id === attId) {
       setLightboxAttachment(null);
+    }
+  };
+
+  const handleOpenOrDownloadAttachment = async (att: NoteAttachment) => {
+    setAttachmentError(null);
+    try {
+      await triggerAttachmentOpenOrDownload(att, accessToken);
+    } catch (err) {
+      setAttachmentError(
+        err instanceof Error ? err.message : `"${att.name}" açılamadı.`
+      );
     }
   };
 
@@ -1713,7 +1798,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                   </div>
 
                   <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                    Fotoğraf, PDF, Word, Excel, PowerPoint, ZIP/RAR, video ve neredeyse tüm dosya türlerini ekleyebilir, sürükleyip bırakabilir veya görseli panodan (Ctrl+V) yapıştırabilirsiniz.
+                    Fotoğraf, PDF, Word, Excel, PowerPoint, ZIP/RAR, video ve neredeyse tüm dosya türlerini ekleyebilir (tek dosya en fazla 200 MB), sürükleyip bırakabilir veya görseli panodan (Ctrl+V) yapıştırabilirsiniz.
                   </p>
 
                   {attachmentBusy && (
@@ -1735,60 +1820,70 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                         Fotoğraflar ({imageAttachments.length})
                       </p>
                       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-                        {imageAttachments.map((img) => (
-                          <div
-                            key={img.id}
-                            className="group relative rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-900"
-                          >
-                            <button
-                              type="button"
-                              onClick={() => setLightboxAttachment(img)}
-                              title="Tam ekranda görüntüle"
-                              className="block w-full aspect-square overflow-hidden"
+                        {imageAttachments.map((img) => {
+                          const previewSrc = img.thumbnailDataUrl || img.dataUrl;
+                          return (
+                            <div
+                              key={img.id}
+                              className="group relative rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-900"
                             >
-                              <img
-                                src={img.dataUrl}
-                                alt={img.name}
-                                className="w-full h-full object-cover transition-transform duration-150 group-hover:scale-105"
-                              />
-                            </button>
-
-                            <div className="px-2 py-1.5 bg-white/95 dark:bg-stone-900/95 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between gap-1">
-                              <span
-                                className="text-[11px] font-medium truncate text-stone-700 dark:text-stone-200"
-                                title={`${img.name} (${formatFileSize(img.size)})`}
+                              <button
+                                type="button"
+                                onClick={() => setLightboxAttachment(img)}
+                                title="Tam ekranda görüntüle"
+                                className="block w-full aspect-square overflow-hidden"
                               >
-                                {img.name}
-                              </span>
-                              <div className="flex items-center gap-0.5 shrink-0">
-                                <button
-                                  type="button"
-                                  onClick={() => setLightboxAttachment(img)}
-                                  title="Büyüt"
-                                  className="p-1 rounded text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
+                                {previewSrc ? (
+                                  <img
+                                    src={previewSrc}
+                                    alt={img.name}
+                                    className="w-full h-full object-cover transition-transform duration-150 group-hover:scale-105"
+                                  />
+                                ) : (
+                                  <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-stone-500 dark:text-stone-400 p-2">
+                                    <ImageIcon className="w-6 h-6" />
+                                    <span className="text-[10px] truncate max-w-full">{img.name}</span>
+                                  </div>
+                                )}
+                              </button>
+
+                              <div className="px-2 py-1.5 bg-white/95 dark:bg-stone-900/95 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between gap-1">
+                                <span
+                                  className="text-[11px] font-medium truncate text-stone-700 dark:text-stone-200"
+                                  title={`${img.name} (${formatFileSize(img.size)})`}
                                 >
-                                  <Maximize2 className="w-3 h-3" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => triggerAttachmentOpenOrDownload(img)}
-                                  title="Aç / İndir"
-                                  className="p-1 rounded text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
-                                >
-                                  <Download className="w-3 h-3" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteAttachment(img.id)}
-                                  title="Sil"
-                                  className="p-1 rounded text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
-                                >
-                                  <Trash2 className="w-3 h-3" />
-                                </button>
+                                  {img.name}
+                                </span>
+                                <div className="flex items-center gap-0.5 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => setLightboxAttachment(img)}
+                                    title="Büyüt"
+                                    className="p-1 rounded text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
+                                  >
+                                    <Maximize2 className="w-3 h-3" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleOpenOrDownloadAttachment(img)}
+                                    title="Aç / İndir"
+                                    className="p-1 rounded text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
+                                  >
+                                    <Download className="w-3 h-3" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteAttachment(img.id)}
+                                    title="Sil"
+                                    className="p-1 rounded text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                  </button>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -1821,7 +1916,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                               <div className="flex items-center gap-1 shrink-0">
                                 <button
                                   type="button"
-                                  onClick={() => triggerAttachmentOpenOrDownload(att)}
+                                  onClick={() => void handleOpenOrDownloadAttachment(att)}
                                   className="px-2.5 py-1 rounded-lg bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-[11px] font-semibold flex items-center gap-1 whitespace-nowrap"
                                 >
                                   <Download className="w-3 h-3" />
@@ -1839,11 +1934,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                             </div>
 
                             {att.kind === 'video' && (
-                              <video
-                                controls
-                                src={att.dataUrl}
-                                className="w-full max-h-52 rounded-lg bg-black"
-                              />
+                              <AttachmentVideoPlayer attachment={att} accessToken={accessToken} />
                             )}
                           </div>
                         ))}
@@ -2235,7 +2326,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() => triggerAttachmentOpenOrDownload(lightboxAttachment)}
+                  onClick={() => void handleOpenOrDownloadAttachment(lightboxAttachment)}
                   className="px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 text-xs font-semibold flex items-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" />
@@ -2252,11 +2343,17 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
               </div>
             </div>
 
-            <img
-              src={lightboxAttachment.dataUrl}
-              alt={lightboxAttachment.name}
-              className="max-h-[80vh] w-auto max-w-full rounded-xl object-contain shadow-2xl border border-white/15"
-            />
+            {lightboxSrc ? (
+              <img
+                src={lightboxSrc}
+                alt={lightboxAttachment.name}
+                className="max-h-[80vh] w-auto max-w-full rounded-xl object-contain shadow-2xl border border-white/15"
+              />
+            ) : (
+              <div className="p-10 rounded-xl bg-white/10 text-white text-sm">
+                Fotoğraf yükleniyor...
+              </div>
+            )}
           </div>
         </div>
       )}

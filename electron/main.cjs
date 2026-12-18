@@ -1,7 +1,9 @@
 const { app, BrowserWindow, Menu, ipcMain, session, shell } = require('electron');
+const { spawn } = require('child_process');
 const crypto = require('crypto');
 const fs = require('fs');
 const http = require('http');
+const https = require('https');
 const path = require('path');
 
 const APP_ID = 'com.renknot.desktop';
@@ -70,6 +72,102 @@ function isSafeExternalUrl(targetUrl) {
   } catch {
     return false;
   }
+}
+
+function isAllowedGitHubDownloadUrl(targetUrl) {
+  try {
+    const parsed = new URL(targetUrl);
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host === 'github.com' ||
+      host.endsWith('.github.com') ||
+      host.endsWith('.githubusercontent.com')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function downloadFileWithProgress(url, destPath, onProgress, hopsLeft = 6) {
+  return new Promise((resolve, reject) => {
+    if (!isAllowedGitHubDownloadUrl(url)) {
+      reject(new Error('Geçersiz GitHub indirme bağlantısı.'));
+      return;
+    }
+
+    const req = https.get(
+      url,
+      {
+        headers: {
+          'User-Agent': 'RenkNot-Desktop-Updater',
+        },
+      },
+      (res) => {
+        const status = res.statusCode || 0;
+        if (status >= 300 && status < 400 && res.headers.location) {
+          res.resume();
+          if (hopsLeft <= 0) {
+            reject(new Error('Çok fazla yönlendirme hatası.'));
+            return;
+          }
+          const nextUrl = new URL(res.headers.location, url).toString();
+          downloadFileWithProgress(nextUrl, destPath, onProgress, hopsLeft - 1).then(
+            resolve,
+            reject
+          );
+          return;
+        }
+
+        if (status < 200 || status >= 300) {
+          res.resume();
+          reject(new Error(`İndirme hatası (HTTP ${status})`));
+          return;
+        }
+
+        const totalBytes = Number.parseInt(res.headers['content-length'] || '0', 10) || 0;
+        let downloadedBytes = 0;
+        let lastSentAt = 0;
+
+        const outStream = fs.createWriteStream(destPath);
+        res.on('data', (chunk) => {
+          downloadedBytes += chunk.length;
+          const now = Date.now();
+          if (now - lastSentAt > 200) {
+            lastSentAt = now;
+            const percent =
+              totalBytes > 0 ? Math.min(99, Math.round((downloadedBytes * 100) / totalBytes)) : 0;
+            onProgress({
+              status: 'downloading',
+              percent,
+              downloadedBytes,
+              totalBytes,
+              message: 'Güncelleme indiriliyor...',
+            });
+          }
+        });
+
+        outStream.on('finish', () => {
+          outStream.close(() => resolve({ downloadedBytes, totalBytes }));
+        });
+        outStream.on('error', (err) => {
+          fs.unlink(destPath, () => {});
+          reject(err);
+        });
+        res.on('error', (err) => {
+          outStream.destroy();
+          fs.unlink(destPath, () => {});
+          reject(err);
+        });
+
+        res.pipe(outStream);
+      }
+    );
+
+    req.on('error', (err) => {
+      reject(err);
+    });
+  });
 }
 
 function readJsonBody(req) {
@@ -315,6 +413,82 @@ function sanitizeGoogleScopes(rawScopes) {
 }
 
 function registerIpcHandlers() {
+  ipcMain.handle('renknot:get-app-info', async (event) => {
+    const senderUrl = event.senderFrame?.url || '';
+    if (!appOrigin || !senderUrl.startsWith(appOrigin)) {
+      throw new Error('Yetkisiz istek.');
+    }
+    return {
+      version: app.getVersion(),
+      isPortable: Boolean(process.env.PORTABLE_EXECUTABLE_FILE),
+      platform: process.platform,
+    };
+  });
+
+  ipcMain.handle('renknot:download-and-install-update', async (event, payload) => {
+    const senderUrl = event.senderFrame?.url || '';
+    if (!appOrigin || !senderUrl.startsWith(appOrigin)) {
+      throw new Error('Yetkisiz istek.');
+    }
+    const targetUrl = typeof payload?.url === 'string' ? payload.url : '';
+    const rawName = typeof payload?.fileName === 'string' ? payload.fileName : 'RenkNot-Guncelleme.exe';
+    const safeName = rawName.replace(/[^a-zA-Z0-9._-]/g, '_') || 'RenkNot-Guncelleme.exe';
+
+    if (!isAllowedGitHubDownloadUrl(targetUrl)) {
+      throw new Error('Geçersiz GitHub indirme adresi.');
+    }
+
+    const sendProgress = (progressPayload) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('renknot:update-progress', progressPayload);
+      }
+    };
+
+    const updateDir = path.join(app.getPath('temp'), 'renknot-updates');
+    fs.mkdirSync(updateDir, { recursive: true });
+    const destPath = path.join(updateDir, safeName);
+
+    sendProgress({
+      status: 'downloading',
+      percent: 0,
+      downloadedBytes: 0,
+      totalBytes: 0,
+      message: "GitHub'dan kurulum indiriliyor...",
+    });
+
+    try {
+      const result = await downloadFileWithProgress(targetUrl, destPath, sendProgress);
+      sendProgress({
+        status: 'installing',
+        percent: 100,
+        downloadedBytes: result.downloadedBytes,
+        totalBytes: result.totalBytes || result.downloadedBytes,
+        message: 'Kurulum başlatılıyor, uygulama güncellenmek üzere kapanıyor...',
+      });
+
+      const child = spawn(destPath, [], {
+        detached: true,
+        stdio: 'ignore',
+      });
+      child.unref();
+
+      setTimeout(() => {
+        app.quit();
+      }, 700);
+
+      return true;
+    } catch (err) {
+      sendProgress({
+        status: 'error',
+        percent: 0,
+        downloadedBytes: 0,
+        totalBytes: 0,
+        message: err instanceof Error ? err.message : 'Güncelleme indirilemedi.',
+      });
+      throw err;
+    }
+  });
+
   ipcMain.handle('renknot:open-external', async (event, payload) => {
     const senderUrl = event.senderFrame?.url || '';
     if (!appOrigin || !senderUrl.startsWith(appOrigin)) {

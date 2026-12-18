@@ -1,8 +1,15 @@
 import { AttachmentKind, NoteAttachment } from '../types/note';
+import {
+  getAttachmentBlob,
+  saveAttachmentBlob,
+  streamBlobAsBase64Chunks,
+} from './attachmentStore';
 
-export const MAX_ATTACHMENT_BYTES = 8 * 1024 * 1024; // 8 MB per file
+export const MAX_ATTACHMENT_BYTES = 200 * 1024 * 1024; // 200 MB per file
+const INLINE_STORAGE_THRESHOLD = 256 * 1024; // <= 256 KB stays inline; larger goes to IndexedDB
 const MAX_IMAGE_DIMENSION = 1600;
-const AUTO_COMPRESS_IMAGE_THRESHOLD = 450 * 1024; // compress photos larger than 450 KB
+const AUTO_COMPRESS_IMAGE_THRESHOLD = 450 * 1024;
+const THUMB_MAX_DIMENSION = 360;
 
 export function getFileExtension(fileName: string): string {
   const idx = fileName.lastIndexOf('.');
@@ -73,7 +80,24 @@ export function classifyAttachmentKind(mimeType: string, fileName: string): Atta
     mime.includes('typescript') ||
     mime.includes('xml') ||
     mime.includes('html') ||
-    ['json', 'xml', 'html', 'css', 'js', 'jsx', 'ts', 'tsx', 'py', 'java', 'c', 'cpp', 'yml', 'yaml', 'sql', 'sh'].includes(ext)
+    [
+      'json',
+      'xml',
+      'html',
+      'css',
+      'js',
+      'jsx',
+      'ts',
+      'tsx',
+      'py',
+      'java',
+      'c',
+      'cpp',
+      'yml',
+      'yaml',
+      'sql',
+      'sh',
+    ].includes(ext)
   ) {
     return 'code';
   }
@@ -113,7 +137,7 @@ export function getAttachmentKindLabel(kind: AttachmentKind, fileName: string): 
   }
 }
 
-function readFileAsDataUrl(file: Blob): Promise<string> {
+export function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -124,130 +148,269 @@ function readFileAsDataUrl(file: Blob): Promise<string> {
       }
     };
     reader.onerror = () => reject(new Error('Dosya okuma hatası oluştu.'));
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(blob);
   });
 }
 
-async function compressImageIfNeeded(file: File): Promise<{
-  dataUrl: string;
-  mimeType: string;
-  size: number;
-}> {
-  const rawDataUrl = await readFileAsDataUrl(file);
-  const mime = (file.type || 'image/jpeg').toLowerCase();
+function canvasToBlob(canvas: HTMLCanvasElement, mime: string, quality: number): Promise<Blob | null> {
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), mime, quality);
+  });
+}
 
-  // Keep SVG, GIF, or already compact photos untouched
-  if (
-    mime === 'image/svg+xml' ||
-    mime === 'image/gif' ||
-    file.size <= AUTO_COMPRESS_IMAGE_THRESHOLD
-  ) {
-    return {
-      dataUrl: rawDataUrl,
-      mimeType: file.type || 'image/png',
-      size: file.size,
-    };
+async function processImageFile(file: File): Promise<{
+  blob: Blob;
+  mimeType: string;
+  thumbnailDataUrl?: string;
+}> {
+  const mime = (file.type || 'image/jpeg').toLowerCase();
+  const fallback = {
+    blob: file,
+    mimeType: file.type || 'image/png',
+  };
+
+  if (mime === 'image/svg+xml' || mime === 'image/gif' || file.size > 30 * 1024 * 1024) {
+    return fallback;
   }
 
-  return await new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => {
-      let { width, height } = img;
-      if (width > MAX_IMAGE_DIMENSION || height > MAX_IMAGE_DIMENSION) {
-        const scale = Math.min(MAX_IMAGE_DIMENSION / width, MAX_IMAGE_DIMENSION / height);
-        width = Math.max(1, Math.round(width * scale));
-        height = Math.max(1, Math.round(height * scale));
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Görsel çözümlenemedi.'));
+      el.src = objectUrl;
+    });
+
+    // Build compact thumbnail for card & grid previews
+    let thumbnailDataUrl: string | undefined;
+    try {
+      const tScale = Math.min(1, THUMB_MAX_DIMENSION / Math.max(img.width, img.height, 1));
+      const tw = Math.max(1, Math.round(img.width * tScale));
+      const th = Math.max(1, Math.round(img.height * tScale));
+      const thumbCanvas = document.createElement('canvas');
+      thumbCanvas.width = tw;
+      thumbCanvas.height = th;
+      const tCtx = thumbCanvas.getContext('2d');
+      if (tCtx) {
+        tCtx.drawImage(img, 0, 0, tw, th);
+        thumbnailDataUrl = thumbCanvas.toDataURL('image/jpeg', 0.72);
       }
+    } catch {
+      thumbnailDataUrl = undefined;
+    }
 
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        resolve({ dataUrl: rawDataUrl, mimeType: file.type || 'image/jpeg', size: file.size });
-        return;
-      }
+    if (file.size <= AUTO_COMPRESS_IMAGE_THRESHOLD) {
+      return {
+        blob: file,
+        mimeType: file.type || 'image/jpeg',
+        thumbnailDataUrl,
+      };
+    }
 
-      ctx.drawImage(img, 0, 0, width, height);
-      const outMime = mime === 'image/png' ? 'image/webp' : 'image/jpeg';
-      const compressedUrl = canvas.toDataURL(outMime, 0.84);
+    let { width, height } = img;
+    if (width > MAX_IMAGE_DIMENSION || height > MAX_IMAGE_DIMENSION) {
+      const scale = Math.min(MAX_IMAGE_DIMENSION / width, MAX_IMAGE_DIMENSION / height);
+      width = Math.max(1, Math.round(width * scale));
+      height = Math.max(1, Math.round(height * scale));
+    }
 
-      // Estimate decoded byte size
-      const base64Part = compressedUrl.split(',')[1] || '';
-      const estimatedBytes = Math.round((base64Part.length * 3) / 4);
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return { ...fallback, thumbnailDataUrl };
+    }
 
-      if (estimatedBytes < file.size) {
-        resolve({ dataUrl: compressedUrl, mimeType: outMime, size: estimatedBytes });
-      } else {
-        resolve({ dataUrl: rawDataUrl, mimeType: file.type || 'image/jpeg', size: file.size });
-      }
-    };
-    img.onerror = () => {
-      resolve({ dataUrl: rawDataUrl, mimeType: file.type || 'image/jpeg', size: file.size });
-    };
-    img.src = rawDataUrl;
-  });
+    ctx.drawImage(img, 0, 0, width, height);
+    const outMime = mime === 'image/png' ? 'image/webp' : 'image/jpeg';
+    const compressedBlob = await canvasToBlob(canvas, outMime, 0.84);
+
+    if (compressedBlob && compressedBlob.size < file.size) {
+      return {
+        blob: compressedBlob,
+        mimeType: outMime,
+        thumbnailDataUrl,
+      };
+    }
+
+    return { ...fallback, thumbnailDataUrl };
+  } catch {
+    return fallback;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 export async function fileToNoteAttachment(file: File): Promise<NoteAttachment> {
+  if (file.size > MAX_ATTACHMENT_BYTES) {
+    throw new Error(
+      `"${file.name}" (${formatFileSize(file.size)}) çok büyük. Tek dosya sınırı 200 MB'dır.`
+    );
+  }
+
+  const id = `att_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   const kind = classifyAttachmentKind(file.type, file.name);
+  const safeName =
+    file.name || (kind === 'image' ? `fotograf_${Date.now()}.jpg` : `dosya_${Date.now()}`);
+
+  let finalBlob: Blob = file;
+  let finalMime = file.type || 'application/octet-stream';
+  let thumbnailDataUrl: string | undefined;
 
   if (kind === 'image') {
-    if (file.size > 20 * 1024 * 1024) {
-      throw new Error(`"${file.name}" fotoğrafı çok büyük (en fazla 20 MB).`);
-    }
-    const { dataUrl, mimeType, size } = await compressImageIfNeeded(file);
+    const processed = await processImageFile(file);
+    finalBlob = processed.blob;
+    finalMime = processed.mimeType;
+    thumbnailDataUrl = processed.thumbnailDataUrl;
+  }
+
+  if (finalBlob.size <= INLINE_STORAGE_THRESHOLD) {
+    const dataUrl = await blobToDataUrl(finalBlob);
     return {
-      id: `att_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-      name: file.name || `fotograf_${Date.now()}.jpg`,
-      mimeType,
-      size,
+      id,
+      name: safeName,
+      mimeType: finalMime,
+      size: finalBlob.size,
       kind,
       dataUrl,
+      thumbnailDataUrl,
+      storage: 'inline',
       addedAt: Date.now(),
     };
   }
 
-  if (file.size > MAX_ATTACHMENT_BYTES) {
-    throw new Error(
-      `"${file.name}" (${formatFileSize(file.size)}) çok büyük. Tek dosya sınırı 8 MB'dır.`
-    );
-  }
+  await saveAttachmentBlob(id, finalBlob);
 
-  const dataUrl = await readFileAsDataUrl(file);
   return {
-    id: `att_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-    name: file.name || `dosya_${Date.now()}`,
-    mimeType: file.type || 'application/octet-stream',
-    size: file.size,
+    id,
+    name: safeName,
+    mimeType: finalMime,
+    size: finalBlob.size,
     kind,
-    dataUrl,
+    dataUrl: '',
+    thumbnailDataUrl,
+    storage: 'indexeddb',
     addedAt: Date.now(),
   };
 }
 
-export function triggerAttachmentOpenOrDownload(attachment: NoteAttachment) {
+function dataUrlToBlob(dataUrl: string): Blob {
+  const parts = dataUrl.split(',');
+  const header = parts[0] || '';
+  const body = parts[1] || '';
+  const mimeMatch = header.match(/data:([^;]+)/);
+  const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+  const binary = atob(body);
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mime });
+}
+
+export async function resolveAttachmentBlob(
+  attachment: NoteAttachment,
+  accessToken?: string | null
+): Promise<Blob | null> {
+  if (attachment.dataUrl) {
+    return dataUrlToBlob(attachment.dataUrl);
+  }
+
+  const localBlob = await getAttachmentBlob(attachment.id);
+  if (localBlob) {
+    return localBlob;
+  }
+
+  if (attachment.driveFileId && accessToken) {
+    const res = await fetch(
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(attachment.driveFileId)}?alt=media`,
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    );
+    if (res.ok) {
+      const remoteBlob = await res.blob();
+      await saveAttachmentBlob(attachment.id, remoteBlob);
+      return remoteBlob;
+    }
+  }
+
+  return null;
+}
+
+export async function resolveAttachmentObjectUrl(
+  attachment: NoteAttachment,
+  accessToken?: string | null
+): Promise<{ url: string; revoke: boolean } | null> {
+  if (attachment.dataUrl) {
+    return { url: attachment.dataUrl, revoke: false };
+  }
+  const blob = await resolveAttachmentBlob(attachment, accessToken);
+  if (!blob) return null;
+  return {
+    url: URL.createObjectURL(blob),
+    revoke: true,
+  };
+}
+
+export async function triggerAttachmentOpenOrDownload(
+  attachment: NoteAttachment,
+  accessToken?: string | null
+): Promise<void> {
+  const blob = await resolveAttachmentBlob(attachment, accessToken);
+  if (!blob) {
+    throw new Error(
+      `"${attachment.name}" bu cihazda bulunamadı. Başka bir cihazdan eklendiyse Google hesabınızı bağlayıp tekrar deneyin.`
+    );
+  }
+
   const sysBridge = (
     window as unknown as {
       RenkNotAndroidSystem?: {
         openAttachment?: (fileName: string, mimeType: string, dataUrl: string) => void;
+        beginAttachmentWrite?: (fileName: string) => string;
+        appendAttachmentChunk?: (handle: string, base64Chunk: string) => boolean;
+        finishAttachmentOpen?: (handle: string, fileName: string, mimeType: string) => void;
       };
     }
   ).RenkNotAndroidSystem;
 
-  if (sysBridge?.openAttachment) {
-    try {
-      sysBridge.openAttachment(attachment.name, attachment.mimeType, attachment.dataUrl);
+  if (
+    sysBridge?.beginAttachmentWrite &&
+    sysBridge?.appendAttachmentChunk &&
+    sysBridge?.finishAttachmentOpen
+  ) {
+    const handle = sysBridge.beginAttachmentWrite(attachment.name);
+    if (handle) {
+      await streamBlobAsBase64Chunks(blob, (chunk) => {
+        sysBridge.appendAttachmentChunk?.(handle, chunk);
+      });
+      sysBridge.finishAttachmentOpen(handle, attachment.name, attachment.mimeType);
       return;
-    } catch {
-      // fall through to browser download
     }
   }
 
+  if (sysBridge?.openAttachment && blob.size <= 3 * 1024 * 1024) {
+    try {
+      const dataUrl = await blobToDataUrl(blob);
+      sysBridge.openAttachment(attachment.name, attachment.mimeType, dataUrl);
+      return;
+    } catch {
+      // fall through to anchor download
+    }
+  }
+
+  const objectUrl = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = attachment.dataUrl;
+  a.href = objectUrl;
   a.download = attachment.name;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
 }

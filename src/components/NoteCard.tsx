@@ -180,16 +180,23 @@ export const NoteCard: React.FC<NoteCardProps> = ({
             <div className="grid grid-cols-3 gap-1.5 pt-1">
               {imageAttachments.slice(0, 3).map((img, idx) => {
                 const extra = imageAttachments.length - 3;
+                const previewSrc = img.thumbnailDataUrl || img.dataUrl;
                 return (
                   <div
                     key={img.id}
                     className="relative aspect-square rounded-lg overflow-hidden border border-black/10 dark:border-white/10 bg-black/5"
                   >
-                    <img
-                      src={img.dataUrl}
-                      alt={img.name}
-                      className="w-full h-full object-cover"
-                    />
+                    {previewSrc ? (
+                      <img
+                        src={previewSrc}
+                        alt={img.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[10px] font-semibold opacity-70 px-1 text-center truncate">
+                        {img.name}
+                      </div>
+                    )}
                     {idx === 2 && extra > 0 && (
                       <div className="absolute inset-0 bg-black/55 text-white text-xs font-bold flex items-center justify-center">
                         +{extra}

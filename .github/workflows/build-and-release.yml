@@ -1,0 +1,141 @@
+name: RenkNot APK & EXE Derle ve GitHub Release Yayınla
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Android APK Derle
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu İndir
+        uses: actions/checkout@v4
+
+      - name: Node.js Kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Java 21 Kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Bağımlılıkları Yükle
+        run: npm install --legacy-peer-deps
+
+      - name: Web Uygulamasını Derle
+        env:
+          VITE_GITHUB_REPO: ${{ github.repository }}
+          VITE_APP_VERSION: 1.0.${{ github.run_number }}
+        run: npm run build
+
+      - name: Capacitor Android Senkronize Et
+        run: npx cap sync android
+
+      - name: Kalıcı İmza Anahtarı Kontrolü
+        run: |
+          if [ ! -f android/app/debug.keystore ]; then
+            keytool -genkey -v -keystore android/app/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add -f android/app/debug.keystore
+            git commit -m "chore: kalici debug.keystore eklendi [skip ci]" || true
+            git pull --rebase || true
+            git push || echo "::warning::debug.keystore repo'ya pushlanamadi, derleme gecici anahtarla devam edecek."
+          fi
+
+      - name: Gradle İzinlerini Ayarla
+        run: chmod +x android/gradlew
+
+      - name: Debug APK Derle
+        working-directory: android
+        env:
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
+          ANDROID_VERSION_NAME: 1.0.${{ github.run_number }}
+        run: ./gradlew assembleDebug
+
+      - name: APK Dosyasını Adlandır
+        run: |
+          mkdir -p release-assets
+          cp android/app/build/outputs/apk/debug/app-debug.apk "release-assets/RenkNot-Android-v1.0.${{ github.run_number }}.apk"
+
+      - name: Android APK Artifact Yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: release-assets/RenkNot-Android-*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  build-windows:
+    name: Windows EXE Derle
+    runs-on: windows-latest
+
+    steps:
+      - name: Depoyu İndir
+        uses: actions/checkout@v4
+
+      - name: Node.js Kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Bağımlılıkları Yükle
+        run: npm install --legacy-peer-deps
+
+      - name: Web Uygulamasını Derle
+        env:
+          VITE_GITHUB_REPO: ${{ github.repository }}
+          VITE_APP_VERSION: 1.0.${{ github.run_number }}
+        run: npm run build
+
+      - name: Windows Kurulum ve Taşınabilir (.exe) Paketle
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win --x64 --publish never --config.extraMetadata.version=1.0.${{ github.run_number }}
+
+      - name: Windows EXE Artifact Yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: |
+            release/RenkNot-Kurulum-*.exe
+            release/RenkNot-Tasinabilir-*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-release:
+    name: GitHub Release Yayınla (Otomatik Güncelleme)
+    needs: [build-android, build-windows]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Android ve Windows Çıktılarını Topla
+        uses: actions/download-artifact@v4
+        with:
+          path: all-release-assets
+          merge-multiple: true
+
+      - name: GitHub Release Oluştur / Yayınla
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: RenkNot v1.0.${{ github.run_number }}
+          draft: false
+          prerelease: false
+          make_latest: true
+          generate_release_notes: true
+          files: |
+            all-release-assets/RenkNot-Android-*.apk
+            all-release-assets/RenkNot-Kurulum-*.exe
+            all-release-assets/RenkNot-Tasinabilir-*.exe

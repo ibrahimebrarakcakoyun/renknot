@@ -32,6 +32,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoGoogleSync: true,
   lastGoogleSyncAt: null,
   customCategories: [],
+  githubRepo: (import.meta.env.VITE_GITHUB_REPO || '').trim(),
+  autoCheckUpdates: true,
 };
 
 export function loadSettings(): AppSettings {
