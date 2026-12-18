@@ -11444,8 +11444,8 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		return new ReactDOMRoot(options);
 	};
 }));
-// \0vite/preload-helper.js
-var import_client = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
+// node_modules/react-dom/client.js
+var require_client = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	function checkDCE() {
 		if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") return;
 		try {
@@ -11456,189 +11456,7 @@ var import_client = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	}
 	checkDCE();
 	module.exports = require_react_dom_client_production();
-})))();
-var scriptRel = "modulepreload";
-var assetsURL = function(dep) {
-	return "/" + dep;
-};
-var seen = {};
-var failedCssLinks = {};
-var isCssPreloadUrl = function isCssPreloadUrl(url) {
-	return url.pathname.endsWith(".css");
-};
-var preloadOnce = function preloadOnce(seen, href, preload) {
-	if (href in seen) return seen[href];
-	const promise = preload();
-	if (!promise) {
-		seen[href] = void 0;
-		return;
-	}
-	const preloadPromise = promise.then(() => {
-		seen[href] = void 0;
-	}, (err) => {
-		delete seen[href];
-		throw err;
-	});
-	seen[href] = preloadPromise;
-	return preloadPromise;
-};
-var __vitePreload = function preload(baseModule, deps, importerUrl) {
-	let promise = Promise.resolve();
-	if (deps && deps.length > 0) {
-		let preloadedHrefs;
-		const cspNonceMeta = document.querySelector("meta[property=csp-nonce]");
-		const cspNonce = (cspNonceMeta === null || cspNonceMeta === void 0 ? void 0 : cspNonceMeta.nonce) || (cspNonceMeta === null || cspNonceMeta === void 0 ? void 0 : cspNonceMeta.getAttribute("nonce"));
-		function allSettled(promises) {
-			return Promise.all(promises.map((p) => Promise.resolve(p).then((value) => ({
-				status: "fulfilled",
-				value
-			}), (reason) => ({
-				status: "rejected",
-				reason
-			}))));
-		}
-		function importMetaResolve(specifier) {
-			if (import.meta.resolve) return new URL(import.meta.resolve(specifier));
-			return new URL(
-				specifier,
-				/** #__KEEP__ */
-				import.meta.url
-			);
-		}
-		promise = allSettled(deps.map((depString) => {
-			depString = assetsURL(depString, importerUrl);
-			const dep = importMetaResolve(depString);
-			const isCss = isCssPreloadUrl(dep);
-			return preloadOnce(seen, dep.href, () => {
-				if (preloadedHrefs === void 0) {
-					preloadedHrefs = {
-						all: /* @__PURE__ */ new Set(),
-						styles: /* @__PURE__ */ new Set()
-					};
-					const links = document.getElementsByTagName("link");
-					for (let i = links.length - 1; i >= 0; i--) {
-						const link = links[i];
-						preloadedHrefs.all.add(link.href);
-						if (link.rel === "stylesheet") preloadedHrefs.styles.add(link.href);
-					}
-				}
-				const preloadedHrefSet = isCss ? preloadedHrefs.styles : preloadedHrefs.all;
-				const failedCssLink = isCss ? failedCssLinks[dep.href] : void 0;
-				if (!failedCssLink && preloadedHrefSet.has(dep.href)) return;
-				const link = document.createElement("link");
-				link.rel = isCss ? "stylesheet" : scriptRel;
-				if (!isCss) link.as = "script";
-				link.crossOrigin = "";
-				link.href = dep.href;
-				if (cspNonce) link.setAttribute("nonce", cspNonce);
-				if (failedCssLink) delete failedCssLinks[dep.href];
-				if (failedCssLink === null || failedCssLink === void 0 ? void 0 : failedCssLink.isConnected) failedCssLink.replaceWith(link);
-				else document.head.appendChild(link);
-				if (isCss) return new Promise((res, rej) => {
-					const handleSettle = (e) => {
-						link.removeEventListener("load", handleSettle);
-						link.removeEventListener("error", handleSettle);
-						if (e.type === "error") {
-							failedCssLinks[dep.href] = link;
-							rej(/* @__PURE__ */ new Error(`Unable to preload CSS for ${dep}`));
-						} else res(e);
-					};
-					link.addEventListener("load", handleSettle);
-					link.addEventListener("error", handleSettle);
-				});
-			});
-		}).filter((p) => p !== void 0));
-	}
-	function handlePreloadError(err) {
-		const e = new Event("vite:preloadError", { cancelable: true });
-		e.payload = err;
-		window.dispatchEvent(e);
-		if (!e.defaultPrevented) throw err;
-	}
-	return promise.then((res) => {
-		for (const item of res || []) {
-			if (item.status !== "rejected") continue;
-			handlePreloadError(item.reason);
-		}
-		return baseModule().catch(handlePreloadError);
-	});
-};
-// ../../@vite-plugin-pwa/virtual:pwa-register
-var autoUpdateMode = "true";
-var selfDestroying = "false";
-var auto = autoUpdateMode === "true";
-var autoDestroy = selfDestroying === "true";
-function registerSW(options = {}) {
-	const { immediate = false, onNeedReload, onNeedRefresh, onOfflineReady, onRegistered, onRegisteredSW, onRegisterError } = options;
-	let wb;
-	let registerPromise;
-	let sendSkipWaitingMessage;
-	const updateServiceWorker = async (_reloadPage = true) => {
-		await registerPromise;
-		if (!auto) sendSkipWaitingMessage === null || sendSkipWaitingMessage === void 0 || sendSkipWaitingMessage();
-	};
-	async function register() {
-		if ("serviceWorker" in navigator) {
-			wb = await __vitePreload(async () => {
-				const { Workbox } = await import("./workbox-window.prod.es5-CzJxx9q2.js");
-				return { Workbox };
-			}, []).then(({ Workbox }) => {
-				return new Workbox("/sw.js", {
-					scope: "/",
-					type: "classic"
-				});
-			}).catch((e) => {
-				onRegisterError === null || onRegisterError === void 0 || onRegisterError(e);
-			});
-			if (!wb) return;
-			sendSkipWaitingMessage = () => {
-				wb === null || wb === void 0 || wb.messageSkipWaiting();
-			};
-			if (!autoDestroy) {
-				if (auto) {
-					wb.addEventListener("activated", (event) => {
-						if (event.isUpdate || event.isExternal) {
-							if (onNeedReload) onNeedReload();
-							else window.location.reload();
-						}
-					});
-					wb.addEventListener("installed", (event) => {
-						if (!event.isUpdate) onOfflineReady === null || onOfflineReady === void 0 || onOfflineReady();
-					});
-				} else {
-					let onNeedRefreshCalled = false;
-					const showSkipWaitingPrompt = () => {
-						onNeedRefreshCalled = true;
-						wb === null || wb === void 0 || wb.addEventListener("controlling", (event) => {
-							if (event.isUpdate) {
-								if (onNeedReload) onNeedReload();
-								else window.location.reload();
-							}
-						});
-						onNeedRefresh === null || onNeedRefresh === void 0 || onNeedRefresh();
-					};
-					wb.addEventListener("installed", (event) => {
-						if (typeof event.isUpdate === "undefined") {
-							if (typeof event.isExternal !== "undefined") {
-								if (event.isExternal) showSkipWaitingPrompt();
-								else !onNeedRefreshCalled && (onOfflineReady === null || onOfflineReady === void 0 || onOfflineReady());
-							} else !onNeedRefreshCalled && (onOfflineReady === null || onOfflineReady === void 0 || onOfflineReady());
-						} else if (!event.isUpdate) onOfflineReady === null || onOfflineReady === void 0 || onOfflineReady();
-					});
-					wb.addEventListener("waiting", showSkipWaitingPrompt);
-				}
-			}
-			wb.register({ immediate }).then((r) => {
-				if (onRegisteredSW) onRegisteredSW("/sw.js", r);
-				else onRegistered === null || onRegistered === void 0 || onRegistered(r);
-			}).catch((e) => {
-				onRegisterError === null || onRegisterError === void 0 || onRegisterError(e);
-			});
-		}
-	}
-	registerPromise = register();
-	return updateServiceWorker;
-}
+}));
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12545,6 +12363,26 @@ var Maximize2 = createLucideIcon("maximize-2", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Menu = createLucideIcon("menu", [
+	["path", {
+		d: "M4 5h16",
+		key: "1tepv9"
+	}],
+	["path", {
+		d: "M4 12h16",
+		key: "1lakjw"
+	}],
+	["path", {
+		d: "M4 19h16",
+		key: "1djgab"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Mic = createLucideIcon("mic", [
 	["path", {
 		d: "M12 19v3",
@@ -12841,6 +12679,50 @@ var SlidersVertical = createLucideIcon("sliders-vertical", [
 	["path", {
 		d: "M5 21v-7",
 		key: "1w1uti"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var SlidersHorizontal = createLucideIcon("sliders-horizontal", [
+	["path", {
+		d: "M10 5H3",
+		key: "1qgfaw"
+	}],
+	["path", {
+		d: "M12 19H3",
+		key: "yhmn1j"
+	}],
+	["path", {
+		d: "M14 3v4",
+		key: "1sua03"
+	}],
+	["path", {
+		d: "M16 17v4",
+		key: "1q0r14"
+	}],
+	["path", {
+		d: "M21 12h-9",
+		key: "1o4lsq"
+	}],
+	["path", {
+		d: "M21 19h-5",
+		key: "1rlt1p"
+	}],
+	["path", {
+		d: "M21 5h-7",
+		key: "1oszz2"
+	}],
+	["path", {
+		d: "M8 10v4",
+		key: "tgpxqk"
+	}],
+	["path", {
+		d: "M8 12H3",
+		key: "a7s4jb"
 	}]
 ]);
 /**
@@ -13150,6 +13032,7 @@ var X = createLucideIcon("x", [["path", {
 	key: "d8bk6v"
 }]]);
 // src/lib/colors.ts
+var import_client = require_client();
 var NOTE_COLORS = [
 	{
 		id: "yellow",
@@ -25303,6 +25186,382 @@ async function startUpdateDownloadAndInstall(asset) {
 	}
 	openExternalUrl(asset.downloadUrl);
 }
+// \0vite/preload-helper.js
+var scriptRel = "modulepreload";
+var assetsURL = function(dep) {
+	return "/" + dep;
+};
+var seen = {};
+var failedCssLinks = {};
+var isCssPreloadUrl = function isCssPreloadUrl(url) {
+	return url.pathname.endsWith(".css");
+};
+var preloadOnce = function preloadOnce(seen, href, preload) {
+	if (href in seen) return seen[href];
+	const promise = preload();
+	if (!promise) {
+		seen[href] = void 0;
+		return;
+	}
+	const preloadPromise = promise.then(() => {
+		seen[href] = void 0;
+	}, (err) => {
+		delete seen[href];
+		throw err;
+	});
+	seen[href] = preloadPromise;
+	return preloadPromise;
+};
+var __vitePreload = function preload(baseModule, deps, importerUrl) {
+	let promise = Promise.resolve();
+	if (deps && deps.length > 0) {
+		let preloadedHrefs;
+		const cspNonceMeta = document.querySelector("meta[property=csp-nonce]");
+		const cspNonce = (cspNonceMeta === null || cspNonceMeta === void 0 ? void 0 : cspNonceMeta.nonce) || (cspNonceMeta === null || cspNonceMeta === void 0 ? void 0 : cspNonceMeta.getAttribute("nonce"));
+		function allSettled(promises) {
+			return Promise.all(promises.map((p) => Promise.resolve(p).then((value) => ({
+				status: "fulfilled",
+				value
+			}), (reason) => ({
+				status: "rejected",
+				reason
+			}))));
+		}
+		function importMetaResolve(specifier) {
+			if (import.meta.resolve) return new URL(import.meta.resolve(specifier));
+			return new URL(
+				specifier,
+				/** #__KEEP__ */
+				import.meta.url
+			);
+		}
+		promise = allSettled(deps.map((depString) => {
+			depString = assetsURL(depString, importerUrl);
+			const dep = importMetaResolve(depString);
+			const isCss = isCssPreloadUrl(dep);
+			return preloadOnce(seen, dep.href, () => {
+				if (preloadedHrefs === void 0) {
+					preloadedHrefs = {
+						all: /* @__PURE__ */ new Set(),
+						styles: /* @__PURE__ */ new Set()
+					};
+					const links = document.getElementsByTagName("link");
+					for (let i = links.length - 1; i >= 0; i--) {
+						const link = links[i];
+						preloadedHrefs.all.add(link.href);
+						if (link.rel === "stylesheet") preloadedHrefs.styles.add(link.href);
+					}
+				}
+				const preloadedHrefSet = isCss ? preloadedHrefs.styles : preloadedHrefs.all;
+				const failedCssLink = isCss ? failedCssLinks[dep.href] : void 0;
+				if (!failedCssLink && preloadedHrefSet.has(dep.href)) return;
+				const link = document.createElement("link");
+				link.rel = isCss ? "stylesheet" : scriptRel;
+				if (!isCss) link.as = "script";
+				link.crossOrigin = "";
+				link.href = dep.href;
+				if (cspNonce) link.setAttribute("nonce", cspNonce);
+				if (failedCssLink) delete failedCssLinks[dep.href];
+				if (failedCssLink === null || failedCssLink === void 0 ? void 0 : failedCssLink.isConnected) failedCssLink.replaceWith(link);
+				else document.head.appendChild(link);
+				if (isCss) return new Promise((res, rej) => {
+					const handleSettle = (e) => {
+						link.removeEventListener("load", handleSettle);
+						link.removeEventListener("error", handleSettle);
+						if (e.type === "error") {
+							failedCssLinks[dep.href] = link;
+							rej(/* @__PURE__ */ new Error(`Unable to preload CSS for ${dep}`));
+						} else res(e);
+					};
+					link.addEventListener("load", handleSettle);
+					link.addEventListener("error", handleSettle);
+				});
+			});
+		}).filter((p) => p !== void 0));
+	}
+	function handlePreloadError(err) {
+		const e = new Event("vite:preloadError", { cancelable: true });
+		e.payload = err;
+		window.dispatchEvent(e);
+		if (!e.defaultPrevented) throw err;
+	}
+	return promise.then((res) => {
+		for (const item of res || []) {
+			if (item.status !== "rejected") continue;
+			handlePreloadError(item.reason);
+		}
+		return baseModule().catch(handlePreloadError);
+	});
+};
+// ../../@vite-plugin-pwa/virtual:pwa-register
+var autoUpdateMode = "true";
+var selfDestroying = "false";
+var auto = autoUpdateMode === "true";
+var autoDestroy = selfDestroying === "true";
+function registerSW(options = {}) {
+	const { immediate = false, onNeedReload, onNeedRefresh, onOfflineReady, onRegistered, onRegisteredSW, onRegisterError } = options;
+	let wb;
+	let registerPromise;
+	let sendSkipWaitingMessage;
+	const updateServiceWorker = async (_reloadPage = true) => {
+		await registerPromise;
+		if (!auto) sendSkipWaitingMessage === null || sendSkipWaitingMessage === void 0 || sendSkipWaitingMessage();
+	};
+	async function register() {
+		if ("serviceWorker" in navigator) {
+			wb = await __vitePreload(async () => {
+				const { Workbox } = await import("./workbox-window.prod.es5-CzJxx9q2.js");
+				return { Workbox };
+			}, []).then(({ Workbox }) => {
+				return new Workbox("/sw.js", {
+					scope: "/",
+					type: "classic"
+				});
+			}).catch((e) => {
+				onRegisterError === null || onRegisterError === void 0 || onRegisterError(e);
+			});
+			if (!wb) return;
+			sendSkipWaitingMessage = () => {
+				wb === null || wb === void 0 || wb.messageSkipWaiting();
+			};
+			if (!autoDestroy) {
+				if (auto) {
+					wb.addEventListener("activated", (event) => {
+						if (event.isUpdate || event.isExternal) {
+							if (onNeedReload) onNeedReload();
+							else window.location.reload();
+						}
+					});
+					wb.addEventListener("installed", (event) => {
+						if (!event.isUpdate) onOfflineReady === null || onOfflineReady === void 0 || onOfflineReady();
+					});
+				} else {
+					let onNeedRefreshCalled = false;
+					const showSkipWaitingPrompt = () => {
+						onNeedRefreshCalled = true;
+						wb === null || wb === void 0 || wb.addEventListener("controlling", (event) => {
+							if (event.isUpdate) {
+								if (onNeedReload) onNeedReload();
+								else window.location.reload();
+							}
+						});
+						onNeedRefresh === null || onNeedRefresh === void 0 || onNeedRefresh();
+					};
+					wb.addEventListener("installed", (event) => {
+						if (typeof event.isUpdate === "undefined") {
+							if (typeof event.isExternal !== "undefined") {
+								if (event.isExternal) showSkipWaitingPrompt();
+								else !onNeedRefreshCalled && (onOfflineReady === null || onOfflineReady === void 0 || onOfflineReady());
+							} else !onNeedRefreshCalled && (onOfflineReady === null || onOfflineReady === void 0 || onOfflineReady());
+						} else if (!event.isUpdate) onOfflineReady === null || onOfflineReady === void 0 || onOfflineReady();
+					});
+					wb.addEventListener("waiting", showSkipWaitingPrompt);
+				}
+			}
+			wb.register({ immediate }).then((r) => {
+				if (onRegisteredSW) onRegisteredSW("/sw.js", r);
+				else onRegistered === null || onRegistered === void 0 || onRegistered(r);
+			}).catch((e) => {
+				onRegisterError === null || onRegisterError === void 0 || onRegisterError(e);
+			});
+		}
+	}
+	registerPromise = register();
+	return updateServiceWorker;
+}
+// src/lib/pwaUpdater.ts
+var RELOAD_GUARD_KEY = "renknot_sw_reload_ts";
+var POLL_INTERVAL_MS = 6e4;
+function isWebPwaRuntime() {
+	var _win$renknotDesktop;
+	if (typeof window === "undefined") return false;
+	const win = window;
+	if (win.RenkNotAndroidUpdater || win.RenkNotAndroidSystem) return false;
+	if ((_win$renknotDesktop = win.renknotDesktop) === null || _win$renknotDesktop === void 0 ? void 0 : _win$renknotDesktop.isDesktop) return false;
+	return true;
+}
+function getCurrentWebBuildId() {
+	try {
+		return "1.1.0-1797616189016";
+	} catch {
+		return "dev";
+	}
+}
+function getCurrentWebVersion() {
+	try {
+		return "1.1.0";
+	} catch {}
+	return "1.1.0";
+}
+function shouldReloadNow() {
+	try {
+		const last = Number(sessionStorage.getItem(RELOAD_GUARD_KEY) || "0");
+		const now = Date.now();
+		if (now - last < 1e4) return false;
+		sessionStorage.setItem(RELOAD_GUARD_KEY, String(now));
+		return true;
+	} catch {
+		return true;
+	}
+}
+var pendingSwUpdateFn = null;
+var initialized = false;
+async function fetchRemoteVersionManifest() {
+	try {
+		const res = await fetch(`/version.json?t=${Date.now()}`, {
+			cache: "no-store",
+			headers: {
+				"Cache-Control": "no-cache, no-store, must-revalidate",
+				Pragma: "no-cache"
+			}
+		});
+		if (!res.ok) return null;
+		const data = await res.json();
+		if (!data || !data.buildId) return null;
+		return {
+			version: data.version || getCurrentWebVersion(),
+			buildId: data.buildId,
+			builtAt: data.builtAt
+		};
+	} catch {
+		return null;
+	}
+}
+async function checkWebPwaUpdateNow() {
+	const currentVersion = getCurrentWebVersion();
+	const currentBuildId = getCurrentWebBuildId();
+	if (!isWebPwaRuntime()) return {
+		hasUpdate: false,
+		currentVersion,
+		latestVersion: currentVersion,
+		currentBuildId,
+		latestBuildId: currentBuildId,
+		waitingSw: false,
+		reason: "none"
+	};
+	let waitingSw = false;
+	if ("serviceWorker" in navigator) try {
+		const regs = await navigator.serviceWorker.getRegistrations();
+		await Promise.all(regs.map(async (reg) => {
+			try {
+				await reg.update();
+			} catch {}
+			if (reg.waiting) waitingSw = true;
+		}));
+	} catch {}
+	const remote = await fetchRemoteVersionManifest();
+	const versionChanged = Boolean(remote && remote.buildId && remote.buildId !== "dev" && currentBuildId !== "dev" && remote.buildId !== currentBuildId);
+	return {
+		hasUpdate: waitingSw || versionChanged,
+		currentVersion,
+		latestVersion: (remote === null || remote === void 0 ? void 0 : remote.version) || currentVersion,
+		currentBuildId,
+		latestBuildId: (remote === null || remote === void 0 ? void 0 : remote.buildId) || currentBuildId,
+		waitingSw,
+		reason: waitingSw ? "sw" : versionChanged ? "version_json" : "none"
+	};
+}
+async function applyWebPwaUpdateNow() {
+	try {
+		if (pendingSwUpdateFn) await pendingSwUpdateFn(false);
+	} catch {}
+	if ("serviceWorker" in navigator) try {
+		const regs = await navigator.serviceWorker.getRegistrations();
+		await Promise.all(regs.map(async (reg) => {
+			try {
+				if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+				await reg.update();
+			} catch {}
+		}));
+	} catch {}
+	if ("caches" in window) try {
+		const keys = await window.caches.keys();
+		await Promise.all(keys.map((key) => window.caches.delete(key)));
+	} catch {}
+	const url = new URL(window.location.href);
+	url.searchParams.set("_u", String(Date.now()));
+	window.location.replace(url.toString());
+}
+function initWebPwaUpdater(onUpdateAvailable) {
+	if (typeof window === "undefined") return () => {};
+	if (!isWebPwaRuntime()) {
+		if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then((regs) => {
+			for (const reg of regs) reg.unregister();
+		});
+		return () => {};
+	}
+	if (initialized) return () => {};
+	initialized = true;
+	let active = true;
+	let lastCheckAt = 0;
+	const runCheck = async (force = false) => {
+		if (!active || !navigator.onLine) return;
+		const now = Date.now();
+		if (!force && now - lastCheckAt < 1e4) return;
+		lastCheckAt = now;
+		const info = await checkWebPwaUpdateNow();
+		if (active && info.hasUpdate) onUpdateAvailable(info);
+	};
+	if ("serviceWorker" in navigator) {
+		const hadController = Boolean(navigator.serviceWorker.controller);
+		const onControllerChange = () => {
+			if (hadController && shouldReloadNow()) window.location.reload();
+		};
+		navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+		const updateSW = registerSW({
+			immediate: true,
+			onNeedRefresh() {
+				pendingSwUpdateFn = updateSW;
+				onUpdateAvailable({
+					hasUpdate: true,
+					currentVersion: getCurrentWebVersion(),
+					latestVersion: getCurrentWebVersion(),
+					currentBuildId: getCurrentWebBuildId(),
+					latestBuildId: "new-sw",
+					waitingSw: true,
+					reason: "sw"
+				});
+			},
+			onRegisteredSW(_swUrl, registration) {
+				if (!registration) return;
+				registration.update().catch(() => {});
+			}
+		});
+		pendingSwUpdateFn = updateSW;
+		const interval = window.setInterval(() => {
+			if (document.visibilityState === "visible") runCheck(false);
+		}, POLL_INTERVAL_MS);
+		const onFocus = () => void runCheck(false);
+		const onOnline = () => void runCheck(true);
+		const onVisibility = () => {
+			if (document.visibilityState === "visible") runCheck(false);
+		};
+		window.addEventListener("focus", onFocus);
+		window.addEventListener("online", onOnline);
+		document.addEventListener("visibilitychange", onVisibility);
+		const startupTimer = window.setTimeout(() => void runCheck(true), 2e3);
+		return () => {
+			active = false;
+			initialized = false;
+			window.clearInterval(interval);
+			window.clearTimeout(startupTimer);
+			window.removeEventListener("focus", onFocus);
+			window.removeEventListener("online", onOnline);
+			document.removeEventListener("visibilitychange", onVisibility);
+			navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
+		};
+	}
+	const startupTimer = window.setTimeout(() => void runCheck(true), 2e3);
+	const interval = window.setInterval(() => {
+		if (document.visibilityState === "visible") runCheck(false);
+	}, POLL_INTERVAL_MS);
+	return () => {
+		active = false;
+		initialized = false;
+		window.clearTimeout(startupTimer);
+		window.clearInterval(interval);
+	};
+}
 // src/lib/sound.ts
 var audioCtx = null;
 function getAudioContext() {
@@ -25940,7 +26199,7 @@ async function getWhisperTranscriber(onProgress) {
 	cachedTranscriberPromise = (async () => {
 		onProgress === null || onProgress === void 0 || onProgress("Yerel ses tanıma motoru başlatılıyor...");
 		const { pipeline, env } = await __vitePreload(async () => {
-			const { pipeline, env } = await import("./transformers.web-DrURreJw.js");
+			const { pipeline, env } = await import("./transformers.web-B1LGiM3F.js");
 			return {
 				pipeline,
 				env
@@ -29792,7 +30051,7 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 	});
 };
 // src/components/SettingsModal.tsx
-var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken, notes, isSigningIn, isSyncing, syncError, authNotice, installedVersionInfo, availableUpdate, checkingUpdate, updateError, updateProgress, onChange, onSignIn, onSwitchAccount, onLogout, onReAuthNeeded, onSyncNow, onRestoreNotes, onCheckUpdates, onStartUpdate, onClose }) => {
+var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken, notes, isSigningIn, isSyncing, syncError, authNotice, installedVersionInfo, availableUpdate, checkingUpdate, updateError, updateProgress, webUpdateInfo, webUpdateChecked, isApplyingWebUpdate, onChange, onSignIn, onSwitchAccount, onLogout, onReAuthNeeded, onSyncNow, onRestoreNotes, onCheckUpdates, onApplyWebUpdate, onStartUpdate, onClose }) => {
 	var _installedVersionInfo, _installedVersionInfo2;
 	const [activeTab, setActiveTab] = (0, import_react.useState)(initialTab);
 	const [backups, setBackups] = (0, import_react.useState)([]);
@@ -30025,9 +30284,9 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 							onClick: () => setActiveTab("updates"),
 							className: `min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors ${activeTab === "updates" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800"}`,
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleArrowUp, { className: `w-3.5 h-3.5 ${activeTab !== "updates" && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) ? "text-amber-500" : ""}` }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleArrowUp, { className: `w-3.5 h-3.5 ${activeTab !== "updates" && ((webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) || (installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) !== "web" && Boolean(installedVersionInfo) && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate)) ? "text-amber-500" : ""}` }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Güncelleme" }),
-								(availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2 h-2 rounded-full bg-amber-500 shrink-0" })
+								((webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) || (installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) !== "web" && Boolean(installedVersionInfo) && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate)) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2 h-2 rounded-full bg-amber-500 shrink-0" })
 							]
 						})
 					]
@@ -30633,6 +30892,41 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${checkingUpdate ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: checkingUpdate ? "Kontrol Ediliyor..." : "Güncellemeleri Denetle" })]
 								})]
 							}),
+							((installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) === "web" || !installedVersionInfo) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: `p-4 rounded-xl border space-y-3 ${(webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? "bg-amber-50/80 dark:bg-amber-950/25 border-amber-300 dark:border-amber-700/60" : "bg-stone-50 dark:bg-stone-900/60 border-stone-200 dark:border-stone-800"}`,
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-start gap-2.5",
+										children: [(webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleArrowUp, { className: "w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: `w-5 h-5 shrink-0 mt-0.5 ${webUpdateChecked ? "text-emerald-600 dark:text-emerald-400" : "text-stone-400 dark:text-stone-500"}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
+											children: (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? `Web / PWA Yeni Sürüm Hazır: v${webUpdateInfo.latestVersion}` : webUpdateChecked ? "Web / PWA Sürümü Güncel" : "Web / PWA Otomatik Güncelleme"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-[11px] text-stone-600 dark:text-stone-400 mt-0.5",
+											children: (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? "Yeni arayüz ve özellikler hazır. Uygulamak için aşağıdaki butona dokunun." : "Yeni bir sürüm yayınlandığında arka planda algılanır ve yenilenir. Eski önbellekte kalırsa buradan güvenle yenileyebilirsiniz."
+										})] })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-2",
+										children: [(webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => void onApplyWebUpdate(),
+											disabled: isApplyingWebUpdate,
+											className: "min-h-[40px] px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-stone-950 font-display font-bold text-xs flex items-center gap-2 transition-colors",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${isApplyingWebUpdate ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isApplyingWebUpdate ? "Güncelleniyor..." : "Şimdi Güncelle ve Yenile" })]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => void onApplyWebUpdate(),
+											disabled: isApplyingWebUpdate,
+											className: "min-h-[38px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 disabled:opacity-60 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-1.5 transition-colors",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: `w-3.5 h-3.5 ${isApplyingWebUpdate ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Önbelleği Temizle ve Yeniden Yükle" })]
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[11px] text-stone-500 dark:text-stone-400",
+										children: "Notlarınız, hatırlatıcılarınız ve eklediğiniz dosyalar (200 MB’a kadar) silinmez; yalnızca uygulama dosyaları yenilenir."
+									})
+								]
+							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -30676,102 +30970,106 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 								className: "p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "w-4 h-4 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: updateError })]
 							}),
-							availableUpdate && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: `p-4 rounded-xl border space-y-3 ${availableUpdate.hasUpdate ? "bg-amber-50/80 dark:bg-amber-950/25 border-amber-300 dark:border-amber-700/60" : "bg-emerald-50/80 dark:bg-emerald-950/25 border-emerald-200 dark:border-emerald-800/60"}`,
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "flex items-start justify-between gap-3",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-start gap-2.5",
-											children: [availableUpdate.hasUpdate ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleArrowUp, { className: "w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
-												children: availableUpdate.hasUpdate ? `Yeni Sürüm Hazır: v${availableUpdate.latestVersion}` : `Uygulamanız Güncel (v${availableUpdate.latestVersion})`
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-												className: "text-xs text-stone-600 dark:text-stone-400 mt-0.5",
-												children: [availableUpdate.releaseName, availableUpdate.publishedAt ? ` · ${new Date(availableUpdate.publishedAt).toLocaleDateString("tr-TR")}` : ""]
-											})] })]
+							availableUpdate && (() => {
+								const isWebMode = (installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) === "web" || !installedVersionInfo;
+								const showAmberAlert = !isWebMode && availableUpdate.hasUpdate;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: `p-4 rounded-xl border space-y-3 ${showAmberAlert ? "bg-amber-50/80 dark:bg-amber-950/25 border-amber-300 dark:border-amber-700/60" : isWebMode ? "bg-stone-50 dark:bg-stone-900/60 border-stone-200 dark:border-stone-800" : "bg-emerald-50/80 dark:bg-emerald-950/25 border-emerald-200 dark:border-emerald-800/60"}`,
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "flex items-start justify-between gap-3",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-start gap-2.5",
+												children: [showAmberAlert ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleArrowUp, { className: "w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" }) : isWebMode ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-5 h-5 text-stone-600 dark:text-stone-400 shrink-0 mt-0.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
+													children: isWebMode ? `Mobil ve Masaüstü Paketleri (Son Sürüm: v${availableUpdate.latestVersion})` : availableUpdate.hasUpdate ? `Yeni Sürüm Hazır: v${availableUpdate.latestVersion}` : `Uygulamanız Güncel (v${availableUpdate.latestVersion})`
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+													className: "text-xs text-stone-600 dark:text-stone-400 mt-0.5",
+													children: [availableUpdate.releaseName, availableUpdate.publishedAt ? ` · ${new Date(availableUpdate.publishedAt).toLocaleDateString("tr-TR")}` : ""]
+												})] })]
+											})
+										}),
+										availableUpdate.recommendedAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => void onStartUpdate(availableUpdate.recommendedAsset),
+											disabled: updateProgress.status === "downloading" || updateProgress.status === "installing",
+											className: "w-full min-h-[42px] px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-stone-950 font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-colors",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: availableUpdate.platform === "android" ? `APK İndir ve Kur (${formatFileSize(availableUpdate.recommendedAsset.size)})` : `Windows EXE İndir ve Kur (${formatFileSize(availableUpdate.recommendedAsset.size)})` })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-wrap items-center gap-2 pt-1",
+											children: [
+												availableUpdate.apkAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													onClick: () => void onStartUpdate(availableUpdate.apkAsset),
+													className: "px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 flex items-center gap-1.5",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+														"Android APK (",
+														formatFileSize(availableUpdate.apkAsset.size),
+														")"
+													] })]
+												}),
+												availableUpdate.exeSetupAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													onClick: () => void onStartUpdate(availableUpdate.exeSetupAsset),
+													className: "px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 flex items-center gap-1.5",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+														"Windows Kurulum EXE (",
+														formatFileSize(availableUpdate.exeSetupAsset.size),
+														")"
+													] })]
+												}),
+												availableUpdate.exePortableAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													onClick: () => void onStartUpdate(availableUpdate.exePortableAsset),
+													className: "px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 flex items-center gap-1.5",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+														"Taşınabilir EXE (",
+														formatFileSize(availableUpdate.exePortableAsset.size),
+														")"
+													] })]
+												})
+											]
+										}),
+										availableUpdate.releaseNotes && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "pt-2.5 border-t border-black/10 dark:border-white/10 min-w-0",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs font-display font-bold text-stone-800 dark:text-stone-200 mb-2",
+												children: "Sürüm Notları"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "max-h-64 overflow-y-auto overflow-x-hidden pr-1.5 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]",
+												children: availableUpdate.releaseNotes.split("\n").map((rawLine, idx) => {
+													const line = rawLine.trim();
+													if (!line) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-1" }, idx);
+													if (line === "---") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", { className: "my-2 border-stone-200 dark:border-stone-700/70" }, idx);
+													if (line.startsWith("### ") || line.startsWith("## ")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+														className: "font-display font-bold text-xs text-stone-900 dark:text-stone-100 pt-1",
+														children: line.replace(/^#{2,3}\s+/, "")
+													}, idx);
+													if (line.startsWith("**") && line.endsWith("**")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+														className: "font-semibold text-xs text-stone-800 dark:text-stone-200 pt-1",
+														children: line.slice(2, -2)
+													}, idx);
+													if (line.startsWith("- ")) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "flex items-start gap-2 pl-1",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "text-amber-600 dark:text-amber-400 font-bold shrink-0",
+															children: "•"
+														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "min-w-0 flex-1 break-words",
+															children: line.slice(2)
+														})]
+													}, idx);
+													return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+														className: "break-words",
+														children: line
+													}, idx);
+												})
+											})]
 										})
-									}),
-									availableUpdate.recommendedAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => void onStartUpdate(availableUpdate.recommendedAsset),
-										disabled: updateProgress.status === "downloading" || updateProgress.status === "installing",
-										className: "w-full min-h-[42px] px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-stone-950 font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-colors",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: availableUpdate.platform === "android" ? `APK İndir ve Kur (${formatFileSize(availableUpdate.recommendedAsset.size)})` : `Windows EXE İndir ve Kur (${formatFileSize(availableUpdate.recommendedAsset.size)})` })]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center gap-2 pt-1",
-										children: [
-											availableUpdate.apkAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => void onStartUpdate(availableUpdate.apkAsset),
-												className: "px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 flex items-center gap-1.5",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-													"Android APK (",
-													formatFileSize(availableUpdate.apkAsset.size),
-													")"
-												] })]
-											}),
-											availableUpdate.exeSetupAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => void onStartUpdate(availableUpdate.exeSetupAsset),
-												className: "px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 flex items-center gap-1.5",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-													"Windows Kurulum EXE (",
-													formatFileSize(availableUpdate.exeSetupAsset.size),
-													")"
-												] })]
-											}),
-											availableUpdate.exePortableAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => void onStartUpdate(availableUpdate.exePortableAsset),
-												className: "px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 flex items-center gap-1.5",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-													"Taşınabilir EXE (",
-													formatFileSize(availableUpdate.exePortableAsset.size),
-													")"
-												] })]
-											})
-										]
-									}),
-									availableUpdate.releaseNotes && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "pt-2.5 border-t border-black/10 dark:border-white/10 min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-xs font-display font-bold text-stone-800 dark:text-stone-200 mb-2",
-											children: "Sürüm Notları"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "max-h-64 overflow-y-auto overflow-x-hidden pr-1.5 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]",
-											children: availableUpdate.releaseNotes.split("\n").map((rawLine, idx) => {
-												const line = rawLine.trim();
-												if (!line) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-1" }, idx);
-												if (line === "---") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", { className: "my-2 border-stone-200 dark:border-stone-700/70" }, idx);
-												if (line.startsWith("### ") || line.startsWith("## ")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "font-display font-bold text-xs text-stone-900 dark:text-stone-100 pt-1",
-													children: line.replace(/^#{2,3}\s+/, "")
-												}, idx);
-												if (line.startsWith("**") && line.endsWith("**")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "font-semibold text-xs text-stone-800 dark:text-stone-200 pt-1",
-													children: line.slice(2, -2)
-												}, idx);
-												if (line.startsWith("- ")) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "flex items-start gap-2 pl-1",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "text-amber-600 dark:text-amber-400 font-bold shrink-0",
-														children: "•"
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "min-w-0 flex-1 break-words",
-														children: line.slice(2)
-													})]
-												}, idx);
-												return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "break-words",
-													children: line
-												}, idx);
-											})
-										})]
-									})
-								]
-							}),
+									]
+								});
+							})(),
 							(!availableUpdate || !availableUpdate.releaseNotes) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 min-w-0",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
@@ -30915,7 +31213,7 @@ function useOnlineStatus() {
 	return isOnline;
 }
 // src/components/PWAInstallButton.tsx
-var PWAInstallButton = () => {
+var PWAInstallButton = ({ fullWidth = false }) => {
 	const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
 	const [showGuide, setShowGuide] = (0, import_react.useState)(false);
 	if (isInstalled) return null;
@@ -30929,7 +31227,7 @@ var PWAInstallButton = () => {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 		type: "button",
 		onClick: handleClick,
-		className: "min-h-[38px] px-3.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900/70 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0",
+		className: `min-h-[38px] px-3.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900/70 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${fullWidth ? "w-full justify-center min-h-[42px]" : ""}`,
 		title: "Bilgisayara veya Telefona Uygulama Olarak Kur",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5 text-amber-600 dark:text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cihaza Kur" })]
 	}), showGuide && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -31023,9 +31321,210 @@ var OfflineIndicator = () => {
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WifiOff, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Çevrimdışı Mod — Notlar cihazda güvenle saklanıyor" })]
 	});
 };
+// src/components/FilterControls.tsx
+var FilterControls = ({ folderFilter, folderCounts, selectedColorFilter, colorCounts, selectedCategoryFilter, availableCategories, sortBy, viewMode, onFolderChange, onColorChange, onCategoryChange, onSortChange, onViewModeChange, onResetAll, compact = false }) => {
+	var _folderCounts$folderF;
+	const hasActiveFilters = folderFilter !== "notes" || selectedColorFilter !== "all" || selectedCategoryFilter !== "all";
+	const totalInFolder = (_folderCounts$folderF = folderCounts[folderFilter]) !== null && _folderCounts$folderF !== void 0 ? _folderCounts$folderF : 0;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-5",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-xs font-semibold text-stone-500 dark:text-stone-400",
+					children: "Klasör"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "grid grid-cols-3 gap-1 p-1 rounded-xl bg-stone-100 dark:bg-stone-800/80",
+					children: [
+						{
+							id: "notes",
+							label: "Aktif",
+							icon: FolderOpen
+						},
+						{
+							id: "archive",
+							label: "Arşiv",
+							icon: Archive
+						},
+						{
+							id: "trash",
+							label: "Çöp",
+							icon: Trash2
+						}
+					].map((f) => {
+						const Icon = f.icon;
+						const active = folderFilter === f.id;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => onFolderChange(f.id),
+							className: `min-h-[38px] px-2 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors ${active ? "bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-50 shadow-xs" : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"}`,
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-3.5 h-3.5 shrink-0" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.label }),
+								folderCounts[f.id] > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-mono tabular-nums text-[11px] opacity-65",
+									children: folderCounts[f.id]
+								})
+							]
+						}, f.id);
+					})
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-between",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs font-semibold text-stone-500 dark:text-stone-400",
+						children: "Renk"
+					}), selectedColorFilter !== "all" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => onColorChange("all"),
+						className: "text-xs font-medium text-amber-700 dark:text-amber-400 hover:underline",
+						children: [
+							"Tümü (",
+							totalInFolder,
+							")"
+						]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: `grid gap-1.5 ${compact ? "grid-cols-2" : "grid-cols-3"}`,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => onColorChange("all"),
+						className: `min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center justify-between gap-1.5 border transition-colors ${selectedColorFilter === "all" ? "border-stone-900 dark:border-amber-400 bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 font-semibold" : "border-stone-200 dark:border-stone-700/80 bg-white dark:bg-stone-900/60 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "truncate",
+							children: "Tümü"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-mono tabular-nums text-[11px] opacity-75 shrink-0",
+							children: totalInFolder
+						})]
+					}), NOTE_COLORS.map((c) => {
+						const count = colorCounts[c.id] || 0;
+						const active = selectedColorFilter === c.id;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => onColorChange(active ? "all" : c.id),
+							className: `min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center justify-between gap-1.5 border transition-colors ${active ? "border-stone-900 dark:border-amber-400 bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-stone-50 font-semibold" : "border-stone-200 dark:border-stone-700/80 bg-white dark:bg-stone-900/60 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "flex items-center gap-1.5 min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "w-3 h-3 rounded-full border border-black/15 shrink-0 flex items-center justify-center",
+									style: { backgroundColor: c.swatch },
+									children: active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-2 h-2 text-stone-900 stroke-[3]" })
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "truncate",
+									children: c.shortName
+								})]
+							}), count > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-mono tabular-nums text-[11px] opacity-65 shrink-0",
+								children: count
+							})]
+						}, c.id);
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					className: "space-y-1.5 block",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "text-xs font-semibold text-stone-500 dark:text-stone-400 block",
+						children: "Kategori"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						value: selectedCategoryFilter,
+						onChange: (e) => onCategoryChange(e.target.value),
+						"aria-label": "Kategori filtresi",
+						className: "w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs font-medium text-stone-800 dark:text-stone-100 border border-transparent focus:outline-none focus:ring-2 focus:ring-amber-400/50",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "all",
+							children: "Tüm Kategoriler"
+						}), availableCategories.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: cat,
+							children: cat
+						}, cat))]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					className: "space-y-1.5 block",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "text-xs font-semibold text-stone-500 dark:text-stone-400 block",
+						children: "Sıralama"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						value: sortBy,
+						onChange: (e) => onSortChange(e.target.value),
+						"aria-label": "Sıralama ölçütü",
+						className: "w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs font-medium text-stone-800 dark:text-stone-100 border border-transparent focus:outline-none focus:ring-2 focus:ring-amber-400/50",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "updated",
+								children: "Son Düzenleme"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "created",
+								children: "Oluşturma Tarihi"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "color",
+								children: "İç Renge Göre"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "title",
+								children: "Başlık (A-Z)"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "reminder",
+								children: "Hatırlatıcı Öncelikli"
+							})
+						]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-xs font-semibold text-stone-500 dark:text-stone-400",
+					children: "Görünüm"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "grid grid-cols-3 gap-1 p-1 rounded-xl bg-stone-100 dark:bg-stone-800/80",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => onViewModeChange("grid"),
+							className: `min-h-[36px] px-2 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors ${viewMode === "grid" ? "bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-50 shadow-xs" : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LayoutGrid, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Izgara" })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => onViewModeChange("list"),
+							className: `min-h-[36px] px-2 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors ${viewMode === "list" ? "bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-50 shadow-xs" : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(List, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Liste" })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => onViewModeChange("color-groups"),
+							className: `min-h-[36px] px-2 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors ${viewMode === "color-groups" ? "bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-50 shadow-xs" : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Palette, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Gruplu" })]
+						})
+					]
+				})]
+			}),
+			hasActiveFilters && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "pt-2 border-t border-stone-200 dark:border-stone-800",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: onResetAll,
+					className: "w-full min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center gap-1.5 transition-colors",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Filtreleri Temizle" })]
+				})
+			})
+		]
+	});
+};
 // src/App.tsx
 function App() {
-	var _availableUpdate$curr, _user$email;
+	var _NOTE_COLORS$find, _user$email, _availableUpdate$curr;
 	const [settings, setSettings] = (0, import_react.useState)(loadSettings);
 	const [user, setUser] = (0, import_react.useState)(null);
 	const [accessToken, setAccessToken] = (0, import_react.useState)(null);
@@ -31039,6 +31538,8 @@ function App() {
 	const [editingNoteId, setEditingNoteId] = (0, import_react.useState)(null);
 	const [editingOpenVoice, setEditingOpenVoice] = (0, import_react.useState)(false);
 	const [showNewMenu, setShowNewMenu] = (0, import_react.useState)(false);
+	const [showMobileMenu, setShowMobileMenu] = (0, import_react.useState)(false);
+	const [showFilterMenu, setShowFilterMenu] = (0, import_react.useState)(false);
 	const [showSettingsModal, setShowSettingsModal] = (0, import_react.useState)(false);
 	const [settingsTab, setSettingsTab] = (0, import_react.useState)("general");
 	const [showQuickVoiceModal, setShowQuickVoiceModal] = (0, import_react.useState)(false);
@@ -31062,6 +31563,9 @@ function App() {
 		totalBytes: 0
 	});
 	const [dismissedUpdateTag, setDismissedUpdateTag] = (0, import_react.useState)(null);
+	const [webUpdateInfo, setWebUpdateInfo] = (0, import_react.useState)(null);
+	const [webUpdateChecked, setWebUpdateChecked] = (0, import_react.useState)(false);
+	const [isApplyingWebUpdate, setIsApplyingWebUpdate] = (0, import_react.useState)(false);
 	const notesRef = (0, import_react.useRef)(notes);
 	notesRef.current = notes;
 	const deletedNoteIdsRef = (0, import_react.useRef)(deletedNoteIds);
@@ -31154,16 +31658,42 @@ function App() {
 			if (progress.status === "error" && progress.message) setUpdateError(progress.message);
 		});
 	}, []);
+	(0, import_react.useEffect)(() => {
+		return initWebPwaUpdater((info) => {
+			setWebUpdateInfo(info);
+			setWebUpdateChecked(true);
+		});
+	}, []);
 	const handleCheckUpdates = (0, import_react.useCallback)(async (repoOverride) => {
 		setCheckingUpdate(true);
 		setUpdateError(null);
 		try {
-			const result = await checkForGitHubUpdate(repoOverride !== null && repoOverride !== void 0 ? repoOverride : settingsRef.current.githubRepo);
-			setAvailableUpdate(result);
+			if (isWebPwaRuntime()) {
+				const webResult = await checkWebPwaUpdateNow();
+				setWebUpdateInfo(webResult);
+				setWebUpdateChecked(true);
+				try {
+					const releaseResult = await checkForGitHubUpdate(repoOverride !== null && repoOverride !== void 0 ? repoOverride : settingsRef.current.githubRepo);
+					setAvailableUpdate(releaseResult);
+				} catch {}
+			} else {
+				const result = await checkForGitHubUpdate(repoOverride !== null && repoOverride !== void 0 ? repoOverride : settingsRef.current.githubRepo);
+				setAvailableUpdate(result);
+			}
 		} catch (err) {
 			setUpdateError(err instanceof Error ? err.message : "Güncelleme kontrolü başarısız.");
 		} finally {
 			setCheckingUpdate(false);
+		}
+	}, []);
+	const handleApplyWebUpdate = (0, import_react.useCallback)(async () => {
+		setIsApplyingWebUpdate(true);
+		setUpdateError(null);
+		try {
+			await applyWebPwaUpdateNow();
+		} catch (err) {
+			setIsApplyingWebUpdate(false);
+			setUpdateError(err instanceof Error ? err.message : "Web güncellemesi uygulanamadı.");
 		}
 	}, []);
 	const handleStartUpdate = (0, import_react.useCallback)(async (asset) => {
@@ -31437,6 +31967,14 @@ function App() {
 				setShowNewMenu(false);
 				return true;
 			}
+			if (showFilterMenu) {
+				setShowFilterMenu(false);
+				return true;
+			}
+			if (showMobileMenu) {
+				setShowMobileMenu(false);
+				return true;
+			}
 			if (folderFilter !== "notes") {
 				setFolderFilter("notes");
 				return true;
@@ -31467,6 +32005,8 @@ function App() {
 		showSettingsModal,
 		alarmMinimized,
 		showNewMenu,
+		showFilterMenu,
+		showMobileMenu,
 		folderFilter,
 		settings.viewMode,
 		searchQuery,
@@ -31732,6 +32272,19 @@ function App() {
 			return Array.from(map.values());
 		});
 	};
+	const folderCounts = (0, import_react.useMemo)(() => {
+		let active = 0;
+		let archived = 0;
+		let trashed = 0;
+		for (const n of notes) if (n.trashed) trashed += 1;
+		else if (n.archived) archived += 1;
+		else active += 1;
+		return {
+			notes: active,
+			archive: archived,
+			trash: trashed
+		};
+	}, [notes]);
 	const folderNotes = (0, import_react.useMemo)(() => {
 		return notes.filter((n) => {
 			if (folderFilter === "trash") return n.trashed;
@@ -31745,6 +32298,12 @@ function App() {
 		for (const n of folderNotes) counts[n.color] = (counts[n.color] || 0) + 1;
 		return counts;
 	}, [folderNotes]);
+	const activeFilterCount = (folderFilter !== "notes" ? 1 : 0) + (selectedColorFilter !== "all" ? 1 : 0) + (selectedCategoryFilter !== "all" ? 1 : 0);
+	const resetAllFilters = (0, import_react.useCallback)(() => {
+		setFolderFilter("notes");
+		setSelectedColorFilter("all");
+		setSelectedCategoryFilter("all");
+	}, []);
 	const availableCategories = (0, import_react.useMemo)(() => {
 		var _settings$customCateg;
 		const set = new Set(PRESET_CATEGORIES);
@@ -31829,126 +32388,237 @@ function App() {
 		return (_notes$find = notes.find((n) => n.id === editingNoteId)) !== null && _notes$find !== void 0 ? _notes$find : null;
 	}, [notes, editingNoteId]);
 	const isBoardView = settings.viewMode === "grid" || settings.viewMode === "list" || settings.viewMode === "color-groups";
+	const activeColorMeta = selectedColorFilter !== "all" ? (_NOTE_COLORS$find = NOTE_COLORS.find((c) => c.id === selectedColorFilter)) !== null && _NOTE_COLORS$find !== void 0 ? _NOTE_COLORS$find : null : null;
+	const folderLabel = folderFilter === "archive" ? "Arşiv" : folderFilter === "trash" ? "Çöp Kutusu" : "Aktif";
+	const navItems = [
+		{
+			id: settings.viewMode === "list" ? "list" : "grid",
+			label: "Notlar",
+			icon: LayoutGrid,
+			isActive: settings.viewMode === "grid" || settings.viewMode === "list"
+		},
+		{
+			id: "color-groups",
+			label: "Renk Grupları",
+			icon: Palette,
+			isActive: settings.viewMode === "color-groups"
+		},
+		{
+			id: "calendar",
+			label: "Takvim",
+			icon: Calendar,
+			isActive: settings.viewMode === "calendar"
+		},
+		{
+			id: "reminders",
+			label: "Hatırlatıcılar",
+			icon: Bell,
+			isActive: settings.viewMode === "reminders",
+			count: activeReminderCount
+		}
+	];
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "min-h-screen flex flex-col bg-stone-50 dark:bg-[#0f1115] text-stone-900 dark:text-stone-100 transition-colors",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
 				className: "sticky top-0 z-30 bg-white/90 dark:bg-[#14171d]/90 backdrop-blur-md border-b border-stone-200 dark:border-stone-800",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8",
+					className: "max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => {
-								setViewMode("grid");
-								setFolderFilter("notes");
-							},
-							className: "font-display font-extrabold text-xl tracking-tight text-stone-900 dark:text-stone-50 whitespace-nowrap shrink-0 flex items-center gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "w-6 h-6 rounded-md bg-amber-400 dark:bg-amber-500 text-amber-950 text-xs font-bold flex items-center justify-center",
-								children: "R"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "RenkNot" })]
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2 shrink-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setShowMobileMenu(true),
+								"aria-label": "Menüyü aç",
+								className: "md:hidden min-h-[40px] min-w-[40px] -ml-1.5 rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center transition-colors",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Menu, { className: "w-5 h-5" })
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => {
+									setViewMode("grid");
+									setFolderFilter("notes");
+								},
+								className: "font-display font-extrabold text-lg sm:text-xl tracking-tight text-stone-900 dark:text-stone-50 whitespace-nowrap shrink-0 flex items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "w-6 h-6 rounded-md bg-amber-400 dark:bg-amber-500 text-amber-950 text-xs font-bold flex items-center justify-center",
+									children: "R"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "RenkNot" })]
+							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
 							className: "hidden md:flex items-center gap-6 text-sm font-medium",
+							children: navItems.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setViewMode(item.id),
+								className: `whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${item.isActive ? "border-stone-900 dark:border-amber-400 text-stone-900 dark:text-stone-50 font-semibold" : "border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"}`,
+								children: item.count !== void 0 ? `${item.label} (${item.count})` : item.label
+							}, item.label))
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-1.5 sm:gap-2 shrink-0",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => setViewMode(settings.viewMode === "list" ? "list" : "grid"),
-									className: `whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${settings.viewMode === "grid" || settings.viewMode === "list" ? "border-stone-900 dark:border-amber-400 text-stone-900 dark:text-stone-50 font-semibold" : "border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"}`,
-									children: "Notlar"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => setViewMode("color-groups"),
-									className: `whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${settings.viewMode === "color-groups" ? "border-stone-900 dark:border-amber-400 text-stone-900 dark:text-stone-50 font-semibold" : "border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"}`,
-									children: "Renk Grupları"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => setViewMode("calendar"),
-									className: `whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${settings.viewMode === "calendar" ? "border-stone-900 dark:border-amber-400 text-stone-900 dark:text-stone-50 font-semibold" : "border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"}`,
-									children: "Takvim"
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "hidden lg:flex",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, {})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
-									onClick: () => setViewMode("reminders"),
-									className: `whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${settings.viewMode === "reminders" ? "border-stone-900 dark:border-amber-400 text-stone-900 dark:text-stone-50 font-semibold" : "border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"}`,
+									onClick: () => openSettings("general"),
+									"aria-label": "Ayarlar",
+									title: user && accessToken ? `Ayarlar ve Yedekleme (${(_user$email = user.email) !== null && _user$email !== void 0 ? _user$email : "Google Bağlı"})` : "Ayarlar, Google Senkronizasyon ve Yedekleme",
+									className: "relative min-h-[40px] min-w-[40px] sm:px-3 rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0",
 									children: [
-										"Hatırlatıcılar (",
-										activeReminderCount,
-										")"
+										isSyncing ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-[18px] h-[18px] text-emerald-600 dark:text-emerald-400 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-[18px] h-[18px]" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "hidden sm:inline",
+											children: "Ayarlar"
+										}),
+										!isWebPwaRuntime() && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) || (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "w-2 h-2 rounded-full bg-amber-500 shrink-0 sm:static absolute top-2 right-2",
+											title: (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? `Yeni Web sürümü hazır: v${webUpdateInfo.latestVersion}` : `Yeni sürüm mevcut: v${availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.latestVersion}`
+										}) : user && accessToken ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "w-2 h-2 rounded-full bg-emerald-500 shrink-0 sm:static absolute top-2 right-2",
+											title: "Google Senkron Bağlı"
+										}) : null
 									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: toggleTheme,
+									"aria-label": settings.theme === "dark" ? "Açık temaya geç" : "Karanlık temaya geç",
+									title: settings.theme === "dark" ? "Açık tema" : "Karanlık tema",
+									className: "min-h-[40px] min-w-[40px] rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center transition-colors shrink-0",
+									children: settings.theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-[18px] h-[18px] text-amber-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-[18px] h-[18px]" })
 								})
 							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "relative shrink-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => setShowNewMenu((v) => !v),
-								className: "min-h-[40px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs sm:text-sm font-semibold flex items-center gap-1.5 hover:opacity-90 transition-opacity whitespace-nowrap shrink-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Yeni Not" })]
-							}), showNewMenu && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "fixed inset-0 z-40",
-								onClick: () => setShowNewMenu(false)
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "absolute right-0 mt-2 w-52 rounded-xl bg-white dark:bg-[#1b1f27] border border-stone-200 dark:border-stone-700 shadow-xl py-1.5 z-50",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => createNote("text"),
-										className: "w-full px-4 py-2.5 text-left text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-4 h-4 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Metin Notu" })]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => createNote("checklist"),
-										className: "w-full px-4 py-2.5 text-left text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SquareCheckBig, { className: "w-4 h-4 text-emerald-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Kontrol Listesi" })]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => createNote("text", void 0, true),
-										className: "w-full px-4 py-2.5 text-left text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-4 h-4 text-violet-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Sesli Not" })]
-									})
-								]
-							})] })]
 						})
 					]
 				})
 			}),
+			showMobileMenu && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "fixed inset-0 z-50 md:hidden flex",
+				role: "dialog",
+				"aria-modal": "true",
+				"aria-label": "Menü",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "fixed inset-0 bg-black/45 backdrop-blur-xs",
+					onClick: () => setShowMobileMenu(false)
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
+					className: "relative w-[300px] max-w-[85vw] h-full bg-white dark:bg-[#14171d] border-r border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "px-5 h-14 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between shrink-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "font-display font-extrabold text-lg tracking-tight text-stone-900 dark:text-stone-50 flex items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "w-6 h-6 rounded-md bg-amber-400 dark:bg-amber-500 text-amber-950 text-xs font-bold flex items-center justify-center",
+									children: "R"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "RenkNot" })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setShowMobileMenu(false),
+								"aria-label": "Menüyü kapat",
+								className: "min-h-[40px] min-w-[40px] rounded-xl text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-5 h-5" })
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex-1 overflow-y-auto p-5 space-y-6",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-1",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-xs font-semibold text-stone-500 dark:text-stone-400 px-2 pb-1",
+									children: "Sayfalar"
+								}), navItems.map((item) => {
+									const Icon = item.icon;
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => {
+											setViewMode(item.id);
+											setShowMobileMenu(false);
+										},
+										className: `w-full min-h-[42px] px-3 py-2 rounded-xl text-sm font-medium flex items-center justify-between transition-colors ${item.isActive ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 font-semibold" : "text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "flex items-center gap-2.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.label })]
+										}), item.count !== void 0 && item.count > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-mono tabular-nums text-xs opacity-75",
+											children: item.count
+										})]
+									}, item.label);
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "border-t border-stone-200 dark:border-stone-800 pt-5",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FilterControls, {
+									folderFilter,
+									folderCounts,
+									selectedColorFilter,
+									colorCounts,
+									selectedCategoryFilter,
+									availableCategories,
+									sortBy: settings.sortBy,
+									viewMode: settings.viewMode,
+									compact: true,
+									onFolderChange: (folder) => {
+										setFolderFilter(folder);
+										if (!isBoardView) setViewMode("grid");
+										setShowMobileMenu(false);
+									},
+									onColorChange: (color) => {
+										setSelectedColorFilter(color);
+										if (!isBoardView) setViewMode("grid");
+									},
+									onCategoryChange: (cat) => {
+										setSelectedCategoryFilter(cat);
+										if (!isBoardView) setViewMode("grid");
+									},
+									onSortChange: (sortBy) => setSettings((s) => ({
+										...s,
+										sortBy
+									})),
+									onViewModeChange: (mode) => {
+										setViewMode(mode);
+										setShowMobileMenu(false);
+									},
+									onResetAll: () => {
+										resetAllFilters();
+										setShowMobileMenu(false);
+									}
+								})
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "p-4 border-t border-stone-200 dark:border-stone-800 space-y-2 shrink-0 bg-stone-50/70 dark:bg-[#111318]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, { fullWidth: true }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-2 gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => {
+										setShowMobileMenu(false);
+										openSettings("general");
+									},
+									className: "relative min-h-[42px] px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center justify-center gap-1.5",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-4 h-4" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ayarlar" }),
+										(!isWebPwaRuntime() && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) || (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate)) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2 h-2 rounded-full bg-amber-500 shrink-0" })
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: toggleTheme,
+									className: "min-h-[42px] px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center justify-center gap-1.5",
+									children: settings.theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-4 h-4 text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Açık" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Karanlık" })] })
+								})]
+							})]
+						})
+					]
+				})]
+			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-				className: "flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 pb-24 space-y-6",
+				className: "flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 space-y-5",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "flex md:hidden items-center gap-1 p-1 rounded-xl bg-stone-200/70 dark:bg-stone-800/80 overflow-x-auto",
-						children: [
-							{
-								id: "grid",
-								label: "Notlar"
-							},
-							{
-								id: "color-groups",
-								label: "Renk Grupları"
-							},
-							{
-								id: "calendar",
-								label: "Takvim"
-							},
-							{
-								id: "reminders",
-								label: `Hatırlatıcı (${activeReminderCount})`
-							}
-						].map((tab) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => setViewMode(tab.id),
-							className: `flex-1 min-w-fit px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${settings.viewMode === tab.id || tab.id === "grid" && settings.viewMode === "list" ? "bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-50 shadow-xs" : "text-stone-600 dark:text-stone-400"}`,
-							children: tab.label
-						}, tab.id))
-					}),
-					((availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) && dismissedUpdateTag !== availableUpdate.latestVersion || updateProgress.status === "downloading" || updateProgress.status === "installing" || updateProgress.status === "permission_required") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					((webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) && dismissedUpdateTag !== `web:${webUpdateInfo.latestBuildId}` || !isWebPwaRuntime() && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) && dismissedUpdateTag !== availableUpdate.latestVersion || updateProgress.status === "downloading" || updateProgress.status === "installing" || updateProgress.status === "permission_required") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 						className: "rounded-2xl bg-amber-50 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-700/60 px-4 py-3 flex flex-wrap items-center justify-between gap-3",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center gap-3 min-w-0",
@@ -31959,16 +32629,22 @@ function App() {
 								className: "min-w-0",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 									className: "font-display font-bold text-xs sm:text-sm text-stone-900 dark:text-stone-100",
-									children: updateProgress.status === "downloading" ? `Güncelleme İndiriliyor (%${updateProgress.percent})...` : updateProgress.status === "installing" ? "Kurulum Başlatılıyor..." : updateProgress.status === "permission_required" ? "Yükleme İzni Bekleniyor" : `Yeni RenkNot Sürümü Hazır: v${availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.latestVersion}`
+									children: updateProgress.status === "downloading" ? `Güncelleme İndiriliyor (%${updateProgress.percent})...` : updateProgress.status === "installing" ? "Kurulum Başlatılıyor..." : updateProgress.status === "permission_required" ? "Yükleme İzni Bekleniyor" : (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? `Yeni Web Sürümü Hazır: v${webUpdateInfo.latestVersion}` : `Yeni RenkNot Sürümü Hazır: v${availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.latestVersion}`
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 									className: "text-[11px] sm:text-xs text-stone-700 dark:text-stone-300 truncate",
-									children: updateProgress.status !== "idle" && updateProgress.message ? updateProgress.message : (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.recommendedAsset) ? `${availableUpdate.recommendedAsset.name} · ${formatFileSize(availableUpdate.recommendedAsset.size)}` : `Mevcut: v${(_availableUpdate$curr = availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.currentVersion) !== null && _availableUpdate$curr !== void 0 ? _availableUpdate$curr : "1.1.0"}`
+									children: updateProgress.status !== "idle" && updateProgress.message ? updateProgress.message : (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? "Notlarınız ve dosyalarınız korunarak sayfa yenilenecektir" : (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.recommendedAsset) ? `${availableUpdate.recommendedAsset.name} · ${formatFileSize(availableUpdate.recommendedAsset.size)}` : `Mevcut: v${(_availableUpdate$curr = availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.currentVersion) !== null && _availableUpdate$curr !== void 0 ? _availableUpdate$curr : "1.1.0"}`
 								})]
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center gap-2 shrink-0",
 							children: [
-								(availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.recommendedAsset) && updateProgress.status !== "downloading" && updateProgress.status !== "installing" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								(webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									disabled: isApplyingWebUpdate,
+									onClick: () => void handleApplyWebUpdate(),
+									className: "min-h-[36px] px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-stone-950 text-xs font-display font-bold flex items-center gap-1.5 transition-colors",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${isApplyingWebUpdate ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isApplyingWebUpdate ? "Güncelleniyor..." : "Şimdi Güncelle ve Yenile" })]
+								}) : (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.recommendedAsset) && updateProgress.status !== "downloading" && updateProgress.status !== "installing" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => void handleStartUpdate(availableUpdate.recommendedAsset),
 									className: "min-h-[36px] px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-display font-bold flex items-center gap-1.5 transition-colors",
@@ -31980,9 +32656,12 @@ function App() {
 									className: "min-h-[36px] px-3 py-1.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-white/80 dark:bg-stone-900/70 text-xs font-semibold text-stone-800 dark:text-stone-100 hover:bg-white dark:hover:bg-stone-800 transition-colors",
 									children: "Detaylar"
 								}),
-								(availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								((webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) || !isWebPwaRuntime() && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate)) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
-									onClick: () => setDismissedUpdateTag(availableUpdate.latestVersion),
+									onClick: () => {
+										var _availableUpdate$late;
+										return setDismissedUpdateTag((webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? `web:${webUpdateInfo.latestBuildId}` : (_availableUpdate$late = availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.latestVersion) !== null && _availableUpdate$late !== void 0 ? _availableUpdate$late : null);
+									},
 									"aria-label": "Güncelleme uyarısını kapat",
 									className: "p-1.5 rounded-lg text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
@@ -31991,217 +32670,226 @@ function App() {
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-						className: "rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 p-4 space-y-4",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center justify-between gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "relative flex-1 min-w-[220px] max-w-md",
+						className: "flex items-center gap-2.5",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "relative flex-1",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										type: "text",
 										value: searchQuery,
 										onChange: (e) => setSearchQuery(e.target.value),
-										placeholder: "Notlarda, listelerde veya renklerde ara...",
-										className: "w-full pl-10 pr-8 py-2 rounded-xl bg-stone-50 dark:bg-[#0f1115] border border-stone-200 dark:border-stone-800 text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+										placeholder: "Notlarda ara...",
+										className: "w-full min-h-[42px] pl-10 pr-9 py-2 rounded-xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
 									}),
 									searchQuery && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										onClick: () => setSearchQuery(""),
-										className: "absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200",
+										className: "absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200",
 										"aria-label": "Aramayı temizle",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
 									})
 								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center gap-2",
+							}),
+							ringingNotes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => setAlarmMinimized(false),
+								className: "min-h-[42px] px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0",
 								children: [
-									ringingNotes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => setAlarmMinimized(false),
-										className: "min-h-[38px] px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [ringingNotes.length, " Aktif Alarm"] })]
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, { className: "w-4 h-4" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "hidden sm:inline",
+										children: [ringingNotes.length, " Aktif Alarm"]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, {}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => openSettings("general"),
-										"aria-label": "Ayarlar",
-										title: user && accessToken ? `Ayarlar ve Yedekleme (${(_user$email = user.email) !== null && _user$email !== void 0 ? _user$email : "Google Bağlı"})` : "Ayarlar, Google Senkronizasyon ve Yedekleme",
-										className: "min-h-[38px] px-3.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900/70 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0",
-										children: [
-											isSyncing ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4 text-emerald-600 dark:text-emerald-400 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-4 h-4 text-stone-600 dark:text-stone-300" }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ayarlar" }),
-											(availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "w-2 h-2 rounded-full bg-amber-500 shrink-0",
-												title: `Yeni sürüm mevcut: v${availableUpdate.latestVersion}`
-											}) : user && accessToken ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "w-2 h-2 rounded-full bg-emerald-500 shrink-0",
-												title: "Google Senkron Bağlı"
-											}) : null
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: toggleTheme,
-										"aria-label": settings.theme === "dark" ? "Açık temaya geç" : "Karanlık temaya geç",
-										className: "min-h-[38px] px-3.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900/70 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0",
-										children: settings.theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-4 h-4 text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Açık" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-4 h-4 text-stone-600" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Karanlık" })] })
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "sm:hidden font-mono tabular-nums",
+										children: ringingNotes.length
 									})
 								]
-							})]
-						}), isBoardView && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pt-3 border-t border-stone-100 dark:border-stone-800/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0",
+							}),
+							isBoardView && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "relative shrink-0",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
-									onClick: () => setSelectedColorFilter("all"),
-									className: `px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${selectedColorFilter === "all" ? "bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950" : "bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700"}`,
+									onClick: () => setShowFilterMenu((v) => !v),
+									"aria-expanded": showFilterMenu,
+									"aria-label": "Filtreler ve klasörler",
+									className: `min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 whitespace-nowrap transition-colors ${activeFilterCount > 0 || showFilterMenu ? "border-stone-900 dark:border-amber-400 bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "border-stone-200 dark:border-stone-800 bg-white dark:bg-[#171a21] text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800"}`,
 									children: [
-										"Tüm Renkler (",
-										folderNotes.length,
-										")"
-									]
-								}), NOTE_COLORS.map((c) => {
-									const count = colorCounts[c.id] || 0;
-									const active = selectedColorFilter === c.id;
-									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => setSelectedColorFilter(active ? "all" : c.id),
-										className: `px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors border ${active ? "border-stone-900 dark:border-white bg-stone-100 dark:bg-stone-800 font-semibold text-stone-900 dark:text-stone-50" : "border-transparent bg-stone-100/70 dark:bg-stone-800/60 text-stone-700 dark:text-stone-300 hover:bg-stone-200/80 dark:hover:bg-stone-700"}`,
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "w-3 h-3 rounded-full border border-black/15 shrink-0",
-												style: { backgroundColor: c.swatch }
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: c.shortName }),
-											count > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "font-mono tabular-nums text-[11px] opacity-70",
-												children: count
-											})
-										]
-									}, c.id);
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center gap-2 shrink-0",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "flex items-center p-0.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-xs",
-										children: [
-											{
-												id: "notes",
-												label: "Aktif",
-												icon: FolderOpen
-											},
-											{
-												id: "archive",
-												label: "Arşiv",
-												icon: Archive
-											},
-											{
-												id: "trash",
-												label: "Çöp",
-												icon: Trash2
-											}
-										].map((f) => {
-											const Icon = f.icon;
-											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => setFolderFilter(f.id),
-												className: `px-2.5 py-1.5 rounded-md font-medium flex items-center gap-1 whitespace-nowrap transition-colors ${folderFilter === f.id ? "bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-xs" : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200"}`,
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.label })]
-											}, f.id);
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersHorizontal, { className: "w-4 h-4 shrink-0" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "hidden sm:inline",
+											children: "Filtreler"
+										}),
+										activeFilterCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "font-mono tabular-nums text-[11px] opacity-90",
+											children: [
+												"(",
+												activeFilterCount,
+												")"
+											]
 										})
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-										value: selectedCategoryFilter,
-										onChange: (e) => setSelectedCategoryFilter(e.target.value),
-										"aria-label": "Kategori filtresi",
-										className: "px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-xs font-medium text-stone-700 dark:text-stone-200 border border-transparent focus:outline-none",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "all",
-											children: "Tüm Kategoriler"
-										}), availableCategories.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: cat,
-											children: cat
-										}, cat))]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-										value: settings.sortBy,
-										onChange: (e) => setSettings((s) => ({
+									]
+								}), showFilterMenu && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "fixed inset-0 z-40 hidden sm:block",
+									onClick: () => setShowFilterMenu(false)
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "hidden sm:block absolute right-0 mt-2 w-[360px] rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 shadow-2xl p-5 z-50",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between mb-4",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+											className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
+											children: "Filtreler & Görünüm"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setShowFilterMenu(false),
+											"aria-label": "Filtreleri kapat",
+											className: "p-1 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FilterControls, {
+										folderFilter,
+										folderCounts,
+										selectedColorFilter,
+										colorCounts,
+										selectedCategoryFilter,
+										availableCategories,
+										sortBy: settings.sortBy,
+										viewMode: settings.viewMode,
+										onFolderChange: (folder) => setFolderFilter(folder),
+										onColorChange: (color) => setSelectedColorFilter(color),
+										onCategoryChange: (cat) => setSelectedCategoryFilter(cat),
+										onSortChange: (sortBy) => setSettings((s) => ({
 											...s,
-											sortBy: e.target.value
+											sortBy
 										})),
-										"aria-label": "Sıralama ölçütü",
-										className: "px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-xs font-medium text-stone-700 dark:text-stone-200 border border-transparent focus:outline-none",
+										onViewModeChange: (mode) => setViewMode(mode),
+										onResetAll: () => {
+											resetAllFilters();
+											setShowFilterMenu(false);
+										}
+									})]
+								})] })]
+							})
+						]
+					}),
+					isBoardView && showFilterMenu && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "fixed inset-0 z-50 sm:hidden flex items-end",
+						role: "dialog",
+						"aria-modal": "true",
+						"aria-label": "Filtreler ve klasörler",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "fixed inset-0 bg-black/50 backdrop-blur-xs",
+							onClick: () => setShowFilterMenu(false)
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "relative w-full max-h-[85vh] rounded-t-3xl bg-white dark:bg-[#171a21] border-t border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-10 h-1 rounded-full bg-stone-300 dark:bg-stone-700 mx-auto mt-3 mb-1 shrink-0" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "px-5 py-3 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between shrink-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+										className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
+										children: "Filtreler & Görünüm"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setShowFilterMenu(false),
+										"aria-label": "Kapat",
+										className: "min-h-[38px] min-w-[38px] rounded-xl text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "overflow-y-auto p-5",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FilterControls, {
+										folderFilter,
+										folderCounts,
+										selectedColorFilter,
+										colorCounts,
+										selectedCategoryFilter,
+										availableCategories,
+										sortBy: settings.sortBy,
+										viewMode: settings.viewMode,
+										onFolderChange: (folder) => setFolderFilter(folder),
+										onColorChange: (color) => setSelectedColorFilter(color),
+										onCategoryChange: (cat) => setSelectedCategoryFilter(cat),
+										onSortChange: (sortBy) => setSettings((s) => ({
+											...s,
+											sortBy
+										})),
+										onViewModeChange: (mode) => setViewMode(mode),
+										onResetAll: () => {
+											resetAllFilters();
+											setShowFilterMenu(false);
+										}
+									})
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "p-4 border-t border-stone-200 dark:border-stone-800 shrink-0",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setShowFilterMenu(false),
+										className: "w-full min-h-[44px] rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-sm font-semibold",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "updated",
-												children: "Son Düzenleme"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "created",
-												children: "Oluşturma Tarihi"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "color",
-												children: "İç Renge Göre"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "title",
-												children: "Başlık (A-Z)"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "reminder",
-												children: "Hatırlatıcı Öncelikli"
-											})
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center p-0.5 rounded-lg bg-stone-100 dark:bg-stone-800",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => setViewMode("grid"),
-												title: "Izgara Görünümü",
-												className: `p-1.5 rounded-md transition-colors ${settings.viewMode === "grid" ? "bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-xs" : "text-stone-500 dark:text-stone-400"}`,
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LayoutGrid, { className: "w-4 h-4" })
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => setViewMode("list"),
-												title: "Liste Görünümü",
-												className: `p-1.5 rounded-md transition-colors ${settings.viewMode === "list" ? "bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-xs" : "text-stone-500 dark:text-stone-400"}`,
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(List, { className: "w-4 h-4" })
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => setViewMode("color-groups"),
-												title: "İç Renklere Göre Grupla",
-												className: `p-1.5 rounded-md transition-colors ${settings.viewMode === "color-groups" ? "bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-xs" : "text-stone-500 dark:text-stone-400"}`,
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Palette, { className: "w-4 h-4" })
-											})
+											"Sonuçları Göster (",
+											filteredNotes.length,
+											")"
 										]
 									})
-								]
-							})]
+								})
+							]
 						})]
 					}),
-					isBoardView && folderFilter === "trash" && folderNotes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 px-4 py-3 flex items-center justify-between gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "text-xs text-rose-800 dark:text-rose-200",
+					isBoardView && activeFilterCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200 dark:border-stone-800",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center gap-2 text-xs text-stone-600 dark:text-stone-400",
 							children: [
-								"Çöp kutusunda ",
-								folderNotes.length,
-								" not var. İsterseniz geri yükleyebilir veya tamamen temizleyebilirsiniz."
+								folderFilter !== "notes" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-semibold text-stone-900 dark:text-stone-100",
+									children: folderLabel
+								}),
+								folderFilter !== "notes" && (activeColorMeta || selectedCategoryFilter !== "all") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									"aria-hidden": "true",
+									children: "·"
+								}),
+								activeColorMeta && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "inline-flex items-center gap-1.5 font-medium text-stone-800 dark:text-stone-200",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "w-2.5 h-2.5 rounded-full border border-black/15",
+										style: { backgroundColor: activeColorMeta.swatch }
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: activeColorMeta.name })]
+								}),
+								activeColorMeta && selectedCategoryFilter !== "all" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									"aria-hidden": "true",
+									children: "·"
+								}),
+								selectedCategoryFilter !== "all" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-medium text-stone-800 dark:text-stone-200",
+									children: selectedCategoryFilter
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									"aria-hidden": "true",
+									children: "·"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "font-mono tabular-nums",
+									children: [filteredNotes.length, " not"]
+								})
 							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => setConfirmEmptyTrash(true),
-							className: "px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold whitespace-nowrap shrink-0",
-							children: "Çöpü Boşalt"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-3",
+							children: [folderFilter === "trash" && folderNotes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setConfirmEmptyTrash(true),
+								className: "text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline whitespace-nowrap",
+								children: "Çöpü Boşalt"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: resetAllFilters,
+								className: "text-xs font-semibold text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white hover:underline whitespace-nowrap",
+								children: "Filtreyi Temizle"
+							})]
 						})]
 					}),
 					settings.viewMode === "calendar" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CalendarView, {
@@ -32308,19 +32996,56 @@ function App() {
 					})
 				]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-				type: "button",
-				onClick: () => {
-					setQuickVoicePreset("none");
-					setShowQuickVoiceModal(true);
-				},
-				title: "Tek Dokunuşla Hızlı Sesli Not Al",
-				className: "fixed bottom-5 right-5 z-30 min-h-[48px] px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-display font-bold text-sm shadow-xl flex items-center gap-2 transition-transform active:scale-95 whitespace-nowrap",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-5 h-5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Hızlı Sesli Not" })]
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-30 flex flex-col items-end gap-2.5",
+				children: [showNewMenu && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "fixed inset-0 z-20",
+					onClick: () => setShowNewMenu(false)
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "relative z-30 w-56 rounded-2xl bg-white dark:bg-[#1b1f27] border border-stone-200 dark:border-stone-700 shadow-2xl py-1.5 overflow-hidden",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => createNote("text"),
+							className: "w-full min-h-[44px] px-4 py-2.5 text-left text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-3 transition-colors",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-4 h-4 text-amber-500 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Metin Notu" })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => createNote("checklist"),
+							className: "w-full min-h-[44px] px-4 py-2.5 text-left text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-3 transition-colors",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SquareCheckBig, { className: "w-4 h-4 text-emerald-500 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Kontrol Listesi" })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => createNote("text", void 0, true),
+							className: "w-full min-h-[44px] px-4 py-2.5 text-left text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-3 transition-colors",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-4 h-4 text-violet-500 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Sesli Not" })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "my-1 border-t border-stone-200 dark:border-stone-700/80" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => {
+								setShowNewMenu(false);
+								setQuickVoicePreset("none");
+								setShowQuickVoiceModal(true);
+							},
+							className: "w-full min-h-[44px] px-4 py-2.5 text-left text-sm font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10 flex items-center gap-3 transition-colors",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Hızlı Sesli Not" })]
+						})
+					]
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => setShowNewMenu((v) => !v),
+					"aria-expanded": showNewMenu,
+					title: "Yeni Not Oluştur",
+					className: "relative z-30 min-h-[52px] px-5 py-3 rounded-2xl bg-stone-900 hover:bg-stone-800 dark:bg-amber-400 dark:hover:bg-amber-300 text-white dark:text-stone-950 font-display font-bold text-sm shadow-xl flex items-center gap-2 transition-transform active:scale-95 whitespace-nowrap",
+					children: [showNewMenu ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-5 h-5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-5 h-5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: showNewMenu ? "Kapat" : "Yeni Not" })]
+				})]
 			}),
 			quickNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				role: "status",
-				className: "fixed bottom-20 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-40 p-3.5 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-950 text-xs font-medium shadow-xl flex items-center justify-between gap-3",
+				className: "fixed bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))] left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-40 p-3.5 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-950 text-xs font-medium shadow-xl flex items-center justify-between gap-3",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: quickNotice }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
 					onClick: () => setQuickNotice(null),
@@ -32356,6 +33081,9 @@ function App() {
 				checkingUpdate,
 				updateError,
 				updateProgress,
+				webUpdateInfo,
+				webUpdateChecked,
+				isApplyingWebUpdate,
 				onChange: (patch) => setSettings((s) => ({
 					...s,
 					...patch
@@ -32367,6 +33095,7 @@ function App() {
 				onSyncNow: () => runTwoWaySync(true, true),
 				onRestoreNotes: handleRestoreFromBackup,
 				onCheckUpdates: handleCheckUpdates,
+				onApplyWebUpdate: handleApplyWebUpdate,
 				onStartUpdate: handleStartUpdate,
 				onClose: () => setShowSettingsModal(false)
 			}),
@@ -32430,6 +33159,12 @@ function App() {
 	});
 }
 // src/main.tsx
-registerSW({ immediate: true });
+try {
+	const url = new URL(window.location.href);
+	if (url.searchParams.has("_u")) {
+		url.searchParams.delete("_u");
+		window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+	}
+} catch {}
 (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}));
 export { __require as n, __exportAll as t };

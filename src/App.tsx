@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Archive,
   ArrowUpCircle,
+  Bell,
   BellRing,
+  Calendar,
   CheckSquare,
   Download,
   FileText,
-  FolderOpen,
   LayoutGrid,
-  List,
+  Menu,
   Mic,
   Moon,
   Palette,
@@ -16,8 +16,8 @@ import {
   RefreshCw,
   Search,
   Settings,
+  SlidersHorizontal,
   Sun,
-  Trash2,
   X,
 } from 'lucide-react';
 import {
@@ -26,7 +26,6 @@ import {
   NoteColorId,
   NoteType,
   QuickReminderPreset,
-  SortOption,
   ViewMode,
 } from './types/note';
 import { NOTE_COLORS, getNoteColorTheme } from './lib/colors';
@@ -66,6 +65,13 @@ import {
   UpdateCheckResult,
   UpdateProgressState,
 } from './lib/appUpdater';
+import {
+  applyWebPwaUpdateNow,
+  checkWebPwaUpdateNow,
+  initWebPwaUpdater,
+  isWebPwaRuntime,
+  WebUpdateInfo,
+} from './lib/pwaUpdater';
 import { playAlarmTone } from './lib/sound';
 import {
   loadDeletedNoteIds,
@@ -86,6 +92,7 @@ import { SettingsModal, SettingsTab } from './components/SettingsModal';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { FilterControls } from './components/FilterControls';
 
 export default function App() {
   const [settings, setSettings] = useState(loadSettings);
@@ -102,6 +109,8 @@ export default function App() {
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [editingOpenVoice, setEditingOpenVoice] = useState(false);
   const [showNewMenu, setShowNewMenu] = useState(false);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
+  const [showFilterMenu, setShowFilterMenu] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
   const [showQuickVoiceModal, setShowQuickVoiceModal] = useState(false);
@@ -130,6 +139,9 @@ export default function App() {
     totalBytes: 0,
   });
   const [dismissedUpdateTag, setDismissedUpdateTag] = useState<string | null>(null);
+  const [webUpdateInfo, setWebUpdateInfo] = useState<WebUpdateInfo | null>(null);
+  const [webUpdateChecked, setWebUpdateChecked] = useState(false);
+  const [isApplyingWebUpdate, setIsApplyingWebUpdate] = useState(false);
 
   const notesRef = useRef(notes);
   notesRef.current = notes;
@@ -252,16 +264,50 @@ export default function App() {
     return unsub;
   }, []);
 
+  // Web / PWA Service Worker updater (auto-check, auto-reload on new SW, manual force-refresh)
+  useEffect(() => {
+    return initWebPwaUpdater((info) => {
+      setWebUpdateInfo(info);
+      setWebUpdateChecked(true);
+    });
+  }, []);
+
   const handleCheckUpdates = useCallback(async (repoOverride?: string) => {
     setCheckingUpdate(true);
     setUpdateError(null);
     try {
-      const result = await checkForGitHubUpdate(repoOverride ?? settingsRef.current.githubRepo);
-      setAvailableUpdate(result);
+      if (isWebPwaRuntime()) {
+        const webResult = await checkWebPwaUpdateNow();
+        setWebUpdateInfo(webResult);
+        setWebUpdateChecked(true);
+        // Also softly check release downloads (APK/EXE) without failing Web/PWA check on error
+        try {
+          const releaseResult = await checkForGitHubUpdate(
+            repoOverride ?? settingsRef.current.githubRepo
+          );
+          setAvailableUpdate(releaseResult);
+        } catch {
+          // Keep Web/PWA update check result cleanly without surfacing release network errors
+        }
+      } else {
+        const result = await checkForGitHubUpdate(repoOverride ?? settingsRef.current.githubRepo);
+        setAvailableUpdate(result);
+      }
     } catch (err) {
       setUpdateError(err instanceof Error ? err.message : 'Güncelleme kontrolü başarısız.');
     } finally {
       setCheckingUpdate(false);
+    }
+  }, []);
+
+  const handleApplyWebUpdate = useCallback(async () => {
+    setIsApplyingWebUpdate(true);
+    setUpdateError(null);
+    try {
+      await applyWebPwaUpdateNow();
+    } catch (err) {
+      setIsApplyingWebUpdate(false);
+      setUpdateError(err instanceof Error ? err.message : 'Web güncellemesi uygulanamadı.');
     }
   }, []);
 
@@ -593,6 +639,14 @@ export default function App() {
         setShowNewMenu(false);
         return true;
       }
+      if (showFilterMenu) {
+        setShowFilterMenu(false);
+        return true;
+      }
+      if (showMobileMenu) {
+        setShowMobileMenu(false);
+        return true;
+      }
       if (folderFilter !== 'notes') {
         setFolderFilter('notes');
         return true;
@@ -625,6 +679,8 @@ export default function App() {
     showSettingsModal,
     alarmMinimized,
     showNewMenu,
+    showFilterMenu,
+    showMobileMenu,
     folderFilter,
     settings.viewMode,
     searchQuery,
@@ -942,6 +998,18 @@ export default function App() {
   };
 
   // Filtered & sorted notes for board views
+  const folderCounts = useMemo<Record<FolderFilter, number>>(() => {
+    let active = 0;
+    let archived = 0;
+    let trashed = 0;
+    for (const n of notes) {
+      if (n.trashed) trashed += 1;
+      else if (n.archived) archived += 1;
+      else active += 1;
+    }
+    return { notes: active, archive: archived, trash: trashed };
+  }, [notes]);
+
   const folderNotes = useMemo(() => {
     return notes.filter((n) => {
       if (folderFilter === 'trash') return n.trashed;
@@ -958,6 +1026,17 @@ export default function App() {
     }
     return counts;
   }, [folderNotes]);
+
+  const activeFilterCount =
+    (folderFilter !== 'notes' ? 1 : 0) +
+    (selectedColorFilter !== 'all' ? 1 : 0) +
+    (selectedCategoryFilter !== 'all' ? 1 : 0);
+
+  const resetAllFilters = useCallback(() => {
+    setFolderFilter('notes');
+    setSelectedColorFilter('all');
+    setSelectedCategoryFilter('all');
+  }, []);
 
   const availableCategories = useMemo(() => {
     const set = new Set<string>(PRESET_CATEGORIES);
@@ -1065,153 +1144,300 @@ export default function App() {
     settings.viewMode === 'list' ||
     settings.viewMode === 'color-groups';
 
+  const activeColorMeta =
+    selectedColorFilter !== 'all'
+      ? NOTE_COLORS.find((c) => c.id === selectedColorFilter) ?? null
+      : null;
+
+  const folderLabel =
+    folderFilter === 'archive' ? 'Arşiv' : folderFilter === 'trash' ? 'Çöp Kutusu' : 'Aktif';
+
+  const navItems: Array<{
+    id: ViewMode;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    isActive: boolean;
+    count?: number;
+  }> = [
+    {
+      id: settings.viewMode === 'list' ? 'list' : 'grid',
+      label: 'Notlar',
+      icon: LayoutGrid,
+      isActive: settings.viewMode === 'grid' || settings.viewMode === 'list',
+    },
+    {
+      id: 'color-groups',
+      label: 'Renk Grupları',
+      icon: Palette,
+      isActive: settings.viewMode === 'color-groups',
+    },
+    {
+      id: 'calendar',
+      label: 'Takvim',
+      icon: Calendar,
+      isActive: settings.viewMode === 'calendar',
+    },
+    {
+      id: 'reminders',
+      label: 'Hatırlatıcılar',
+      icon: Bell,
+      isActive: settings.viewMode === 'reminders',
+      count: activeReminderCount,
+    },
+  ];
+
   return (
     <div className="min-h-screen flex flex-col bg-stone-50 dark:bg-[#0f1115] text-stone-900 dark:text-stone-100 transition-colors">
-      {/* Strict 3-Zone Top Bar Contract */}
+      {/* Clean Single-Row Top Bar */}
       <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#14171d]/90 backdrop-blur-md border-b border-stone-200 dark:border-stone-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Brand Title */}
-          <button
-            type="button"
-            onClick={() => {
-              setViewMode('grid');
-              setFolderFilter('notes');
-            }}
-            className="font-display font-extrabold text-xl tracking-tight text-stone-900 dark:text-stone-50 whitespace-nowrap shrink-0 flex items-center gap-2"
-          >
-            <span className="w-6 h-6 rounded-md bg-amber-400 dark:bg-amber-500 text-amber-950 text-xs font-bold flex items-center justify-center">
-              R
-            </span>
-            <span>RenkNot</span>
-          </button>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
+          {/* Zone 1: Mobile Hamburger + Brand */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowMobileMenu(true)}
+              aria-label="Menüyü aç"
+              className="md:hidden min-h-[40px] min-w-[40px] -ml-1.5 rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center transition-colors"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
 
-          {/* Zone 2: 4 Single-line Navigation Links */}
+            <button
+              type="button"
+              onClick={() => {
+                setViewMode('grid');
+                setFolderFilter('notes');
+              }}
+              className="font-display font-extrabold text-lg sm:text-xl tracking-tight text-stone-900 dark:text-stone-50 whitespace-nowrap shrink-0 flex items-center gap-2"
+            >
+              <span className="w-6 h-6 rounded-md bg-amber-400 dark:bg-amber-500 text-amber-950 text-xs font-bold flex items-center justify-center">
+                R
+              </span>
+              <span>RenkNot</span>
+            </button>
+          </div>
+
+          {/* Zone 2: Desktop Navigation Links */}
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-            <button
-              type="button"
-              onClick={() => setViewMode(settings.viewMode === 'list' ? 'list' : 'grid')}
-              className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
-                settings.viewMode === 'grid' || settings.viewMode === 'list'
-                  ? 'border-stone-900 dark:border-amber-400 text-stone-900 dark:text-stone-50 font-semibold'
-                  : 'border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
-              }`}
-            >
-              Notlar
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('color-groups')}
-              className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
-                settings.viewMode === 'color-groups'
-                  ? 'border-stone-900 dark:border-amber-400 text-stone-900 dark:text-stone-50 font-semibold'
-                  : 'border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
-              }`}
-            >
-              Renk Grupları
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('calendar')}
-              className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
-                settings.viewMode === 'calendar'
-                  ? 'border-stone-900 dark:border-amber-400 text-stone-900 dark:text-stone-50 font-semibold'
-                  : 'border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
-              }`}
-            >
-              Takvim
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('reminders')}
-              className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
-                settings.viewMode === 'reminders'
-                  ? 'border-stone-900 dark:border-amber-400 text-stone-900 dark:text-stone-50 font-semibold'
-                  : 'border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
-              }`}
-            >
-              Hatırlatıcılar ({activeReminderCount})
-            </button>
+            {navItems.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => setViewMode(item.id)}
+                className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
+                  item.isActive
+                    ? 'border-stone-900 dark:border-amber-400 text-stone-900 dark:text-stone-50 font-semibold'
+                    : 'border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+                }`}
+              >
+                {item.count !== undefined ? `${item.label} (${item.count})` : item.label}
+              </button>
+            ))}
           </nav>
 
-          {/* Zone 3: 1 Primary Action */}
-          <div className="relative shrink-0">
+          {/* Zone 3: Compact Utility Icons */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="hidden lg:flex">
+              <PWAInstallButton />
+            </div>
+
             <button
               type="button"
-              onClick={() => setShowNewMenu((v) => !v)}
-              className="min-h-[40px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs sm:text-sm font-semibold flex items-center gap-1.5 hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+              onClick={() => openSettings('general')}
+              aria-label="Ayarlar"
+              title={
+                user && accessToken
+                  ? `Ayarlar ve Yedekleme (${user.email ?? 'Google Bağlı'})`
+                  : 'Ayarlar, Google Senkronizasyon ve Yedekleme'
+              }
+              className="relative min-h-[40px] min-w-[40px] sm:px-3 rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
             >
-              <Plus className="w-4 h-4" />
-              <span>Yeni Not</span>
+              {isSyncing ? (
+                <RefreshCw className="w-[18px] h-[18px] text-emerald-600 dark:text-emerald-400 animate-spin" />
+              ) : (
+                <Settings className="w-[18px] h-[18px]" />
+              )}
+              <span className="hidden sm:inline">Ayarlar</span>
+              {(!isWebPwaRuntime() && availableUpdate?.hasUpdate) || webUpdateInfo?.hasUpdate ? (
+                <span
+                  className="w-2 h-2 rounded-full bg-amber-500 shrink-0 sm:static absolute top-2 right-2"
+                  title={
+                    webUpdateInfo?.hasUpdate
+                      ? `Yeni Web sürümü hazır: v${webUpdateInfo.latestVersion}`
+                      : `Yeni sürüm mevcut: v${availableUpdate?.latestVersion}`
+                  }
+                />
+              ) : user && accessToken ? (
+                <span
+                  className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 sm:static absolute top-2 right-2"
+                  title="Google Senkron Bağlı"
+                />
+              ) : null}
             </button>
 
-            {showNewMenu && (
-              <>
-                <div
-                  className="fixed inset-0 z-40"
-                  onClick={() => setShowNewMenu(false)}
-                />
-                <div className="absolute right-0 mt-2 w-52 rounded-xl bg-white dark:bg-[#1b1f27] border border-stone-200 dark:border-stone-700 shadow-xl py-1.5 z-50">
-                  <button
-                    type="button"
-                    onClick={() => createNote('text')}
-                    className="w-full px-4 py-2.5 text-left text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2.5"
-                  >
-                    <FileText className="w-4 h-4 text-amber-500" />
-                    <span>Metin Notu</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => createNote('checklist')}
-                    className="w-full px-4 py-2.5 text-left text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2.5"
-                  >
-                    <CheckSquare className="w-4 h-4 text-emerald-500" />
-                    <span>Kontrol Listesi</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => createNote('text', undefined, true)}
-                    className="w-full px-4 py-2.5 text-left text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2.5"
-                  >
-                    <Mic className="w-4 h-4 text-violet-500" />
-                    <span>Sesli Not</span>
-                  </button>
-                </div>
-              </>
-            )}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={settings.theme === 'dark' ? 'Açık temaya geç' : 'Karanlık temaya geç'}
+              title={settings.theme === 'dark' ? 'Açık tema' : 'Karanlık tema'}
+              className="min-h-[40px] min-w-[40px] rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center transition-colors shrink-0"
+            >
+              {settings.theme === 'dark' ? (
+                <Sun className="w-[18px] h-[18px] text-amber-400" />
+              ) : (
+                <Moon className="w-[18px] h-[18px]" />
+              )}
+            </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 pb-24 space-y-6">
-        {/* Mobile Nav Tabs */}
-        <div className="flex md:hidden items-center gap-1 p-1 rounded-xl bg-stone-200/70 dark:bg-stone-800/80 overflow-x-auto">
-          {(
-            [
-              { id: 'grid', label: 'Notlar' },
-              { id: 'color-groups', label: 'Renk Grupları' },
-              { id: 'calendar', label: 'Takvim' },
-              { id: 'reminders', label: `Hatırlatıcı (${activeReminderCount})` },
-            ] as { id: ViewMode; label: string }[]
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setViewMode(tab.id)}
-              className={`flex-1 min-w-fit px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
-                settings.viewMode === tab.id ||
-                (tab.id === 'grid' && settings.viewMode === 'list')
-                  ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-50 shadow-xs'
-                  : 'text-stone-600 dark:text-stone-400'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+      {/* Mobile Hamburger Drawer */}
+      {showMobileMenu && (
+        <div className="fixed inset-0 z-50 md:hidden flex" role="dialog" aria-modal="true" aria-label="Menü">
+          <div
+            className="fixed inset-0 bg-black/45 backdrop-blur-xs"
+            onClick={() => setShowMobileMenu(false)}
+          />
+          <aside className="relative w-[300px] max-w-[85vw] h-full bg-white dark:bg-[#14171d] border-r border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col">
+            <div className="px-5 h-14 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between shrink-0">
+              <div className="font-display font-extrabold text-lg tracking-tight text-stone-900 dark:text-stone-50 flex items-center gap-2">
+                <span className="w-6 h-6 rounded-md bg-amber-400 dark:bg-amber-500 text-amber-950 text-xs font-bold flex items-center justify-center">
+                  R
+                </span>
+                <span>RenkNot</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowMobileMenu(false)}
+                aria-label="Menüyü kapat"
+                className="min-h-[40px] min-w-[40px] rounded-xl text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
-        {/* GitHub Update Available / Progress Banner */}
-        {((availableUpdate?.hasUpdate && dismissedUpdateTag !== availableUpdate.latestVersion) ||
+            <div className="flex-1 overflow-y-auto p-5 space-y-6">
+              {/* Navigation Views */}
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-stone-500 dark:text-stone-400 px-2 pb-1">
+                  Sayfalar
+                </p>
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => {
+                        setViewMode(item.id);
+                        setShowMobileMenu(false);
+                      }}
+                      className={`w-full min-h-[42px] px-3 py-2 rounded-xl text-sm font-medium flex items-center justify-between transition-colors ${
+                        item.isActive
+                          ? 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 font-semibold'
+                          : 'text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span>{item.label}</span>
+                      </span>
+                      {item.count !== undefined && item.count > 0 && (
+                        <span className="font-mono tabular-nums text-xs opacity-75">
+                          {item.count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="border-t border-stone-200 dark:border-stone-800 pt-5">
+                <FilterControls
+                  folderFilter={folderFilter}
+                  folderCounts={folderCounts}
+                  selectedColorFilter={selectedColorFilter}
+                  colorCounts={colorCounts}
+                  selectedCategoryFilter={selectedCategoryFilter}
+                  availableCategories={availableCategories}
+                  sortBy={settings.sortBy}
+                  viewMode={settings.viewMode}
+                  compact
+                  onFolderChange={(folder) => {
+                    setFolderFilter(folder);
+                    if (!isBoardView) setViewMode('grid');
+                    setShowMobileMenu(false);
+                  }}
+                  onColorChange={(color) => {
+                    setSelectedColorFilter(color);
+                    if (!isBoardView) setViewMode('grid');
+                  }}
+                  onCategoryChange={(cat) => {
+                    setSelectedCategoryFilter(cat);
+                    if (!isBoardView) setViewMode('grid');
+                  }}
+                  onSortChange={(sortBy) => setSettings((s) => ({ ...s, sortBy }))}
+                  onViewModeChange={(mode) => {
+                    setViewMode(mode);
+                    setShowMobileMenu(false);
+                  }}
+                  onResetAll={() => {
+                    resetAllFilters();
+                    setShowMobileMenu(false);
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="p-4 border-t border-stone-200 dark:border-stone-800 space-y-2 shrink-0 bg-stone-50/70 dark:bg-[#111318]">
+              <PWAInstallButton fullWidth />
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMobileMenu(false);
+                    openSettings('general');
+                  }}
+                  className="relative min-h-[42px] px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center justify-center gap-1.5"
+                >
+                  <Settings className="w-4 h-4" />
+                  <span>Ayarlar</span>
+                  {((!isWebPwaRuntime() && availableUpdate?.hasUpdate) || webUpdateInfo?.hasUpdate) && (
+                    <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="min-h-[42px] px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center justify-center gap-1.5"
+                >
+                  {settings.theme === 'dark' ? (
+                    <>
+                      <Sun className="w-4 h-4 text-amber-400" />
+                      <span>Açık</span>
+                    </>
+                  ) : (
+                    <>
+                      <Moon className="w-4 h-4" />
+                      <span>Karanlık</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* Main Content */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 space-y-5">
+        {/* Update Available / Progress Banner */}
+        {((webUpdateInfo?.hasUpdate &&
+          dismissedUpdateTag !== `web:${webUpdateInfo.latestBuildId}`) ||
+          (!isWebPwaRuntime() &&
+            availableUpdate?.hasUpdate &&
+            dismissedUpdateTag !== availableUpdate.latestVersion) ||
           updateProgress.status === 'downloading' ||
           updateProgress.status === 'installing' ||
           updateProgress.status === 'permission_required') && (
@@ -1228,11 +1454,15 @@ export default function App() {
                     ? 'Kurulum Başlatılıyor...'
                     : updateProgress.status === 'permission_required'
                     ? 'Yükleme İzni Bekleniyor'
+                    : webUpdateInfo?.hasUpdate
+                    ? `Yeni Web Sürümü Hazır: v${webUpdateInfo.latestVersion}`
                     : `Yeni RenkNot Sürümü Hazır: v${availableUpdate?.latestVersion}`}
                 </p>
                 <p className="text-[11px] sm:text-xs text-stone-700 dark:text-stone-300 truncate">
                   {updateProgress.status !== 'idle' && updateProgress.message
                     ? updateProgress.message
+                    : webUpdateInfo?.hasUpdate
+                    ? 'Notlarınız ve dosyalarınız korunarak sayfa yenilenecektir'
                     : availableUpdate?.recommendedAsset
                     ? `${availableUpdate.recommendedAsset.name} · ${formatFileSize(
                         availableUpdate.recommendedAsset.size
@@ -1243,7 +1473,18 @@ export default function App() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              {availableUpdate?.recommendedAsset &&
+              {webUpdateInfo?.hasUpdate ? (
+                <button
+                  type="button"
+                  disabled={isApplyingWebUpdate}
+                  onClick={() => void handleApplyWebUpdate()}
+                  className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-stone-950 text-xs font-display font-bold flex items-center gap-1.5 transition-colors"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isApplyingWebUpdate ? 'animate-spin' : ''}`} />
+                  <span>{isApplyingWebUpdate ? 'Güncelleniyor...' : 'Şimdi Güncelle ve Yenile'}</span>
+                </button>
+              ) : (
+                availableUpdate?.recommendedAsset &&
                 updateProgress.status !== 'downloading' &&
                 updateProgress.status !== 'installing' && (
                   <button
@@ -1254,7 +1495,8 @@ export default function App() {
                     <Download className="w-3.5 h-3.5" />
                     <span>Şimdi Güncelle</span>
                   </button>
-                )}
+                )
+              )}
               <button
                 type="button"
                 onClick={() => openSettings('updates')}
@@ -1262,10 +1504,16 @@ export default function App() {
               >
                 Detaylar
               </button>
-              {availableUpdate?.hasUpdate && (
+              {(webUpdateInfo?.hasUpdate || (!isWebPwaRuntime() && availableUpdate?.hasUpdate)) && (
                 <button
                   type="button"
-                  onClick={() => setDismissedUpdateTag(availableUpdate.latestVersion)}
+                  onClick={() =>
+                    setDismissedUpdateTag(
+                      webUpdateInfo?.hasUpdate
+                        ? `web:${webUpdateInfo.latestBuildId}`
+                        : availableUpdate?.latestVersion ?? null
+                    )
+                  }
                   aria-label="Güncelleme uyarısını kapat"
                   className="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
                 >
@@ -1276,258 +1524,217 @@ export default function App() {
           </section>
         )}
 
-        {/* Workspace Toolbar: Search, Backup, Theme, Folder, Color Filter */}
-        <section className="rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 p-4 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            {/* Search Input */}
-            <div className="relative flex-1 min-w-[220px] max-w-md">
-              <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Notlarda, listelerde veya renklerde ara..."
-                className="w-full pl-10 pr-8 py-2 rounded-xl bg-stone-50 dark:bg-[#0f1115] border border-stone-200 dark:border-stone-800 text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
-                  aria-label="Aramayı temizle"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-
-            {/* Utility Controls: Alarm Ringing shortcut, Install, Settings (includes Sync & Backup), Dark Theme */}
-            <div className="flex flex-wrap items-center gap-2">
-              {ringingNotes.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setAlarmMinimized(false)}
-                  className="min-h-[38px] px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
-                >
-                  <BellRing className="w-3.5 h-3.5" />
-                  <span>{ringingNotes.length} Aktif Alarm</span>
-                </button>
-              )}
-
-              <PWAInstallButton />
-
+        {/* Minimal Single-Row Search & Filter Bar */}
+        <section className="flex items-center gap-2.5">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Notlarda ara..."
+              className="w-full min-h-[42px] pl-10 pr-9 py-2 rounded-xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+            />
+            {searchQuery && (
               <button
                 type="button"
-                onClick={() => openSettings('general')}
-                aria-label="Ayarlar"
-                title={
-                  user && accessToken
-                    ? `Ayarlar ve Yedekleme (${user.email ?? 'Google Bağlı'})`
-                    : 'Ayarlar, Google Senkronizasyon ve Yedekleme'
-                }
-                className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900/70 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
+                aria-label="Aramayı temizle"
               >
-                {isSyncing ? (
-                  <RefreshCw className="w-4 h-4 text-emerald-600 dark:text-emerald-400 animate-spin" />
-                ) : (
-                  <Settings className="w-4 h-4 text-stone-600 dark:text-stone-300" />
-                )}
-                <span>Ayarlar</span>
-                {availableUpdate?.hasUpdate ? (
-                  <span
-                    className="w-2 h-2 rounded-full bg-amber-500 shrink-0"
-                    title={`Yeni sürüm mevcut: v${availableUpdate.latestVersion}`}
-                  />
-                ) : user && accessToken ? (
-                  <span
-                    className="w-2 h-2 rounded-full bg-emerald-500 shrink-0"
-                    title="Google Senkron Bağlı"
-                  />
-                ) : null}
+                <X className="w-4 h-4" />
               </button>
-
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={settings.theme === 'dark' ? 'Açık temaya geç' : 'Karanlık temaya geç'}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900/70 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
-              >
-                {settings.theme === 'dark' ? (
-                  <>
-                    <Sun className="w-4 h-4 text-amber-400" />
-                    <span>Açık</span>
-                  </>
-                ) : (
-                  <>
-                    <Moon className="w-4 h-4 text-stone-600" />
-                    <span>Karanlık</span>
-                  </>
-                )}
-              </button>
-            </div>
+            )}
           </div>
 
-          {/* Second Row: Folder Tabs, Inner Color Filter Bar & Layout/Sort */}
+          {ringingNotes.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setAlarmMinimized(false)}
+              className="min-h-[42px] px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <BellRing className="w-4 h-4" />
+              <span className="hidden sm:inline">{ringingNotes.length} Aktif Alarm</span>
+              <span className="sm:hidden font-mono tabular-nums">{ringingNotes.length}</span>
+            </button>
+          )}
+
           {isBoardView && (
-            <div className="pt-3 border-t border-stone-100 dark:border-stone-800/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              {/* Inner Color Filter Buttons */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
-                <button
-                  type="button"
-                  onClick={() => setSelectedColorFilter('all')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
-                    selectedColorFilter === 'all'
-                      ? 'bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950'
-                      : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700'
-                  }`}
-                >
-                  Tüm Renkler ({folderNotes.length})
-                </button>
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowFilterMenu((v) => !v)}
+                aria-expanded={showFilterMenu}
+                aria-label="Filtreler ve klasörler"
+                className={`min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 whitespace-nowrap transition-colors ${
+                  activeFilterCount > 0 || showFilterMenu
+                    ? 'border-stone-900 dark:border-amber-400 bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950'
+                    : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-[#171a21] text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800'
+                }`}
+              >
+                <SlidersHorizontal className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">Filtreler</span>
+                {activeFilterCount > 0 && (
+                  <span className="font-mono tabular-nums text-[11px] opacity-90">
+                    ({activeFilterCount})
+                  </span>
+                )}
+              </button>
 
-                {NOTE_COLORS.map((c) => {
-                  const count = colorCounts[c.id] || 0;
-                  const active = selectedColorFilter === c.id;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => setSelectedColorFilter(active ? 'all' : c.id)}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors border ${
-                        active
-                          ? 'border-stone-900 dark:border-white bg-stone-100 dark:bg-stone-800 font-semibold text-stone-900 dark:text-stone-50'
-                          : 'border-transparent bg-stone-100/70 dark:bg-stone-800/60 text-stone-700 dark:text-stone-300 hover:bg-stone-200/80 dark:hover:bg-stone-700'
-                      }`}
-                    >
-                      <span
-                        className="w-3 h-3 rounded-full border border-black/15 shrink-0"
-                        style={{ backgroundColor: c.swatch }}
-                      />
-                      <span>{c.shortName}</span>
-                      {count > 0 && (
-                        <span className="font-mono tabular-nums text-[11px] opacity-70">
-                          {count}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Folder, Sort, View Layout */}
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <div className="flex items-center p-0.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-xs">
-                  {(
-                    [
-                      { id: 'notes', label: 'Aktif', icon: FolderOpen },
-                      { id: 'archive', label: 'Arşiv', icon: Archive },
-                      { id: 'trash', label: 'Çöp', icon: Trash2 },
-                    ] as const
-                  ).map((f) => {
-                    const Icon = f.icon;
-                    return (
+              {/* Desktop Dropdown Popover */}
+              {showFilterMenu && (
+                <>
+                  <div
+                    className="fixed inset-0 z-40 hidden sm:block"
+                    onClick={() => setShowFilterMenu(false)}
+                  />
+                  <div className="hidden sm:block absolute right-0 mt-2 w-[360px] rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 shadow-2xl p-5 z-50">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="font-display font-bold text-sm text-stone-900 dark:text-stone-100">
+                        Filtreler & Görünüm
+                      </h3>
                       <button
-                        key={f.id}
                         type="button"
-                        onClick={() => setFolderFilter(f.id)}
-                        className={`px-2.5 py-1.5 rounded-md font-medium flex items-center gap-1 whitespace-nowrap transition-colors ${
-                          folderFilter === f.id
-                            ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-xs'
-                            : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-                        }`}
+                        onClick={() => setShowFilterMenu(false)}
+                        aria-label="Filtreleri kapat"
+                        className="p-1 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800"
                       >
-                        <Icon className="w-3.5 h-3.5" />
-                        <span>{f.label}</span>
+                        <X className="w-4 h-4" />
                       </button>
-                    );
-                  })}
-                </div>
-
-                <select
-                  value={selectedCategoryFilter}
-                  onChange={(e) => setSelectedCategoryFilter(e.target.value)}
-                  aria-label="Kategori filtresi"
-                  className="px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-xs font-medium text-stone-700 dark:text-stone-200 border border-transparent focus:outline-none"
-                >
-                  <option value="all">Tüm Kategoriler</option>
-                  {availableCategories.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-
-                <select
-                  value={settings.sortBy}
-                  onChange={(e) =>
-                    setSettings((s) => ({ ...s, sortBy: e.target.value as SortOption }))
-                  }
-                  aria-label="Sıralama ölçütü"
-                  className="px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-xs font-medium text-stone-700 dark:text-stone-200 border border-transparent focus:outline-none"
-                >
-                  <option value="updated">Son Düzenleme</option>
-                  <option value="created">Oluşturma Tarihi</option>
-                  <option value="color">İç Renge Göre</option>
-                  <option value="title">Başlık (A-Z)</option>
-                  <option value="reminder">Hatırlatıcı Öncelikli</option>
-                </select>
-
-                <div className="flex items-center p-0.5 rounded-lg bg-stone-100 dark:bg-stone-800">
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('grid')}
-                    title="Izgara Görünümü"
-                    className={`p-1.5 rounded-md transition-colors ${
-                      settings.viewMode === 'grid'
-                        ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-xs'
-                        : 'text-stone-500 dark:text-stone-400'
-                    }`}
-                  >
-                    <LayoutGrid className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('list')}
-                    title="Liste Görünümü"
-                    className={`p-1.5 rounded-md transition-colors ${
-                      settings.viewMode === 'list'
-                        ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-xs'
-                        : 'text-stone-500 dark:text-stone-400'
-                    }`}
-                  >
-                    <List className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('color-groups')}
-                    title="İç Renklere Göre Grupla"
-                    className={`p-1.5 rounded-md transition-colors ${
-                      settings.viewMode === 'color-groups'
-                        ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-xs'
-                        : 'text-stone-500 dark:text-stone-400'
-                    }`}
-                  >
-                    <Palette className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
+                    </div>
+                    <FilterControls
+                      folderFilter={folderFilter}
+                      folderCounts={folderCounts}
+                      selectedColorFilter={selectedColorFilter}
+                      colorCounts={colorCounts}
+                      selectedCategoryFilter={selectedCategoryFilter}
+                      availableCategories={availableCategories}
+                      sortBy={settings.sortBy}
+                      viewMode={settings.viewMode}
+                      onFolderChange={(folder) => setFolderFilter(folder)}
+                      onColorChange={(color) => setSelectedColorFilter(color)}
+                      onCategoryChange={(cat) => setSelectedCategoryFilter(cat)}
+                      onSortChange={(sortBy) => setSettings((s) => ({ ...s, sortBy }))}
+                      onViewModeChange={(mode) => setViewMode(mode)}
+                      onResetAll={() => {
+                        resetAllFilters();
+                        setShowFilterMenu(false);
+                      }}
+                    />
+                  </div>
+                </>
+              )}
             </div>
           )}
         </section>
 
-        {/* Trash Empty Bar */}
-        {isBoardView && folderFilter === 'trash' && folderNotes.length > 0 && (
-          <div className="rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 px-4 py-3 flex items-center justify-between gap-3">
-            <p className="text-xs text-rose-800 dark:text-rose-200">
-              Çöp kutusunda {folderNotes.length} not var. İsterseniz geri yükleyebilir veya tamamen
-              temizleyebilirsiniz.
-            </p>
-            <button
-              type="button"
-              onClick={() => setConfirmEmptyTrash(true)}
-              className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold whitespace-nowrap shrink-0"
-            >
-              Çöpü Boşalt
-            </button>
+        {/* Mobile Filter Bottom Sheet */}
+        {isBoardView && showFilterMenu && (
+          <div className="fixed inset-0 z-50 sm:hidden flex items-end" role="dialog" aria-modal="true" aria-label="Filtreler ve klasörler">
+            <div
+              className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+              onClick={() => setShowFilterMenu(false)}
+            />
+            <div className="relative w-full max-h-[85vh] rounded-t-3xl bg-white dark:bg-[#171a21] border-t border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col">
+              <div className="w-10 h-1 rounded-full bg-stone-300 dark:bg-stone-700 mx-auto mt-3 mb-1 shrink-0" />
+              <div className="px-5 py-3 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between shrink-0">
+                <h3 className="font-display font-bold text-sm text-stone-900 dark:text-stone-100">
+                  Filtreler & Görünüm
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setShowFilterMenu(false)}
+                  aria-label="Kapat"
+                  className="min-h-[38px] min-w-[38px] rounded-xl text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="overflow-y-auto p-5">
+                <FilterControls
+                  folderFilter={folderFilter}
+                  folderCounts={folderCounts}
+                  selectedColorFilter={selectedColorFilter}
+                  colorCounts={colorCounts}
+                  selectedCategoryFilter={selectedCategoryFilter}
+                  availableCategories={availableCategories}
+                  sortBy={settings.sortBy}
+                  viewMode={settings.viewMode}
+                  onFolderChange={(folder) => setFolderFilter(folder)}
+                  onColorChange={(color) => setSelectedColorFilter(color)}
+                  onCategoryChange={(cat) => setSelectedCategoryFilter(cat)}
+                  onSortChange={(sortBy) => setSettings((s) => ({ ...s, sortBy }))}
+                  onViewModeChange={(mode) => setViewMode(mode)}
+                  onResetAll={() => {
+                    resetAllFilters();
+                    setShowFilterMenu(false);
+                  }}
+                />
+              </div>
+              <div className="p-4 border-t border-stone-200 dark:border-stone-800 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowFilterMenu(false)}
+                  className="w-full min-h-[44px] rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-sm font-semibold"
+                >
+                  Sonuçları Göster ({filteredNotes.length})
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Quiet Active Filter Context Line (only shown when non-default filter is active) */}
+        {isBoardView && activeFilterCount > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200 dark:border-stone-800">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-stone-600 dark:text-stone-400">
+              {folderFilter !== 'notes' && (
+                <span className="font-semibold text-stone-900 dark:text-stone-100">
+                  {folderLabel}
+                </span>
+              )}
+              {folderFilter !== 'notes' && (activeColorMeta || selectedCategoryFilter !== 'all') && (
+                <span aria-hidden="true">·</span>
+              )}
+              {activeColorMeta && (
+                <span className="inline-flex items-center gap-1.5 font-medium text-stone-800 dark:text-stone-200">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full border border-black/15"
+                    style={{ backgroundColor: activeColorMeta.swatch }}
+                  />
+                  <span>{activeColorMeta.name}</span>
+                </span>
+              )}
+              {activeColorMeta && selectedCategoryFilter !== 'all' && (
+                <span aria-hidden="true">·</span>
+              )}
+              {selectedCategoryFilter !== 'all' && (
+                <span className="font-medium text-stone-800 dark:text-stone-200">
+                  {selectedCategoryFilter}
+                </span>
+              )}
+              <span aria-hidden="true">·</span>
+              <span className="font-mono tabular-nums">{filteredNotes.length} not</span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              {folderFilter === 'trash' && folderNotes.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setConfirmEmptyTrash(true)}
+                  className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline whitespace-nowrap"
+                >
+                  Çöpü Boşalt
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="text-xs font-semibold text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white hover:underline whitespace-nowrap"
+              >
+                Filtreyi Temizle
+              </button>
+            </div>
           </div>
         )}
 
@@ -1655,25 +1862,73 @@ export default function App() {
         )}
       </main>
 
-      {/* Floating Quick Voice Widget Button */}
-      <button
-        type="button"
-        onClick={() => {
-          setQuickVoicePreset('none');
-          setShowQuickVoiceModal(true);
-        }}
-        title="Tek Dokunuşla Hızlı Sesli Not Al"
-        className="fixed bottom-5 right-5 z-30 min-h-[48px] px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-display font-bold text-sm shadow-xl flex items-center gap-2 transition-transform active:scale-95 whitespace-nowrap"
-      >
-        <Mic className="w-5 h-5" />
-        <span>Hızlı Sesli Not</span>
-      </button>
+      {/* Floating Bottom-Right "Yeni Not" FAB & Upward Menu (Desktop & Mobile) */}
+      <div className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-30 flex flex-col items-end gap-2.5">
+        {showNewMenu && (
+          <>
+            <div
+              className="fixed inset-0 z-20"
+              onClick={() => setShowNewMenu(false)}
+            />
+            <div className="relative z-30 w-56 rounded-2xl bg-white dark:bg-[#1b1f27] border border-stone-200 dark:border-stone-700 shadow-2xl py-1.5 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => createNote('text')}
+                className="w-full min-h-[44px] px-4 py-2.5 text-left text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-3 transition-colors"
+              >
+                <FileText className="w-4 h-4 text-amber-500 shrink-0" />
+                <span>Metin Notu</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => createNote('checklist')}
+                className="w-full min-h-[44px] px-4 py-2.5 text-left text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-3 transition-colors"
+              >
+                <CheckSquare className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>Kontrol Listesi</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => createNote('text', undefined, true)}
+                className="w-full min-h-[44px] px-4 py-2.5 text-left text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-3 transition-colors"
+              >
+                <Mic className="w-4 h-4 text-violet-500 shrink-0" />
+                <span>Sesli Not</span>
+              </button>
+              <div className="my-1 border-t border-stone-200 dark:border-stone-700/80" />
+              <button
+                type="button"
+                onClick={() => {
+                  setShowNewMenu(false);
+                  setQuickVoicePreset('none');
+                  setShowQuickVoiceModal(true);
+                }}
+                className="w-full min-h-[44px] px-4 py-2.5 text-left text-sm font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10 flex items-center gap-3 transition-colors"
+              >
+                <Mic className="w-4 h-4 shrink-0" />
+                <span>Hızlı Sesli Not</span>
+              </button>
+            </div>
+          </>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setShowNewMenu((v) => !v)}
+          aria-expanded={showNewMenu}
+          title="Yeni Not Oluştur"
+          className="relative z-30 min-h-[52px] px-5 py-3 rounded-2xl bg-stone-900 hover:bg-stone-800 dark:bg-amber-400 dark:hover:bg-amber-300 text-white dark:text-stone-950 font-display font-bold text-sm shadow-xl flex items-center gap-2 transition-transform active:scale-95 whitespace-nowrap"
+        >
+          {showNewMenu ? <X className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+          <span>{showNewMenu ? 'Kapat' : 'Yeni Not'}</span>
+        </button>
+      </div>
 
       {/* Quick Save Confirmation Notice */}
       {quickNotice && (
         <div
           role="status"
-          className="fixed bottom-20 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-40 p-3.5 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-950 text-xs font-medium shadow-xl flex items-center justify-between gap-3"
+          className="fixed bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))] left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-40 p-3.5 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-950 text-xs font-medium shadow-xl flex items-center justify-between gap-3"
         >
           <span>{quickNotice}</span>
           <button
@@ -1716,6 +1971,9 @@ export default function App() {
         checkingUpdate={checkingUpdate}
         updateError={updateError}
         updateProgress={updateProgress}
+        webUpdateInfo={webUpdateInfo}
+        webUpdateChecked={webUpdateChecked}
+        isApplyingWebUpdate={isApplyingWebUpdate}
         onChange={(patch) => setSettings((s) => ({ ...s, ...patch }))}
         onSignIn={handleLogin}
         onSwitchAccount={handleSwitchAccount}
@@ -1724,6 +1982,7 @@ export default function App() {
         onSyncNow={() => runTwoWaySync(true, true)}
         onRestoreNotes={handleRestoreFromBackup}
         onCheckUpdates={handleCheckUpdates}
+        onApplyWebUpdate={handleApplyWebUpdate}
         onStartUpdate={handleStartUpdate}
         onClose={() => setShowSettingsModal(false)}
       />
