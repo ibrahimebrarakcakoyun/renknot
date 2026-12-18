@@ -11,8 +11,24 @@ permissions:
   contents: write
 
 jobs:
+  prepare-version:
+    name: Sürüm Numarasını Hazırla
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.calc.outputs.version }}
+    steps:
+      - name: Depoyu İndir
+        uses: actions/checkout@v4
+
+      - name: Sürüm Hesapla
+        id: calc
+        run: |
+          BASE_VER=$(node -p "const v = require('./package.json').version || '1.1.0'; const p = v.split('.'); (p[0] || '1') + '.' + (p[1] || '1')")
+          echo "version=${BASE_VER}.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
   build-android:
     name: Android APK Derle
+    needs: prepare-version
     runs-on: ubuntu-latest
 
     steps:
@@ -36,7 +52,7 @@ jobs:
       - name: Web Uygulamasını Derle
         env:
           VITE_GITHUB_REPO: ${{ github.repository }}
-          VITE_APP_VERSION: 1.0.${{ github.run_number }}
+          VITE_APP_VERSION: ${{ needs.prepare-version.outputs.version }}
         run: npm run build
 
       - name: Capacitor Android Senkronize Et
@@ -61,13 +77,13 @@ jobs:
         working-directory: android
         env:
           ANDROID_VERSION_CODE: ${{ github.run_number }}
-          ANDROID_VERSION_NAME: 1.0.${{ github.run_number }}
+          ANDROID_VERSION_NAME: ${{ needs.prepare-version.outputs.version }}
         run: ./gradlew assembleDebug
 
       - name: APK Dosyasını Adlandır
         run: |
           mkdir -p release-assets
-          cp android/app/build/outputs/apk/debug/app-debug.apk "release-assets/RenkNot-Android-v1.0.${{ github.run_number }}.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "release-assets/RenkNot-Android-v${{ needs.prepare-version.outputs.version }}.apk"
 
       - name: Android APK Artifact Yükle
         uses: actions/upload-artifact@v4
@@ -79,6 +95,7 @@ jobs:
 
   build-windows:
     name: Windows EXE Derle
+    needs: prepare-version
     runs-on: windows-latest
 
     steps:
@@ -96,13 +113,13 @@ jobs:
       - name: Web Uygulamasını Derle
         env:
           VITE_GITHUB_REPO: ${{ github.repository }}
-          VITE_APP_VERSION: 1.0.${{ github.run_number }}
+          VITE_APP_VERSION: ${{ needs.prepare-version.outputs.version }}
         run: npm run build
 
       - name: Windows Kurulum ve Taşınabilir (.exe) Paketle
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-        run: npx electron-builder --win --x64 --publish never --config.extraMetadata.version=1.0.${{ github.run_number }}
+        run: npx electron-builder --win --x64 --publish never --config.extraMetadata.version=${{ needs.prepare-version.outputs.version }}
 
       - name: Windows EXE Artifact Yükle
         uses: actions/upload-artifact@v4
@@ -115,26 +132,56 @@ jobs:
           retention-days: 30
 
   publish-release:
-    name: GitHub Release Yayınla (Otomatik Güncelleme)
-    needs: [build-android, build-windows]
+    name: Otomatik Sürüm Yayınla
+    needs: [prepare-version, build-android, build-windows]
     runs-on: ubuntu-latest
 
     steps:
+      - name: Depoyu Geçmişle İndir
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Android ve Windows Çıktılarını Topla
         uses: actions/download-artifact@v4
         with:
           path: all-release-assets
           merge-multiple: true
 
-      - name: GitHub Release Oluştur / Yayınla
+      - name: Otomatik Sürüm Notlarını Oluştur
+        run: |
+          git fetch --tags || true
+          LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+          {
+            echo "## RenkNot v${{ needs.prepare-version.outputs.version }}"
+            echo ""
+            if [ -n "$LAST_TAG" ]; then
+              COMMITS=$(git log "${LAST_TAG}..HEAD" --no-merges --grep="\[skip ci\]" --invert-grep --pretty=format:"- %s" || true)
+            else
+              COMMITS=$(git log -n 10 --no-merges --grep="\[skip ci\]" --invert-grep --pretty=format:"- %s" || true)
+            fi
+            if [ -n "$COMMITS" ]; then
+              echo "### Son Eklenen Değişiklikler"
+              echo "$COMMITS"
+              echo ""
+              echo "---"
+              echo ""
+            fi
+            if [ -f RELEASE_NOTES.md ]; then
+              cat RELEASE_NOTES.md
+            fi
+          } > release_body.md
+
+      - name: Release Oluştur ve Yayınla
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: RenkNot v1.0.${{ github.run_number }}
+          tag_name: v${{ needs.prepare-version.outputs.version }}
+          name: RenkNot v${{ needs.prepare-version.outputs.version }}
+          body_path: release_body.md
           draft: false
           prerelease: false
           make_latest: true
-          generate_release_notes: true
+          generate_release_notes: false
           files: |
             all-release-assets/RenkNot-Android-*.apk
             all-release-assets/RenkNot-Kurulum-*.exe

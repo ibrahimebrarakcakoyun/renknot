@@ -25181,14 +25181,14 @@ async function getInstalledAppInfo() {
 	if ((_win$RenkNotAndroidUp = win.RenkNotAndroidUpdater) === null || _win$RenkNotAndroidUp === void 0 ? void 0 : _win$RenkNotAndroidUp.getAppVersion) try {
 		const parsed = JSON.parse(win.RenkNotAndroidUpdater.getAppVersion());
 		return {
-			versionName: parsed.versionName || "1.0.0",
+			versionName: parsed.versionName || "1.1.0",
 			versionCode: Number(parsed.versionCode) || 1,
 			platform: "android",
 			isPortable: false
 		};
 	} catch {
 		return {
-			versionName: "1.0.0",
+			versionName: "1.1.0",
 			versionCode: 1,
 			platform: "android",
 			isPortable: false
@@ -25198,21 +25198,21 @@ async function getInstalledAppInfo() {
 		var _win$renknotDesktop$g, _win$renknotDesktop3;
 		const info = await ((_win$renknotDesktop$g = (_win$renknotDesktop3 = win.renknotDesktop).getAppInfo) === null || _win$renknotDesktop$g === void 0 ? void 0 : _win$renknotDesktop$g.call(_win$renknotDesktop3));
 		return {
-			versionName: (info === null || info === void 0 ? void 0 : info.version) || "1.0.0",
+			versionName: (info === null || info === void 0 ? void 0 : info.version) || "1.1.0",
 			versionCode: 1,
 			platform: "desktop",
 			isPortable: Boolean(info === null || info === void 0 ? void 0 : info.isPortable)
 		};
 	} catch {
 		return {
-			versionName: "1.0.0",
+			versionName: "1.1.0",
 			versionCode: 1,
 			platform: "desktop",
 			isPortable: false
 		};
 	}
 	return {
-		versionName: "1.0.0",
+		versionName: "1.1.0",
 		versionCode: 1,
 		platform: detectRuntimePlatform(),
 		isPortable: false
@@ -25256,12 +25256,13 @@ async function checkForGitHubUpdate(repoInput) {
 	const recommendedAsset = installed.platform === "android" ? apkAsset : installed.platform === "desktop" ? installed.isPortable ? exePortableAsset || exeSetupAsset : exeSetupAsset || exePortableAsset : null;
 	const latestVersion = (release.tag_name || release.name || "").replace(/^v/i, "").trim();
 	const hasUpdate = Boolean(latestVersion) && compareVersions(latestVersion, installed.versionName) > 0;
+	const cleanReleaseNotes = (release.body || "").replace(/https?:\/\/github\.com\/\S+/gi, "").replace(/\*\*Full Changelog\*\*:.*$/gim, "").trim();
 	return {
 		repo,
 		currentVersion: installed.versionName,
 		latestVersion: latestVersion || installed.versionName,
 		releaseName: release.name || `v${latestVersion}`,
-		releaseNotes: (release.body || "").trim(),
+		releaseNotes: cleanReleaseNotes,
 		releasePageUrl: release.html_url || `https://github.com/${repo}/releases`,
 		publishedAt: release.published_at || "",
 		platform: installed.platform,
@@ -25939,7 +25940,7 @@ async function getWhisperTranscriber(onProgress) {
 	cachedTranscriberPromise = (async () => {
 		onProgress === null || onProgress === void 0 || onProgress("Yerel ses tanıma motoru başlatılıyor...");
 		const { pipeline, env } = await __vitePreload(async () => {
-			const { pipeline, env } = await import("./transformers.web-B5pISCam.js");
+			const { pipeline, env } = await import("./transformers.web-DrURreJw.js");
 			return {
 				pipeline,
 				env
@@ -29792,7 +29793,7 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 };
 // src/components/SettingsModal.tsx
 var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken, notes, isSigningIn, isSyncing, syncError, authNotice, installedVersionInfo, availableUpdate, checkingUpdate, updateError, updateProgress, onChange, onSignIn, onSwitchAccount, onLogout, onReAuthNeeded, onSyncNow, onRestoreNotes, onCheckUpdates, onStartUpdate, onClose }) => {
-	var _installedVersionInfo;
+	var _installedVersionInfo, _installedVersionInfo2;
 	const [activeTab, setActiveTab] = (0, import_react.useState)(initialTab);
 	const [backups, setBackups] = (0, import_react.useState)([]);
 	const [loadingBackups, setLoadingBackups] = (0, import_react.useState)(false);
@@ -30619,7 +30620,7 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 									className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100 mt-0.5",
 									children: [
 										"RenkNot v",
-										(_installedVersionInfo = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo !== void 0 ? _installedVersionInfo : "1.0.0",
+										(_installedVersionInfo = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo !== void 0 ? _installedVersionInfo : "1.1.0",
 										" ·",
 										" ",
 										(installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) === "android" ? "Android (.apk)" : (installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) === "desktop" ? installedVersionInfo.isPortable ? "Windows Masaüstü (Taşınabilir .exe)" : "Windows Masaüstü (Kurulum .exe)" : "Web / PWA"
@@ -30734,16 +30735,82 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 										]
 									}),
 									availableUpdate.releaseNotes && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "pt-2 border-t border-black/10 dark:border-white/10",
+										className: "pt-2.5 border-t border-black/10 dark:border-white/10 min-w-0",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1",
+											className: "text-xs font-display font-bold text-stone-800 dark:text-stone-200 mb-2",
 											children: "Sürüm Notları"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
-											className: "whitespace-pre-wrap text-[11px] text-stone-600 dark:text-stone-400 font-sans leading-relaxed max-h-36 overflow-y-auto",
-											children: availableUpdate.releaseNotes
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "max-h-64 overflow-y-auto overflow-x-hidden pr-1.5 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]",
+											children: availableUpdate.releaseNotes.split("\n").map((rawLine, idx) => {
+												const line = rawLine.trim();
+												if (!line) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-1" }, idx);
+												if (line === "---") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", { className: "my-2 border-stone-200 dark:border-stone-700/70" }, idx);
+												if (line.startsWith("### ") || line.startsWith("## ")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "font-display font-bold text-xs text-stone-900 dark:text-stone-100 pt-1",
+													children: line.replace(/^#{2,3}\s+/, "")
+												}, idx);
+												if (line.startsWith("**") && line.endsWith("**")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "font-semibold text-xs text-stone-800 dark:text-stone-200 pt-1",
+													children: line.slice(2, -2)
+												}, idx);
+												if (line.startsWith("- ")) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-start gap-2 pl-1",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-amber-600 dark:text-amber-400 font-bold shrink-0",
+														children: "•"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "min-w-0 flex-1 break-words",
+														children: line.slice(2)
+													})]
+												}, idx);
+												return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "break-words",
+													children: line
+												}, idx);
+											})
 										})]
 									})
 								]
+							}),
+							(!availableUpdate || !availableUpdate.releaseNotes) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "text-xs font-display font-bold text-stone-900 dark:text-stone-100 mb-2",
+									children: [
+										"Sürüm Notları ve Uygulama Özellikleri (v",
+										(_installedVersionInfo2 = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo2 !== void 0 ? _installedVersionInfo2 : "1.1.0",
+										")"
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "max-h-64 overflow-y-auto overflow-x-hidden pr-1.5 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]",
+									children: "### Bu Sürümdeki Yenilikler (v1.1)\n- Sürüm notları ekranı dikey kaydırılabilir (yatay taşma olmadan) hale getirildi ve uygulamadaki tüm özellikler eklendi.\n- Her yeni güncellemede eklenen özellikler sürüm notlarına otomatik olarak yansıtılır.\n- Not ekleme dosya sınırı 200 MB’a çıkarıldı; büyük medya ve belgeler cihaz hafızasında ve Google Drive’da güvenle saklanır.\n- Android (.apk) ve Windows Masaüstü (.exe) için uygulama içi tek tıkla otomatik güncelleme sistemi eklendi.\n\n---\n\n### RenkNot Tüm Özellikler\n\n**Notlar, Listeler ve Düzenleme**\n- 9 farklı renk teması, sabitleme, arşivleme ve çöp kutusu yönetimi\n- Metin notları ve işaretlenebilir kontrol listeleri (tamamlananları alta alma seçeneği)\n- Çizgili kağıt görünümü ve Küçük / Orta / Büyük yazı boyutu seçenekleri\n- Izgara, Liste ve Renk Grupları görünümleri + anlık arama ve sıralama\n- Hazır kategoriler ve kullanıcının kendi özel kategorilerini manuel ekleyebilmesi\n- Şifreli not kilitleme ile hassas notları koruma\n\n**200 MB’a Kadar Dosya ve Medya Ekleri**\n- Fotoğraf, video, ses, PDF, Office belgeleri, arşiv ve diğer tüm dosya türlerini notlara ekleme\n- Uygulama içi fotoğraf tam ekran büyütme ve video oynatıcı\n- Büyük dosyalar için performans dostu yerel depolama ve Google Drive bulut yedeklemesi\n\n**Sesli Notlar, Widget ve Hızlı Kayıt**\n- Uygulama içi ses kaydı ve ses dosyasından metne dönüştürme\n- Kayan hızlı sesli not butonu ve Android Ana Ekran Widget’ı desteği\n- Seçim yapılmadığında geri sayım sonunda varsayılan moda göre otomatik kaydetme\n\n**Kalıcı Hatırlatıcılar, Alarmlar ve Takvim**\n- Tek seferlik, günlük, haftalık ve aylık tekrarlanan hatırlatıcılar\n- Özel alarm zil sesleri, erteleme seçenekleri ve Android yerel alarm bildirimleri\n- Hızlı zaman butonları (+1 sa, +3 sa, +6 sa, Sabah, Akşam, Yarın)\n- Aylık takvim görünümü ve notları Google Takvim’e etkinlik olarak ekleme\n\n**Google Drive Otomatik Eşitleme ve Çoklu Platform**\n- Bilgisayar ve telefon arasında uygulama açılışında ve her değişiklikte otomatik canlı eşitleme\n- Manuel Google Drive yedeği oluşturma, geri yükleme, birleştirme ve JSON dışa/içe aktarma\n- Açık ve Karanlık tema, Android sistem çubuğu ve geri tuşu uyumu\n- Android (.apk), Windows Masaüstü (.exe) ve çevrimdışı Web/PWA desteği\n".split("\n").map((rawLine, idx) => {
+										const line = rawLine.trim();
+										if (!line) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-1" }, idx);
+										if (line === "---") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", { className: "my-2 border-stone-200 dark:border-stone-800" }, idx);
+										if (line.startsWith("### ") || line.startsWith("## ")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "font-display font-bold text-xs text-stone-900 dark:text-stone-100 pt-1",
+											children: line.replace(/^#{2,3}\s+/, "")
+										}, idx);
+										if (line.startsWith("**") && line.endsWith("**")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "font-semibold text-xs text-stone-800 dark:text-stone-200 pt-1",
+											children: line.slice(2, -2)
+										}, idx);
+										if (line.startsWith("- ")) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-start gap-2 pl-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-amber-600 dark:text-amber-400 font-bold shrink-0",
+												children: "•"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "min-w-0 flex-1 break-words",
+												children: line.slice(2)
+											})]
+										}, idx);
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "break-words",
+											children: line
+										}, idx);
+									})
+								})]
 							})
 						]
 					})
@@ -31895,7 +31962,7 @@ function App() {
 									children: updateProgress.status === "downloading" ? `Güncelleme İndiriliyor (%${updateProgress.percent})...` : updateProgress.status === "installing" ? "Kurulum Başlatılıyor..." : updateProgress.status === "permission_required" ? "Yükleme İzni Bekleniyor" : `Yeni RenkNot Sürümü Hazır: v${availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.latestVersion}`
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 									className: "text-[11px] sm:text-xs text-stone-700 dark:text-stone-300 truncate",
-									children: updateProgress.status !== "idle" && updateProgress.message ? updateProgress.message : (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.recommendedAsset) ? `${availableUpdate.recommendedAsset.name} · ${formatFileSize(availableUpdate.recommendedAsset.size)}` : `Mevcut: v${(_availableUpdate$curr = availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.currentVersion) !== null && _availableUpdate$curr !== void 0 ? _availableUpdate$curr : "1.0.0"}`
+									children: updateProgress.status !== "idle" && updateProgress.message ? updateProgress.message : (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.recommendedAsset) ? `${availableUpdate.recommendedAsset.name} · ${formatFileSize(availableUpdate.recommendedAsset.size)}` : `Mevcut: v${(_availableUpdate$curr = availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.currentVersion) !== null && _availableUpdate$curr !== void 0 ? _availableUpdate$curr : "1.1.0"}`
 								})]
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {

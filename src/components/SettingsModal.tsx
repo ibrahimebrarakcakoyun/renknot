@@ -43,6 +43,7 @@ import {
   UpdateCheckResult,
   UpdateProgressState,
 } from '../lib/appUpdater';
+import releaseNotesText from '../../RELEASE_NOTES.md?raw';
 import { GoogleAccountUser, openExternalUrl } from '../lib/googleAuth';
 import {
   createDriveBackup,
@@ -1095,7 +1096,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       Mevcut Kurulum
                     </p>
                     <p className="font-display font-bold text-sm text-stone-900 dark:text-stone-100 mt-0.5">
-                      RenkNot v{installedVersionInfo?.versionName ?? '1.0.0'} ·{' '}
+                      RenkNot v{installedVersionInfo?.versionName ?? '1.1.0'} ·{' '}
                       {installedVersionInfo?.platform === 'android'
                         ? 'Android (.apk)'
                         : installedVersionInfo?.platform === 'desktop'
@@ -1292,15 +1293,127 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
 
                     {availableUpdate.releaseNotes && (
-                      <div className="pt-2 border-t border-black/10 dark:border-white/10">
-                        <p className="text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
+                      <div className="pt-2.5 border-t border-black/10 dark:border-white/10 min-w-0">
+                        <p className="text-xs font-display font-bold text-stone-800 dark:text-stone-200 mb-2">
                           Sürüm Notları
                         </p>
-                        <pre className="whitespace-pre-wrap text-[11px] text-stone-600 dark:text-stone-400 font-sans leading-relaxed max-h-36 overflow-y-auto">
-                          {availableUpdate.releaseNotes}
-                        </pre>
+                        <div className="max-h-64 overflow-y-auto overflow-x-hidden pr-1.5 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]">
+                          {availableUpdate.releaseNotes.split('\n').map((rawLine, idx) => {
+                            const line = rawLine.trim();
+                            if (!line) {
+                              return <div key={idx} className="h-1" />;
+                            }
+                            if (line === '---') {
+                              return (
+                                <hr
+                                  key={idx}
+                                  className="my-2 border-stone-200 dark:border-stone-700/70"
+                                />
+                              );
+                            }
+                            if (line.startsWith('### ') || line.startsWith('## ')) {
+                              return (
+                                <p
+                                  key={idx}
+                                  className="font-display font-bold text-xs text-stone-900 dark:text-stone-100 pt-1"
+                                >
+                                  {line.replace(/^#{2,3}\s+/, '')}
+                                </p>
+                              );
+                            }
+                            if (line.startsWith('**') && line.endsWith('**')) {
+                              return (
+                                <p
+                                  key={idx}
+                                  className="font-semibold text-xs text-stone-800 dark:text-stone-200 pt-1"
+                                >
+                                  {line.slice(2, -2)}
+                                </p>
+                              );
+                            }
+                            if (line.startsWith('- ')) {
+                              return (
+                                <div key={idx} className="flex items-start gap-2 pl-1">
+                                  <span className="text-amber-600 dark:text-amber-400 font-bold shrink-0">
+                                    •
+                                  </span>
+                                  <span className="min-w-0 flex-1 break-words">
+                                    {line.slice(2)}
+                                  </span>
+                                </div>
+                              );
+                            }
+                            return (
+                              <p key={idx} className="break-words">
+                                {line}
+                              </p>
+                            );
+                          })}
+                        </div>
                       </div>
                     )}
+                  </div>
+                )}
+
+                {(!availableUpdate || !availableUpdate.releaseNotes) && (
+                  <div className="p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 min-w-0">
+                    <p className="text-xs font-display font-bold text-stone-900 dark:text-stone-100 mb-2">
+                      Sürüm Notları ve Uygulama Özellikleri (v
+                      {installedVersionInfo?.versionName ?? '1.1.0'})
+                    </p>
+                    <div className="max-h-64 overflow-y-auto overflow-x-hidden pr-1.5 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]">
+                      {releaseNotesText.split('\n').map((rawLine, idx) => {
+                        const line = rawLine.trim();
+                        if (!line) {
+                          return <div key={idx} className="h-1" />;
+                        }
+                        if (line === '---') {
+                          return (
+                            <hr
+                              key={idx}
+                              className="my-2 border-stone-200 dark:border-stone-800"
+                            />
+                          );
+                        }
+                        if (line.startsWith('### ') || line.startsWith('## ')) {
+                          return (
+                            <p
+                              key={idx}
+                              className="font-display font-bold text-xs text-stone-900 dark:text-stone-100 pt-1"
+                            >
+                              {line.replace(/^#{2,3}\s+/, '')}
+                            </p>
+                          );
+                        }
+                        if (line.startsWith('**') && line.endsWith('**')) {
+                          return (
+                            <p
+                              key={idx}
+                              className="font-semibold text-xs text-stone-800 dark:text-stone-200 pt-1"
+                            >
+                              {line.slice(2, -2)}
+                            </p>
+                          );
+                        }
+                        if (line.startsWith('- ')) {
+                          return (
+                            <div key={idx} className="flex items-start gap-2 pl-1">
+                              <span className="text-amber-600 dark:text-amber-400 font-bold shrink-0">
+                                •
+                              </span>
+                              <span className="min-w-0 flex-1 break-words">
+                                {line.slice(2)}
+                              </span>
+                            </div>
+                          );
+                        }
+                        return (
+                          <p key={idx} className="break-words">
+                            {line}
+                          </p>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </div>

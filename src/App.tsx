@@ -1237,7 +1237,7 @@ export default function App() {
                     ? `${availableUpdate.recommendedAsset.name} · ${formatFileSize(
                         availableUpdate.recommendedAsset.size
                       )}`
-                    : `Mevcut: v${availableUpdate?.currentVersion ?? '1.0.0'}`}
+                    : `Mevcut: v${availableUpdate?.currentVersion ?? '1.1.0'}`}
                 </p>
               </div>
             </div>

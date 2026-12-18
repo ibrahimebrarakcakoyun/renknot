@@ -88,14 +88,14 @@ export async function getInstalledAppInfo(): Promise<{
         versionCode?: number;
       };
       return {
-        versionName: parsed.versionName || import.meta.env.VITE_APP_VERSION || '1.0.0',
+        versionName: parsed.versionName || import.meta.env.VITE_APP_VERSION || '1.1.0',
         versionCode: Number(parsed.versionCode) || 1,
         platform: 'android',
         isPortable: false,
       };
     } catch {
       return {
-        versionName: import.meta.env.VITE_APP_VERSION || '1.0.0',
+        versionName: import.meta.env.VITE_APP_VERSION || '1.1.0',
         versionCode: 1,
         platform: 'android',
         isPortable: false,
@@ -107,14 +107,14 @@ export async function getInstalledAppInfo(): Promise<{
     try {
       const info = await win.renknotDesktop.getAppInfo?.();
       return {
-        versionName: info?.version || import.meta.env.VITE_APP_VERSION || '1.0.0',
+        versionName: info?.version || import.meta.env.VITE_APP_VERSION || '1.1.0',
         versionCode: 1,
         platform: 'desktop',
         isPortable: Boolean(info?.isPortable),
       };
     } catch {
       return {
-        versionName: import.meta.env.VITE_APP_VERSION || '1.0.0',
+        versionName: import.meta.env.VITE_APP_VERSION || '1.1.0',
         versionCode: 1,
         platform: 'desktop',
         isPortable: false,
@@ -123,7 +123,7 @@ export async function getInstalledAppInfo(): Promise<{
   }
 
   return {
-    versionName: import.meta.env.VITE_APP_VERSION || '1.0.0',
+    versionName: import.meta.env.VITE_APP_VERSION || '1.1.0',
     versionCode: 1,
     platform: detectRuntimePlatform(),
     isPortable: false,
@@ -225,12 +225,17 @@ export async function checkForGitHubUpdate(repoInput?: string): Promise<UpdateCh
   const hasUpdate =
     Boolean(latestVersion) && compareVersions(latestVersion, installed.versionName) > 0;
 
+  const cleanReleaseNotes = (release.body || '')
+    .replace(/https?:\/\/github\.com\/\S+/gi, '')
+    .replace(/\*\*Full Changelog\*\*:.*$/gim, '')
+    .trim();
+
   return {
     repo,
     currentVersion: installed.versionName,
     latestVersion: latestVersion || installed.versionName,
     releaseName: release.name || `v${latestVersion}`,
-    releaseNotes: (release.body || '').trim(),
+    releaseNotes: cleanReleaseNotes,
     releasePageUrl: release.html_url || `https://github.com/${repo}/releases`,
     publishedAt: release.published_at || '',
     platform: installed.platform,
