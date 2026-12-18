@@ -11935,6 +11935,32 @@ var Download = createLucideIcon("download", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var EllipsisVertical = createLucideIcon("ellipsis-vertical", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "1",
+		key: "41hilf"
+	}],
+	["circle", {
+		cx: "12",
+		cy: "5",
+		r: "1",
+		key: "gxeob9"
+	}],
+	["circle", {
+		cx: "12",
+		cy: "19",
+		r: "1",
+		key: "lyex9k"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var ExternalLink = createLucideIcon("external-link", [
 	["path", {
 		d: "M15 3h6v6",
@@ -25382,7 +25408,7 @@ function isWebPwaRuntime() {
 }
 function getCurrentWebBuildId() {
 	try {
-		return "1.1.0-1797616189016";
+		return "1.1.0-1797617477466";
 	} catch {
 		return "dev";
 	}
@@ -26199,7 +26225,7 @@ async function getWhisperTranscriber(onProgress) {
 	cachedTranscriberPromise = (async () => {
 		onProgress === null || onProgress === void 0 || onProgress("Yerel ses tanıma motoru başlatılıyor...");
 		const { pipeline, env } = await __vitePreload(async () => {
-			const { pipeline, env } = await import("./transformers.web-B1LGiM3F.js");
+			const { pipeline, env } = await import("./transformers.web-C2vg08nH.js");
 			return {
 				pipeline,
 				env
@@ -26569,7 +26595,7 @@ var AttachmentVideoPlayer = ({ attachment, accessToken }) => {
 	});
 };
 var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, availableCategories, linedPaper, fontSize, alarmTone, moveCheckedToBottom, onToggleLinedPaper, onChangeFontSize, onAddCustomCategory, onSave, onClose, onDeleteToTrash, onRefreshPermissions }) => {
-	var _draft$category, _draft$attachments, _draft$voiceClips$len, _draft$voiceClips3, _draft$voiceClips$len2, _draft$voiceClips4, _draft$voiceClips5, _draft$reminder6, _draft$reminder7, _draft$reminder8, _draft$voiceClips$len3, _draft$voiceClips6, _draft$voiceClips7, _draft$voiceClips$len4, _draft$voiceClips8, _draft$voiceClips9, _draft$reminder9, _draft$reminder10, _draft$reminder11, _draft$reminder16, _draft$reminder17;
+	var _draft$category, _draft$attachments, _draft$reminder6, _draft$reminder7, _draft$reminder8, _draft$reminder9, _draft$voiceClips$len, _draft$voiceClips3, _draft$voiceClips$len2, _draft$voiceClips4, _draft$voiceClips5, _draft$voiceClips$len3, _draft$voiceClips6, _draft$voiceClips7, _draft$reminder10, _draft$reminder11, _draft$reminder12, _draft$reminder13, _draft$voiceClips$len4, _draft$voiceClips8, _draft$voiceClips$len5, _draft$voiceClips9, _draft$voiceClips10, _draft$reminder18, _draft$reminder19, _draft$reminder20, _draft$reminder21, _draft$reminder22;
 	const [draft, setDraft] = (0, import_react.useState)(null);
 	const [newItemText, setNewItemText] = (0, import_react.useState)("");
 	const [showReminderPanel, setShowReminderPanel] = (0, import_react.useState)(false);
@@ -26613,6 +26639,10 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 	const mediaInputRef = (0, import_react.useRef)(null);
 	const docInputRef = (0, import_react.useRef)(null);
 	const anyFileInputRef = (0, import_react.useRef)(null);
+	const [showAppearanceMenu, setShowAppearanceMenu] = (0, import_react.useState)(false);
+	const [showMoreMenu, setShowMoreMenu] = (0, import_react.useState)(false);
+	const appearanceMenuRef = (0, import_react.useRef)(null);
+	const moreMenuRef = (0, import_react.useRef)(null);
 	const draftRef = (0, import_react.useRef)(null);
 	const loadedNoteIdRef = (0, import_react.useRef)(null);
 	const newItemRef = (0, import_react.useRef)(null);
@@ -26669,6 +26699,8 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 			setLightboxAttachment(null);
 			setShowCustomCategoryInput(false);
 			setCustomCategoryInput("");
+			setShowAppearanceMenu(false);
+			setShowMoreMenu(false);
 			setTranscribeProgress(null);
 			setNativeDictationBusy(false);
 			setVoiceError(null);
@@ -26706,6 +26738,26 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 		};
 	}, [lightboxAttachment, accessToken]);
 	(0, import_react.useEffect)(() => {
+		if (!showAppearanceMenu && !showMoreMenu) return;
+		const onPointerDown = (e) => {
+			const target = e.target;
+			if (showAppearanceMenu && appearanceMenuRef.current && !appearanceMenuRef.current.contains(target)) setShowAppearanceMenu(false);
+			if (showMoreMenu && moreMenuRef.current && !moreMenuRef.current.contains(target)) setShowMoreMenu(false);
+		};
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") {
+				setShowAppearanceMenu(false);
+				setShowMoreMenu(false);
+			}
+		};
+		document.addEventListener("mousedown", onPointerDown);
+		document.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.removeEventListener("mousedown", onPointerDown);
+			document.removeEventListener("keydown", onKeyDown);
+		};
+	}, [showAppearanceMenu, showMoreMenu]);
+	(0, import_react.useEffect)(() => {
 		if (!note) return;
 		const onAndroidBack = (ev) => {
 			if (lightboxAttachment) {
@@ -26716,6 +26768,16 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 			if (confirmCalendarExport) {
 				ev.preventDefault();
 				setConfirmCalendarExport(false);
+				return;
+			}
+			if (showAppearanceMenu) {
+				ev.preventDefault();
+				setShowAppearanceMenu(false);
+				return;
+			}
+			if (showMoreMenu) {
+				ev.preventDefault();
+				setShowMoreMenu(false);
 				return;
 			}
 			if (showCustomCategoryInput) {
@@ -26734,6 +26796,8 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 		note,
 		lightboxAttachment,
 		confirmCalendarExport,
+		showAppearanceMenu,
+		showMoreMenu,
 		showCustomCategoryInput,
 		showPinSetup
 	]);
@@ -27241,198 +27305,247 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 	const otherAttachments = attachments.filter((a) => a.kind !== "image");
 	const fontSizeClass = fontSize === "sm" ? "text-sm" : fontSize === "lg" ? "text-lg" : "text-base";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/60 backdrop-blur-xs",
+		className: "fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-5 bg-black/60 backdrop-blur-xs",
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-label": "Not Düzenleyici",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				onPaste: handleEditorPaste,
-				className: `w-full max-w-3xl max-h-[92vh] rounded-2xl border shadow-2xl flex flex-col overflow-hidden transition-colors ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark}`,
+				className: `w-full max-w-3xl h-full sm:h-auto sm:max-h-[90vh] sm:min-h-[580px] rounded-none sm:rounded-2xl border-0 sm:border shadow-2xl flex flex-col overflow-hidden transition-colors ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark}`,
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: `px-4 sm:px-5 pt-3 pb-2.5 flex flex-col gap-2.5 ${color.headerLight} ${color.headerDark}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2 min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => commitDraft({
-										...draft,
-										type: draft.type === "text" ? "checklist" : "text"
-									}),
-									title: draft.type === "text" ? "Kontrol Listesine Çevir" : "Metin Notuna Çevir",
-									className: "px-2.5 py-1.5 rounded-lg bg-black/10 dark:bg-black/25 hover:bg-black/15 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors",
-									children: draft.type === "checklist" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SquareCheckBig, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Kontrol Listesi" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Metin Notu" })] })
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-xs font-medium opacity-80 truncate",
-									children: color.name
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-1.5 shrink-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						className: `relative px-3 sm:px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 sm:py-2 min-h-[56px] shrink-0 flex items-center justify-between gap-2 ${color.headerLight} ${color.headerDark}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => commitDraft({
+								...draft,
+								type: draft.type === "text" ? "checklist" : "text"
+							}),
+							title: draft.type === "text" ? "Kontrol Listesine Çevir" : "Metin Notuna Çevir",
+							className: "min-h-[40px] px-3 py-1.5 rounded-xl bg-black/10 dark:bg-black/20 hover:bg-black/15 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors",
+							children: draft.type === "checklist" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SquareCheckBig, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Liste" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Metin" })] })
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-1 shrink-0",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => commitDraft({
 										...draft,
 										pinned: !draft.pinned
 									}),
 									title: draft.pinned ? "Sabitlemeyi Kaldır" : "Başa Sabitle",
-									className: `px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${draft.pinned ? "bg-black/20" : "hover:bg-black/10"}`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pin, { className: `w-3.5 h-3.5 ${draft.pinned ? "fill-current" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "hidden sm:inline",
-										children: draft.pinned ? "Sabitli" : "Sabitle"
+									"aria-label": draft.pinned ? "Sabitlemeyi Kaldır" : "Başa Sabitle",
+									className: `min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center transition-colors ${draft.pinned ? "bg-black/20" : "hover:bg-black/10"}`,
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pin, { className: `w-[18px] h-[18px] ${draft.pinned ? "fill-current" : ""}` })
+								}),
+								isUnlocked && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									ref: appearanceMenuRef,
+									className: "relative",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => {
+											setShowMoreMenu(false);
+											setShowAppearanceMenu((v) => !v);
+										},
+										title: "Renk, Kategori ve Görünüm",
+										"aria-label": "Renk, Kategori ve Görünüm",
+										className: `min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center transition-colors ${showAppearanceMenu ? "bg-black/20" : "hover:bg-black/10"}`,
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Palette, { className: "w-[18px] h-[18px]" })
+									}), showAppearanceMenu && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "absolute right-0 top-12 z-40 w-[290px] max-w-[calc(100vw-24px)] p-4 rounded-2xl bg-white dark:bg-[#1a1d24] border border-stone-200 dark:border-stone-700 shadow-2xl space-y-4 text-stone-900 dark:text-stone-100",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "space-y-2",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center justify-between",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-xs font-semibold text-stone-600 dark:text-stone-300",
+														children: "Not Rengi"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-[11px] text-stone-400",
+														children: color.name
+													})]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "flex items-center justify-between gap-1.5 flex-wrap",
+													children: NOTE_COLORS.map((c) => {
+														const active = c.id === draft.color;
+														return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+															type: "button",
+															onClick: () => commitDraft({
+																...draft,
+																color: c.id
+															}),
+															title: c.name,
+															"aria-label": `Not rengi: ${c.name}`,
+															className: `w-7 h-7 rounded-full border-2 flex items-center justify-center transition-transform ${active ? "scale-110 border-stone-900 dark:border-white" : "border-black/15 dark:border-white/20 hover:scale-105"}`,
+															style: { backgroundColor: c.swatch },
+															children: active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-stone-950 stroke-[2.75]" })
+														}, c.id);
+													})
+												})]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "space-y-2 pt-3 border-t border-stone-200 dark:border-stone-800",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center justify-between",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-xs font-semibold text-stone-600 dark:text-stone-300",
+														children: "Kategori"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+														type: "button",
+														onClick: () => {
+															setShowAppearanceMenu(false);
+															setShowCustomCategoryInput(true);
+														},
+														className: "text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tag, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "+ Özel Ekle" })]
+													})]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+													value: draft.category || "",
+													onChange: (e) => {
+														if (e.target.value === "__custom__") {
+															setShowAppearanceMenu(false);
+															setShowCustomCategoryInput(true);
+															return;
+														}
+														commitDraft({
+															...draft,
+															category: e.target.value || void 0
+														});
+													},
+													"aria-label": "Not kategorisi",
+													className: "w-full min-h-[38px] px-3 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-xs font-medium text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400/50",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+															value: "",
+															children: "Kategorisiz"
+														}),
+														mergedCategories.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+															value: cat,
+															children: cat
+														}, cat)),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+															value: "__custom__",
+															children: "+ Özel Kategori Yaz..."
+														})
+													]
+												})]
+											}),
+											draft.type === "text" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "space-y-2.5 pt-3 border-t border-stone-200 dark:border-stone-800",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center justify-between gap-2",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-xs font-semibold text-stone-600 dark:text-stone-300",
+														children: "Çizgili Kağıt"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														onClick: onToggleLinedPaper,
+														className: `min-h-[32px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${linedPaper ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300"}`,
+														children: linedPaper ? "Açık" : "Kapalı"
+													})]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center justify-between gap-2",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-xs font-semibold text-stone-600 dark:text-stone-300",
+														children: "Yazı Boyutu"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "flex items-center rounded-lg border border-stone-200 dark:border-stone-700 overflow-hidden bg-stone-50 dark:bg-stone-900",
+														children: [
+															"sm",
+															"base",
+															"lg"
+														].map((sz) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+															type: "button",
+															onClick: () => onChangeFontSize(sz),
+															className: `min-h-[32px] px-3 text-xs font-semibold transition-colors ${fontSize === sz ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800"}`,
+															children: sz === "sm" ? "A-" : sz === "base" ? "A" : "A+"
+														}, sz))
+													})]
+												})]
+											})
+										]
 									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									ref: moreMenuRef,
+									className: "relative",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => {
+											setShowAppearanceMenu(false);
+											setShowMoreMenu((v) => !v);
+										},
+										title: "Diğer İşlemler",
+										"aria-label": "Diğer İşlemler",
+										className: `min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center transition-colors ${showMoreMenu ? "bg-black/20" : "hover:bg-black/10"}`,
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EllipsisVertical, { className: "w-[18px] h-[18px]" })
+									}), showMoreMenu && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "absolute right-0 top-12 z-40 w-56 p-1.5 rounded-2xl bg-white dark:bg-[#1a1d24] border border-stone-200 dark:border-stone-700 shadow-2xl text-stone-800 dark:text-stone-100 space-y-0.5",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => {
+													setShowMoreMenu(false);
+													setShowPinSetup((v) => !v);
+												},
+												className: "w-full min-h-[40px] px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold flex items-center gap-2.5 text-left",
+												children: [draft.lockedPin ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-4 h-4 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LockOpen, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: draft.lockedPin ? "Not Kilidini Yönet" : "PIN ile Kilitle" })]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => {
+													handleCopyNote();
+													setShowMoreMenu(false);
+												},
+												className: "w-full min-h-[40px] px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold flex items-center gap-2.5 text-left",
+												children: [copiedNotice ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4 shrink-0 text-emerald-600" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: copiedNotice ? "Kopyalandı" : "Notu Kopyala" })]
+											}),
+											isUnlocked && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => {
+													setShowMoreMenu(false);
+													setConfirmCalendarExport(true);
+												},
+												className: "w-full min-h-[40px] px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold flex items-center gap-2.5 text-left",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CalendarPlus, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Google Takvime Ekle" })]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => {
+													commitDraft({
+														...draft,
+														archived: !draft.archived
+													});
+													setShowMoreMenu(false);
+												},
+												className: "w-full min-h-[40px] px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold flex items-center gap-2.5 text-left",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: draft.archived ? "Arşivden Çıkar" : "Arşivle" })]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "my-1 border-t border-stone-200 dark:border-stone-800" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => {
+													setShowMoreMenu(false);
+													onDeleteToTrash(draft.id);
+													onClose();
+												},
+												className: "w-full min-h-[40px] px-3 py-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-2.5 text-left",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Çöp Kutusuna Taşı" })]
+											})
+										]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: handleClose,
 									title: "Kaydet ve Kapat",
-									className: "p-2 rounded-lg bg-black/15 hover:bg-black/25 transition-colors",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
-								})]
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pt-2 border-t border-black/10 dark:border-white/15 flex flex-wrap items-center gap-1.5",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => setShowVoicePanel((v) => !v),
-									title: "Sesli Not Ekle / Yönet",
-									className: `px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${isRecording ? "bg-rose-600 text-white" : ((_draft$voiceClips$len = (_draft$voiceClips3 = draft.voiceClips) === null || _draft$voiceClips3 === void 0 ? void 0 : _draft$voiceClips3.length) !== null && _draft$voiceClips$len !== void 0 ? _draft$voiceClips$len : 0) > 0 || showVoicePanel ? "bg-black/20" : "bg-black/5 dark:bg-black/15 hover:bg-black/15"}`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isRecording ? `Kayıt ${formatDuration(recordSeconds)}` : ((_draft$voiceClips$len2 = (_draft$voiceClips4 = draft.voiceClips) === null || _draft$voiceClips4 === void 0 ? void 0 : _draft$voiceClips4.length) !== null && _draft$voiceClips$len2 !== void 0 ? _draft$voiceClips$len2 : 0) > 0 ? `Sesli Not (${(_draft$voiceClips5 = draft.voiceClips) === null || _draft$voiceClips5 === void 0 ? void 0 : _draft$voiceClips5.length})` : "Sesli Not" })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => setShowAttachmentsPanel((v) => !v),
-									title: "Fotoğraf ve Dosya Ekle / Yönet",
-									className: `px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${attachments.length > 0 || showAttachmentsPanel ? "bg-black/20" : "bg-black/5 dark:bg-black/15 hover:bg-black/15"}`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Paperclip, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: attachments.length > 0 ? `Ekler (${attachments.length})` : "Dosya / Foto" })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => setShowReminderPanel((v) => !v),
-									title: "Hatırlatıcı Ayarları",
-									className: `px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${((_draft$reminder6 = draft.reminder) === null || _draft$reminder6 === void 0 ? void 0 : _draft$reminder6.enabled) ? "bg-black/20" : "bg-black/5 dark:bg-black/15 hover:bg-black/15"}`,
-									children: [((_draft$reminder7 = draft.reminder) === null || _draft$reminder7 === void 0 ? void 0 : _draft$reminder7.isRinging) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, { className: "w-3.5 h-3.5 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: ((_draft$reminder8 = draft.reminder) === null || _draft$reminder8 === void 0 ? void 0 : _draft$reminder8.enabled) ? `Alarm ${draft.reminder.time}` : "Hatırlatıcı" })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => setShowPinSetup((v) => !v),
-									title: draft.lockedPin ? "Not Kilidi Yönet" : "PIN Kilidi Ekle",
-									className: `px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${draft.lockedPin || showPinSetup ? "bg-black/20" : "bg-black/5 dark:bg-black/15 hover:bg-black/15"}`,
-									children: [draft.lockedPin ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LockOpen, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: draft.lockedPin ? "Kilitli" : "Kilitle" })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: handleCopyNote,
-									title: "Notu Kopyala",
-									className: "px-2.5 py-1.5 rounded-lg bg-black/5 dark:bg-black/15 hover:bg-black/15 transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap",
-									children: [copiedNotice ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: copiedNotice ? "Kopyalandı" : "Kopyala" })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => {
-										commitDraft({
-											...draft,
-											archived: !draft.archived
-										});
-									},
-									title: draft.archived ? "Arşivden Çıkar" : "Arşivle",
-									className: `px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${draft.archived ? "bg-black/20" : "bg-black/5 dark:bg-black/15 hover:bg-black/15"}`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: draft.archived ? "Arşivden Çıkar" : "Arşivle" })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => {
-										onDeleteToTrash(draft.id);
-										onClose();
-									},
-									title: "Çöp Kutusuna Taşı",
-									className: "px-2.5 py-1.5 rounded-lg bg-black/5 dark:bg-black/15 hover:bg-rose-700/20 transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Sil" })]
+									"aria-label": "Kaydet ve Kapat",
+									className: "min-h-[40px] min-w-[40px] rounded-xl bg-black/15 hover:bg-black/25 flex items-center justify-center transition-colors ml-0.5",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-[18px] h-[18px]" })
 								})
 							]
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "px-4 sm:px-5 py-2.5 border-b border-black/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-1.5 flex-wrap",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: `text-xs font-medium mr-1 ${color.mutedLight} ${color.mutedDark}`,
-								children: "İç Renk:"
-							}), NOTE_COLORS.map((c) => {
-								const active = c.id === draft.color;
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => commitDraft({
-										...draft,
-										color: c.id
-									}),
-									title: c.name,
-									"aria-label": `Not rengi: ${c.name}`,
-									className: `w-6 h-6 rounded-full border-2 flex items-center justify-center transition-transform ${active ? "scale-110 border-stone-900 dark:border-white" : "border-black/15 dark:border-white/20 hover:scale-105"}`,
-									style: { backgroundColor: c.swatch },
-									children: active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-stone-950 stroke-[2.75]" })
-								}, c.id);
-							})]
-						}), isUnlocked && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center gap-2 text-xs",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center gap-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-									value: draft.category || "",
-									onChange: (e) => {
-										if (e.target.value === "__custom__") {
-											setShowCustomCategoryInput(true);
-											return;
-										}
-										commitDraft({
-											...draft,
-											category: e.target.value || void 0
-										});
-									},
-									"aria-label": "Not kategorisi",
-									className: `px-2 py-1 rounded-md border border-black/10 dark:border-white/15 bg-black/5 dark:bg-black/25 text-xs font-medium ${color.textLight} ${color.textDark}`,
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "",
-											children: "Kategorisiz"
-										}),
-										mergedCategories.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: cat,
-											children: cat
-										}, cat)),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "__custom__",
-											children: "+ Özel Kategori Yaz..."
-										})
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => setShowCustomCategoryInput((v) => !v),
-									title: "Manuel Yeni Kategori Ekle",
-									className: `px-2 py-1 rounded-md border transition-colors flex items-center gap-1 whitespace-nowrap ${showCustomCategoryInput ? "bg-black/15 dark:bg-white/15 border-black/20 dark:border-white/25 font-semibold" : "border-black/10 dark:border-white/15 hover:bg-black/10 dark:hover:bg-white/10"} ${color.textLight} ${color.textDark}`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tag, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "+ Özel" })]
-								})]
-							}), draft.type === "text" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: onToggleLinedPaper,
-								className: `px-2.5 py-1 rounded-md border transition-colors whitespace-nowrap ${linedPaper ? "bg-black/15 dark:bg-white/15 border-black/20 dark:border-white/20 font-semibold" : "border-black/10 dark:border-white/10 opacity-75 hover:opacity-100"} ${color.textLight} ${color.textDark}`,
-								children: "Çizgili Kağıt"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "flex items-center rounded-md border border-black/10 dark:border-white/10 overflow-hidden",
-								children: [
-									"sm",
-									"base",
-									"lg"
-								].map((sz) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => onChangeFontSize(sz),
-									className: `px-2 py-1 transition-colors ${fontSize === sz ? "bg-black/15 dark:bg-white/15 font-semibold" : "opacity-70 hover:opacity-100"} ${color.textLight} ${color.textDark}`,
-									children: sz === "sm" ? "A-" : sz === "base" ? "A" : "A+"
-								}, sz))
-							})] })]
 						})]
 					}),
 					showCustomCategoryInput && isUnlocked && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
@@ -27546,8 +27659,34 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 							]
 						})
 					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex-1 overflow-y-auto p-4 sm:p-6 space-y-5",
+						className: "flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5 space-y-4",
 						children: [
+							(draft.category || ((_draft$reminder6 = draft.reminder) === null || _draft$reminder6 === void 0 ? void 0 : _draft$reminder6.enabled) || draft.lockedPin || draft.archived) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: `flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs ${color.mutedLight} ${color.mutedDark}`,
+								children: [
+									draft.category && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: draft.category }),
+									draft.category && (((_draft$reminder7 = draft.reminder) === null || _draft$reminder7 === void 0 ? void 0 : _draft$reminder7.enabled) || draft.lockedPin || draft.archived) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"aria-hidden": "true",
+										children: "·"
+									}),
+									((_draft$reminder8 = draft.reminder) === null || _draft$reminder8 === void 0 ? void 0 : _draft$reminder8.enabled) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setShowReminderPanel(true),
+										className: "hover:underline font-medium",
+										children: ["Alarm ", draft.reminder.time]
+									}),
+									((_draft$reminder9 = draft.reminder) === null || _draft$reminder9 === void 0 ? void 0 : _draft$reminder9.enabled) && (draft.lockedPin || draft.archived) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"aria-hidden": "true",
+										children: "·"
+									}),
+									draft.lockedPin && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Kilitli" }),
+									draft.lockedPin && draft.archived && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"aria-hidden": "true",
+										children: "·"
+									}),
+									draft.archived && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Arşivde" })
+								]
+							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 								type: "text",
 								value: draft.title,
@@ -27565,8 +27704,8 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 									content: e.target.value
 								}),
 								placeholder: "Notunuzu buraya yazın...",
-								rows: 9,
-								className: `w-full bg-transparent resize-y min-h-[220px] focus:outline-none placeholder:opacity-45 ${fontSizeClass} ${linedPaper ? "note-lined-paper" : "leading-relaxed"} ${color.textLight} ${color.textDark}`
+								rows: 12,
+								className: `w-full bg-transparent resize-none min-h-[42vh] sm:min-h-[320px] focus:outline-none placeholder:opacity-45 ${fontSizeClass} ${linedPaper ? "note-lined-paper" : "leading-relaxed"} ${color.textLight} ${color.textDark}`
 							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "space-y-3",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
@@ -27636,7 +27775,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 									})]
 								})]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							(showVoicePanel || isRecording || ((_draft$voiceClips$len = (_draft$voiceClips3 = draft.voiceClips) === null || _draft$voiceClips3 === void 0 ? void 0 : _draft$voiceClips3.length) !== null && _draft$voiceClips$len !== void 0 ? _draft$voiceClips$len : 0) > 0) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "pt-3 border-t border-black/10 dark:border-white/10",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex flex-wrap items-center justify-between gap-2",
@@ -27647,11 +27786,11 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-4 h-4" }),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Sesli Not & Metne Dönüştürme" }),
-											((_draft$voiceClips$len3 = (_draft$voiceClips6 = draft.voiceClips) === null || _draft$voiceClips6 === void 0 ? void 0 : _draft$voiceClips6.length) !== null && _draft$voiceClips$len3 !== void 0 ? _draft$voiceClips$len3 : 0) > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											((_draft$voiceClips$len2 = (_draft$voiceClips4 = draft.voiceClips) === null || _draft$voiceClips4 === void 0 ? void 0 : _draft$voiceClips4.length) !== null && _draft$voiceClips$len2 !== void 0 ? _draft$voiceClips$len2 : 0) > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 												className: `text-xs font-normal ${color.mutedLight} ${color.mutedDark}`,
 												children: [
 													"· ",
-													(_draft$voiceClips7 = draft.voiceClips) === null || _draft$voiceClips7 === void 0 ? void 0 : _draft$voiceClips7.length,
+													(_draft$voiceClips5 = draft.voiceClips) === null || _draft$voiceClips5 === void 0 ? void 0 : _draft$voiceClips5.length,
 													" kayıt"
 												]
 											})
@@ -27727,12 +27866,12 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 											className: "p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200",
 											children: voiceError
 										}),
-										((_draft$voiceClips$len4 = (_draft$voiceClips8 = draft.voiceClips) === null || _draft$voiceClips8 === void 0 ? void 0 : _draft$voiceClips8.length) !== null && _draft$voiceClips$len4 !== void 0 ? _draft$voiceClips$len4 : 0) === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										((_draft$voiceClips$len3 = (_draft$voiceClips6 = draft.voiceClips) === null || _draft$voiceClips6 === void 0 ? void 0 : _draft$voiceClips6.length) !== null && _draft$voiceClips$len3 !== void 0 ? _draft$voiceClips$len3 : 0) === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 											className: "text-xs text-stone-500 dark:text-stone-400 text-center py-2",
 											children: "Henüz ses kaydı yok. “Ses Kaydet” düğmesine basarak sesli not ekleyebilirsiniz."
 										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "space-y-2.5",
-											children: ((_draft$voiceClips9 = draft.voiceClips) !== null && _draft$voiceClips9 !== void 0 ? _draft$voiceClips9 : []).map((clip, idx) => {
+											children: ((_draft$voiceClips7 = draft.voiceClips) !== null && _draft$voiceClips7 !== void 0 ? _draft$voiceClips7 : []).map((clip, idx) => {
 												const isTranscribing = transcribingClipId === clip.id;
 												return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 													className: "p-3 rounded-xl bg-white dark:bg-stone-900/75 border border-stone-200 dark:border-stone-800 space-y-2.5",
@@ -27790,282 +27929,279 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 									]
 								})]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								ref: photoInputRef,
+								type: "file",
+								accept: "image/*",
+								multiple: true,
+								onChange: handleFileInputChange,
+								className: "hidden"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								ref: mediaInputRef,
+								type: "file",
+								accept: "video/*,audio/*",
+								multiple: true,
+								onChange: handleFileInputChange,
+								className: "hidden"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								ref: docInputRef,
+								type: "file",
+								accept: ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.odt,.ods,.odp,.md",
+								multiple: true,
+								onChange: handleFileInputChange,
+								className: "hidden"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								ref: anyFileInputRef,
+								type: "file",
+								multiple: true,
+								onChange: handleFileInputChange,
+								className: "hidden"
+							}),
+							(showAttachmentsPanel || attachmentBusy || attachments.length > 0) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "pt-3 border-t border-black/10 dark:border-white/10",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setShowAttachmentsPanel((v) => !v),
+										className: `flex items-center gap-2 text-sm font-display font-semibold ${color.textLight} ${color.textDark}`,
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Paperclip, { className: "w-4 h-4" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Dosya & Fotoğraf Ekleri" }),
+											attachments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: `text-xs font-normal ${color.mutedLight} ${color.mutedDark}`,
+												children: [
+													"· ",
+													attachments.length,
+													" ek"
+												]
+											})
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-1.5",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
-											onClick: () => setShowAttachmentsPanel((v) => !v),
-											className: `flex items-center gap-2 text-sm font-display font-semibold ${color.textLight} ${color.textDark}`,
+											disabled: attachmentBusy,
+											onClick: () => {
+												var _photoInputRef$curren;
+												return (_photoInputRef$curren = photoInputRef.current) === null || _photoInputRef$curren === void 0 ? void 0 : _photoInputRef$curren.click();
+											},
+											className: "px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image$1, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Fotoğraf" })]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											disabled: attachmentBusy,
+											onClick: () => {
+												var _anyFileInputRef$curr;
+												return (_anyFileInputRef$curr = anyFileInputRef.current) === null || _anyFileInputRef$curr === void 0 ? void 0 : _anyFileInputRef$curr.click();
+											},
+											className: "px-3 py-1.5 rounded-xl bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950 disabled:opacity-60 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Dosya Seç" })]
+										})]
+									})]
+								}), showAttachmentsPanel && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									onDragOver: (e) => {
+										e.preventDefault();
+										setIsDraggingFiles(true);
+									},
+									onDragLeave: () => setIsDraggingFiles(false),
+									onDrop: (e) => {
+										var _e$dataTransfer$files;
+										e.preventDefault();
+										setIsDraggingFiles(false);
+										if ((_e$dataTransfer$files = e.dataTransfer.files) === null || _e$dataTransfer$files === void 0 ? void 0 : _e$dataTransfer$files.length) handleAttachFiles(e.dataTransfer.files);
+									},
+									className: `mt-3 p-4 rounded-xl border transition-colors space-y-3 text-stone-900 dark:text-stone-100 ${isDraggingFiles ? "bg-amber-50/90 dark:bg-amber-950/35 border-amber-500 border-dashed" : "bg-white/75 dark:bg-black/30 border-black/10 dark:border-white/15"}`,
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-wrap items-center gap-1.5",
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Paperclip, { className: "w-4 h-4" }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Dosya & Fotoğraf Ekleri" }),
-												attachments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: `text-xs font-normal ${color.mutedLight} ${color.mutedDark}`,
-													children: [
-														"· ",
-														attachments.length,
-														" ek"
-													]
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													disabled: attachmentBusy,
+													onClick: () => {
+														var _photoInputRef$curren2;
+														return (_photoInputRef$curren2 = photoInputRef.current) === null || _photoInputRef$curren2 === void 0 ? void 0 : _photoInputRef$curren2.click();
+													},
+													className: "px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200 text-xs font-semibold flex items-center gap-1.5",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image$1, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Fotoğraf Ekle" })]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													disabled: attachmentBusy,
+													onClick: () => {
+														var _mediaInputRef$curren;
+														return (_mediaInputRef$curren = mediaInputRef.current) === null || _mediaInputRef$curren === void 0 ? void 0 : _mediaInputRef$curren.click();
+													},
+													className: "px-2.5 py-1.5 rounded-lg bg-violet-50 dark:bg-violet-950/40 hover:bg-violet-100 dark:hover:bg-violet-900/50 border border-violet-200 dark:border-violet-800/60 text-violet-900 dark:text-violet-200 text-xs font-semibold flex items-center gap-1.5",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Film, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Video / Ses" })]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													disabled: attachmentBusy,
+													onClick: () => {
+														var _docInputRef$current;
+														return (_docInputRef$current = docInputRef.current) === null || _docInputRef$current === void 0 ? void 0 : _docInputRef$current.click();
+													},
+													className: "px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/50 border border-sky-200 dark:border-sky-800/60 text-sky-900 dark:text-sky-200 text-xs font-semibold flex items-center gap-1.5",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "PDF / Belge" })]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													disabled: attachmentBusy,
+													onClick: () => {
+														var _anyFileInputRef$curr2;
+														return (_anyFileInputRef$curr2 = anyFileInputRef.current) === null || _anyFileInputRef$curr2 === void 0 ? void 0 : _anyFileInputRef$curr2.click();
+													},
+													className: "px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-xs font-semibold flex items-center gap-1.5",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Paperclip, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Tüm Dosyalar (ZIP, Office, Kod vb.)" })]
 												})
 											]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex flex-wrap items-center gap-1.5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												disabled: attachmentBusy,
-												onClick: () => {
-													var _photoInputRef$curren;
-													return (_photoInputRef$curren = photoInputRef.current) === null || _photoInputRef$curren === void 0 ? void 0 : _photoInputRef$curren.click();
-												},
-												className: "px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image$1, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Fotoğraf" })]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												disabled: attachmentBusy,
-												onClick: () => {
-													var _anyFileInputRef$curr;
-													return (_anyFileInputRef$curr = anyFileInputRef.current) === null || _anyFileInputRef$curr === void 0 ? void 0 : _anyFileInputRef$curr.click();
-												},
-												className: "px-3 py-1.5 rounded-xl bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950 disabled:opacity-60 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Dosya Seç" })]
-											})]
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										ref: photoInputRef,
-										type: "file",
-										accept: "image/*",
-										multiple: true,
-										onChange: handleFileInputChange,
-										className: "hidden"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										ref: mediaInputRef,
-										type: "file",
-										accept: "video/*,audio/*",
-										multiple: true,
-										onChange: handleFileInputChange,
-										className: "hidden"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										ref: docInputRef,
-										type: "file",
-										accept: ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.odt,.ods,.odp,.md",
-										multiple: true,
-										onChange: handleFileInputChange,
-										className: "hidden"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										ref: anyFileInputRef,
-										type: "file",
-										multiple: true,
-										onChange: handleFileInputChange,
-										className: "hidden"
-									}),
-									showAttachmentsPanel && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										onDragOver: (e) => {
-											e.preventDefault();
-											setIsDraggingFiles(true);
-										},
-										onDragLeave: () => setIsDraggingFiles(false),
-										onDrop: (e) => {
-											var _e$dataTransfer$files;
-											e.preventDefault();
-											setIsDraggingFiles(false);
-											if ((_e$dataTransfer$files = e.dataTransfer.files) === null || _e$dataTransfer$files === void 0 ? void 0 : _e$dataTransfer$files.length) handleAttachFiles(e.dataTransfer.files);
-										},
-										className: `mt-3 p-4 rounded-xl border transition-colors space-y-3 text-stone-900 dark:text-stone-100 ${isDraggingFiles ? "bg-amber-50/90 dark:bg-amber-950/35 border-amber-500 border-dashed" : "bg-white/75 dark:bg-black/30 border-black/10 dark:border-white/15"}`,
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex flex-wrap items-center gap-1.5",
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-[11px] text-stone-500 dark:text-stone-400",
+											children: "Fotoğraf, PDF, Word, Excel, PowerPoint, ZIP/RAR, video ve neredeyse tüm dosya türlerini ekleyebilir (tek dosya en fazla 200 MB), sürükleyip bırakabilir veya görseli panodan (Ctrl+V) yapıştırabilirsiniz."
+										}),
+										attachmentBusy && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "p-2.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 text-xs font-medium text-sky-900 dark:text-sky-100",
+											children: "Dosyalar hazırlanıyor..."
+										}),
+										attachmentError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200",
+											children: attachmentError
+										}),
+										imageAttachments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "space-y-1.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400",
 												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-														type: "button",
-														disabled: attachmentBusy,
-														onClick: () => {
-															var _photoInputRef$curren2;
-															return (_photoInputRef$curren2 = photoInputRef.current) === null || _photoInputRef$curren2 === void 0 ? void 0 : _photoInputRef$curren2.click();
-														},
-														className: "px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200 text-xs font-semibold flex items-center gap-1.5",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image$1, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Fotoğraf Ekle" })]
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-														type: "button",
-														disabled: attachmentBusy,
-														onClick: () => {
-															var _mediaInputRef$curren;
-															return (_mediaInputRef$curren = mediaInputRef.current) === null || _mediaInputRef$curren === void 0 ? void 0 : _mediaInputRef$curren.click();
-														},
-														className: "px-2.5 py-1.5 rounded-lg bg-violet-50 dark:bg-violet-950/40 hover:bg-violet-100 dark:hover:bg-violet-900/50 border border-violet-200 dark:border-violet-800/60 text-violet-900 dark:text-violet-200 text-xs font-semibold flex items-center gap-1.5",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Film, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Video / Ses" })]
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-														type: "button",
-														disabled: attachmentBusy,
-														onClick: () => {
-															var _docInputRef$current;
-															return (_docInputRef$current = docInputRef.current) === null || _docInputRef$current === void 0 ? void 0 : _docInputRef$current.click();
-														},
-														className: "px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/50 border border-sky-200 dark:border-sky-800/60 text-sky-900 dark:text-sky-200 text-xs font-semibold flex items-center gap-1.5",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "PDF / Belge" })]
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-														type: "button",
-														disabled: attachmentBusy,
-														onClick: () => {
-															var _anyFileInputRef$curr2;
-															return (_anyFileInputRef$curr2 = anyFileInputRef.current) === null || _anyFileInputRef$curr2 === void 0 ? void 0 : _anyFileInputRef$curr2.click();
-														},
-														className: "px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-xs font-semibold flex items-center gap-1.5",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Paperclip, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Tüm Dosyalar (ZIP, Office, Kod vb.)" })]
-													})
+													"Fotoğraflar (",
+													imageAttachments.length,
+													")"
 												]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-[11px] text-stone-500 dark:text-stone-400",
-												children: "Fotoğraf, PDF, Word, Excel, PowerPoint, ZIP/RAR, video ve neredeyse tüm dosya türlerini ekleyebilir (tek dosya en fazla 200 MB), sürükleyip bırakabilir veya görseli panodan (Ctrl+V) yapıştırabilirsiniz."
-											}),
-											attachmentBusy && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "p-2.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 text-xs font-medium text-sky-900 dark:text-sky-100",
-												children: "Dosyalar hazırlanıyor..."
-											}),
-											attachmentError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200",
-												children: attachmentError
-											}),
-											imageAttachments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "space-y-1.5",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-													className: "text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400",
-													children: [
-														"Fotoğraflar (",
-														imageAttachments.length,
-														")"
-													]
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5",
-													children: imageAttachments.map((img) => {
-														const previewSrc = img.thumbnailDataUrl || img.dataUrl;
-														return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															className: "group relative rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-900",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																type: "button",
-																onClick: () => setLightboxAttachment(img),
-																title: "Tam ekranda görüntüle",
-																className: "block w-full aspect-square overflow-hidden",
-																children: previewSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-																	src: previewSrc,
-																	alt: img.name,
-																	className: "w-full h-full object-cover transition-transform duration-150 group-hover:scale-105"
-																}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "w-full h-full flex flex-col items-center justify-center gap-1 text-stone-500 dark:text-stone-400 p-2",
-																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image$1, { className: "w-6 h-6" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																		className: "text-[10px] truncate max-w-full",
-																		children: img.name
-																	})]
-																})
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																className: "px-2 py-1.5 bg-white/95 dark:bg-stone-900/95 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between gap-1",
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "text-[11px] font-medium truncate text-stone-700 dark:text-stone-200",
-																	title: `${img.name} (${formatFileSize(img.size)})`,
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5",
+												children: imageAttachments.map((img) => {
+													const previewSrc = img.thumbnailDataUrl || img.dataUrl;
+													return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "group relative rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-900",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+															type: "button",
+															onClick: () => setLightboxAttachment(img),
+															title: "Tam ekranda görüntüle",
+															className: "block w-full aspect-square overflow-hidden",
+															children: previewSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+																src: previewSrc,
+																alt: img.name,
+																className: "w-full h-full object-cover transition-transform duration-150 group-hover:scale-105"
+															}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																className: "w-full h-full flex flex-col items-center justify-center gap-1 text-stone-500 dark:text-stone-400 p-2",
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image$1, { className: "w-6 h-6" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	className: "text-[10px] truncate max-w-full",
 																	children: img.name
-																}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "flex items-center gap-0.5 shrink-0",
+																})]
+															})
+														}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "px-2 py-1.5 bg-white/95 dark:bg-stone-900/95 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between gap-1",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																className: "text-[11px] font-medium truncate text-stone-700 dark:text-stone-200",
+																title: `${img.name} (${formatFileSize(img.size)})`,
+																children: img.name
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																className: "flex items-center gap-0.5 shrink-0",
+																children: [
+																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+																		type: "button",
+																		onClick: () => setLightboxAttachment(img),
+																		title: "Büyüt",
+																		className: "p-1 rounded text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800",
+																		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Maximize2, { className: "w-3 h-3" })
+																	}),
+																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+																		type: "button",
+																		onClick: () => void handleOpenOrDownloadAttachment(img),
+																		title: "Aç / İndir",
+																		className: "p-1 rounded text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800",
+																		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3 h-3" })
+																	}),
+																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+																		type: "button",
+																		onClick: () => handleDeleteAttachment(img.id),
+																		title: "Sil",
+																		className: "p-1 rounded text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40",
+																		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3 h-3" })
+																	})
+																]
+															})]
+														})]
+													}, img.id);
+												})
+											})]
+										}),
+										otherAttachments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "space-y-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400",
+												children: [
+													"Dosyalar (",
+													otherAttachments.length,
+													")"
+												]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "space-y-2",
+												children: otherAttachments.map((att) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "p-2.5 rounded-xl bg-white dark:bg-stone-900/80 border border-stone-200 dark:border-stone-800 space-y-2",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "flex items-center justify-between gap-2",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "flex items-center gap-2 min-w-0",
+															children: [renderAttachmentIcon(att.kind), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																className: "min-w-0",
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+																	className: "text-xs font-semibold truncate text-stone-800 dark:text-stone-100",
+																	children: att.name
+																}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+																	className: "text-[11px] font-mono tabular-nums text-stone-500 dark:text-stone-400",
 																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																			type: "button",
-																			onClick: () => setLightboxAttachment(img),
-																			title: "Büyüt",
-																			className: "p-1 rounded text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800",
-																			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Maximize2, { className: "w-3 h-3" })
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																			type: "button",
-																			onClick: () => void handleOpenOrDownloadAttachment(img),
-																			title: "Aç / İndir",
-																			className: "p-1 rounded text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800",
-																			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3 h-3" })
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																			type: "button",
-																			onClick: () => handleDeleteAttachment(img.id),
-																			title: "Sil",
-																			className: "p-1 rounded text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40",
-																			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3 h-3" })
-																		})
+																		getAttachmentKindLabel(att.kind, att.name),
+																		" · ",
+																		formatFileSize(att.size)
 																	]
 																})]
 															})]
-														}, img.id);
-													})
-												})]
-											}),
-											otherAttachments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "space-y-2",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-													className: "text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400",
-													children: [
-														"Dosyalar (",
-														otherAttachments.length,
-														")"
-													]
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "space-y-2",
-													children: otherAttachments.map((att) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "p-2.5 rounded-xl bg-white dark:bg-stone-900/80 border border-stone-200 dark:border-stone-800 space-y-2",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															className: "flex items-center justify-between gap-2",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																className: "flex items-center gap-2 min-w-0",
-																children: [renderAttachmentIcon(att.kind), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "min-w-0",
-																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																		className: "text-xs font-semibold truncate text-stone-800 dark:text-stone-100",
-																		children: att.name
-																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-																		className: "text-[11px] font-mono tabular-nums text-stone-500 dark:text-stone-400",
-																		children: [
-																			getAttachmentKindLabel(att.kind, att.name),
-																			" · ",
-																			formatFileSize(att.size)
-																		]
-																	})]
-																})]
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																className: "flex items-center gap-1 shrink-0",
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																	type: "button",
-																	onClick: () => void handleOpenOrDownloadAttachment(att),
-																	className: "px-2.5 py-1 rounded-lg bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-[11px] font-semibold flex items-center gap-1 whitespace-nowrap",
-																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Aç / İndir" })]
-																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																	type: "button",
-																	onClick: () => handleDeleteAttachment(att.id),
-																	title: "Dosyayı Sil",
-																	className: "p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" })
-																})]
+														}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "flex items-center gap-1 shrink-0",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+																type: "button",
+																onClick: () => void handleOpenOrDownloadAttachment(att),
+																className: "px-2.5 py-1 rounded-lg bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-[11px] font-semibold flex items-center gap-1 whitespace-nowrap",
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Aç / İndir" })]
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+																type: "button",
+																onClick: () => handleDeleteAttachment(att.id),
+																title: "Dosyayı Sil",
+																className: "p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40",
+																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" })
 															})]
-														}), att.kind === "video" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttachmentVideoPlayer, {
-															attachment: att,
-															accessToken
 														})]
-													}, att.id))
-												})]
-											}),
-											attachments.length === 0 && !attachmentBusy && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-xs text-stone-500 dark:text-stone-400 text-center py-1",
-												children: "Henüz eklenmiş dosya veya fotoğraf yok."
-											})
-										]
-									})
-								]
+													}), att.kind === "video" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttachmentVideoPlayer, {
+														attachment: att,
+														accessToken
+													})]
+												}, att.id))
+											})]
+										}),
+										attachments.length === 0 && !attachmentBusy && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-xs text-stone-500 dark:text-stone-400 text-center py-1",
+											children: "Henüz eklenmiş dosya veya fotoğraf yok."
+										})
+									]
+								})]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							(showReminderPanel || ((_draft$reminder10 = draft.reminder) === null || _draft$reminder10 === void 0 ? void 0 : _draft$reminder10.enabled)) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "pt-3 border-t border-black/10 dark:border-white/10",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex flex-wrap items-center justify-between gap-3",
@@ -28076,7 +28212,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, { className: "w-4 h-4" }),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Hatırlatıcı & Kalıcı Alarm" }),
-											((_draft$reminder9 = draft.reminder) === null || _draft$reminder9 === void 0 ? void 0 : _draft$reminder9.enabled) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											((_draft$reminder11 = draft.reminder) === null || _draft$reminder11 === void 0 ? void 0 : _draft$reminder11.enabled) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 												className: `text-xs font-normal ${color.mutedLight} ${color.mutedDark}`,
 												children: ["· ", formatReminderSummary(draft.reminder)]
 											})
@@ -28084,8 +28220,8 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										onClick: handleToggleReminderEnabled,
-										className: `px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${((_draft$reminder10 = draft.reminder) === null || _draft$reminder10 === void 0 ? void 0 : _draft$reminder10.enabled) ? "bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950" : "bg-black/10 dark:bg-white/10 hover:bg-black/15 dark:hover:bg-white/15"}`,
-										children: ((_draft$reminder11 = draft.reminder) === null || _draft$reminder11 === void 0 ? void 0 : _draft$reminder11.enabled) ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Hatırlatıcı Aktif (Kapat)" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellOff, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Hatırlatıcı Kur" })] })
+										className: `px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${((_draft$reminder12 = draft.reminder) === null || _draft$reminder12 === void 0 ? void 0 : _draft$reminder12.enabled) ? "bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950" : "bg-black/10 dark:bg-white/10 hover:bg-black/15 dark:hover:bg-white/15"}`,
+										children: ((_draft$reminder13 = draft.reminder) === null || _draft$reminder13 === void 0 ? void 0 : _draft$reminder13.enabled) ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Hatırlatıcı Aktif (Kapat)" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellOff, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Hatırlatıcı Kur" })] })
 									})]
 								}), showReminderPanel && draft.reminder && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "mt-4 p-4 rounded-xl bg-white/75 dark:bg-black/30 border border-black/10 dark:border-white/15 space-y-4 text-stone-900 dark:text-stone-100",
@@ -28147,14 +28283,14 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 														label: "Sürekli Aralık"
 													}
 												].map((opt) => {
-													var _draft$reminder12;
+													var _draft$reminder14;
 													return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 														type: "button",
 														onClick: () => handleReminderChange({
 															scheduleType: opt.id,
 															enabled: true
 														}),
-														className: `px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${((_draft$reminder12 = draft.reminder) === null || _draft$reminder12 === void 0 ? void 0 : _draft$reminder12.scheduleType) === opt.id ? "bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950" : "bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700"}`,
+														className: `px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${((_draft$reminder14 = draft.reminder) === null || _draft$reminder14 === void 0 ? void 0 : _draft$reminder14.scheduleType) === opt.id ? "bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950" : "bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700"}`,
 														children: opt.label
 													}, opt.id);
 												})
@@ -28248,8 +28384,8 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "flex flex-wrap gap-1.5",
 												children: WEEKDAY_LABELS_ORDER.map((dayNum) => {
-													var _draft$reminder13;
-													const selected = (_draft$reminder13 = draft.reminder) === null || _draft$reminder13 === void 0 ? void 0 : _draft$reminder13.weekdays.includes(dayNum);
+													var _draft$reminder15;
+													const selected = (_draft$reminder15 = draft.reminder) === null || _draft$reminder15 === void 0 ? void 0 : _draft$reminder15.weekdays.includes(dayNum);
 													return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 														type: "button",
 														onClick: () => handleWeekdayToggle(dayNum),
@@ -28272,8 +28408,8 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 												})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 													type: "button",
 													onClick: () => {
-														var _draft$reminder14;
-														return handleReminderChange({ persistUntilCanceled: !((_draft$reminder14 = draft.reminder) === null || _draft$reminder14 === void 0 ? void 0 : _draft$reminder14.persistUntilCanceled) });
+														var _draft$reminder16;
+														return handleReminderChange({ persistUntilCanceled: !((_draft$reminder16 = draft.reminder) === null || _draft$reminder16 === void 0 ? void 0 : _draft$reminder16.persistUntilCanceled) });
 													},
 													className: `px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${draft.reminder.persistUntilCanceled ? "bg-amber-500 text-stone-950" : "bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200"}`,
 													children: draft.reminder.persistUntilCanceled ? "Açık" : "Kapalı"
@@ -28319,8 +28455,8 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
 													onClick: () => {
-														var _draft$reminder15;
-														return handleReminderChange({ soundEnabled: !((_draft$reminder15 = draft.reminder) === null || _draft$reminder15 === void 0 ? void 0 : _draft$reminder15.soundEnabled) });
+														var _draft$reminder17;
+														return handleReminderChange({ soundEnabled: !((_draft$reminder17 = draft.reminder) === null || _draft$reminder17 === void 0 ? void 0 : _draft$reminder17.soundEnabled) });
 													},
 													className: "px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-xs font-medium flex items-center gap-1.5",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Volume2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Ses: ", draft.reminder.soundEnabled ? "Açık" : "Sessiz"] })]
@@ -28341,38 +28477,59 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 						]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "px-4 sm:px-5 py-3 border-t border-black/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3",
+						className: "px-3 sm:px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] border-t border-black/10 dark:border-white/10 shrink-0 flex items-center justify-between gap-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center gap-3",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: `text-xs font-mono tabular-nums ${color.mutedLight} ${color.mutedDark}`,
-									children: [
-										"Son düzenleme:",
-										" ",
-										new Date(draft.updatedAt).toLocaleString("tr-TR", {
-											day: "2-digit",
-											month: "short",
-											hour: "2-digit",
-											minute: "2-digit"
-										})
-									]
-								}),
-								isUnlocked && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							className: "flex items-center gap-1 min-w-0",
+							children: [isUnlocked && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
-									onClick: () => setConfirmCalendarExport(true),
-									className: `px-2.5 py-1 rounded-lg bg-black/10 dark:bg-white/10 hover:bg-black/15 dark:hover:bg-white/15 text-xs font-semibold flex items-center gap-1.5 transition-colors ${color.textLight} ${color.textDark}`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CalendarPlus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Google Takvime Ekle" })]
+									onClick: () => setShowVoicePanel((v) => !v),
+									title: "Sesli Not",
+									"aria-label": "Sesli Not",
+									className: `min-h-[42px] px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${isRecording ? "bg-rose-600 text-white" : showVoicePanel || ((_draft$voiceClips$len4 = (_draft$voiceClips8 = draft.voiceClips) === null || _draft$voiceClips8 === void 0 ? void 0 : _draft$voiceClips8.length) !== null && _draft$voiceClips$len4 !== void 0 ? _draft$voiceClips$len4 : 0) > 0 ? "bg-black/15 dark:bg-white/15" : "hover:bg-black/10 dark:hover:bg-white/10"} ${isRecording ? "" : `${color.textLight} ${color.textDark}`}`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-[18px] h-[18px] shrink-0" }), isRecording ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono tabular-nums",
+										children: formatDuration(recordSeconds)
+									}) : ((_draft$voiceClips$len5 = (_draft$voiceClips9 = draft.voiceClips) === null || _draft$voiceClips9 === void 0 ? void 0 : _draft$voiceClips9.length) !== null && _draft$voiceClips$len5 !== void 0 ? _draft$voiceClips$len5 : 0) > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono tabular-nums",
+										children: (_draft$voiceClips10 = draft.voiceClips) === null || _draft$voiceClips10 === void 0 ? void 0 : _draft$voiceClips10.length
+									}) : null]
 								}),
-								calendarExportMsg && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: `text-xs font-medium ${color.textLight} ${color.textDark}`,
-									children: calendarExportMsg
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => setShowAttachmentsPanel((v) => !v),
+									title: "Fotoğraf ve Dosya Ekle",
+									"aria-label": "Fotoğraf ve Dosya Ekle",
+									className: `min-h-[42px] px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${showAttachmentsPanel || attachments.length > 0 ? "bg-black/15 dark:bg-white/15" : "hover:bg-black/10 dark:hover:bg-white/10"} ${color.textLight} ${color.textDark}`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Paperclip, { className: "w-[18px] h-[18px] shrink-0" }), attachments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono tabular-nums",
+										children: attachments.length
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => setShowReminderPanel((v) => !v),
+									title: "Hatırlatıcı",
+									"aria-label": "Hatırlatıcı",
+									className: `min-h-[42px] px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${showReminderPanel || ((_draft$reminder18 = draft.reminder) === null || _draft$reminder18 === void 0 ? void 0 : _draft$reminder18.enabled) ? "bg-black/15 dark:bg-white/15" : "hover:bg-black/10 dark:hover:bg-white/10"} ${color.textLight} ${color.textDark}`,
+									children: [((_draft$reminder19 = draft.reminder) === null || _draft$reminder19 === void 0 ? void 0 : _draft$reminder19.isRinging) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, { className: "w-[18px] h-[18px] shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-[18px] h-[18px] shrink-0" }), ((_draft$reminder20 = draft.reminder) === null || _draft$reminder20 === void 0 ? void 0 : _draft$reminder20.enabled) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "hidden sm:inline font-mono tabular-nums",
+										children: draft.reminder.time
+									})]
 								})
-							]
+							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: `ml-1.5 text-[11px] font-mono tabular-nums truncate ${color.mutedLight} ${color.mutedDark}`,
+								children: calendarExportMsg || (copiedNotice ? "Kopyalandı" : new Date(draft.updatedAt).toLocaleString("tr-TR", {
+									day: "2-digit",
+									month: "short",
+									hour: "2-digit",
+									minute: "2-digit"
+								}))
+							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: handleClose,
-							className: "min-h-[40px] px-5 py-2 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap",
+							className: "min-h-[42px] px-5 py-2 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap shrink-0",
 							children: "Tamam"
 						})]
 					})
@@ -28381,7 +28538,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
 				open: confirmCalendarExport,
 				title: "Bu Not Google Takvime Eklensin mi?",
-				description: `"${draft.title.trim() || "RenkNot Notu"}" notunuz ${(((_draft$reminder16 = draft.reminder) === null || _draft$reminder16 === void 0 ? void 0 : _draft$reminder16.date) || formatDateYYYYMMDD(/* @__PURE__ */ new Date())).split("-").reverse().join(".")} ${((_draft$reminder17 = draft.reminder) === null || _draft$reminder17 === void 0 ? void 0 : _draft$reminder17.enabled) ? `saat ${draft.reminder.time}` : "(Tüm gün)"} olarak Google Takviminize eklenecektir.`,
+				description: `"${draft.title.trim() || "RenkNot Notu"}" notunuz ${(((_draft$reminder21 = draft.reminder) === null || _draft$reminder21 === void 0 ? void 0 : _draft$reminder21.date) || formatDateYYYYMMDD(/* @__PURE__ */ new Date())).split("-").reverse().join(".")} ${((_draft$reminder22 = draft.reminder) === null || _draft$reminder22 === void 0 ? void 0 : _draft$reminder22.enabled) ? `saat ${draft.reminder.time}` : "(Tüm gün)"} olarak Google Takviminize eklenecektir.`,
 				confirmLabel: "Google Takvime Ekle",
 				busy: calendarExportBusy,
 				onConfirm: handleExportToGoogleCalendar,

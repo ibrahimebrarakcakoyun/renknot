@@ -20,6 +20,8 @@ import {
   Lock,
   Maximize2,
   Mic,
+  MoreVertical,
+  Palette,
   Paperclip,
   Pin,
   Plus,
@@ -215,6 +217,12 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
   const docInputRef = useRef<HTMLInputElement>(null);
   const anyFileInputRef = useRef<HTMLInputElement>(null);
 
+  // Simplified editor popover menus
+  const [showAppearanceMenu, setShowAppearanceMenu] = useState(false);
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const appearanceMenuRef = useRef<HTMLDivElement>(null);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+
   const draftRef = useRef<Note | null>(null);
   const loadedNoteIdRef = useRef<string | null>(null);
   const newItemRef = useRef<HTMLInputElement>(null);
@@ -276,6 +284,8 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
       setLightboxAttachment(null);
       setShowCustomCategoryInput(false);
       setCustomCategoryInput('');
+      setShowAppearanceMenu(false);
+      setShowMoreMenu(false);
       setTranscribeProgress(null);
       setNativeDictationBusy(false);
       setVoiceError(null);
@@ -320,6 +330,35 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
   }, [lightboxAttachment, accessToken]);
 
   useEffect(() => {
+    if (!showAppearanceMenu && !showMoreMenu) return;
+    const onPointerDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        showAppearanceMenu &&
+        appearanceMenuRef.current &&
+        !appearanceMenuRef.current.contains(target)
+      ) {
+        setShowAppearanceMenu(false);
+      }
+      if (showMoreMenu && moreMenuRef.current && !moreMenuRef.current.contains(target)) {
+        setShowMoreMenu(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowAppearanceMenu(false);
+        setShowMoreMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [showAppearanceMenu, showMoreMenu]);
+
+  useEffect(() => {
     if (!note) return;
     const onAndroidBack = (ev: Event) => {
       if (lightboxAttachment) {
@@ -330,6 +369,16 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
       if (confirmCalendarExport) {
         ev.preventDefault();
         setConfirmCalendarExport(false);
+        return;
+      }
+      if (showAppearanceMenu) {
+        ev.preventDefault();
+        setShowAppearanceMenu(false);
+        return;
+      }
+      if (showMoreMenu) {
+        ev.preventDefault();
+        setShowMoreMenu(false);
         return;
       }
       if (showCustomCategoryInput) {
@@ -344,7 +393,15 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
     };
     window.addEventListener('renknot:android-back', onAndroidBack);
     return () => window.removeEventListener('renknot:android-back', onAndroidBack);
-  }, [note, lightboxAttachment, confirmCalendarExport, showCustomCategoryInput, showPinSetup]);
+  }, [
+    note,
+    lightboxAttachment,
+    confirmCalendarExport,
+    showAppearanceMenu,
+    showMoreMenu,
+    showCustomCategoryInput,
+    showPinSetup,
+  ]);
 
   if (!draft) return null;
 
@@ -966,304 +1023,308 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/60 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-5 bg-black/60 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="Not Düzenleyici"
     >
       <div
         onPaste={handleEditorPaste}
-        className={`w-full max-w-3xl max-h-[92vh] rounded-2xl border shadow-2xl flex flex-col overflow-hidden transition-colors ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark}`}
+        className={`w-full max-w-3xl h-full sm:h-auto sm:max-h-[90vh] sm:min-h-[580px] rounded-none sm:rounded-2xl border-0 sm:border shadow-2xl flex flex-col overflow-hidden transition-colors ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark}`}
       >
-        {/* Top Color Header Bar (Two Non-Overlapping Rows) */}
+        {/* Clean Single-Row Header */}
         <div
-          className={`px-4 sm:px-5 pt-3 pb-2.5 flex flex-col gap-2.5 ${color.headerLight} ${color.headerDark}`}
+          className={`relative px-3 sm:px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 sm:py-2 min-h-[56px] shrink-0 flex items-center justify-between gap-2 ${color.headerLight} ${color.headerDark}`}
         >
-          {/* Row 1: Note Type + Color Label on left, Pin + Close on right */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <button
-                type="button"
-                onClick={() =>
-                  commitDraft({
-                    ...draft,
-                    type: draft.type === 'text' ? 'checklist' : 'text',
-                  })
-                }
-                title={
-                  draft.type === 'text'
-                    ? 'Kontrol Listesine Çevir'
-                    : 'Metin Notuna Çevir'
-                }
-                className="px-2.5 py-1.5 rounded-lg bg-black/10 dark:bg-black/25 hover:bg-black/15 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
-              >
-                {draft.type === 'checklist' ? (
-                  <>
-                    <CheckSquare className="w-3.5 h-3.5" />
-                    <span>Kontrol Listesi</span>
-                  </>
-                ) : (
-                  <>
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>Metin Notu</span>
-                  </>
+          <button
+            type="button"
+            onClick={() =>
+              commitDraft({
+                ...draft,
+                type: draft.type === 'text' ? 'checklist' : 'text',
+              })
+            }
+            title={
+              draft.type === 'text'
+                ? 'Kontrol Listesine Çevir'
+                : 'Metin Notuna Çevir'
+            }
+            className="min-h-[40px] px-3 py-1.5 rounded-xl bg-black/10 dark:bg-black/20 hover:bg-black/15 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+          >
+            {draft.type === 'checklist' ? (
+              <>
+                <CheckSquare className="w-4 h-4 shrink-0" />
+                <span>Liste</span>
+              </>
+            ) : (
+              <>
+                <FileText className="w-4 h-4 shrink-0" />
+                <span>Metin</span>
+              </>
+            )}
+          </button>
+
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => commitDraft({ ...draft, pinned: !draft.pinned })}
+              title={draft.pinned ? 'Sabitlemeyi Kaldır' : 'Başa Sabitle'}
+              aria-label={draft.pinned ? 'Sabitlemeyi Kaldır' : 'Başa Sabitle'}
+              className={`min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center transition-colors ${
+                draft.pinned ? 'bg-black/20' : 'hover:bg-black/10'
+              }`}
+            >
+              <Pin className={`w-[18px] h-[18px] ${draft.pinned ? 'fill-current' : ''}`} />
+            </button>
+
+            {isUnlocked && (
+              <div ref={appearanceMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMoreMenu(false);
+                    setShowAppearanceMenu((v) => !v);
+                  }}
+                  title="Renk, Kategori ve Görünüm"
+                  aria-label="Renk, Kategori ve Görünüm"
+                  className={`min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center transition-colors ${
+                    showAppearanceMenu ? 'bg-black/20' : 'hover:bg-black/10'
+                  }`}
+                >
+                  <Palette className="w-[18px] h-[18px]" />
+                </button>
+
+                {showAppearanceMenu && (
+                  <div className="absolute right-0 top-12 z-40 w-[290px] max-w-[calc(100vw-24px)] p-4 rounded-2xl bg-white dark:bg-[#1a1d24] border border-stone-200 dark:border-stone-700 shadow-2xl space-y-4 text-stone-900 dark:text-stone-100">
+                    {/* Inner Colors */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-stone-600 dark:text-stone-300">
+                          Not Rengi
+                        </span>
+                        <span className="text-[11px] text-stone-400">{color.name}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-1.5 flex-wrap">
+                        {NOTE_COLORS.map((c) => {
+                          const active = c.id === draft.color;
+                          return (
+                            <button
+                              key={c.id}
+                              type="button"
+                              onClick={() =>
+                                commitDraft({ ...draft, color: c.id as NoteColorId })
+                              }
+                              title={c.name}
+                              aria-label={`Not rengi: ${c.name}`}
+                              className={`w-7 h-7 rounded-full border-2 flex items-center justify-center transition-transform ${
+                                active
+                                  ? 'scale-110 border-stone-900 dark:border-white'
+                                  : 'border-black/15 dark:border-white/20 hover:scale-105'
+                              }`}
+                              style={{ backgroundColor: c.swatch }}
+                            >
+                              {active && (
+                                <Check className="w-3.5 h-3.5 text-stone-950 stroke-[2.75]" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Category */}
+                    <div className="space-y-2 pt-3 border-t border-stone-200 dark:border-stone-800">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-stone-600 dark:text-stone-300">
+                          Kategori
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowAppearanceMenu(false);
+                            setShowCustomCategoryInput(true);
+                          }}
+                          className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1"
+                        >
+                          <Tag className="w-3 h-3" />
+                          <span>+ Özel Ekle</span>
+                        </button>
+                      </div>
+                      <select
+                        value={draft.category || ''}
+                        onChange={(e) => {
+                          if (e.target.value === '__custom__') {
+                            setShowAppearanceMenu(false);
+                            setShowCustomCategoryInput(true);
+                            return;
+                          }
+                          commitDraft({ ...draft, category: e.target.value || undefined });
+                        }}
+                        aria-label="Not kategorisi"
+                        className="w-full min-h-[38px] px-3 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-xs font-medium text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                      >
+                        <option value="">Kategorisiz</option>
+                        {mergedCategories.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                        <option value="__custom__">+ Özel Kategori Yaz...</option>
+                      </select>
+                    </div>
+
+                    {/* Paper & Font Size (Text notes only) */}
+                    {draft.type === 'text' && (
+                      <div className="space-y-2.5 pt-3 border-t border-stone-200 dark:border-stone-800">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-stone-600 dark:text-stone-300">
+                            Çizgili Kağıt
+                          </span>
+                          <button
+                            type="button"
+                            onClick={onToggleLinedPaper}
+                            className={`min-h-[32px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                              linedPaper
+                                ? 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950'
+                                : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300'
+                            }`}
+                          >
+                            {linedPaper ? 'Açık' : 'Kapalı'}
+                          </button>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-stone-600 dark:text-stone-300">
+                            Yazı Boyutu
+                          </span>
+                          <div className="flex items-center rounded-lg border border-stone-200 dark:border-stone-700 overflow-hidden bg-stone-50 dark:bg-stone-900">
+                            {(['sm', 'base', 'lg'] as FontSizeOption[]).map((sz) => (
+                              <button
+                                key={sz}
+                                type="button"
+                                onClick={() => onChangeFontSize(sz)}
+                                className={`min-h-[32px] px-3 text-xs font-semibold transition-colors ${
+                                  fontSize === sz
+                                    ? 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950'
+                                    : 'text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800'
+                                }`}
+                              >
+                                {sz === 'sm' ? 'A-' : sz === 'base' ? 'A' : 'A+'}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 )}
-              </button>
+              </div>
+            )}
 
-              <span className="text-xs font-medium opacity-80 truncate">
-                {color.name}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div ref={moreMenuRef} className="relative">
               <button
                 type="button"
-                onClick={() => commitDraft({ ...draft, pinned: !draft.pinned })}
-                title={draft.pinned ? 'Sabitlemeyi Kaldır' : 'Başa Sabitle'}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
-                  draft.pinned ? 'bg-black/20' : 'hover:bg-black/10'
+                onClick={() => {
+                  setShowAppearanceMenu(false);
+                  setShowMoreMenu((v) => !v);
+                }}
+                title="Diğer İşlemler"
+                aria-label="Diğer İşlemler"
+                className={`min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center transition-colors ${
+                  showMoreMenu ? 'bg-black/20' : 'hover:bg-black/10'
                 }`}
               >
-                <Pin className={`w-3.5 h-3.5 ${draft.pinned ? 'fill-current' : ''}`} />
-                <span className="hidden sm:inline">
-                  {draft.pinned ? 'Sabitli' : 'Sabitle'}
-                </span>
+                <MoreVertical className="w-[18px] h-[18px]" />
               </button>
 
-              <button
-                type="button"
-                onClick={handleClose}
-                title="Kaydet ve Kapat"
-                className="p-2 rounded-lg bg-black/15 hover:bg-black/25 transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          {/* Row 2: Dedicated Action Buttons (Voice, Reminder, Lock, Copy, Archive, Trash) */}
-          <div className="pt-2 border-t border-black/10 dark:border-white/15 flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setShowVoicePanel((v) => !v)}
-              title="Sesli Not Ekle / Yönet"
-              className={`px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${
-                isRecording
-                  ? 'bg-rose-600 text-white'
-                  : (draft.voiceClips?.length ?? 0) > 0 || showVoicePanel
-                  ? 'bg-black/20'
-                  : 'bg-black/5 dark:bg-black/15 hover:bg-black/15'
-              }`}
-            >
-              <Mic className="w-3.5 h-3.5 shrink-0" />
-              <span>
-                {isRecording
-                  ? `Kayıt ${formatDuration(recordSeconds)}`
-                  : (draft.voiceClips?.length ?? 0) > 0
-                  ? `Sesli Not (${draft.voiceClips?.length})`
-                  : 'Sesli Not'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowAttachmentsPanel((v) => !v)}
-              title="Fotoğraf ve Dosya Ekle / Yönet"
-              className={`px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${
-                attachments.length > 0 || showAttachmentsPanel
-                  ? 'bg-black/20'
-                  : 'bg-black/5 dark:bg-black/15 hover:bg-black/15'
-              }`}
-            >
-              <Paperclip className="w-3.5 h-3.5 shrink-0" />
-              <span>
-                {attachments.length > 0 ? `Ekler (${attachments.length})` : 'Dosya / Foto'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowReminderPanel((v) => !v)}
-              title="Hatırlatıcı Ayarları"
-              className={`px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${
-                draft.reminder?.enabled
-                  ? 'bg-black/20'
-                  : 'bg-black/5 dark:bg-black/15 hover:bg-black/15'
-              }`}
-            >
-              {draft.reminder?.isRinging ? (
-                <BellRing className="w-3.5 h-3.5 shrink-0" />
-              ) : (
-                <Bell className="w-3.5 h-3.5 shrink-0" />
-              )}
-              <span>
-                {draft.reminder?.enabled ? `Alarm ${draft.reminder.time}` : 'Hatırlatıcı'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowPinSetup((v) => !v)}
-              title={draft.lockedPin ? 'Not Kilidi Yönet' : 'PIN Kilidi Ekle'}
-              className={`px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${
-                draft.lockedPin || showPinSetup
-                  ? 'bg-black/20'
-                  : 'bg-black/5 dark:bg-black/15 hover:bg-black/15'
-              }`}
-            >
-              {draft.lockedPin ? (
-                <Lock className="w-3.5 h-3.5 shrink-0" />
-              ) : (
-                <Unlock className="w-3.5 h-3.5 shrink-0" />
-              )}
-              <span>{draft.lockedPin ? 'Kilitli' : 'Kilitle'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleCopyNote}
-              title="Notu Kopyala"
-              className="px-2.5 py-1.5 rounded-lg bg-black/5 dark:bg-black/15 hover:bg-black/15 transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap"
-            >
-              {copiedNotice ? (
-                <Check className="w-3.5 h-3.5 shrink-0" />
-              ) : (
-                <Copy className="w-3.5 h-3.5 shrink-0" />
-              )}
-              <span>{copiedNotice ? 'Kopyalandı' : 'Kopyala'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                commitDraft({ ...draft, archived: !draft.archived });
-              }}
-              title={draft.archived ? 'Arşivden Çıkar' : 'Arşivle'}
-              className={`px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${
-                draft.archived
-                  ? 'bg-black/20'
-                  : 'bg-black/5 dark:bg-black/15 hover:bg-black/15'
-              }`}
-            >
-              <Archive className="w-3.5 h-3.5 shrink-0" />
-              <span>{draft.archived ? 'Arşivden Çıkar' : 'Arşivle'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                onDeleteToTrash(draft.id);
-                onClose();
-              }}
-              title="Çöp Kutusuna Taşı"
-              className="px-2.5 py-1.5 rounded-lg bg-black/5 dark:bg-black/15 hover:bg-rose-700/20 transition-colors flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap"
-            >
-              <Trash2 className="w-3.5 h-3.5 shrink-0" />
-              <span>Sil</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Inner Color Picker Strip */}
-        <div className="px-4 sm:px-5 py-2.5 border-b border-black/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className={`text-xs font-medium mr-1 ${color.mutedLight} ${color.mutedDark}`}>
-              İç Renk:
-            </span>
-            {NOTE_COLORS.map((c) => {
-              const active = c.id === draft.color;
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => commitDraft({ ...draft, color: c.id as NoteColorId })}
-                  title={c.name}
-                  aria-label={`Not rengi: ${c.name}`}
-                  className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-transform ${
-                    active
-                      ? 'scale-110 border-stone-900 dark:border-white'
-                      : 'border-black/15 dark:border-white/20 hover:scale-105'
-                  }`}
-                  style={{ backgroundColor: c.swatch }}
-                >
-                  {active && <Check className="w-3.5 h-3.5 text-stone-950 stroke-[2.75]" />}
-                </button>
-              );
-            })}
-          </div>
-
-          {isUnlocked && (
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <select
-                  value={draft.category || ''}
-                  onChange={(e) => {
-                    if (e.target.value === '__custom__') {
-                      setShowCustomCategoryInput(true);
-                      return;
-                    }
-                    commitDraft({ ...draft, category: e.target.value || undefined });
-                  }}
-                  aria-label="Not kategorisi"
-                  className={`px-2 py-1 rounded-md border border-black/10 dark:border-white/15 bg-black/5 dark:bg-black/25 text-xs font-medium ${color.textLight} ${color.textDark}`}
-                >
-                  <option value="">Kategorisiz</option>
-                  {mergedCategories.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                  <option value="__custom__">+ Özel Kategori Yaz...</option>
-                </select>
-
-                <button
-                  type="button"
-                  onClick={() => setShowCustomCategoryInput((v) => !v)}
-                  title="Manuel Yeni Kategori Ekle"
-                  className={`px-2 py-1 rounded-md border transition-colors flex items-center gap-1 whitespace-nowrap ${
-                    showCustomCategoryInput
-                      ? 'bg-black/15 dark:bg-white/15 border-black/20 dark:border-white/25 font-semibold'
-                      : 'border-black/10 dark:border-white/15 hover:bg-black/10 dark:hover:bg-white/10'
-                  } ${color.textLight} ${color.textDark}`}
-                >
-                  <Tag className="w-3 h-3" />
-                  <span>+ Özel</span>
-                </button>
-              </div>
-
-              {draft.type === 'text' && (
-                <>
+              {showMoreMenu && (
+                <div className="absolute right-0 top-12 z-40 w-56 p-1.5 rounded-2xl bg-white dark:bg-[#1a1d24] border border-stone-200 dark:border-stone-700 shadow-2xl text-stone-800 dark:text-stone-100 space-y-0.5">
                   <button
                     type="button"
-                    onClick={onToggleLinedPaper}
-                    className={`px-2.5 py-1 rounded-md border transition-colors whitespace-nowrap ${
-                      linedPaper
-                        ? 'bg-black/15 dark:bg-white/15 border-black/20 dark:border-white/20 font-semibold'
-                        : 'border-black/10 dark:border-white/10 opacity-75 hover:opacity-100'
-                    } ${color.textLight} ${color.textDark}`}
+                    onClick={() => {
+                      setShowMoreMenu(false);
+                      setShowPinSetup((v) => !v);
+                    }}
+                    className="w-full min-h-[40px] px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold flex items-center gap-2.5 text-left"
                   >
-                    Çizgili Kağıt
+                    {draft.lockedPin ? (
+                      <Lock className="w-4 h-4 shrink-0" />
+                    ) : (
+                      <Unlock className="w-4 h-4 shrink-0" />
+                    )}
+                    <span>{draft.lockedPin ? 'Not Kilidini Yönet' : 'PIN ile Kilitle'}</span>
                   </button>
-                  <div className="flex items-center rounded-md border border-black/10 dark:border-white/10 overflow-hidden">
-                    {(['sm', 'base', 'lg'] as FontSizeOption[]).map((sz) => (
-                      <button
-                        key={sz}
-                        type="button"
-                        onClick={() => onChangeFontSize(sz)}
-                        className={`px-2 py-1 transition-colors ${
-                          fontSize === sz
-                            ? 'bg-black/15 dark:bg-white/15 font-semibold'
-                            : 'opacity-70 hover:opacity-100'
-                        } ${color.textLight} ${color.textDark}`}
-                      >
-                        {sz === 'sm' ? 'A-' : sz === 'base' ? 'A' : 'A+'}
-                      </button>
-                    ))}
-                  </div>
-                </>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void handleCopyNote();
+                      setShowMoreMenu(false);
+                    }}
+                    className="w-full min-h-[40px] px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold flex items-center gap-2.5 text-left"
+                  >
+                    {copiedNotice ? (
+                      <Check className="w-4 h-4 shrink-0 text-emerald-600" />
+                    ) : (
+                      <Copy className="w-4 h-4 shrink-0" />
+                    )}
+                    <span>{copiedNotice ? 'Kopyalandı' : 'Notu Kopyala'}</span>
+                  </button>
+
+                  {isUnlocked && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMoreMenu(false);
+                        setConfirmCalendarExport(true);
+                      }}
+                      className="w-full min-h-[40px] px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold flex items-center gap-2.5 text-left"
+                    >
+                      <CalendarPlus className="w-4 h-4 shrink-0" />
+                      <span>Google Takvime Ekle</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      commitDraft({ ...draft, archived: !draft.archived });
+                      setShowMoreMenu(false);
+                    }}
+                    className="w-full min-h-[40px] px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold flex items-center gap-2.5 text-left"
+                  >
+                    <Archive className="w-4 h-4 shrink-0" />
+                    <span>{draft.archived ? 'Arşivden Çıkar' : 'Arşivle'}</span>
+                  </button>
+
+                  <div className="my-1 border-t border-stone-200 dark:border-stone-800" />
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMoreMenu(false);
+                      onDeleteToTrash(draft.id);
+                      onClose();
+                    }}
+                    className="w-full min-h-[40px] px-3 py-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-2.5 text-left"
+                  >
+                    <Trash2 className="w-4 h-4 shrink-0" />
+                    <span>Çöp Kutusuna Taşı</span>
+                  </button>
+                </div>
               )}
             </div>
-          )}
+
+            <button
+              type="button"
+              onClick={handleClose}
+              title="Kaydet ve Kapat"
+              aria-label="Kaydet ve Kapat"
+              className="min-h-[40px] min-w-[40px] rounded-xl bg-black/15 hover:bg-black/25 flex items-center justify-center transition-colors ml-0.5"
+            >
+              <X className="w-[18px] h-[18px]" />
+            </button>
+          </div>
         </div>
 
         {/* Inline Manual Custom Category Drawer */}
@@ -1378,8 +1439,35 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
             </form>
           </div>
         ) : (
-          /* Scrollable Body + Reminder Configurator */
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+          /* Scrollable Body */
+          <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5 space-y-4">
+            {/* Subtle Unboxed Metadata Line (Only when active) */}
+            {(draft.category || draft.reminder?.enabled || draft.lockedPin || draft.archived) && (
+              <div
+                className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs ${color.mutedLight} ${color.mutedDark}`}
+              >
+                {draft.category && <span>{draft.category}</span>}
+                {draft.category && (draft.reminder?.enabled || draft.lockedPin || draft.archived) && (
+                  <span aria-hidden="true">·</span>
+                )}
+                {draft.reminder?.enabled && (
+                  <button
+                    type="button"
+                    onClick={() => setShowReminderPanel(true)}
+                    className="hover:underline font-medium"
+                  >
+                    Alarm {draft.reminder.time}
+                  </button>
+                )}
+                {draft.reminder?.enabled && (draft.lockedPin || draft.archived) && (
+                  <span aria-hidden="true">·</span>
+                )}
+                {draft.lockedPin && <span>Kilitli</span>}
+                {draft.lockedPin && draft.archived && <span aria-hidden="true">·</span>}
+                {draft.archived && <span>Arşivde</span>}
+              </div>
+            )}
+
             {/* Note Title */}
             <input
               type="text"
@@ -1395,8 +1483,8 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                 value={draft.content}
                 onChange={(e) => commitDraft({ ...draft, content: e.target.value })}
                 placeholder="Notunuzu buraya yazın..."
-                rows={9}
-                className={`w-full bg-transparent resize-y min-h-[220px] focus:outline-none placeholder:opacity-45 ${fontSizeClass} ${
+                rows={12}
+                className={`w-full bg-transparent resize-none min-h-[42vh] sm:min-h-[320px] focus:outline-none placeholder:opacity-45 ${fontSizeClass} ${
                   linedPaper ? 'note-lined-paper' : 'leading-relaxed'
                 } ${color.textLight} ${color.textDark}`}
               />
@@ -1486,7 +1574,8 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
               </div>
             )}
 
-            {/* Voice Notes & Speech-to-Text Transcription Section */}
+            {/* Voice Notes & Speech-to-Text Transcription Section (Only shown when active or opened) */}
+            {(showVoicePanel || isRecording || (draft.voiceClips?.length ?? 0) > 0) && (
             <div className="pt-3 border-t border-black/10 dark:border-white/10">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <button
@@ -1664,8 +1753,41 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                 </div>
               )}
             </div>
+            )}
 
-            {/* Universal File & Photo Attachments Section */}
+            {/* Universal File & Photo Attachments Section (Hidden inputs always mounted) */}
+            <input
+              ref={photoInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleFileInputChange}
+              className="hidden"
+            />
+            <input
+              ref={mediaInputRef}
+              type="file"
+              accept="video/*,audio/*"
+              multiple
+              onChange={handleFileInputChange}
+              className="hidden"
+            />
+            <input
+              ref={docInputRef}
+              type="file"
+              accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.odt,.ods,.odp,.md"
+              multiple
+              onChange={handleFileInputChange}
+              className="hidden"
+            />
+            <input
+              ref={anyFileInputRef}
+              type="file"
+              multiple
+              onChange={handleFileInputChange}
+              className="hidden"
+            />
+            {(showAttachmentsPanel || attachmentBusy || attachments.length > 0) && (
             <div className="pt-3 border-t border-black/10 dark:border-white/10">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <button
@@ -1703,39 +1825,6 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                   </button>
                 </div>
               </div>
-
-              {/* Hidden file pickers: Specific + Unrestricted All Files */}
-              <input
-                ref={photoInputRef}
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={handleFileInputChange}
-                className="hidden"
-              />
-              <input
-                ref={mediaInputRef}
-                type="file"
-                accept="video/*,audio/*"
-                multiple
-                onChange={handleFileInputChange}
-                className="hidden"
-              />
-              <input
-                ref={docInputRef}
-                type="file"
-                accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.odt,.ods,.odp,.md"
-                multiple
-                onChange={handleFileInputChange}
-                className="hidden"
-              />
-              <input
-                ref={anyFileInputRef}
-                type="file"
-                multiple
-                onChange={handleFileInputChange}
-                className="hidden"
-              />
 
               {showAttachmentsPanel && (
                 <div
@@ -1950,8 +2039,10 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                 </div>
               )}
             </div>
+            )}
 
-            {/* Persistent Reminder Configuration Section */}
+            {/* Persistent Reminder Configuration Section (Only shown when active or opened) */}
+            {(showReminderPanel || draft.reminder?.enabled) && (
             <div className="pt-3 border-t border-black/10 dark:border-white/10">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <button
@@ -2247,41 +2338,97 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                 </div>
               )}
             </div>
+            )}
           </div>
         )}
 
-        {/* Bottom Status Bar */}
-        <div className="px-4 sm:px-5 py-3 border-t border-black/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className={`text-xs font-mono tabular-nums ${color.mutedLight} ${color.mutedDark}`}>
-              Son düzenleme:{' '}
-              {new Date(draft.updatedAt).toLocaleString('tr-TR', {
-                day: '2-digit',
-                month: 'short',
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </span>
+        {/* Clean Single-Row Bottom Action Bar */}
+        <div className="px-3 sm:px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] border-t border-black/10 dark:border-white/10 shrink-0 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1 min-w-0">
             {isUnlocked && (
-              <button
-                type="button"
-                onClick={() => setConfirmCalendarExport(true)}
-                className={`px-2.5 py-1 rounded-lg bg-black/10 dark:bg-white/10 hover:bg-black/15 dark:hover:bg-white/15 text-xs font-semibold flex items-center gap-1.5 transition-colors ${color.textLight} ${color.textDark}`}
-              >
-                <CalendarPlus className="w-3.5 h-3.5" />
-                <span>Google Takvime Ekle</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowVoicePanel((v) => !v)}
+                  title="Sesli Not"
+                  aria-label="Sesli Not"
+                  className={`min-h-[42px] px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                    isRecording
+                      ? 'bg-rose-600 text-white'
+                      : showVoicePanel || (draft.voiceClips?.length ?? 0) > 0
+                      ? 'bg-black/15 dark:bg-white/15'
+                      : 'hover:bg-black/10 dark:hover:bg-white/10'
+                  } ${isRecording ? '' : `${color.textLight} ${color.textDark}`}`}
+                >
+                  <Mic className="w-[18px] h-[18px] shrink-0" />
+                  {isRecording ? (
+                    <span className="font-mono tabular-nums">{formatDuration(recordSeconds)}</span>
+                  ) : (draft.voiceClips?.length ?? 0) > 0 ? (
+                    <span className="font-mono tabular-nums">{draft.voiceClips?.length}</span>
+                  ) : null}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowAttachmentsPanel((v) => !v)}
+                  title="Fotoğraf ve Dosya Ekle"
+                  aria-label="Fotoğraf ve Dosya Ekle"
+                  className={`min-h-[42px] px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                    showAttachmentsPanel || attachments.length > 0
+                      ? 'bg-black/15 dark:bg-white/15'
+                      : 'hover:bg-black/10 dark:hover:bg-white/10'
+                  } ${color.textLight} ${color.textDark}`}
+                >
+                  <Paperclip className="w-[18px] h-[18px] shrink-0" />
+                  {attachments.length > 0 && (
+                    <span className="font-mono tabular-nums">{attachments.length}</span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowReminderPanel((v) => !v)}
+                  title="Hatırlatıcı"
+                  aria-label="Hatırlatıcı"
+                  className={`min-h-[42px] px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                    showReminderPanel || draft.reminder?.enabled
+                      ? 'bg-black/15 dark:bg-white/15'
+                      : 'hover:bg-black/10 dark:hover:bg-white/10'
+                  } ${color.textLight} ${color.textDark}`}
+                >
+                  {draft.reminder?.isRinging ? (
+                    <BellRing className="w-[18px] h-[18px] shrink-0" />
+                  ) : (
+                    <Bell className="w-[18px] h-[18px] shrink-0" />
+                  )}
+                  {draft.reminder?.enabled && (
+                    <span className="hidden sm:inline font-mono tabular-nums">
+                      {draft.reminder.time}
+                    </span>
+                  )}
+                </button>
+              </>
             )}
-            {calendarExportMsg && (
-              <span className={`text-xs font-medium ${color.textLight} ${color.textDark}`}>
-                {calendarExportMsg}
-              </span>
-            )}
+
+            <span
+              className={`ml-1.5 text-[11px] font-mono tabular-nums truncate ${color.mutedLight} ${color.mutedDark}`}
+            >
+              {calendarExportMsg ||
+                (copiedNotice
+                  ? 'Kopyalandı'
+                  : new Date(draft.updatedAt).toLocaleString('tr-TR', {
+                      day: '2-digit',
+                      month: 'short',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    }))}
+            </span>
           </div>
+
           <button
             type="button"
             onClick={handleClose}
-            className="min-h-[40px] px-5 py-2 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap"
+            className="min-h-[42px] px-5 py-2 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
           >
             Tamam
           </button>
