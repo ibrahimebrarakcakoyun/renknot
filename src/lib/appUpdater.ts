@@ -88,14 +88,19 @@ export async function getInstalledAppInfo(): Promise<{
         versionCode?: number;
       };
       return {
-        versionName: parsed.versionName || import.meta.env.VITE_APP_VERSION || '1.1.0',
+        versionName:
+          parsed.versionName ||
+          import.meta.env.VITE_APP_VERSION ||
+          __RENKNOT_APP_VERSION__ ||
+          '1.2.0',
         versionCode: Number(parsed.versionCode) || 1,
         platform: 'android',
         isPortable: false,
       };
     } catch {
       return {
-        versionName: import.meta.env.VITE_APP_VERSION || '1.1.0',
+        versionName:
+          import.meta.env.VITE_APP_VERSION || __RENKNOT_APP_VERSION__ || '1.2.0',
         versionCode: 1,
         platform: 'android',
         isPortable: false,
@@ -107,14 +112,19 @@ export async function getInstalledAppInfo(): Promise<{
     try {
       const info = await win.renknotDesktop.getAppInfo?.();
       return {
-        versionName: info?.version || import.meta.env.VITE_APP_VERSION || '1.1.0',
+        versionName:
+          info?.version ||
+          import.meta.env.VITE_APP_VERSION ||
+          __RENKNOT_APP_VERSION__ ||
+          '1.2.0',
         versionCode: 1,
         platform: 'desktop',
         isPortable: Boolean(info?.isPortable),
       };
     } catch {
       return {
-        versionName: import.meta.env.VITE_APP_VERSION || '1.1.0',
+        versionName:
+          import.meta.env.VITE_APP_VERSION || __RENKNOT_APP_VERSION__ || '1.2.0',
         versionCode: 1,
         platform: 'desktop',
         isPortable: false,
@@ -123,7 +133,8 @@ export async function getInstalledAppInfo(): Promise<{
   }
 
   return {
-    versionName: import.meta.env.VITE_APP_VERSION || '1.1.0',
+    versionName:
+      import.meta.env.VITE_APP_VERSION || __RENKNOT_APP_VERSION__ || '1.2.0',
     versionCode: 1,
     platform: detectRuntimePlatform(),
     isPortable: false,

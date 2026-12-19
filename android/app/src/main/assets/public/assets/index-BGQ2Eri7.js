@@ -12805,6 +12805,32 @@ var Smartphone = createLucideIcon("smartphone", [["rect", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Sparkles = createLucideIcon("sparkles", [
+	["path", {
+		d: "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z",
+		key: "1s2grr"
+	}],
+	["path", {
+		d: "M20 2v4",
+		key: "1rf3ol"
+	}],
+	["path", {
+		d: "M22 4h-4",
+		key: "gwowj6"
+	}],
+	["circle", {
+		cx: "4",
+		cy: "20",
+		r: "2",
+		key: "6kqj1y"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var SquareCheckBig = createLucideIcon("square-check-big", [["path", {
 	d: "M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344",
 	key: "2acyp4"
@@ -24916,7 +24942,7 @@ async function getWhisperTranscriber(onProgress) {
 	cachedTranscriberPromise = (async () => {
 		onProgress === null || onProgress === void 0 || onProgress("Yerel ses tanıma motoru başlatılıyor...");
 		const { pipeline, env } = await __vitePreload(async () => {
-			const { pipeline, env } = await import("./transformers.web-6-Jt9HoD.js");
+			const { pipeline, env } = await import("./transformers.web-B8oNp9bw.js");
 			return {
 				pipeline,
 				env
@@ -25640,14 +25666,14 @@ async function getInstalledAppInfo() {
 	if ((_win$RenkNotAndroidUp = win.RenkNotAndroidUpdater) === null || _win$RenkNotAndroidUp === void 0 ? void 0 : _win$RenkNotAndroidUp.getAppVersion) try {
 		const parsed = JSON.parse(win.RenkNotAndroidUpdater.getAppVersion());
 		return {
-			versionName: parsed.versionName || "1.1.0",
+			versionName: parsed.versionName || "1.2.0",
 			versionCode: Number(parsed.versionCode) || 1,
 			platform: "android",
 			isPortable: false
 		};
 	} catch {
 		return {
-			versionName: "1.1.0",
+			versionName: "1.2.0",
 			versionCode: 1,
 			platform: "android",
 			isPortable: false
@@ -25657,21 +25683,21 @@ async function getInstalledAppInfo() {
 		var _win$renknotDesktop$g, _win$renknotDesktop3;
 		const info = await ((_win$renknotDesktop$g = (_win$renknotDesktop3 = win.renknotDesktop).getAppInfo) === null || _win$renknotDesktop$g === void 0 ? void 0 : _win$renknotDesktop$g.call(_win$renknotDesktop3));
 		return {
-			versionName: (info === null || info === void 0 ? void 0 : info.version) || "1.1.0",
+			versionName: (info === null || info === void 0 ? void 0 : info.version) || "1.2.0",
 			versionCode: 1,
 			platform: "desktop",
 			isPortable: Boolean(info === null || info === void 0 ? void 0 : info.isPortable)
 		};
 	} catch {
 		return {
-			versionName: "1.1.0",
+			versionName: "1.2.0",
 			versionCode: 1,
 			platform: "desktop",
 			isPortable: false
 		};
 	}
 	return {
-		versionName: "1.1.0",
+		versionName: "1.2.0",
 		versionCode: 1,
 		platform: detectRuntimePlatform(),
 		isPortable: false
@@ -25851,7 +25877,7 @@ function isWebPwaRuntime() {
 }
 function getCurrentWebBuildId() {
 	try {
-		return "1.2.0-1797701296587";
+		return "1.2.0-1797707348334";
 	} catch {
 		return "dev";
 	}
@@ -30380,6 +30406,159 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 		})
 	});
 };
+// RELEASE_NOTES.md?raw
+var RELEASE_NOTES_default = "### Bu Sürümdeki Yenilikler (v1.2.0)\n\n- **Tam Ekran Güncelleme Bildirimi:** Her yeni güncellemeden sonra uygulama ilk açıldığında yenilikler tam ekran olarak bir kez gösterilir. Kapatıldıktan sonra tekrar karşınıza çıkmaz ve dilediğiniz zaman Ayarlar → Güncelleme ekranından okunabilir.\n- **Genişletilmiş ve Rahat Okunan Sürüm Notları:** Ayarlar → Güncelleme bölümündeki sürüm notları alanı dikey olarak büyütüldü. Bundan sonraki her güncellemede yalnızca o sürümde gerçekten yapılan değişiklikler anlaşılır ve detaylı Türkçe açıklamalarla yer alacak.\n- **Windows Masaüstü Widget (Her Zaman Üstte):** Bilgisayar sürümünde uygulama içinden açılıp kapatılabilen, tüm pencerelerin üzerinde kalan ve siz kapatana kadar açık duran mini not widget’ı eklendi. Sabit veya son notlara hızlıca bakabilir, tek tıkla yeni not ya da sesli not başlatabilirsiniz.\n- **Windows Otomatik Başlatma:** Ayarlar → Genel bölümünden RenkNot’un bilgisayar açılışında otomatik başlamasını açıp kapatabilirsiniz.\n- **İlk Cümleden Otomatik Başlık:** Bir nota başlık yazmadan kaydettiğinizde veya kapattığınızda metnin ilk cümlesi (kontrol listelerinde ilk madde) otomatik olarak başlık olarak atanır. Ayarlar → Genel üzerinden açıp kapatabilirsiniz.\n- **Kilit Ekranı ve Hızlı Ayarlar Arka Plan Ses Kaydı (Android):** Uygulamayı açmadan bildirim paneli / kilit ekranındaki Hızlı Ayarlar kutucuğu (“Ses Kaydet”), uygulama simgesi kısayolu veya ana ekran widget’ındaki “Arka Plan Kaydı” düğmesiyle arka planda ses kaydedebilirsiniz. Kayıt durdurulduğunda ses güvenle kuyruklanır ve uygulama açıldığında otomatik olarak yazıya çevrilip başlıkla kaydedilir.\n- **“Cihaza Kur” Tek Merkezde Toplandı:** Üst çubuktaki gereksiz “Cihaza Kur” butonu kaldırıldı. Tüm kurulum dosyaları (Android APK, Windows EXE) ve Web/PWA kurulum seçeneği Ayarlar → Güncelleme ekranında birleştirildi.\n\n---\n\n### Önceki Büyük Güncellemede Yapılanlar (Tam UI / UX Yenileme)\n\n- **UI ve UX Tasarımı Baştan Aşağı Yenilendi:** Tüm ekranlar daha sade, modern ve nefes alan bir düzene taşındı; karmaşık buton kalabalığı kaldırılarak hem bilgisayarda hem telefonda tek elle rahat kullanılan bir yapı kuruldu.\n- **Sadeleştirilmiş Ana Ekran ve Hamburger Menü:** Renk filtreleri, klasörler (Aktif, Arşiv, Çöp), kategoriler ve sıralama seçenekleri açılır Filtreler panelinde toplandı. Mobilde tüm gezinme ve hızlı işlemler tek hamburger menüye alındı.\n- **Yeni Not ve Hızlı Sesli Not Konumu:** Yeni Not butonu hem masaüstünde hem de mobilde Hızlı Sesli Not butonunun hemen yanında, sağ alt köşede kolay erişilebilir konuma getirildi.\n- **Yeniden Tasarlanan Not Düzenleyici:** Not yazma ekranındaki çok satırlı butonlar tek satırlık temiz bir başlığa indirildi. Renk, kategori, çizgili kağıt ve yazı boyutu palet menüsüne; kilitleme, kopyalama, Google Takvim’e ekleme, arşivleme ve silme işlemleri üç nokta (⋮) menüsüne taşındı. Alt çubukta yalnızca Sesli Not, Dosya / Fotoğraf, Hatırlatıcı ve Tamam butonları kaldı.\n- **Web / PWA Otomatik Güncelleme ve Önbellek İyileştirmesi:** Web / PWA sürümünün eski önbellekte takılı kalmasını önleyen sürüm kontrolü, yanlış sürüm bildirimi düzeltmesi ve güvenli önbellek yenileme eklendi.\n- **200 MB’a Kadar Dosya ve Medya Ekleri:** Fotoğraf, video, ses, PDF, Office belgeleri ve arşiv dosyaları notlara eklenebilir hale getirildi; uygulama içi tam ekran fotoğraf görüntüleyici ve video oynatıcı eklendi.\n\n---\n\n### RenkNot Tüm Özellikler\n\n**Notlar, Listeler ve Düzenleme**\n- 9 farklı renk teması, sabitleme, arşivleme ve çöp kutusu yönetimi\n- İlk cümleden otomatik başlık oluşturma (isteğe bağlı açılıp kapatılabilir)\n- Metin notları ve işaretlenebilir kontrol listeleri (tamamlananları alta alma seçeneği)\n- Çizgili kağıt görünümü ve Küçük / Orta / Büyük yazı boyutu seçenekleri\n- Izgara, Liste ve Renk Grupları görünümleri, anlık arama, sıralama ve açılır Filtreler paneli\n- Hazır kategoriler, özel kategori ekleme ve 4 haneli PIN ile not kilitleme\n\n**Sesli Notlar, Arka Plan Kaydı ve Widget’lar**\n- Uygulama içi ses kaydı ve konuşmayı otomatik metne dönüştürme\n- Android Ana Ekran Widget’ı, Hızlı Ayarlar / Kilit Ekranı kutucuğu ve uygulama kısayolları\n- Android’de uygulama açmadan arka planda ses kaydı alıp otomatik metne çevirme\n- Windows Masaüstü’nde her zaman üstte duran mini not widget’ı ve otomatik başlatma\n\n**Kalıcı Hatırlatıcılar, Alarmlar ve Takvim**\n- Tek seferlik, günlük, haftalık, aylık ve aralıklı tekrarlanan hatırlatıcılar\n- İptal edilene kadar süren kalıcı alarm, özel zil sesleri ve erteleme seçenekleri\n- Hızlı zaman butonları (+1 sa, +3 sa, +6 sa, Sabah, Akşam, Yarın)\n- Aylık takvim görünümü ve notları Google Takvim’e etkinlik olarak ekleme\n\n**Google Drive Eşitleme ve Çoklu Platform**\n- Bilgisayar ve telefon arasında uygulama açılışında ve değişikliklerde otomatik eşitleme\n- Manuel Google Drive yedeği alma, geri yükleme, birleştirme ve JSON dışa/içe aktarma\n- Açık ve Karanlık tema, Android sistem çubuğu ve geri tuşu uyumu\n- Android (.apk), Windows Masaüstü (.exe) ve çevrimdışı Web/PWA desteği\n";
+// src/components/ReleaseNotesModal.tsx
+var SEEN_RELEASE_KEY = "renknot_last_seen_release_notes_v1";
+function computeReleaseNotesSignature(versionName, markdownText) {
+	const normalized = (markdownText || "").trim();
+	let hash = 5381;
+	for (let i = 0; i < normalized.length; i++) hash = (hash << 5) + hash + normalized.charCodeAt(i) >>> 0;
+	return `${versionName.trim()}::${hash.toString(36)}`;
+}
+function hasSeenReleaseNotes(signature) {
+	try {
+		return localStorage.getItem(SEEN_RELEASE_KEY) === signature;
+	} catch {
+		return false;
+	}
+}
+function markReleaseNotesSeen(signature) {
+	try {
+		localStorage.setItem(SEEN_RELEASE_KEY, signature);
+	} catch {}
+}
+function renderInlineBold(text) {
+	return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) => {
+		if (part.startsWith("**") && part.endsWith("**") && part.length > 4) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+			className: "font-semibold text-stone-900 dark:text-stone-50",
+			children: part.slice(2, -2)
+		}, i);
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.Fragment, { children: part }, i);
+	});
+}
+var ReleaseNotesContent = ({ markdown, size = "compact" }) => {
+	const isFull = size === "fullscreen";
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: `${isFull ? "space-y-2.5 text-sm sm:text-[15px]" : "space-y-2 text-[13px]"} text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]`,
+		children: markdown.split("\n").map((rawLine, idx) => {
+			const line = rawLine.trim();
+			if (!line) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: isFull ? "h-1.5" : "h-1" }, idx);
+			if (line === "---") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", { className: `${isFull ? "my-5" : "my-3"} border-stone-200 dark:border-stone-800` }, idx);
+			if (line.startsWith("### ") || line.startsWith("## ")) {
+				const heading = line.replace(/^#{2,3}\s+/, "");
+				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+					className: `font-display font-bold flex items-center gap-2 text-stone-950 dark:text-stone-50 ${isFull ? "text-lg sm:text-xl pt-2 pb-1" : "text-sm pt-2 pb-0.5"}`,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						"aria-hidden": "true",
+						className: `rounded-full bg-amber-500 shrink-0 ${isFull ? "w-1.5 h-5" : "w-1 h-4"}`
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: heading })]
+				}, idx);
+			}
+			if (line.startsWith("**") && line.endsWith("**")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: `font-display font-bold text-stone-900 dark:text-stone-100 ${isFull ? "text-sm sm:text-base pt-2.5" : "text-[13px] pt-1.5"}`,
+				children: line.slice(2, -2)
+			}, idx);
+			if (line.startsWith("- ")) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-start gap-2.5 pl-1",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					"aria-hidden": "true",
+					className: `rounded-full bg-amber-500 dark:bg-amber-400 shrink-0 ${isFull ? "w-1.5 h-1.5 mt-2.5" : "w-1.5 h-1.5 mt-2"}`
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "min-w-0 flex-1 break-words",
+					children: renderInlineBold(line.slice(2))
+				})]
+			}, idx);
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "break-words",
+				children: renderInlineBold(line)
+			}, idx);
+		})
+	});
+};
+var ReleaseNotesModal = ({ open, versionName, markdown, onClose, onOpenSettings }) => {
+	(0, import_react.useEffect)(() => {
+		if (!open) return;
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") onClose();
+		};
+		const onAndroidBack = (ev) => {
+			ev.preventDefault();
+			onClose();
+		};
+		window.addEventListener("keydown", onKeyDown);
+		window.addEventListener("renknot:android-back", onAndroidBack);
+		return () => {
+			window.removeEventListener("keydown", onKeyDown);
+			window.removeEventListener("renknot:android-back", onAndroidBack);
+		};
+	}, [open, onClose]);
+	if (!open) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "fixed inset-0 z-[70] flex flex-col bg-[#fafaf9] dark:bg-[#0f1115] text-stone-900 dark:text-stone-100",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-labelledby": "release-notes-fullscreen-title",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
+				className: "shrink-0 border-b border-stone-200 dark:border-stone-800 bg-white/95 dark:bg-[#15181f]/95 backdrop-blur-sm pt-[max(env(safe-area-inset-top),0px)]",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "max-w-3xl mx-auto px-5 sm:px-8 py-4 flex items-center justify-between gap-4",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-3 min-w-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "w-10 h-10 rounded-xl bg-amber-400 text-stone-950 flex items-center justify-center shrink-0",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "w-5 h-5 stroke-[2.25]" })
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
+								id: "release-notes-fullscreen-title",
+								className: "font-display font-bold text-lg sm:text-xl leading-tight truncate",
+								children: ["RenkNot Güncellendi · v", versionName]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-stone-500 dark:text-stone-400 truncate mt-0.5",
+								children: "Yeni özellikler, tasarım yenilemesi ve tüm iyileştirmeler"
+							})]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onClose,
+						"aria-label": "Kapat",
+						className: "w-10 h-10 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center text-stone-700 dark:text-stone-200 shrink-0 transition-colors",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-5 h-5" })
+					})]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+				className: "flex-1 overflow-y-auto overflow-x-hidden",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "max-w-3xl mx-auto px-5 sm:px-8 py-6 sm:py-8",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReleaseNotesContent, {
+						markdown,
+						size: "fullscreen"
+					})
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("footer", {
+				className: "shrink-0 border-t border-stone-200 dark:border-stone-800 bg-white/95 dark:bg-[#15181f]/95 backdrop-blur-sm pb-[max(env(safe-area-inset-bottom),0px)]",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "max-w-3xl mx-auto px-5 sm:px-8 py-4 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: onOpenSettings,
+						className: "min-h-[44px] px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs sm:text-sm font-semibold text-stone-700 dark:text-stone-200 flex items-center justify-center gap-2 transition-colors",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ayarlar → Güncelleme’de Göster" })]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onClose,
+						className: "min-h-[44px] px-6 py-2.5 rounded-xl bg-stone-900 dark:bg-amber-400 hover:opacity-90 text-white dark:text-stone-950 font-display font-bold text-sm transition-opacity",
+						children: "Tamam, Başlayalım"
+					})]
+				})
+			})
+		]
+	});
+};
 // src/hooks/usePWAInstall.ts
 function usePWAInstall() {
 	const [deferredPrompt, setDeferredPrompt] = (0, import_react.useState)(null);
@@ -30438,7 +30617,7 @@ function useOnlineStatus() {
 	return isOnline;
 }
 // src/components/SettingsModal.tsx
-var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken, notes, isSigningIn, isSyncing, syncError, authNotice, installedVersionInfo, availableUpdate, checkingUpdate, updateError, updateProgress, webUpdateInfo, webUpdateChecked, isApplyingWebUpdate, onChange, onSignIn, onSwitchAccount, onLogout, onReAuthNeeded, onSyncNow, onRestoreNotes, onCheckUpdates, onApplyWebUpdate, onStartUpdate, onClose }) => {
+var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken, notes, isSigningIn, isSyncing, syncError, authNotice, installedVersionInfo, availableUpdate, checkingUpdate, updateError, updateProgress, webUpdateInfo, webUpdateChecked, isApplyingWebUpdate, onChange, onSignIn, onSwitchAccount, onLogout, onReAuthNeeded, onSyncNow, onRestoreNotes, onCheckUpdates, onApplyWebUpdate, onStartUpdate, onOpenFullScreenReleaseNotes, onClose }) => {
 	var _installedVersionInfo, _installedVersionInfo2;
 	const [activeTab, setActiveTab] = (0, import_react.useState)(initialTab);
 	const [backups, setBackups] = (0, import_react.useState)([]);
@@ -31535,40 +31714,25 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 										(() => {
 											var _availableUpdate$rele, _availableUpdate$rele2;
 											const remoteNotes = (_availableUpdate$rele = (_availableUpdate$rele2 = availableUpdate.releaseNotes) === null || _availableUpdate$rele2 === void 0 ? void 0 : _availableUpdate$rele2.trim()) !== null && _availableUpdate$rele !== void 0 ? _availableUpdate$rele : "";
-											const notesToShow = remoteNotes.length >= 160 && remoteNotes.includes("###") ? remoteNotes : "### Bu Sürümdeki Yenilikler (v1.2)\n\n- **Detaylı ve Açıklayıcı Sürüm Notları:** Ayarlar → Güncelleme ekranındaki sürüm notları artık her sürümde yapılan değişiklikleri anlaşılır ve detaylı Türkçe açıklamalarla listeler; dikey kaydırılabilir şekilde rahatça okunabilir.\n- **Windows Masaüstü Widget (Her Zaman Üstte):** Bilgisayar sürümünde uygulama içinden açılıp kapatılabilen, diğer tüm pencerelerin üzerinde duran ve siz kapatana kadar açık kalan mini not widget’ı eklendi. Widget üzerinden sabit/son notları görebilir, tek tıkla yeni not veya hızlı sesli not açabilirsiniz.\n- **Windows Otomatik Başlatma:** Ayarlar → Genel bölümüne eklenen seçenekle RenkNot’un bilgisayar açıldığında otomatik olarak başlamasını sağlayabilirsiniz.\n- **İlk Cümleden Otomatik Başlık:** Bir nota başlık yazmadan kaydettiğinizde veya kapattığınızda, metnin ilk cümlesi (kontrol listelerinde ilk madde) otomatik olarak not başlığı yapılır.\n- **Kilit Ekranı ve Hızlı Ayarlar Sesli Not Kısayolu (Android):** Telefonunuzda uygulamayı tamamen açmadan bildirim paneli / kilit ekranındaki Hızlı Ayarlar kutucuğu, uygulama kısayolu veya ana ekran widget’ındaki hızlı kayıt düğmesiyle arka planda ses kaydı başlatabilirsiniz. Kayıt bittiğinde ses güvenli şekilde saklanır ve otomatik olarak metne çevrilip notlarınıza eklenir.\n- **Sadeleştirilmiş Not Düzenleyici:** Not yazma ekranındaki üst buton kalabalığı tek satıra indirildi; renk, kategori, çizgili kağıt ve yazı boyutu palet menüsüne, kilitleme/kopyalama/takvim/arşiv/silme işlemleri üç nokta (⋮) menüsüne toplandı. Alt çubukta yalnızca Sesli Not, Dosya / Fotoğraf, Hatırlatıcı ve Tamam butonları yer alır.\n- **Web / PWA Güncelleme ve Kurulum İyileştirmeleri:** Web / PWA sürümünün eski önbellekte kalmasını önleyen otomatik güncelleme ve güvenli önbellek yenileme eklendi. Üst çubuktaki “Cihaza Kur” kısayolu kaldırılarak kurulum ve indirme dosyaları tek merkezde (Ayarlar → Güncelleme) toplandı.\n\n---\n\n### RenkNot Tüm Özellikler\n\n**Notlar, Listeler ve Düzenleme**\n- 9 farklı renk teması, sabitleme, arşivleme ve çöp kutusu yönetimi\n- İlk cümleden otomatik başlık oluşturma (başlık boş bırakıldığında)\n- Metin notları ve işaretlenebilir kontrol listeleri (tamamlananları alta alma seçeneği)\n- Çizgili kağıt görünümü ve Küçük / Orta / Büyük yazı boyutu seçenekleri\n- Izgara, Liste ve Renk Grupları görünümleri, anlık arama, sıralama ve açılır Filtreler paneli\n- Hazır kategoriler ve manuel özel kategori ekleme\n- 4 haneli PIN ile şifreli not kilitleme\n\n**200 MB’a Kadar Dosya ve Medya Ekleri**\n- Fotoğraf, video, ses, PDF, Office belgeleri, arşiv ve diğer dosya türlerini notlara ekleme\n- Uygulama içi tam ekran fotoğraf büyütme ve video oynatıcı\n- Büyük dosyalar için performans dostu cihaz depolaması ve Google Drive bulut yedeklemesi\n\n**Sesli Notlar, Arka Plan Kaydı ve Widget’lar**\n- Uygulama içi ses kaydı ve konuşmayı otomatik metne dönüştürme\n- Android Ana Ekran Widget’ı, Hızlı Ayarlar / Kilit Ekranı ses kaydı kutucuğu ve uygulama içi kısayollar\n- Android’de uygulama açmadan arka planda ses kaydı alıp not olarak kuyruklama ve metne çevirme\n- Windows Masaüstü’nde her zaman üstte duran, kullanıcı kapatana kadar açık kalan mini not widget’ı\n- Windows açılışında otomatik başlatma seçeneği\n\n**Kalıcı Hatırlatıcılar, Alarmlar ve Takvim**\n- Tek seferlik, günlük, haftalık, aylık ve aralıklı tekrarlanan hatırlatıcılar\n- İptal edilene kadar süren kalıcı alarm, özel zil sesleri ve erteleme seçenekleri\n- Hızlı zaman butonları (+1 sa, +3 sa, +6 sa, Sabah, Akşam, Yarın)\n- Aylık takvim görünümü ve notları Google Takvim’e etkinlik olarak ekleme\n\n**Google Drive Otomatik Eşitleme ve Çoklu Platform**\n- Bilgisayar ve telefon arasında uygulama açılışında ve değişikliklerde otomatik canlı eşitleme\n- Manuel Google Drive yedeği alma, geri yükleme, birleştirme ve JSON dışa/içe aktarma\n- Açık ve Karanlık tema, Android sistem çubuğu ve geri tuşu uyumu\n- Android (.apk), Windows Masaüstü (.exe) ve çevrimdışı Web/PWA desteği\n";
+											const notesToShow = remoteNotes.length >= 160 && remoteNotes.includes("###") ? remoteNotes : "### Bu Sürümdeki Yenilikler (v1.2.0)\n\n- **Tam Ekran Güncelleme Bildirimi:** Her yeni güncellemeden sonra uygulama ilk açıldığında yenilikler tam ekran olarak bir kez gösterilir. Kapatıldıktan sonra tekrar karşınıza çıkmaz ve dilediğiniz zaman Ayarlar → Güncelleme ekranından okunabilir.\n- **Genişletilmiş ve Rahat Okunan Sürüm Notları:** Ayarlar → Güncelleme bölümündeki sürüm notları alanı dikey olarak büyütüldü. Bundan sonraki her güncellemede yalnızca o sürümde gerçekten yapılan değişiklikler anlaşılır ve detaylı Türkçe açıklamalarla yer alacak.\n- **Windows Masaüstü Widget (Her Zaman Üstte):** Bilgisayar sürümünde uygulama içinden açılıp kapatılabilen, tüm pencerelerin üzerinde kalan ve siz kapatana kadar açık duran mini not widget’ı eklendi. Sabit veya son notlara hızlıca bakabilir, tek tıkla yeni not ya da sesli not başlatabilirsiniz.\n- **Windows Otomatik Başlatma:** Ayarlar → Genel bölümünden RenkNot’un bilgisayar açılışında otomatik başlamasını açıp kapatabilirsiniz.\n- **İlk Cümleden Otomatik Başlık:** Bir nota başlık yazmadan kaydettiğinizde veya kapattığınızda metnin ilk cümlesi (kontrol listelerinde ilk madde) otomatik olarak başlık olarak atanır. Ayarlar → Genel üzerinden açıp kapatabilirsiniz.\n- **Kilit Ekranı ve Hızlı Ayarlar Arka Plan Ses Kaydı (Android):** Uygulamayı açmadan bildirim paneli / kilit ekranındaki Hızlı Ayarlar kutucuğu (“Ses Kaydet”), uygulama simgesi kısayolu veya ana ekran widget’ındaki “Arka Plan Kaydı” düğmesiyle arka planda ses kaydedebilirsiniz. Kayıt durdurulduğunda ses güvenle kuyruklanır ve uygulama açıldığında otomatik olarak yazıya çevrilip başlıkla kaydedilir.\n- **“Cihaza Kur” Tek Merkezde Toplandı:** Üst çubuktaki gereksiz “Cihaza Kur” butonu kaldırıldı. Tüm kurulum dosyaları (Android APK, Windows EXE) ve Web/PWA kurulum seçeneği Ayarlar → Güncelleme ekranında birleştirildi.\n\n---\n\n### Önceki Büyük Güncellemede Yapılanlar (Tam UI / UX Yenileme)\n\n- **UI ve UX Tasarımı Baştan Aşağı Yenilendi:** Tüm ekranlar daha sade, modern ve nefes alan bir düzene taşındı; karmaşık buton kalabalığı kaldırılarak hem bilgisayarda hem telefonda tek elle rahat kullanılan bir yapı kuruldu.\n- **Sadeleştirilmiş Ana Ekran ve Hamburger Menü:** Renk filtreleri, klasörler (Aktif, Arşiv, Çöp), kategoriler ve sıralama seçenekleri açılır Filtreler panelinde toplandı. Mobilde tüm gezinme ve hızlı işlemler tek hamburger menüye alındı.\n- **Yeni Not ve Hızlı Sesli Not Konumu:** Yeni Not butonu hem masaüstünde hem de mobilde Hızlı Sesli Not butonunun hemen yanında, sağ alt köşede kolay erişilebilir konuma getirildi.\n- **Yeniden Tasarlanan Not Düzenleyici:** Not yazma ekranındaki çok satırlı butonlar tek satırlık temiz bir başlığa indirildi. Renk, kategori, çizgili kağıt ve yazı boyutu palet menüsüne; kilitleme, kopyalama, Google Takvim’e ekleme, arşivleme ve silme işlemleri üç nokta (⋮) menüsüne taşındı. Alt çubukta yalnızca Sesli Not, Dosya / Fotoğraf, Hatırlatıcı ve Tamam butonları kaldı.\n- **Web / PWA Otomatik Güncelleme ve Önbellek İyileştirmesi:** Web / PWA sürümünün eski önbellekte takılı kalmasını önleyen sürüm kontrolü, yanlış sürüm bildirimi düzeltmesi ve güvenli önbellek yenileme eklendi.\n- **200 MB’a Kadar Dosya ve Medya Ekleri:** Fotoğraf, video, ses, PDF, Office belgeleri ve arşiv dosyaları notlara eklenebilir hale getirildi; uygulama içi tam ekran fotoğraf görüntüleyici ve video oynatıcı eklendi.\n\n---\n\n### RenkNot Tüm Özellikler\n\n**Notlar, Listeler ve Düzenleme**\n- 9 farklı renk teması, sabitleme, arşivleme ve çöp kutusu yönetimi\n- İlk cümleden otomatik başlık oluşturma (isteğe bağlı açılıp kapatılabilir)\n- Metin notları ve işaretlenebilir kontrol listeleri (tamamlananları alta alma seçeneği)\n- Çizgili kağıt görünümü ve Küçük / Orta / Büyük yazı boyutu seçenekleri\n- Izgara, Liste ve Renk Grupları görünümleri, anlık arama, sıralama ve açılır Filtreler paneli\n- Hazır kategoriler, özel kategori ekleme ve 4 haneli PIN ile not kilitleme\n\n**Sesli Notlar, Arka Plan Kaydı ve Widget’lar**\n- Uygulama içi ses kaydı ve konuşmayı otomatik metne dönüştürme\n- Android Ana Ekran Widget’ı, Hızlı Ayarlar / Kilit Ekranı kutucuğu ve uygulama kısayolları\n- Android’de uygulama açmadan arka planda ses kaydı alıp otomatik metne çevirme\n- Windows Masaüstü’nde her zaman üstte duran mini not widget’ı ve otomatik başlatma\n\n**Kalıcı Hatırlatıcılar, Alarmlar ve Takvim**\n- Tek seferlik, günlük, haftalık, aylık ve aralıklı tekrarlanan hatırlatıcılar\n- İptal edilene kadar süren kalıcı alarm, özel zil sesleri ve erteleme seçenekleri\n- Hızlı zaman butonları (+1 sa, +3 sa, +6 sa, Sabah, Akşam, Yarın)\n- Aylık takvim görünümü ve notları Google Takvim’e etkinlik olarak ekleme\n\n**Google Drive Eşitleme ve Çoklu Platform**\n- Bilgisayar ve telefon arasında uygulama açılışında ve değişikliklerde otomatik eşitleme\n- Manuel Google Drive yedeği alma, geri yükleme, birleştirme ve JSON dışa/içe aktarma\n- Açık ve Karanlık tema, Android sistem çubuğu ve geri tuşu uyumu\n- Android (.apk), Windows Masaüstü (.exe) ve çevrimdışı Web/PWA desteği\n";
 											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "pt-2.5 border-t border-black/10 dark:border-white/10 min-w-0",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "text-xs font-display font-bold text-stone-800 dark:text-stone-200 mb-2",
-													children: "Sürüm Notları"
+												className: "pt-3 border-t border-black/10 dark:border-white/10 min-w-0",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center justify-between gap-2 mb-3",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+														className: "text-sm font-display font-bold text-stone-900 dark:text-stone-100",
+														children: "Sürüm Notları"
+													}), onOpenFullScreenReleaseNotes && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+														type: "button",
+														onClick: () => onOpenFullScreenReleaseNotes(notesToShow),
+														className: "px-2.5 py-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 text-[11px] font-semibold text-stone-700 dark:text-stone-200 flex items-center gap-1.5 transition-colors shrink-0",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Maximize2, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Tam Ekran" })]
+													})]
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "max-h-72 overflow-y-auto overflow-x-hidden pr-1.5 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]",
-													children: notesToShow.split("\n").map((rawLine, idx) => {
-														const line = rawLine.trim();
-														if (!line) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-1" }, idx);
-														if (line === "---") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", { className: "my-2 border-stone-200 dark:border-stone-700/70" }, idx);
-														if (line.startsWith("### ") || line.startsWith("## ")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-															className: "font-display font-bold text-xs text-stone-900 dark:text-stone-100 pt-1",
-															children: line.replace(/^#{2,3}\s+/, "")
-														}, idx);
-														if (line.startsWith("**") && line.endsWith("**")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-															className: "font-semibold text-xs text-stone-800 dark:text-stone-200 pt-1",
-															children: line.slice(2, -2)
-														}, idx);
-														if (line.startsWith("- ")) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															className: "flex items-start gap-2 pl-1",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "text-amber-600 dark:text-amber-400 font-bold shrink-0",
-																children: "•"
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "min-w-0 flex-1 break-words",
-																children: line.slice(2)
-															})]
-														}, idx);
-														return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-															className: "break-words",
-															children: line
-														}, idx);
+													className: "max-h-[62vh] min-h-[320px] overflow-y-auto overflow-x-hidden pr-2 rounded-lg",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReleaseNotesContent, {
+														markdown: notesToShow,
+														size: "compact"
 													})
 												})]
 											});
@@ -31577,42 +31741,27 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 								});
 							})(),
 							!availableUpdate && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "text-xs font-display font-bold text-stone-900 dark:text-stone-100 mb-2",
-									children: [
-										"Sürüm Notları ve Uygulama Özellikleri (v",
-										(_installedVersionInfo2 = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo2 !== void 0 ? _installedVersionInfo2 : "1.2.0",
-										")"
-									]
+								className: "p-4 sm:p-5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between gap-2 mb-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "text-sm font-display font-bold text-stone-900 dark:text-stone-100",
+										children: [
+											"Sürüm Notları ve Uygulama Özellikleri (v",
+											(_installedVersionInfo2 = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo2 !== void 0 ? _installedVersionInfo2 : "1.2.0",
+											")"
+										]
+									}), onOpenFullScreenReleaseNotes && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => onOpenFullScreenReleaseNotes("### Bu Sürümdeki Yenilikler (v1.2.0)\n\n- **Tam Ekran Güncelleme Bildirimi:** Her yeni güncellemeden sonra uygulama ilk açıldığında yenilikler tam ekran olarak bir kez gösterilir. Kapatıldıktan sonra tekrar karşınıza çıkmaz ve dilediğiniz zaman Ayarlar → Güncelleme ekranından okunabilir.\n- **Genişletilmiş ve Rahat Okunan Sürüm Notları:** Ayarlar → Güncelleme bölümündeki sürüm notları alanı dikey olarak büyütüldü. Bundan sonraki her güncellemede yalnızca o sürümde gerçekten yapılan değişiklikler anlaşılır ve detaylı Türkçe açıklamalarla yer alacak.\n- **Windows Masaüstü Widget (Her Zaman Üstte):** Bilgisayar sürümünde uygulama içinden açılıp kapatılabilen, tüm pencerelerin üzerinde kalan ve siz kapatana kadar açık duran mini not widget’ı eklendi. Sabit veya son notlara hızlıca bakabilir, tek tıkla yeni not ya da sesli not başlatabilirsiniz.\n- **Windows Otomatik Başlatma:** Ayarlar → Genel bölümünden RenkNot’un bilgisayar açılışında otomatik başlamasını açıp kapatabilirsiniz.\n- **İlk Cümleden Otomatik Başlık:** Bir nota başlık yazmadan kaydettiğinizde veya kapattığınızda metnin ilk cümlesi (kontrol listelerinde ilk madde) otomatik olarak başlık olarak atanır. Ayarlar → Genel üzerinden açıp kapatabilirsiniz.\n- **Kilit Ekranı ve Hızlı Ayarlar Arka Plan Ses Kaydı (Android):** Uygulamayı açmadan bildirim paneli / kilit ekranındaki Hızlı Ayarlar kutucuğu (“Ses Kaydet”), uygulama simgesi kısayolu veya ana ekran widget’ındaki “Arka Plan Kaydı” düğmesiyle arka planda ses kaydedebilirsiniz. Kayıt durdurulduğunda ses güvenle kuyruklanır ve uygulama açıldığında otomatik olarak yazıya çevrilip başlıkla kaydedilir.\n- **“Cihaza Kur” Tek Merkezde Toplandı:** Üst çubuktaki gereksiz “Cihaza Kur” butonu kaldırıldı. Tüm kurulum dosyaları (Android APK, Windows EXE) ve Web/PWA kurulum seçeneği Ayarlar → Güncelleme ekranında birleştirildi.\n\n---\n\n### Önceki Büyük Güncellemede Yapılanlar (Tam UI / UX Yenileme)\n\n- **UI ve UX Tasarımı Baştan Aşağı Yenilendi:** Tüm ekranlar daha sade, modern ve nefes alan bir düzene taşındı; karmaşık buton kalabalığı kaldırılarak hem bilgisayarda hem telefonda tek elle rahat kullanılan bir yapı kuruldu.\n- **Sadeleştirilmiş Ana Ekran ve Hamburger Menü:** Renk filtreleri, klasörler (Aktif, Arşiv, Çöp), kategoriler ve sıralama seçenekleri açılır Filtreler panelinde toplandı. Mobilde tüm gezinme ve hızlı işlemler tek hamburger menüye alındı.\n- **Yeni Not ve Hızlı Sesli Not Konumu:** Yeni Not butonu hem masaüstünde hem de mobilde Hızlı Sesli Not butonunun hemen yanında, sağ alt köşede kolay erişilebilir konuma getirildi.\n- **Yeniden Tasarlanan Not Düzenleyici:** Not yazma ekranındaki çok satırlı butonlar tek satırlık temiz bir başlığa indirildi. Renk, kategori, çizgili kağıt ve yazı boyutu palet menüsüne; kilitleme, kopyalama, Google Takvim’e ekleme, arşivleme ve silme işlemleri üç nokta (⋮) menüsüne taşındı. Alt çubukta yalnızca Sesli Not, Dosya / Fotoğraf, Hatırlatıcı ve Tamam butonları kaldı.\n- **Web / PWA Otomatik Güncelleme ve Önbellek İyileştirmesi:** Web / PWA sürümünün eski önbellekte takılı kalmasını önleyen sürüm kontrolü, yanlış sürüm bildirimi düzeltmesi ve güvenli önbellek yenileme eklendi.\n- **200 MB’a Kadar Dosya ve Medya Ekleri:** Fotoğraf, video, ses, PDF, Office belgeleri ve arşiv dosyaları notlara eklenebilir hale getirildi; uygulama içi tam ekran fotoğraf görüntüleyici ve video oynatıcı eklendi.\n\n---\n\n### RenkNot Tüm Özellikler\n\n**Notlar, Listeler ve Düzenleme**\n- 9 farklı renk teması, sabitleme, arşivleme ve çöp kutusu yönetimi\n- İlk cümleden otomatik başlık oluşturma (isteğe bağlı açılıp kapatılabilir)\n- Metin notları ve işaretlenebilir kontrol listeleri (tamamlananları alta alma seçeneği)\n- Çizgili kağıt görünümü ve Küçük / Orta / Büyük yazı boyutu seçenekleri\n- Izgara, Liste ve Renk Grupları görünümleri, anlık arama, sıralama ve açılır Filtreler paneli\n- Hazır kategoriler, özel kategori ekleme ve 4 haneli PIN ile not kilitleme\n\n**Sesli Notlar, Arka Plan Kaydı ve Widget’lar**\n- Uygulama içi ses kaydı ve konuşmayı otomatik metne dönüştürme\n- Android Ana Ekran Widget’ı, Hızlı Ayarlar / Kilit Ekranı kutucuğu ve uygulama kısayolları\n- Android’de uygulama açmadan arka planda ses kaydı alıp otomatik metne çevirme\n- Windows Masaüstü’nde her zaman üstte duran mini not widget’ı ve otomatik başlatma\n\n**Kalıcı Hatırlatıcılar, Alarmlar ve Takvim**\n- Tek seferlik, günlük, haftalık, aylık ve aralıklı tekrarlanan hatırlatıcılar\n- İptal edilene kadar süren kalıcı alarm, özel zil sesleri ve erteleme seçenekleri\n- Hızlı zaman butonları (+1 sa, +3 sa, +6 sa, Sabah, Akşam, Yarın)\n- Aylık takvim görünümü ve notları Google Takvim’e etkinlik olarak ekleme\n\n**Google Drive Eşitleme ve Çoklu Platform**\n- Bilgisayar ve telefon arasında uygulama açılışında ve değişikliklerde otomatik eşitleme\n- Manuel Google Drive yedeği alma, geri yükleme, birleştirme ve JSON dışa/içe aktarma\n- Açık ve Karanlık tema, Android sistem çubuğu ve geri tuşu uyumu\n- Android (.apk), Windows Masaüstü (.exe) ve çevrimdışı Web/PWA desteği\n"),
+										className: "px-2.5 py-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 text-[11px] font-semibold text-stone-700 dark:text-stone-200 flex items-center gap-1.5 transition-colors shrink-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Maximize2, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Tam Ekran" })]
+									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "max-h-72 overflow-y-auto overflow-x-hidden pr-1.5 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]",
-									children: "### Bu Sürümdeki Yenilikler (v1.2)\n\n- **Detaylı ve Açıklayıcı Sürüm Notları:** Ayarlar → Güncelleme ekranındaki sürüm notları artık her sürümde yapılan değişiklikleri anlaşılır ve detaylı Türkçe açıklamalarla listeler; dikey kaydırılabilir şekilde rahatça okunabilir.\n- **Windows Masaüstü Widget (Her Zaman Üstte):** Bilgisayar sürümünde uygulama içinden açılıp kapatılabilen, diğer tüm pencerelerin üzerinde duran ve siz kapatana kadar açık kalan mini not widget’ı eklendi. Widget üzerinden sabit/son notları görebilir, tek tıkla yeni not veya hızlı sesli not açabilirsiniz.\n- **Windows Otomatik Başlatma:** Ayarlar → Genel bölümüne eklenen seçenekle RenkNot’un bilgisayar açıldığında otomatik olarak başlamasını sağlayabilirsiniz.\n- **İlk Cümleden Otomatik Başlık:** Bir nota başlık yazmadan kaydettiğinizde veya kapattığınızda, metnin ilk cümlesi (kontrol listelerinde ilk madde) otomatik olarak not başlığı yapılır.\n- **Kilit Ekranı ve Hızlı Ayarlar Sesli Not Kısayolu (Android):** Telefonunuzda uygulamayı tamamen açmadan bildirim paneli / kilit ekranındaki Hızlı Ayarlar kutucuğu, uygulama kısayolu veya ana ekran widget’ındaki hızlı kayıt düğmesiyle arka planda ses kaydı başlatabilirsiniz. Kayıt bittiğinde ses güvenli şekilde saklanır ve otomatik olarak metne çevrilip notlarınıza eklenir.\n- **Sadeleştirilmiş Not Düzenleyici:** Not yazma ekranındaki üst buton kalabalığı tek satıra indirildi; renk, kategori, çizgili kağıt ve yazı boyutu palet menüsüne, kilitleme/kopyalama/takvim/arşiv/silme işlemleri üç nokta (⋮) menüsüne toplandı. Alt çubukta yalnızca Sesli Not, Dosya / Fotoğraf, Hatırlatıcı ve Tamam butonları yer alır.\n- **Web / PWA Güncelleme ve Kurulum İyileştirmeleri:** Web / PWA sürümünün eski önbellekte kalmasını önleyen otomatik güncelleme ve güvenli önbellek yenileme eklendi. Üst çubuktaki “Cihaza Kur” kısayolu kaldırılarak kurulum ve indirme dosyaları tek merkezde (Ayarlar → Güncelleme) toplandı.\n\n---\n\n### RenkNot Tüm Özellikler\n\n**Notlar, Listeler ve Düzenleme**\n- 9 farklı renk teması, sabitleme, arşivleme ve çöp kutusu yönetimi\n- İlk cümleden otomatik başlık oluşturma (başlık boş bırakıldığında)\n- Metin notları ve işaretlenebilir kontrol listeleri (tamamlananları alta alma seçeneği)\n- Çizgili kağıt görünümü ve Küçük / Orta / Büyük yazı boyutu seçenekleri\n- Izgara, Liste ve Renk Grupları görünümleri, anlık arama, sıralama ve açılır Filtreler paneli\n- Hazır kategoriler ve manuel özel kategori ekleme\n- 4 haneli PIN ile şifreli not kilitleme\n\n**200 MB’a Kadar Dosya ve Medya Ekleri**\n- Fotoğraf, video, ses, PDF, Office belgeleri, arşiv ve diğer dosya türlerini notlara ekleme\n- Uygulama içi tam ekran fotoğraf büyütme ve video oynatıcı\n- Büyük dosyalar için performans dostu cihaz depolaması ve Google Drive bulut yedeklemesi\n\n**Sesli Notlar, Arka Plan Kaydı ve Widget’lar**\n- Uygulama içi ses kaydı ve konuşmayı otomatik metne dönüştürme\n- Android Ana Ekran Widget’ı, Hızlı Ayarlar / Kilit Ekranı ses kaydı kutucuğu ve uygulama içi kısayollar\n- Android’de uygulama açmadan arka planda ses kaydı alıp not olarak kuyruklama ve metne çevirme\n- Windows Masaüstü’nde her zaman üstte duran, kullanıcı kapatana kadar açık kalan mini not widget’ı\n- Windows açılışında otomatik başlatma seçeneği\n\n**Kalıcı Hatırlatıcılar, Alarmlar ve Takvim**\n- Tek seferlik, günlük, haftalık, aylık ve aralıklı tekrarlanan hatırlatıcılar\n- İptal edilene kadar süren kalıcı alarm, özel zil sesleri ve erteleme seçenekleri\n- Hızlı zaman butonları (+1 sa, +3 sa, +6 sa, Sabah, Akşam, Yarın)\n- Aylık takvim görünümü ve notları Google Takvim’e etkinlik olarak ekleme\n\n**Google Drive Otomatik Eşitleme ve Çoklu Platform**\n- Bilgisayar ve telefon arasında uygulama açılışında ve değişikliklerde otomatik canlı eşitleme\n- Manuel Google Drive yedeği alma, geri yükleme, birleştirme ve JSON dışa/içe aktarma\n- Açık ve Karanlık tema, Android sistem çubuğu ve geri tuşu uyumu\n- Android (.apk), Windows Masaüstü (.exe) ve çevrimdışı Web/PWA desteği\n".split("\n").map((rawLine, idx) => {
-										const line = rawLine.trim();
-										if (!line) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-1" }, idx);
-										if (line === "---") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", { className: "my-2 border-stone-200 dark:border-stone-800" }, idx);
-										if (line.startsWith("### ") || line.startsWith("## ")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "font-display font-bold text-xs text-stone-900 dark:text-stone-100 pt-1",
-											children: line.replace(/^#{2,3}\s+/, "")
-										}, idx);
-										if (line.startsWith("**") && line.endsWith("**")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "font-semibold text-xs text-stone-800 dark:text-stone-200 pt-1",
-											children: line.slice(2, -2)
-										}, idx);
-										if (line.startsWith("- ")) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-start gap-2 pl-1",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-amber-600 dark:text-amber-400 font-bold shrink-0",
-												children: "•"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "min-w-0 flex-1 break-words",
-												children: line.slice(2)
-											})]
-										}, idx);
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "break-words",
-											children: line
-										}, idx);
+									className: "max-h-[62vh] min-h-[340px] overflow-y-auto overflow-x-hidden pr-2",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReleaseNotesContent, {
+										markdown: "### Bu Sürümdeki Yenilikler (v1.2.0)\n\n- **Tam Ekran Güncelleme Bildirimi:** Her yeni güncellemeden sonra uygulama ilk açıldığında yenilikler tam ekran olarak bir kez gösterilir. Kapatıldıktan sonra tekrar karşınıza çıkmaz ve dilediğiniz zaman Ayarlar → Güncelleme ekranından okunabilir.\n- **Genişletilmiş ve Rahat Okunan Sürüm Notları:** Ayarlar → Güncelleme bölümündeki sürüm notları alanı dikey olarak büyütüldü. Bundan sonraki her güncellemede yalnızca o sürümde gerçekten yapılan değişiklikler anlaşılır ve detaylı Türkçe açıklamalarla yer alacak.\n- **Windows Masaüstü Widget (Her Zaman Üstte):** Bilgisayar sürümünde uygulama içinden açılıp kapatılabilen, tüm pencerelerin üzerinde kalan ve siz kapatana kadar açık duran mini not widget’ı eklendi. Sabit veya son notlara hızlıca bakabilir, tek tıkla yeni not ya da sesli not başlatabilirsiniz.\n- **Windows Otomatik Başlatma:** Ayarlar → Genel bölümünden RenkNot’un bilgisayar açılışında otomatik başlamasını açıp kapatabilirsiniz.\n- **İlk Cümleden Otomatik Başlık:** Bir nota başlık yazmadan kaydettiğinizde veya kapattığınızda metnin ilk cümlesi (kontrol listelerinde ilk madde) otomatik olarak başlık olarak atanır. Ayarlar → Genel üzerinden açıp kapatabilirsiniz.\n- **Kilit Ekranı ve Hızlı Ayarlar Arka Plan Ses Kaydı (Android):** Uygulamayı açmadan bildirim paneli / kilit ekranındaki Hızlı Ayarlar kutucuğu (“Ses Kaydet”), uygulama simgesi kısayolu veya ana ekran widget’ındaki “Arka Plan Kaydı” düğmesiyle arka planda ses kaydedebilirsiniz. Kayıt durdurulduğunda ses güvenle kuyruklanır ve uygulama açıldığında otomatik olarak yazıya çevrilip başlıkla kaydedilir.\n- **“Cihaza Kur” Tek Merkezde Toplandı:** Üst çubuktaki gereksiz “Cihaza Kur” butonu kaldırıldı. Tüm kurulum dosyaları (Android APK, Windows EXE) ve Web/PWA kurulum seçeneği Ayarlar → Güncelleme ekranında birleştirildi.\n\n---\n\n### Önceki Büyük Güncellemede Yapılanlar (Tam UI / UX Yenileme)\n\n- **UI ve UX Tasarımı Baştan Aşağı Yenilendi:** Tüm ekranlar daha sade, modern ve nefes alan bir düzene taşındı; karmaşık buton kalabalığı kaldırılarak hem bilgisayarda hem telefonda tek elle rahat kullanılan bir yapı kuruldu.\n- **Sadeleştirilmiş Ana Ekran ve Hamburger Menü:** Renk filtreleri, klasörler (Aktif, Arşiv, Çöp), kategoriler ve sıralama seçenekleri açılır Filtreler panelinde toplandı. Mobilde tüm gezinme ve hızlı işlemler tek hamburger menüye alındı.\n- **Yeni Not ve Hızlı Sesli Not Konumu:** Yeni Not butonu hem masaüstünde hem de mobilde Hızlı Sesli Not butonunun hemen yanında, sağ alt köşede kolay erişilebilir konuma getirildi.\n- **Yeniden Tasarlanan Not Düzenleyici:** Not yazma ekranındaki çok satırlı butonlar tek satırlık temiz bir başlığa indirildi. Renk, kategori, çizgili kağıt ve yazı boyutu palet menüsüne; kilitleme, kopyalama, Google Takvim’e ekleme, arşivleme ve silme işlemleri üç nokta (⋮) menüsüne taşındı. Alt çubukta yalnızca Sesli Not, Dosya / Fotoğraf, Hatırlatıcı ve Tamam butonları kaldı.\n- **Web / PWA Otomatik Güncelleme ve Önbellek İyileştirmesi:** Web / PWA sürümünün eski önbellekte takılı kalmasını önleyen sürüm kontrolü, yanlış sürüm bildirimi düzeltmesi ve güvenli önbellek yenileme eklendi.\n- **200 MB’a Kadar Dosya ve Medya Ekleri:** Fotoğraf, video, ses, PDF, Office belgeleri ve arşiv dosyaları notlara eklenebilir hale getirildi; uygulama içi tam ekran fotoğraf görüntüleyici ve video oynatıcı eklendi.\n\n---\n\n### RenkNot Tüm Özellikler\n\n**Notlar, Listeler ve Düzenleme**\n- 9 farklı renk teması, sabitleme, arşivleme ve çöp kutusu yönetimi\n- İlk cümleden otomatik başlık oluşturma (isteğe bağlı açılıp kapatılabilir)\n- Metin notları ve işaretlenebilir kontrol listeleri (tamamlananları alta alma seçeneği)\n- Çizgili kağıt görünümü ve Küçük / Orta / Büyük yazı boyutu seçenekleri\n- Izgara, Liste ve Renk Grupları görünümleri, anlık arama, sıralama ve açılır Filtreler paneli\n- Hazır kategoriler, özel kategori ekleme ve 4 haneli PIN ile not kilitleme\n\n**Sesli Notlar, Arka Plan Kaydı ve Widget’lar**\n- Uygulama içi ses kaydı ve konuşmayı otomatik metne dönüştürme\n- Android Ana Ekran Widget’ı, Hızlı Ayarlar / Kilit Ekranı kutucuğu ve uygulama kısayolları\n- Android’de uygulama açmadan arka planda ses kaydı alıp otomatik metne çevirme\n- Windows Masaüstü’nde her zaman üstte duran mini not widget’ı ve otomatik başlatma\n\n**Kalıcı Hatırlatıcılar, Alarmlar ve Takvim**\n- Tek seferlik, günlük, haftalık, aylık ve aralıklı tekrarlanan hatırlatıcılar\n- İptal edilene kadar süren kalıcı alarm, özel zil sesleri ve erteleme seçenekleri\n- Hızlı zaman butonları (+1 sa, +3 sa, +6 sa, Sabah, Akşam, Yarın)\n- Aylık takvim görünümü ve notları Google Takvim’e etkinlik olarak ekleme\n\n**Google Drive Eşitleme ve Çoklu Platform**\n- Bilgisayar ve telefon arasında uygulama açılışında ve değişikliklerde otomatik eşitleme\n- Manuel Google Drive yedeği alma, geri yükleme, birleştirme ve JSON dışa/içe aktarma\n- Açık ve Karanlık tema, Android sistem çubuğu ve geri tuşu uyumu\n- Android (.apk), Windows Masaüstü (.exe) ve çevrimdışı Web/PWA desteği\n",
+										size: "compact"
 									})
 								})]
 							})
@@ -31896,7 +32045,7 @@ var FilterControls = ({ folderFilter, folderCounts, selectedColorFilter, colorCo
 };
 // src/App.tsx
 function App() {
-	var _NOTE_COLORS$find, _user$email, _availableUpdate$curr;
+	var _NOTE_COLORS$find, _user$email, _availableUpdate$curr, _installedVersionInfo;
 	const [settings, setSettings] = (0, import_react.useState)(loadSettings);
 	const [user, setUser] = (0, import_react.useState)(null);
 	const [accessToken, setAccessToken] = (0, import_react.useState)(null);
@@ -31914,6 +32063,9 @@ function App() {
 	const [showFilterMenu, setShowFilterMenu] = (0, import_react.useState)(false);
 	const [showSettingsModal, setShowSettingsModal] = (0, import_react.useState)(false);
 	const [settingsTab, setSettingsTab] = (0, import_react.useState)("general");
+	const [showReleaseNotesModal, setShowReleaseNotesModal] = (0, import_react.useState)(false);
+	const [releaseNotesModalMarkdown, setReleaseNotesModalMarkdown] = (0, import_react.useState)(RELEASE_NOTES_default);
+	const releaseNotesSignatureRef = (0, import_react.useRef)(null);
 	const [showQuickVoiceModal, setShowQuickVoiceModal] = (0, import_react.useState)(false);
 	const [quickVoicePreset, setQuickVoicePreset] = (0, import_react.useState)("none");
 	const [quickNotice, setQuickNotice] = (0, import_react.useState)(null);
@@ -32163,6 +32315,19 @@ function App() {
 				platform: info.platform,
 				isPortable: info.isPortable
 			});
+			const sig = computeReleaseNotesSignature(info.versionName, RELEASE_NOTES_default);
+			releaseNotesSignatureRef.current = sig;
+			let skipAutoPopup = false;
+			try {
+				const params = new URLSearchParams(window.location.search);
+				skipAutoPopup = params.get("quickVoice") === "1" || params.get("quickVoice") === "true" || params.get("desktopWidget") === "1";
+			} catch {
+				skipAutoPopup = false;
+			}
+			if (!skipAutoPopup && !hasSeenReleaseNotes(sig)) {
+				setReleaseNotesModalMarkdown(RELEASE_NOTES_default);
+				setShowReleaseNotesModal(true);
+			}
 		});
 		return subscribeUpdateProgress((progress) => {
 			setUpdateProgress(progress);
@@ -33609,7 +33774,25 @@ function App() {
 				onCheckUpdates: handleCheckUpdates,
 				onApplyWebUpdate: handleApplyWebUpdate,
 				onStartUpdate: handleStartUpdate,
+				onOpenFullScreenReleaseNotes: (md) => {
+					setReleaseNotesModalMarkdown(md);
+					setShowReleaseNotesModal(true);
+				},
 				onClose: () => setShowSettingsModal(false)
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReleaseNotesModal, {
+				open: showReleaseNotesModal,
+				versionName: (_installedVersionInfo = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo !== void 0 ? _installedVersionInfo : "1.2.0",
+				markdown: releaseNotesModalMarkdown,
+				onClose: () => {
+					if (releaseNotesSignatureRef.current) markReleaseNotesSeen(releaseNotesSignatureRef.current);
+					setShowReleaseNotesModal(false);
+				},
+				onOpenSettings: () => {
+					if (releaseNotesSignatureRef.current) markReleaseNotesSeen(releaseNotesSignatureRef.current);
+					setShowReleaseNotesModal(false);
+					openSettings("updates");
+				}
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NoteEditorModal, {
 				note: editingNote,

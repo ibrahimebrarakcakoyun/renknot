@@ -14,6 +14,7 @@ import {
   FileText,
   Layers,
   LogOut,
+  Maximize2,
   Mic,
   Monitor,
   Pin,
@@ -58,6 +59,7 @@ import {
   updateDriveBackup,
 } from '../lib/driveBackup';
 import { ConfirmDialog } from './ConfirmDialog';
+import { ReleaseNotesContent } from './ReleaseNotesModal';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import {
   isDesktopApp,
@@ -100,6 +102,7 @@ interface SettingsModalProps {
   onCheckUpdates: (repoOverride?: string) => Promise<void>;
   onApplyWebUpdate: () => Promise<void>;
   onStartUpdate: (asset: GitHubReleaseAsset) => Promise<void>;
+  onOpenFullScreenReleaseNotes?: (markdown: string) => void;
   onClose: () => void;
 }
 
@@ -139,6 +142,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onCheckUpdates,
   onApplyWebUpdate,
   onStartUpdate,
+  onOpenFullScreenReleaseNotes,
   onClose,
 }) => {
   const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
@@ -1541,62 +1545,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         remoteNotes.length >= 160 && remoteNotes.includes('###');
                       const notesToShow = hasRichRemote ? remoteNotes : releaseNotesText;
                       return (
-                        <div className="pt-2.5 border-t border-black/10 dark:border-white/10 min-w-0">
-                          <p className="text-xs font-display font-bold text-stone-800 dark:text-stone-200 mb-2">
-                            Sürüm Notları
-                          </p>
-                          <div className="max-h-72 overflow-y-auto overflow-x-hidden pr-1.5 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]">
-                            {notesToShow.split('\n').map((rawLine, idx) => {
-                              const line = rawLine.trim();
-                              if (!line) {
-                                return <div key={idx} className="h-1" />;
-                              }
-                              if (line === '---') {
-                                return (
-                                  <hr
-                                    key={idx}
-                                    className="my-2 border-stone-200 dark:border-stone-700/70"
-                                  />
-                                );
-                              }
-                              if (line.startsWith('### ') || line.startsWith('## ')) {
-                                return (
-                                  <p
-                                    key={idx}
-                                    className="font-display font-bold text-xs text-stone-900 dark:text-stone-100 pt-1"
-                                  >
-                                    {line.replace(/^#{2,3}\s+/, '')}
-                                  </p>
-                                );
-                              }
-                              if (line.startsWith('**') && line.endsWith('**')) {
-                                return (
-                                  <p
-                                    key={idx}
-                                    className="font-semibold text-xs text-stone-800 dark:text-stone-200 pt-1"
-                                  >
-                                    {line.slice(2, -2)}
-                                  </p>
-                                );
-                              }
-                              if (line.startsWith('- ')) {
-                                return (
-                                  <div key={idx} className="flex items-start gap-2 pl-1">
-                                    <span className="text-amber-600 dark:text-amber-400 font-bold shrink-0">
-                                      •
-                                    </span>
-                                    <span className="min-w-0 flex-1 break-words">
-                                      {line.slice(2)}
-                                    </span>
-                                  </div>
-                                );
-                              }
-                              return (
-                                <p key={idx} className="break-words">
-                                  {line}
-                                </p>
-                              );
-                            })}
+                        <div className="pt-3 border-t border-black/10 dark:border-white/10 min-w-0">
+                          <div className="flex items-center justify-between gap-2 mb-3">
+                            <p className="text-sm font-display font-bold text-stone-900 dark:text-stone-100">
+                              Sürüm Notları
+                            </p>
+                            {onOpenFullScreenReleaseNotes && (
+                              <button
+                                type="button"
+                                onClick={() => onOpenFullScreenReleaseNotes(notesToShow)}
+                                className="px-2.5 py-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 text-[11px] font-semibold text-stone-700 dark:text-stone-200 flex items-center gap-1.5 transition-colors shrink-0"
+                              >
+                                <Maximize2 className="w-3 h-3" />
+                                <span>Tam Ekran</span>
+                              </button>
+                            )}
+                          </div>
+                          <div className="max-h-[62vh] min-h-[320px] overflow-y-auto overflow-x-hidden pr-2 rounded-lg">
+                            <ReleaseNotesContent markdown={notesToShow} size="compact" />
                           </div>
                         </div>
                       );
@@ -1606,63 +1572,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 })()}
 
                 {!availableUpdate && (
-                  <div className="p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 min-w-0">
-                    <p className="text-xs font-display font-bold text-stone-900 dark:text-stone-100 mb-2">
-                      Sürüm Notları ve Uygulama Özellikleri (v
-                      {installedVersionInfo?.versionName ?? '1.2.0'})
-                    </p>
-                    <div className="max-h-72 overflow-y-auto overflow-x-hidden pr-1.5 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]">
-                      {releaseNotesText.split('\n').map((rawLine, idx) => {
-                        const line = rawLine.trim();
-                        if (!line) {
-                          return <div key={idx} className="h-1" />;
-                        }
-                        if (line === '---') {
-                          return (
-                            <hr
-                              key={idx}
-                              className="my-2 border-stone-200 dark:border-stone-800"
-                            />
-                          );
-                        }
-                        if (line.startsWith('### ') || line.startsWith('## ')) {
-                          return (
-                            <p
-                              key={idx}
-                              className="font-display font-bold text-xs text-stone-900 dark:text-stone-100 pt-1"
-                            >
-                              {line.replace(/^#{2,3}\s+/, '')}
-                            </p>
-                          );
-                        }
-                        if (line.startsWith('**') && line.endsWith('**')) {
-                          return (
-                            <p
-                              key={idx}
-                              className="font-semibold text-xs text-stone-800 dark:text-stone-200 pt-1"
-                            >
-                              {line.slice(2, -2)}
-                            </p>
-                          );
-                        }
-                        if (line.startsWith('- ')) {
-                          return (
-                            <div key={idx} className="flex items-start gap-2 pl-1">
-                              <span className="text-amber-600 dark:text-amber-400 font-bold shrink-0">
-                                •
-                              </span>
-                              <span className="min-w-0 flex-1 break-words">
-                                {line.slice(2)}
-                              </span>
-                            </div>
-                          );
-                        }
-                        return (
-                          <p key={idx} className="break-words">
-                            {line}
-                          </p>
-                        );
-                      })}
+                  <div className="p-4 sm:p-5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 min-w-0">
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <p className="text-sm font-display font-bold text-stone-900 dark:text-stone-100">
+                        Sürüm Notları ve Uygulama Özellikleri (v
+                        {installedVersionInfo?.versionName ?? '1.2.0'})
+                      </p>
+                      {onOpenFullScreenReleaseNotes && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenFullScreenReleaseNotes(releaseNotesText)}
+                          className="px-2.5 py-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 text-[11px] font-semibold text-stone-700 dark:text-stone-200 flex items-center gap-1.5 transition-colors shrink-0"
+                        >
+                          <Maximize2 className="w-3 h-3" />
+                          <span>Tam Ekran</span>
+                        </button>
+                      )}
+                    </div>
+                    <div className="max-h-[62vh] min-h-[340px] overflow-y-auto overflow-x-hidden pr-2">
+                      <ReleaseNotesContent markdown={releaseNotesText} size="compact" />
                     </div>
                   </div>
                 )}

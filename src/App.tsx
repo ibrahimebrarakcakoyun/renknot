@@ -102,6 +102,13 @@ import { RemindersView } from './components/RemindersView';
 import { PersistentAlarmModal } from './components/PersistentAlarmModal';
 import { QuickVoiceModal } from './components/QuickVoiceModal';
 import { SettingsModal, SettingsTab } from './components/SettingsModal';
+import {
+  computeReleaseNotesSignature,
+  hasSeenReleaseNotes,
+  markReleaseNotesSeen,
+  ReleaseNotesModal,
+} from './components/ReleaseNotesModal';
+import releaseNotesText from '../RELEASE_NOTES.md?raw';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -126,6 +133,10 @@ export default function App() {
   const [showFilterMenu, setShowFilterMenu] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
+  const [showReleaseNotesModal, setShowReleaseNotesModal] = useState(false);
+  const [releaseNotesModalMarkdown, setReleaseNotesModalMarkdown] =
+    useState<string>(releaseNotesText);
+  const releaseNotesSignatureRef = useRef<string | null>(null);
   const [showQuickVoiceModal, setShowQuickVoiceModal] = useState(false);
   const [quickVoicePreset, setQuickVoicePreset] = useState<QuickReminderPreset>('none');
   const [quickNotice, setQuickNotice] = useState<string | null>(null);
@@ -438,7 +449,7 @@ export default function App() {
     return () => window.clearTimeout(t);
   }, [quickNotice]);
 
-  // App version info + native/desktop update progress listener
+  // App version info + native/desktop update progress listener + one-time What's New modal
   useEffect(() => {
     void getInstalledAppInfo().then((info) => {
       setInstalledVersionInfo({
@@ -446,6 +457,25 @@ export default function App() {
         platform: info.platform,
         isPortable: info.isPortable,
       });
+
+      const sig = computeReleaseNotesSignature(info.versionName, releaseNotesText);
+      releaseNotesSignatureRef.current = sig;
+
+      let skipAutoPopup = false;
+      try {
+        const params = new URLSearchParams(window.location.search);
+        skipAutoPopup =
+          params.get('quickVoice') === '1' ||
+          params.get('quickVoice') === 'true' ||
+          params.get('desktopWidget') === '1';
+      } catch {
+        skipAutoPopup = false;
+      }
+
+      if (!skipAutoPopup && !hasSeenReleaseNotes(sig)) {
+        setReleaseNotesModalMarkdown(releaseNotesText);
+        setShowReleaseNotesModal(true);
+      }
     });
 
     const unsub = subscribeUpdateProgress((progress) => {
@@ -2184,7 +2214,30 @@ export default function App() {
         onCheckUpdates={handleCheckUpdates}
         onApplyWebUpdate={handleApplyWebUpdate}
         onStartUpdate={handleStartUpdate}
+        onOpenFullScreenReleaseNotes={(md) => {
+          setReleaseNotesModalMarkdown(md);
+          setShowReleaseNotesModal(true);
+        }}
         onClose={() => setShowSettingsModal(false)}
+      />
+
+      <ReleaseNotesModal
+        open={showReleaseNotesModal}
+        versionName={installedVersionInfo?.versionName ?? '1.2.0'}
+        markdown={releaseNotesModalMarkdown}
+        onClose={() => {
+          if (releaseNotesSignatureRef.current) {
+            markReleaseNotesSeen(releaseNotesSignatureRef.current);
+          }
+          setShowReleaseNotesModal(false);
+        }}
+        onOpenSettings={() => {
+          if (releaseNotesSignatureRef.current) {
+            markReleaseNotesSeen(releaseNotesSignatureRef.current);
+          }
+          setShowReleaseNotesModal(false);
+          openSettings('updates');
+        }}
       />
 
       <NoteEditorModal
