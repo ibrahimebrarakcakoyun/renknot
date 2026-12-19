@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="bg_voice_record"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_btn_speak_now"
+        android:shortcutShortLabel="@string/shortcut_bg_voice_short"
+        android:shortcutLongLabel="@string/shortcut_bg_voice_long">
+        <intent
+            android:action="com.renknot.app.action.BG_VOICE_TOGGLE"
+            android:targetPackage="com.renknot.app"
+            android:targetClass="com.renknot.app.QuickVoiceTrampolineActivity" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="quick_voice_open"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_input_add"
+        android:shortcutShortLabel="@string/shortcut_quick_voice_short"
+        android:shortcutLongLabel="@string/shortcut_quick_voice_long">
+        <intent
+            android:action="com.renknot.app.SHORTCUT_QUICK_VOICE"
+            android:targetPackage="com.renknot.app"
+            android:targetClass="com.renknot.app.MainActivity">
+            <extra android:name="extra_quick_voice" android:value="true" />
+        </intent>
+    </shortcut>
+</shortcuts>

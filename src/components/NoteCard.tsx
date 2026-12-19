@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Note } from '../types/note';
 import { getNoteColorTheme } from '../lib/colors';
+import { getAutoTitleForNote } from '../lib/noteTitle';
 import { formatReminderSummary } from '../lib/reminderEngine';
 
 interface NoteCardProps {
@@ -121,7 +122,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           <h3
             className={`font-display font-bold text-base leading-snug truncate ${color.textLight} ${color.textDark}`}
           >
-            {note.title.trim() || 'Başlıksız Not'}
+            {note.title.trim() || getAutoTitleForNote(note) || 'Başlıksız Not'}
           </h3>
 
           {note.lockedPin ? (

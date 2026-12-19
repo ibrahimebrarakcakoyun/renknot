@@ -309,3 +309,68 @@ export function requestAndroidNotificationPermissionIfNeeded(): void {
     // ignore
   }
 }
+
+export interface PendingBackgroundVoiceClip {
+  id: string;
+  mimeType: string;
+  durationSec: number;
+  createdAt: number;
+  dataUrl: string;
+}
+
+export function consumePendingBackgroundVoices(): PendingBackgroundVoiceClip[] {
+  if (typeof window === 'undefined') return [];
+  const bridge = (
+    window as unknown as {
+      RenkNotAndroidLaunch?: {
+        consumePendingBackgroundVoices?: () => string;
+      };
+    }
+  ).RenkNotAndroidLaunch;
+
+  if (!bridge?.consumePendingBackgroundVoices) return [];
+  try {
+    const raw = bridge.consumePendingBackgroundVoices();
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is PendingBackgroundVoiceClip =>
+        Boolean(item) &&
+        typeof item.id === 'string' &&
+        typeof item.dataUrl === 'string' &&
+        item.dataUrl.startsWith('data:')
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function startAndroidBgVoice(): void {
+  if (typeof window === 'undefined') return;
+  const bridge = (
+    window as unknown as {
+      RenkNotAndroidLaunch?: { startBackgroundVoiceRecording?: () => void };
+    }
+  ).RenkNotAndroidLaunch;
+  try {
+    bridge?.startBackgroundVoiceRecording?.();
+  } catch {
+    // ignore
+  }
+}
+
+export function stopAndroidBgVoice(): void {
+  if (typeof window === 'undefined') return;
+  const bridge = (
+    window as unknown as {
+      RenkNotAndroidLaunch?: { stopBackgroundVoiceRecording?: () => void };
+    }
+  ).RenkNotAndroidLaunch;
+  try {
+    bridge?.stopBackgroundVoiceRecording?.();
+  } catch {
+    // ignore
+  }
+}
+

@@ -50,9 +50,22 @@ import {
 } from './lib/reminderEngine';
 import {
   consumeNativeLaunchPayload,
+  consumePendingBackgroundVoices,
   requestAndroidNotificationPermissionIfNeeded,
   syncAndroidNativeAlarms,
 } from './lib/quickVoice';
+import { transcribeAudioClip } from './lib/voiceRecorder';
+import {
+  applyAutoTitleIfNeeded,
+  extractFirstSentenceTitle,
+} from './lib/noteTitle';
+import {
+  getDesktopPreferences,
+  notifyDesktopNotesUpdated,
+  subscribeDesktopNotesUpdated,
+  subscribeDesktopPrefsChanged,
+  subscribeDesktopWidgetAction,
+} from './lib/desktopControls';
 import { deleteAttachmentBlobs } from './lib/attachmentStore';
 import { formatFileSize } from './lib/attachments';
 import {
@@ -208,10 +221,11 @@ export default function App() {
     return unsubscribe;
   }, []);
 
-  // Persist notes & deleted IDs locally + sync Android native alarms
+  // Persist notes & deleted IDs locally + sync Android native alarms + desktop widget
   useEffect(() => {
     saveNotes(user?.email, notes);
     syncAndroidNativeAlarms(notes);
+    notifyDesktopNotesUpdated();
   }, [notes, user]);
 
   useEffect(() => {
@@ -238,6 +252,185 @@ export default function App() {
     window.addEventListener('renknot:native-launch', onNativeLaunch);
     return () => window.removeEventListener('renknot:native-launch', onNativeLaunch);
   }, []);
+
+  // Automatically ingest & transcribe Android background voice recordings (lock-screen/widget/tile)
+  const bgVoiceIngestBusyRef = useRef(false);
+  useEffect(() => {
+    const ingestPendingBgVoices = async () => {
+      if (bgVoiceIngestBusyRef.current) return;
+      const pending = consumePendingBackgroundVoices();
+      if (pending.length === 0) return;
+
+      bgVoiceIngestBusyRef.current = true;
+      setQuickNotice(
+        pending.length === 1
+          ? 'Arka plan ses kaydı alınıyor ve yazıya çevriliyor...'
+          : `${pending.length} arka plan ses kaydı yazıya çevriliyor...`
+      );
+
+      let savedCount = 0;
+      let transcribedCount = 0;
+
+      for (const item of pending) {
+        let transcript = '';
+        try {
+          const decoded = await transcribeAudioClip(item.dataUrl, item.mimeType);
+          transcript = decoded.trim();
+          if (transcript) transcribedCount += 1;
+        } catch {
+          // Keep audio safely even if offline or transcription fails
+          transcript = '';
+        }
+
+        const createdAt = item.createdAt || Date.now();
+        const dateObj = new Date(createdAt);
+        const dateLabel = dateObj.toLocaleDateString('tr-TR', {
+          day: '2-digit',
+          month: 'short',
+        });
+        const timeLabel = dateObj.toLocaleTimeString('tr-TR', {
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+
+        const title =
+          extractFirstSentenceTitle(transcript) ||
+          `Arka Plan Ses Notu · ${dateLabel} ${timeLabel}`;
+
+        const newNote: Note = {
+          id: `note_bg_${createdAt}_${Math.random().toString(36).slice(2, 6)}`,
+          type: 'text',
+          title,
+          content:
+            transcript ||
+            'Ses kaydı arka planda kaydedildi. İnternet bağlantısıyla tekrar metne çevirebilirsiniz.',
+          items: [],
+          voiceClips: [
+            {
+              id: item.id,
+              dataUrl: item.dataUrl,
+              mimeType: item.mimeType || 'audio/mp4',
+              durationSec: Math.max(1, item.durationSec || 1),
+              createdAt,
+              transcript: transcript || undefined,
+            },
+          ],
+          category: settings.quickDefaultCategory || 'Hızlı Ses',
+          color: settings.quickDefaultColor || 'purple',
+          pinned: false,
+          archived: false,
+          trashed: false,
+          trashedAt: null,
+          createdAt,
+          updatedAt: createdAt,
+          reminder: null,
+        };
+
+        setNotes((prev) => [newNote, ...prev]);
+        savedCount += 1;
+      }
+
+      if (savedCount > 0) {
+        setFolderFilter('notes');
+        setQuickNotice(
+          transcribedCount > 0
+            ? `${savedCount} ses kaydı yazıya çevrilip kaydedildi.`
+            : `${savedCount} arka plan ses kaydı not olarak kaydedildi.`
+        );
+      }
+
+      bgVoiceIngestBusyRef.current = false;
+    };
+
+    void ingestPendingBgVoices();
+    const onResume = () => {
+      void ingestPendingBgVoices();
+    };
+    window.addEventListener('renknot:app-resume', onResume);
+    window.addEventListener('renknot:bg-voice-queued', onResume);
+    return () => {
+      window.removeEventListener('renknot:app-resume', onResume);
+      window.removeEventListener('renknot:bg-voice-queued', onResume);
+    };
+  }, [settings.quickDefaultCategory, settings.quickDefaultColor]);
+
+  // Desktop (Electron) widget/autostart preference sync & live widget action bridge
+  useEffect(() => {
+    void getDesktopPreferences().then((prefs) => {
+      if (!prefs) return;
+      setSettings((prev) =>
+        prev.desktopAutoStart === prefs.autoStart &&
+        prev.desktopWidgetEnabled === prefs.widgetEnabled
+          ? prev
+          : {
+              ...prev,
+              desktopAutoStart: prefs.autoStart,
+              desktopWidgetEnabled: prefs.widgetEnabled,
+            }
+      );
+    });
+
+    const unsubPrefs = subscribeDesktopPrefsChanged((prefs) => {
+      setSettings((prev) => ({
+        ...prev,
+        desktopAutoStart: prefs.autoStart,
+        desktopWidgetEnabled: prefs.widgetEnabled,
+      }));
+    });
+
+    const unsubWidgetAction = subscribeDesktopWidgetAction((payload) => {
+      if (payload.action === 'new-note') {
+        setShowSettingsModal(false);
+        setShowQuickVoiceModal(false);
+        setEditingOpenVoice(false);
+        const now = Date.now();
+        const newNote: Note = {
+          id: `note_${now}_${Math.random().toString(36).slice(2, 6)}`,
+          type: 'text',
+          title: '',
+          content: '',
+          items: [],
+          voiceClips: [],
+          color: 'yellow',
+          pinned: false,
+          archived: false,
+          trashed: false,
+          trashedAt: null,
+          createdAt: now,
+          updatedAt: now,
+          reminder: null,
+        };
+        setNotes((prev) => [newNote, ...prev]);
+        setFolderFilter('notes');
+        setEditingNoteId(newNote.id);
+      } else if (payload.action === 'quick-voice') {
+        setEditingNoteId(null);
+        setQuickVoicePreset('none');
+        setShowQuickVoiceModal(true);
+      } else if (payload.action === 'open-note' && payload.noteId) {
+        setEditingOpenVoice(false);
+        setEditingNoteId(payload.noteId);
+      }
+    });
+
+    const reloadFromStorage = () => {
+      setNotes(loadNotes(user?.email));
+    };
+    const unsubNotes = subscribeDesktopNotesUpdated(reloadFromStorage);
+    const onStorage = (ev: StorageEvent) => {
+      if (ev.key && ev.key.includes('renknot_notes')) {
+        reloadFromStorage();
+      }
+    };
+    window.addEventListener('storage', onStorage);
+
+    return () => {
+      unsubPrefs();
+      unsubWidgetAction();
+      unsubNotes();
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [user?.email]);
 
   useEffect(() => {
     if (!quickNotice) return;
@@ -801,10 +994,14 @@ export default function App() {
   };
 
   const handleQuickVoiceSave = (newNote: Note, noticeMessage: string) => {
-    setNotes((prev) => [newNote, ...prev]);
+    const titledNote = applyAutoTitleIfNeeded(
+      newNote,
+      settings.autoTitleFromContent !== false
+    );
+    setNotes((prev) => [titledNote, ...prev]);
     setFolderFilter('notes');
     setQuickNotice(noticeMessage);
-    if (newNote.reminder?.enabled) {
+    if (titledNote.reminder?.enabled) {
       requestAndroidNotificationPermissionIfNeeded();
     }
   };
@@ -1237,10 +1434,6 @@ export default function App() {
 
           {/* Zone 3: Compact Utility Icons */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <div className="hidden lg:flex">
-              <PWAInstallButton />
-            </div>
-
             <button
               type="button"
               onClick={() => openSettings('general')}
@@ -1391,7 +1584,14 @@ export default function App() {
             </div>
 
             <div className="p-4 border-t border-stone-200 dark:border-stone-800 space-y-2 shrink-0 bg-stone-50/70 dark:bg-[#111318]">
-              <PWAInstallButton fullWidth />
+              <PWAInstallButton
+                fullWidth
+                label="Kurulum Dosyaları ve Güncelleme"
+                onOpenDownloads={() => {
+                  setShowMobileMenu(false);
+                  openSettings('updates');
+                }}
+              />
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"

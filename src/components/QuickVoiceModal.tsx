@@ -38,6 +38,7 @@ import {
   QUICK_REMINDER_OPTIONS,
   requestAndroidNotificationPermissionIfNeeded,
 } from '../lib/quickVoice';
+import { extractFirstSentenceTitle } from '../lib/noteTitle';
 import { requestBrowserNotificationPermission } from '../lib/reminderEngine';
 
 interface QuickVoiceModalProps {
@@ -186,10 +187,8 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
         (chosenMode === 'text' && !transcript);
 
       const noteTitle =
-        transcript && transcript.length > 0
-          ? transcript.split(/[.!?\n]/)[0].trim().slice(0, 46) ||
-            `Sesli Not · ${dateLabel} ${timeLabel}`
-          : `Sesli Not · ${dateLabel} ${timeLabel}`;
+        extractFirstSentenceTitle(transcript) ||
+        `Sesli Not · ${dateLabel} ${timeLabel}`;
 
       const noteContent =
         chosenMode === 'text' || chosenMode === 'both'

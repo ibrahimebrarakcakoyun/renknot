@@ -141,6 +141,9 @@ export interface AppSettings {
   customCategories?: string[];
   githubRepo?: string;
   autoCheckUpdates?: boolean;
+  autoTitleFromContent?: boolean;
+  desktopWidgetEnabled?: boolean;
+  desktopAutoStart?: boolean;
 }
 
 export interface DriveBackupFile {

@@ -5,4 +5,9 @@
     <string name="package_name">com.renknot.app</string>
     <string name="custom_url_scheme">com.renknot.app</string>
     <string name="quick_widget_description">Tek dokunuşla hızlı sesli not alın ve hatırlatıcı kurun.</string>
+    <string name="shortcut_bg_voice_short">Arka Plan Ses</string>
+    <string name="shortcut_bg_voice_long">Uygulamayı açmadan arka planda ses kaydet</string>
+    <string name="shortcut_quick_voice_short">Hızlı Sesli Not</string>
+    <string name="shortcut_quick_voice_long">Hızlı sesli not ve hatırlatıcı al</string>
+    <string name="qs_tile_label">Ses Kaydet</string>
 </resources>

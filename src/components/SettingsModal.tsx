@@ -15,6 +15,9 @@ import {
   Layers,
   LogOut,
   Mic,
+  Monitor,
+  Pin,
+  Power,
   RefreshCw,
   RotateCcw,
   Sliders,
@@ -55,6 +58,12 @@ import {
   updateDriveBackup,
 } from '../lib/driveBackup';
 import { ConfirmDialog } from './ConfirmDialog';
+import { usePWAInstall } from '../hooks/usePWAInstall';
+import {
+  isDesktopApp,
+  setDesktopAutoStart,
+  setDesktopWidgetEnabled,
+} from '../lib/desktopControls';
 
 export type SettingsTab = 'general' | 'sync' | 'updates';
 
@@ -139,7 +148,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
+  const [desktopBusy, setDesktopBusy] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const pwaInstall = usePWAInstall();
+  const isDesktop = isDesktopApp() || installedVersionInfo?.platform === 'desktop';
 
   useEffect(() => {
     if (open) {
@@ -752,23 +764,144 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       ))}
                     </div>
                   </div>
+
+                  {/* Auto-title from first sentence */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800">
+                    <div>
+                      <p className="text-xs font-semibold text-stone-900 dark:text-stone-100">
+                        İlk Cümleyi Otomatik Başlık Yap
+                      </p>
+                      <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                        Not başlığı boş bırakıldığında ilk cümleyi veya ilk liste maddesini başlık olarak kullanır
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChange({
+                          autoTitleFromContent: !(settings.autoTitleFromContent !== false),
+                        })
+                      }
+                      className={`min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                        settings.autoTitleFromContent !== false
+                          ? 'bg-amber-400 text-stone-950'
+                          : 'bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200'
+                      }`}
+                    >
+                      {settings.autoTitleFromContent !== false ? 'Açık' : 'Kapalı'}
+                    </button>
+                  </div>
                 </section>
 
-                {/* Android Home Screen Widget Guide */}
+                {/* Windows Desktop Widget & Autostart Controls */}
+                {isDesktop && (
+                  <section className="pt-5 border-t border-stone-200 dark:border-stone-800 space-y-3">
+                    <div>
+                      <h3 className="font-display font-bold text-sm text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
+                        <Monitor className="w-4 h-4 text-amber-500" />
+                        <span>Windows Masaüstü Widget ve Otomatik Başlama</span>
+                      </h3>
+                      <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                        Masaüstünde her zaman üstte kalan küçük not penceresini ve bilgisayar açılışında otomatik başlamayı yönetin.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800">
+                      <div className="flex items-start gap-2.5">
+                        <Pin className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                        <div>
+                          <p className="text-xs font-semibold text-stone-900 dark:text-stone-100">
+                            Her Zaman Üstte Widget
+                          </p>
+                          <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                            Tüm pencerelerin üzerinde kalır; siz kapatana veya buradan kapatana kadar açık durur
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={desktopBusy}
+                        onClick={async () => {
+                          const next = !settings.desktopWidgetEnabled;
+                          setDesktopBusy(true);
+                          try {
+                            const updated = await setDesktopWidgetEnabled(next);
+                            onChange({
+                              desktopWidgetEnabled: updated ? updated.widgetEnabled : next,
+                            });
+                          } finally {
+                            setDesktopBusy(false);
+                          }
+                        }}
+                        className={`min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-60 ${
+                          settings.desktopWidgetEnabled
+                            ? 'bg-amber-400 text-stone-950'
+                            : 'bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200'
+                        }`}
+                      >
+                        {settings.desktopWidgetEnabled ? 'Açık' : 'Kapalı'}
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800">
+                      <div className="flex items-start gap-2.5">
+                        <Power className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                        <div>
+                          <p className="text-xs font-semibold text-stone-900 dark:text-stone-100">
+                            Windows Açılışında Otomatik Başlat
+                          </p>
+                          <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                            Bilgisayarınız açıldığında RenkNot (ve açıksa masaüstü widget’ı) arka planda hazır olur
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={desktopBusy}
+                        onClick={async () => {
+                          const next = !settings.desktopAutoStart;
+                          setDesktopBusy(true);
+                          try {
+                            const updated = await setDesktopAutoStart(next);
+                            onChange({
+                              desktopAutoStart: updated ? updated.autoStart : next,
+                            });
+                          } finally {
+                            setDesktopBusy(false);
+                          }
+                        }}
+                        className={`min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-60 ${
+                          settings.desktopAutoStart
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200'
+                        }`}
+                      >
+                        {settings.desktopAutoStart ? 'Açık' : 'Kapalı'}
+                      </button>
+                    </div>
+                  </section>
+                )}
+
+                {/* Android Home Screen Widget & Background Lock-Screen Recording Guide */}
                 <section className="pt-5 border-t border-stone-200 dark:border-stone-800">
                   <div className="p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 flex items-start gap-3">
                     <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
                       <Smartphone className="w-5 h-5" />
                     </div>
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       <p className="font-display font-bold text-xs text-stone-900 dark:text-stone-100">
-                        Android Ana Ekran Widget’ı
+                        Android Widget, Kilit Ekranı ve Arka Planda Ses Kaydı
                       </p>
                       <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                        Telefonunuzun ana ekranında boş bir alana basılı tutup{' '}
-                        <strong>Widget’lar → RenkNot Hızlı Ses</strong> seçeneğini ekleyin. Tek
-                        dokunuşla sesli not alabilir veya doğrudan{' '}
-                        <strong>+1 sa, Sabah, Akşam</strong> hatırlatması seçebilirsiniz.
+                        <strong>Ana Ekran Widget’ı:</strong> Boş alana basılı tutup{' '}
+                        <strong>Widget’lar → RenkNot Hızlı Ses</strong> ekleyin.{' '}
+                        <strong>Arka Plan Kaydı</strong> düğmesi uygulamayı açmadan sesi kaydeder.
+                      </p>
+                      <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
+                        <strong>Kilit Ekranı / Hızlı Ayarlar:</strong> Bildirim panelini düzenleyip{' '}
+                        <strong>RenkNot · Ses Kaydet</strong> kutucuğunu ekleyin veya uygulama simgesine
+                        uzun basarak <strong>Arka Plan Ses</strong> kısayolunu kullanın. Kayıtlar uygulama
+                        açıldığında otomatik olarak yazıya çevrilip başlıkla kaydedilir.
                       </p>
                     </div>
                   </div>
@@ -1112,7 +1245,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       Mevcut Kurulum
                     </p>
                     <p className="font-display font-bold text-sm text-stone-900 dark:text-stone-100 mt-0.5">
-                      RenkNot v{installedVersionInfo?.versionName ?? '1.1.0'} ·{' '}
+                      RenkNot v{installedVersionInfo?.versionName ?? '1.2.0'} ·{' '}
                       {installedVersionInfo?.platform === 'android'
                         ? 'Android (.apk)'
                         : installedVersionInfo?.platform === 'desktop'
@@ -1204,6 +1337,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         />
                         <span>Önbelleği Temizle ve Yeniden Yükle</span>
                       </button>
+                      {pwaInstall.isInstallable && !pwaInstall.isInstalled && (
+                        <button
+                          type="button"
+                          onClick={() => void pwaInstall.install()}
+                          className="min-h-[38px] px-3.5 py-2 rounded-xl border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-center gap-1.5 transition-colors"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Web Uygulamasını Kur</span>
+                        </button>
+                      )}
                     </div>
 
                     <p className="text-[11px] text-stone-500 dark:text-stone-400">
@@ -1392,77 +1535,83 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       )}
                     </div>
 
-                    {availableUpdate.releaseNotes && (
-                      <div className="pt-2.5 border-t border-black/10 dark:border-white/10 min-w-0">
-                        <p className="text-xs font-display font-bold text-stone-800 dark:text-stone-200 mb-2">
-                          Sürüm Notları
-                        </p>
-                        <div className="max-h-64 overflow-y-auto overflow-x-hidden pr-1.5 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]">
-                          {availableUpdate.releaseNotes.split('\n').map((rawLine, idx) => {
-                            const line = rawLine.trim();
-                            if (!line) {
-                              return <div key={idx} className="h-1" />;
-                            }
-                            if (line === '---') {
+                    {(() => {
+                      const remoteNotes = availableUpdate.releaseNotes?.trim() ?? '';
+                      const hasRichRemote =
+                        remoteNotes.length >= 160 && remoteNotes.includes('###');
+                      const notesToShow = hasRichRemote ? remoteNotes : releaseNotesText;
+                      return (
+                        <div className="pt-2.5 border-t border-black/10 dark:border-white/10 min-w-0">
+                          <p className="text-xs font-display font-bold text-stone-800 dark:text-stone-200 mb-2">
+                            Sürüm Notları
+                          </p>
+                          <div className="max-h-72 overflow-y-auto overflow-x-hidden pr-1.5 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]">
+                            {notesToShow.split('\n').map((rawLine, idx) => {
+                              const line = rawLine.trim();
+                              if (!line) {
+                                return <div key={idx} className="h-1" />;
+                              }
+                              if (line === '---') {
+                                return (
+                                  <hr
+                                    key={idx}
+                                    className="my-2 border-stone-200 dark:border-stone-700/70"
+                                  />
+                                );
+                              }
+                              if (line.startsWith('### ') || line.startsWith('## ')) {
+                                return (
+                                  <p
+                                    key={idx}
+                                    className="font-display font-bold text-xs text-stone-900 dark:text-stone-100 pt-1"
+                                  >
+                                    {line.replace(/^#{2,3}\s+/, '')}
+                                  </p>
+                                );
+                              }
+                              if (line.startsWith('**') && line.endsWith('**')) {
+                                return (
+                                  <p
+                                    key={idx}
+                                    className="font-semibold text-xs text-stone-800 dark:text-stone-200 pt-1"
+                                  >
+                                    {line.slice(2, -2)}
+                                  </p>
+                                );
+                              }
+                              if (line.startsWith('- ')) {
+                                return (
+                                  <div key={idx} className="flex items-start gap-2 pl-1">
+                                    <span className="text-amber-600 dark:text-amber-400 font-bold shrink-0">
+                                      •
+                                    </span>
+                                    <span className="min-w-0 flex-1 break-words">
+                                      {line.slice(2)}
+                                    </span>
+                                  </div>
+                                );
+                              }
                               return (
-                                <hr
-                                  key={idx}
-                                  className="my-2 border-stone-200 dark:border-stone-700/70"
-                                />
-                              );
-                            }
-                            if (line.startsWith('### ') || line.startsWith('## ')) {
-                              return (
-                                <p
-                                  key={idx}
-                                  className="font-display font-bold text-xs text-stone-900 dark:text-stone-100 pt-1"
-                                >
-                                  {line.replace(/^#{2,3}\s+/, '')}
+                                <p key={idx} className="break-words">
+                                  {line}
                                 </p>
                               );
-                            }
-                            if (line.startsWith('**') && line.endsWith('**')) {
-                              return (
-                                <p
-                                  key={idx}
-                                  className="font-semibold text-xs text-stone-800 dark:text-stone-200 pt-1"
-                                >
-                                  {line.slice(2, -2)}
-                                </p>
-                              );
-                            }
-                            if (line.startsWith('- ')) {
-                              return (
-                                <div key={idx} className="flex items-start gap-2 pl-1">
-                                  <span className="text-amber-600 dark:text-amber-400 font-bold shrink-0">
-                                    •
-                                  </span>
-                                  <span className="min-w-0 flex-1 break-words">
-                                    {line.slice(2)}
-                                  </span>
-                                </div>
-                              );
-                            }
-                            return (
-                              <p key={idx} className="break-words">
-                                {line}
-                              </p>
-                            );
-                          })}
+                            })}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      );
+                    })()}
                   </div>
                   );
                 })()}
 
-                {(!availableUpdate || !availableUpdate.releaseNotes) && (
+                {!availableUpdate && (
                   <div className="p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 min-w-0">
                     <p className="text-xs font-display font-bold text-stone-900 dark:text-stone-100 mb-2">
                       Sürüm Notları ve Uygulama Özellikleri (v
-                      {installedVersionInfo?.versionName ?? '1.1.0'})
+                      {installedVersionInfo?.versionName ?? '1.2.0'})
                     </p>
-                    <div className="max-h-64 overflow-y-auto overflow-x-hidden pr-1.5 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]">
+                    <div className="max-h-72 overflow-y-auto overflow-x-hidden pr-1.5 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]">
                       {releaseNotesText.split('\n').map((rawLine, idx) => {
                         const line = rawLine.trim();
                         if (!line) {

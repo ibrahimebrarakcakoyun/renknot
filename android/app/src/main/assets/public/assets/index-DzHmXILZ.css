@@ -8,11 +8,6 @@
       --tw-scale-x: 1;
       --tw-scale-y: 1;
       --tw-scale-z: 1;
-      --tw-rotate-x: initial;
-      --tw-rotate-y: initial;
-      --tw-rotate-z: initial;
-      --tw-skew-x: initial;
-      --tw-skew-y: initial;
       --tw-space-y-reverse: 0;
       --tw-divide-y-reverse: 0;
       --tw-border-style: solid;
@@ -612,10 +607,6 @@
     z-index: 80;
   }
 
-  .z-\[85\] {
-    z-index: 85;
-  }
-
   .z-\[90\] {
     z-index: 90;
   }
@@ -825,12 +816,16 @@
     height: 100%;
   }
 
+  .h-screen {
+    height: 100vh;
+  }
+
   .max-h-52 {
     max-height: calc(var(--spacing) * 52);
   }
 
-  .max-h-64 {
-    max-height: calc(var(--spacing) * 64);
+  .max-h-72 {
+    max-height: calc(var(--spacing) * 72);
   }
 
   .max-h-\[80vh\] {
@@ -1001,6 +996,10 @@
     width: 100% !important;
   }
 
+  .w-screen {
+    width: 100vw;
+  }
+
   .max-w-2xl {
     max-width: var(--container-2xl);
   }
@@ -1087,10 +1086,6 @@
     --tw-scale-y: 110%;
     --tw-scale-z: 110%;
     scale: var(--tw-scale-x) var(--tw-scale-y);
-  }
-
-  .transform {
-    transform: var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, );
   }
 
   .animate-pulse {
@@ -1671,6 +1666,10 @@
 
   .bg-\[\#FFF9D6\] {
     background-color: #fff9d6;
+  }
+
+  .bg-\[\#fafaf9\] {
+    background-color: #fafaf9;
   }
 
   .bg-amber-50 {
@@ -2621,10 +2620,6 @@
     color: var(--color-rose-950);
   }
 
-  .text-sky-500 {
-    color: var(--color-sky-500);
-  }
-
   .text-sky-600 {
     color: var(--color-sky-600);
   }
@@ -2659,6 +2654,10 @@
 
   .text-sky-950 {
     color: var(--color-sky-950);
+  }
+
+  .text-stone-50 {
+    color: var(--color-stone-50);
   }
 
   .text-stone-300 {
@@ -2954,6 +2953,11 @@
     transition-timing-function: linear;
   }
 
+  .select-none {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
   @media (hover: hover) {
     :is(:where(.group):hover .group-hover\:scale-105) {
       --tw-scale-x: 105%;
@@ -3020,6 +3024,10 @@
       background-color: var(--color-amber-50);
     }
 
+    .hover\:bg-amber-100:hover {
+      background-color: var(--color-amber-100);
+    }
+
     .hover\:bg-amber-200:hover {
       background-color: var(--color-amber-200);
     }
@@ -3081,6 +3089,16 @@
     @supports (color: color-mix(in lab, red, red)) {
       .hover\:bg-rose-500\/20:hover {
         background-color: color-mix(in oklab, var(--color-rose-500) 20%, transparent);
+      }
+    }
+
+    .hover\:bg-rose-600\/80:hover {
+      background-color: #e70044cc;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-rose-600\/80:hover {
+        background-color: color-mix(in oklab, var(--color-rose-600) 80%, transparent);
       }
     }
 
@@ -3148,6 +3166,16 @@
 
     .hover\:bg-white:hover {
       background-color: var(--color-white);
+    }
+
+    .hover\:bg-white\/15:hover {
+      background-color: #ffffff26;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-white\/15:hover {
+        background-color: color-mix(in oklab, var(--color-white) 15%, transparent);
+      }
     }
 
     .hover\:bg-white\/25:hover {
@@ -3455,10 +3483,6 @@
       grid-column: span 7 / span 7;
     }
 
-    .lg\:flex {
-      display: flex;
-    }
-
     .lg\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -3551,6 +3575,16 @@
   @supports (color: color-mix(in lab, red, red)) {
     .dark\:border-amber-700\/60:where(.dark, .dark *) {
       border-color: color-mix(in oklab, var(--color-amber-700) 60%, transparent);
+    }
+  }
+
+  .dark\:border-amber-700\/70:where(.dark, .dark *) {
+    border-color: #b75000b3;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .dark\:border-amber-700\/70:where(.dark, .dark *) {
+      border-color: color-mix(in oklab, var(--color-amber-700) 70%, transparent);
     }
   }
 
@@ -4687,6 +4721,16 @@
       }
     }
 
+    .dark\:hover\:bg-amber-900\/40:where(.dark, .dark *):hover {
+      background-color: #7b330666;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .dark\:hover\:bg-amber-900\/40:where(.dark, .dark *):hover {
+        background-color: color-mix(in oklab, var(--color-amber-900) 40%, transparent);
+      }
+    }
+
     .dark\:hover\:bg-black\/45:where(.dark, .dark *):hover {
       background-color: #00000073;
     }
@@ -4986,31 +5030,6 @@
   syntax: "*";
   inherits: false;
   initial-value: 1;
-}
-
-@property --tw-rotate-x {
-  syntax: "*";
-  inherits: false
-}
-
-@property --tw-rotate-y {
-  syntax: "*";
-  inherits: false
-}
-
-@property --tw-rotate-z {
-  syntax: "*";
-  inherits: false
-}
-
-@property --tw-skew-x {
-  syntax: "*";
-  inherits: false
-}
-
-@property --tw-skew-y {
-  syntax: "*";
-  inherits: false
 }
 
 @property --tw-space-y-reverse {

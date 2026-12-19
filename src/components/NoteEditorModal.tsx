@@ -48,6 +48,7 @@ import {
   VoiceClip,
 } from '../types/note';
 import { getNoteColorTheme, NOTE_COLORS } from '../lib/colors';
+import { applyAutoTitleIfNeeded } from '../lib/noteTitle';
 import {
   fileToNoteAttachment,
   formatFileSize,
@@ -416,6 +417,15 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
 
   const handleClose = () => {
     stopActiveRecordingCleanup();
+    const current = draftRef.current;
+    if (current && settings.autoTitleFromContent !== false && !current.title.trim()) {
+      const titled = applyAutoTitleIfNeeded(current, true);
+      if (titled.title !== current.title) {
+        const stamped = { ...titled, updatedAt: Date.now() };
+        draftRef.current = stamped;
+        onSave(stamped);
+      }
+    }
     onClose();
   };
 

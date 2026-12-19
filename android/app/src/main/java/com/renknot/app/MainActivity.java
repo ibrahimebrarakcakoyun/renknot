@@ -54,6 +54,7 @@ import com.getcapacitor.BridgeWebChromeClient;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.lang.ref.WeakReference;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
@@ -70,6 +71,20 @@ public class MainActivity extends BridgeActivity {
     private static final String ALARM_PREFS_NAME = "renknot_alarm_prefs";
     private static final String ALARM_IDS_KEY = "scheduled_alarm_ids";
     private static final int REQ_POST_NOTIFICATIONS = 9001;
+    private static volatile WeakReference<MainActivity> activeInstanceRef = null;
+
+    public static void notifyBgVoiceQueued() {
+        MainActivity inst = activeInstanceRef != null ? activeInstanceRef.get() : null;
+        if (inst == null || inst.bridge == null || inst.bridge.getWebView() == null) {
+            return;
+        }
+        inst.bridge.getWebView().post(() ->
+            inst.bridge.getWebView().evaluateJavascript(
+                "window.dispatchEvent(new CustomEvent('renknot:bg-voice-queued'));",
+                null
+            )
+        );
+    }
 
     private String cleanUserAgent = "";
     private Dialog activeAuthDialog = null;
@@ -102,8 +117,10 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        activeInstanceRef = new WeakReference<>(this);
 
         ReminderAlarmReceiver.ensureChannel(this);
+        QuickVoiceBackgroundService.ensureChannel(this);
         captureLaunchIntent(getIntent(), false);
 
         boolean initialDark =
@@ -241,6 +258,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
+        activeInstanceRef = new WeakReference<>(this);
         if (pendingUpdateApkFile != null && pendingUpdateApkFile.exists()) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getPackageManager().canRequestPackageInstalls()) {
                 File readyFile = pendingUpdateApkFile;
@@ -708,6 +726,30 @@ public class MainActivity extends BridgeActivity {
             String value = pendingLaunchJson;
             pendingLaunchJson = null;
             return value != null ? value : "";
+        }
+
+        @JavascriptInterface
+        public String consumePendingBackgroundVoices() {
+            return QuickVoiceBackgroundService.consumePendingQueueAsJson(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public boolean isBackgroundVoiceRecording() {
+            return QuickVoiceBackgroundService.isRecording(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void startBackgroundVoiceRecording() {
+            runOnUiThread(() -> QuickVoiceBackgroundService.triggerStart(MainActivity.this));
+        }
+
+        @JavascriptInterface
+        public void stopBackgroundVoiceRecording() {
+            runOnUiThread(() -> {
+                Intent stopIntent = new Intent(MainActivity.this, QuickVoiceBackgroundService.class);
+                stopIntent.setAction(QuickVoiceBackgroundService.ACTION_STOP_AND_SAVE);
+                startService(stopIntent);
+            });
         }
     }
 
@@ -1197,7 +1239,7 @@ public class MainActivity extends BridgeActivity {
                             continue;
                         }
                         if (code < 200 || code >= 300) {
-                            throw new Exception("GitHub APK indirilemedi (HTTP " + code + ").");
+                            throw new Exception("Kurulum paketi indirilemedi (HTTP " + code + ").");
                         }
                         break;
                     }

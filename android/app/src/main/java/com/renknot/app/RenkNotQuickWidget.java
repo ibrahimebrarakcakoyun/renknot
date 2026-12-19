@@ -3,6 +3,7 @@ package com.renknot.app;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
@@ -18,6 +19,21 @@ public class RenkNotQuickWidget extends AppWidgetProvider {
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
         for (int appWidgetId : appWidgetIds) {
             updateAppWidget(context, appWidgetManager, appWidgetId);
+        }
+    }
+
+    public static void refreshAllWidgets(Context context) {
+        if (context == null) return;
+        try {
+            AppWidgetManager manager = AppWidgetManager.getInstance(context);
+            int[] ids = manager.getAppWidgetIds(new ComponentName(context, RenkNotQuickWidget.class));
+            if (ids != null && ids.length > 0) {
+                for (int id : ids) {
+                    updateAppWidget(context, manager, id);
+                }
+            }
+        } catch (Exception ignored) {
+            // ignore widget refresh failure
         }
     }
 
@@ -41,13 +57,33 @@ public class RenkNotQuickWidget extends AppWidgetProvider {
         return PendingIntent.getActivity(context, requestCode, intent, flags);
     }
 
+    private static PendingIntent buildBgVoiceToggleIntent(Context context) {
+        Intent intent = new Intent(context, QuickVoiceTrampolineActivity.class);
+        intent.setAction(QuickVoiceBackgroundService.ACTION_TOGGLE);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        return PendingIntent.getActivity(context, 108, intent, flags);
+    }
+
     public static void updateAppWidget(
         Context context,
         AppWidgetManager appWidgetManager,
         int appWidgetId
     ) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.renknot_quick_widget);
+        boolean bgRecording = QuickVoiceBackgroundService.isRecording(context);
 
+        views.setTextViewText(
+            R.id.widget_btn_bg_voice,
+            bgRecording ? "Durdur ve Kaydet" : "Arka Plan Kaydı"
+        );
+        views.setOnClickPendingIntent(
+            R.id.widget_btn_bg_voice,
+            buildBgVoiceToggleIntent(context)
+        );
         views.setOnClickPendingIntent(
             R.id.widget_btn_open_app,
             buildLaunchIntent(context, 101, false, null)

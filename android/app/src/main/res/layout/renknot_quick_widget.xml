@@ -38,16 +38,36 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <Button
-        android:id="@+id/widget_btn_quick_voice"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="44dp"
-        android:background="@drawable/widget_mic_btn"
-        android:text="Hızlı Sesli Not Al"
-        android:textAllCaps="false"
-        android:textColor="#1C1917"
-        android:textSize="14sp"
-        android:textStyle="bold" />
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/widget_btn_quick_voice"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_mic_btn"
+            android:text="Hızlı Sesli Not"
+            android:textAllCaps="false"
+            android:textColor="#1C1917"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/widget_btn_bg_voice"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/widget_chip_btn"
+            android:text="Arka Plan Kaydı"
+            android:textAllCaps="false"
+            android:textColor="#FDE68A"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"

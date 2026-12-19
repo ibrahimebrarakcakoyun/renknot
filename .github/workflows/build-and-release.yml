@@ -155,20 +155,20 @@ jobs:
           {
             echo "## RenkNot v${{ needs.prepare-version.outputs.version }}"
             echo ""
+            if [ -f RELEASE_NOTES.md ]; then
+              cat RELEASE_NOTES.md
+              echo ""
+            fi
             if [ -n "$LAST_TAG" ]; then
               COMMITS=$(git log "${LAST_TAG}..HEAD" --no-merges --grep="\[skip ci\]" --invert-grep --pretty=format:"- %s" || true)
             else
               COMMITS=$(git log -n 10 --no-merges --grep="\[skip ci\]" --invert-grep --pretty=format:"- %s" || true)
             fi
             if [ -n "$COMMITS" ]; then
-              echo "### Son Eklenen Değişiklikler"
-              echo "$COMMITS"
-              echo ""
               echo "---"
               echo ""
-            fi
-            if [ -f RELEASE_NOTES.md ]; then
-              cat RELEASE_NOTES.md
+              echo "### Teknik Kayıtlar"
+              echo "$COMMITS"
             fi
           } > release_body.md
 

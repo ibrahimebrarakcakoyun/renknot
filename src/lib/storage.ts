@@ -34,6 +34,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   customCategories: [],
   githubRepo: (import.meta.env.VITE_GITHUB_REPO || '').trim(),
   autoCheckUpdates: true,
+  autoTitleFromContent: true,
+  desktopWidgetEnabled: false,
+  desktopAutoStart: false,
 };
 
 export function loadSettings(): AppSettings {

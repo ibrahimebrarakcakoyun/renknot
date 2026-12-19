@@ -65,264 +65,6 @@ var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require
 		fetch(link.href, fetchOpts);
 	}
 })();
-// node_modules/scheduler/cjs/scheduler.production.js
-/**
-* @license React
-* scheduler.production.js
-*
-* Copyright (c) Meta Platforms, Inc. and affiliates.
-*
-* This source code is licensed under the MIT license found in the
-* LICENSE file in the root directory of this source tree.
-*/
-var require_scheduler_production = /* @__PURE__ */ __commonJSMin(((exports) => {
-	function push(heap, node) {
-		var index = heap.length;
-		heap.push(node);
-		a: for (; 0 < index;) {
-			var parentIndex = index - 1 >>> 1, parent = heap[parentIndex];
-			if (0 < compare(parent, node)) heap[parentIndex] = node, heap[index] = parent, index = parentIndex;
-			else break a;
-		}
-	}
-	function peek(heap) {
-		return 0 === heap.length ? null : heap[0];
-	}
-	function pop(heap) {
-		if (0 === heap.length) return null;
-		var first = heap[0], last = heap.pop();
-		if (last !== first) {
-			heap[0] = last;
-			a: for (var index = 0, length = heap.length, halfLength = length >>> 1; index < halfLength;) {
-				var leftIndex = 2 * (index + 1) - 1, left = heap[leftIndex], rightIndex = leftIndex + 1, right = heap[rightIndex];
-				if (0 > compare(left, last)) rightIndex < length && 0 > compare(right, left) ? (heap[index] = right, heap[rightIndex] = last, index = rightIndex) : (heap[index] = left, heap[leftIndex] = last, index = leftIndex);
-				else if (rightIndex < length && 0 > compare(right, last)) heap[index] = right, heap[rightIndex] = last, index = rightIndex;
-				else break a;
-			}
-		}
-		return first;
-	}
-	function compare(a, b) {
-		var diff = a.sortIndex - b.sortIndex;
-		return 0 !== diff ? diff : a.id - b.id;
-	}
-	exports.unstable_now = void 0;
-	if ("object" === typeof performance && "function" === typeof performance.now) {
-		var localPerformance = performance;
-		exports.unstable_now = function() {
-			return localPerformance.now();
-		};
-	} else {
-		var localDate = Date, initialTime = localDate.now();
-		exports.unstable_now = function() {
-			return localDate.now() - initialTime;
-		};
-	}
-	var taskQueue = [];
-	var timerQueue = [];
-	var taskIdCounter = 1;
-	var currentTask = null;
-	var currentPriorityLevel = 3;
-	var isPerformingWork = !1;
-	var isHostCallbackScheduled = !1;
-	var isHostTimeoutScheduled = !1;
-	var needsPaint = !1;
-	var localSetTimeout = "function" === typeof setTimeout ? setTimeout : null;
-	var localClearTimeout = "function" === typeof clearTimeout ? clearTimeout : null;
-	var localSetImmediate = "undefined" !== typeof setImmediate ? setImmediate : null;
-	function advanceTimers(currentTime) {
-		for (var timer = peek(timerQueue); null !== timer;) {
-			if (null === timer.callback) pop(timerQueue);
-			else if (timer.startTime <= currentTime) pop(timerQueue), timer.sortIndex = timer.expirationTime, push(taskQueue, timer);
-			else break;
-			timer = peek(timerQueue);
-		}
-	}
-	function handleTimeout(currentTime) {
-		isHostTimeoutScheduled = !1;
-		advanceTimers(currentTime);
-		if (!isHostCallbackScheduled) if (null !== peek(taskQueue)) isHostCallbackScheduled = !0, isMessageLoopRunning || (isMessageLoopRunning = !0, schedulePerformWorkUntilDeadline());
-		else {
-			var firstTimer = peek(timerQueue);
-			null !== firstTimer && requestHostTimeout(handleTimeout, firstTimer.startTime - currentTime);
-		}
-	}
-	var isMessageLoopRunning = !1;
-	var taskTimeoutID = -1;
-	var frameInterval = 5;
-	var startTime = -1;
-	function shouldYieldToHost() {
-		return needsPaint ? !0 : exports.unstable_now() - startTime < frameInterval ? !1 : !0;
-	}
-	function performWorkUntilDeadline() {
-		needsPaint = !1;
-		if (isMessageLoopRunning) {
-			var currentTime = exports.unstable_now();
-			startTime = currentTime;
-			var hasMoreWork = !0;
-			try {
-				a: {
-					isHostCallbackScheduled = !1;
-					isHostTimeoutScheduled && (isHostTimeoutScheduled = !1, localClearTimeout(taskTimeoutID), taskTimeoutID = -1);
-					isPerformingWork = !0;
-					var previousPriorityLevel = currentPriorityLevel;
-					try {
-						b: {
-							advanceTimers(currentTime);
-							for (currentTask = peek(taskQueue); null !== currentTask && !(currentTask.expirationTime > currentTime && shouldYieldToHost());) {
-								var callback = currentTask.callback;
-								if ("function" === typeof callback) {
-									currentTask.callback = null;
-									currentPriorityLevel = currentTask.priorityLevel;
-									var continuationCallback = callback(currentTask.expirationTime <= currentTime);
-									currentTime = exports.unstable_now();
-									if ("function" === typeof continuationCallback) {
-										currentTask.callback = continuationCallback;
-										advanceTimers(currentTime);
-										hasMoreWork = !0;
-										break b;
-									}
-									currentTask === peek(taskQueue) && pop(taskQueue);
-									advanceTimers(currentTime);
-								} else pop(taskQueue);
-								currentTask = peek(taskQueue);
-							}
-							if (null !== currentTask) hasMoreWork = !0;
-							else {
-								var firstTimer = peek(timerQueue);
-								null !== firstTimer && requestHostTimeout(handleTimeout, firstTimer.startTime - currentTime);
-								hasMoreWork = !1;
-							}
-						}
-						break a;
-					} finally {
-						currentTask = null, currentPriorityLevel = previousPriorityLevel, isPerformingWork = !1;
-					}
-					hasMoreWork = void 0;
-				}
-			} finally {
-				hasMoreWork ? schedulePerformWorkUntilDeadline() : isMessageLoopRunning = !1;
-			}
-		}
-	}
-	var schedulePerformWorkUntilDeadline;
-	if ("function" === typeof localSetImmediate) schedulePerformWorkUntilDeadline = function() {
-		localSetImmediate(performWorkUntilDeadline);
-	};
-	else if ("undefined" !== typeof MessageChannel) {
-		var channel = new MessageChannel(), port = channel.port2;
-		channel.port1.onmessage = performWorkUntilDeadline;
-		schedulePerformWorkUntilDeadline = function() {
-			port.postMessage(null);
-		};
-	} else schedulePerformWorkUntilDeadline = function() {
-		localSetTimeout(performWorkUntilDeadline, 0);
-	};
-	function requestHostTimeout(callback, ms) {
-		taskTimeoutID = localSetTimeout(function() {
-			callback(exports.unstable_now());
-		}, ms);
-	}
-	exports.unstable_IdlePriority = 5;
-	exports.unstable_ImmediatePriority = 1;
-	exports.unstable_LowPriority = 4;
-	exports.unstable_NormalPriority = 3;
-	exports.unstable_Profiling = null;
-	exports.unstable_UserBlockingPriority = 2;
-	exports.unstable_cancelCallback = function(task) {
-		task.callback = null;
-	};
-	exports.unstable_forceFrameRate = function(fps) {
-		0 > fps || 125 < fps ? console.error("forceFrameRate takes a positive int between 0 and 125, forcing frame rates higher than 125 fps is not supported") : frameInterval = 0 < fps ? Math.floor(1e3 / fps) : 5;
-	};
-	exports.unstable_getCurrentPriorityLevel = function() {
-		return currentPriorityLevel;
-	};
-	exports.unstable_next = function(eventHandler) {
-		switch (currentPriorityLevel) {
-			case 1:
-			case 2:
-			case 3:
-				var priorityLevel = 3;
-				break;
-			default: priorityLevel = currentPriorityLevel;
-		}
-		var previousPriorityLevel = currentPriorityLevel;
-		currentPriorityLevel = priorityLevel;
-		try {
-			return eventHandler();
-		} finally {
-			currentPriorityLevel = previousPriorityLevel;
-		}
-	};
-	exports.unstable_requestPaint = function() {
-		needsPaint = !0;
-	};
-	exports.unstable_runWithPriority = function(priorityLevel, eventHandler) {
-		switch (priorityLevel) {
-			case 1:
-			case 2:
-			case 3:
-			case 4:
-			case 5: break;
-			default: priorityLevel = 3;
-		}
-		var previousPriorityLevel = currentPriorityLevel;
-		currentPriorityLevel = priorityLevel;
-		try {
-			return eventHandler();
-		} finally {
-			currentPriorityLevel = previousPriorityLevel;
-		}
-	};
-	exports.unstable_scheduleCallback = function(priorityLevel, callback, options) {
-		var currentTime = exports.unstable_now();
-		"object" === typeof options && null !== options ? (options = options.delay, options = "number" === typeof options && 0 < options ? currentTime + options : currentTime) : options = currentTime;
-		switch (priorityLevel) {
-			case 1:
-				var timeout = -1;
-				break;
-			case 2:
-				timeout = 250;
-				break;
-			case 5:
-				timeout = 0x3fffffff;
-				break;
-			case 4:
-				timeout = 1e4;
-				break;
-			default: timeout = 5e3;
-		}
-		timeout = options + timeout;
-		priorityLevel = {
-			id: taskIdCounter++,
-			callback,
-			priorityLevel,
-			startTime: options,
-			expirationTime: timeout,
-			sortIndex: -1
-		};
-		options > currentTime ? (priorityLevel.sortIndex = options, push(timerQueue, priorityLevel), null === peek(taskQueue) && priorityLevel === peek(timerQueue) && (isHostTimeoutScheduled ? (localClearTimeout(taskTimeoutID), taskTimeoutID = -1) : isHostTimeoutScheduled = !0, requestHostTimeout(handleTimeout, options - currentTime))) : (priorityLevel.sortIndex = timeout, push(taskQueue, priorityLevel), isHostCallbackScheduled || isPerformingWork || (isHostCallbackScheduled = !0, isMessageLoopRunning || (isMessageLoopRunning = !0, schedulePerformWorkUntilDeadline())));
-		return priorityLevel;
-	};
-	exports.unstable_shouldYield = shouldYieldToHost;
-	exports.unstable_wrapCallback = function(callback) {
-		var parentPriorityLevel = currentPriorityLevel;
-		return function() {
-			var previousPriorityLevel = currentPriorityLevel;
-			currentPriorityLevel = parentPriorityLevel;
-			try {
-				return callback.apply(this, arguments);
-			} finally {
-				currentPriorityLevel = previousPriorityLevel;
-			}
-		};
-	};
-}));
-// node_modules/scheduler/index.js
-var require_scheduler = /* @__PURE__ */ __commonJSMin(((exports, module) => {
-	module.exports = require_scheduler_production();
-}));
 // node_modules/react/cjs/react.production.js
 /**
 * @license React
@@ -712,6 +454,264 @@ var require_react_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 // node_modules/react/index.js
 var require_react = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = require_react_production();
+}));
+// node_modules/scheduler/cjs/scheduler.production.js
+/**
+* @license React
+* scheduler.production.js
+*
+* Copyright (c) Meta Platforms, Inc. and affiliates.
+*
+* This source code is licensed under the MIT license found in the
+* LICENSE file in the root directory of this source tree.
+*/
+var require_scheduler_production = /* @__PURE__ */ __commonJSMin(((exports) => {
+	function push(heap, node) {
+		var index = heap.length;
+		heap.push(node);
+		a: for (; 0 < index;) {
+			var parentIndex = index - 1 >>> 1, parent = heap[parentIndex];
+			if (0 < compare(parent, node)) heap[parentIndex] = node, heap[index] = parent, index = parentIndex;
+			else break a;
+		}
+	}
+	function peek(heap) {
+		return 0 === heap.length ? null : heap[0];
+	}
+	function pop(heap) {
+		if (0 === heap.length) return null;
+		var first = heap[0], last = heap.pop();
+		if (last !== first) {
+			heap[0] = last;
+			a: for (var index = 0, length = heap.length, halfLength = length >>> 1; index < halfLength;) {
+				var leftIndex = 2 * (index + 1) - 1, left = heap[leftIndex], rightIndex = leftIndex + 1, right = heap[rightIndex];
+				if (0 > compare(left, last)) rightIndex < length && 0 > compare(right, left) ? (heap[index] = right, heap[rightIndex] = last, index = rightIndex) : (heap[index] = left, heap[leftIndex] = last, index = leftIndex);
+				else if (rightIndex < length && 0 > compare(right, last)) heap[index] = right, heap[rightIndex] = last, index = rightIndex;
+				else break a;
+			}
+		}
+		return first;
+	}
+	function compare(a, b) {
+		var diff = a.sortIndex - b.sortIndex;
+		return 0 !== diff ? diff : a.id - b.id;
+	}
+	exports.unstable_now = void 0;
+	if ("object" === typeof performance && "function" === typeof performance.now) {
+		var localPerformance = performance;
+		exports.unstable_now = function() {
+			return localPerformance.now();
+		};
+	} else {
+		var localDate = Date, initialTime = localDate.now();
+		exports.unstable_now = function() {
+			return localDate.now() - initialTime;
+		};
+	}
+	var taskQueue = [];
+	var timerQueue = [];
+	var taskIdCounter = 1;
+	var currentTask = null;
+	var currentPriorityLevel = 3;
+	var isPerformingWork = !1;
+	var isHostCallbackScheduled = !1;
+	var isHostTimeoutScheduled = !1;
+	var needsPaint = !1;
+	var localSetTimeout = "function" === typeof setTimeout ? setTimeout : null;
+	var localClearTimeout = "function" === typeof clearTimeout ? clearTimeout : null;
+	var localSetImmediate = "undefined" !== typeof setImmediate ? setImmediate : null;
+	function advanceTimers(currentTime) {
+		for (var timer = peek(timerQueue); null !== timer;) {
+			if (null === timer.callback) pop(timerQueue);
+			else if (timer.startTime <= currentTime) pop(timerQueue), timer.sortIndex = timer.expirationTime, push(taskQueue, timer);
+			else break;
+			timer = peek(timerQueue);
+		}
+	}
+	function handleTimeout(currentTime) {
+		isHostTimeoutScheduled = !1;
+		advanceTimers(currentTime);
+		if (!isHostCallbackScheduled) if (null !== peek(taskQueue)) isHostCallbackScheduled = !0, isMessageLoopRunning || (isMessageLoopRunning = !0, schedulePerformWorkUntilDeadline());
+		else {
+			var firstTimer = peek(timerQueue);
+			null !== firstTimer && requestHostTimeout(handleTimeout, firstTimer.startTime - currentTime);
+		}
+	}
+	var isMessageLoopRunning = !1;
+	var taskTimeoutID = -1;
+	var frameInterval = 5;
+	var startTime = -1;
+	function shouldYieldToHost() {
+		return needsPaint ? !0 : exports.unstable_now() - startTime < frameInterval ? !1 : !0;
+	}
+	function performWorkUntilDeadline() {
+		needsPaint = !1;
+		if (isMessageLoopRunning) {
+			var currentTime = exports.unstable_now();
+			startTime = currentTime;
+			var hasMoreWork = !0;
+			try {
+				a: {
+					isHostCallbackScheduled = !1;
+					isHostTimeoutScheduled && (isHostTimeoutScheduled = !1, localClearTimeout(taskTimeoutID), taskTimeoutID = -1);
+					isPerformingWork = !0;
+					var previousPriorityLevel = currentPriorityLevel;
+					try {
+						b: {
+							advanceTimers(currentTime);
+							for (currentTask = peek(taskQueue); null !== currentTask && !(currentTask.expirationTime > currentTime && shouldYieldToHost());) {
+								var callback = currentTask.callback;
+								if ("function" === typeof callback) {
+									currentTask.callback = null;
+									currentPriorityLevel = currentTask.priorityLevel;
+									var continuationCallback = callback(currentTask.expirationTime <= currentTime);
+									currentTime = exports.unstable_now();
+									if ("function" === typeof continuationCallback) {
+										currentTask.callback = continuationCallback;
+										advanceTimers(currentTime);
+										hasMoreWork = !0;
+										break b;
+									}
+									currentTask === peek(taskQueue) && pop(taskQueue);
+									advanceTimers(currentTime);
+								} else pop(taskQueue);
+								currentTask = peek(taskQueue);
+							}
+							if (null !== currentTask) hasMoreWork = !0;
+							else {
+								var firstTimer = peek(timerQueue);
+								null !== firstTimer && requestHostTimeout(handleTimeout, firstTimer.startTime - currentTime);
+								hasMoreWork = !1;
+							}
+						}
+						break a;
+					} finally {
+						currentTask = null, currentPriorityLevel = previousPriorityLevel, isPerformingWork = !1;
+					}
+					hasMoreWork = void 0;
+				}
+			} finally {
+				hasMoreWork ? schedulePerformWorkUntilDeadline() : isMessageLoopRunning = !1;
+			}
+		}
+	}
+	var schedulePerformWorkUntilDeadline;
+	if ("function" === typeof localSetImmediate) schedulePerformWorkUntilDeadline = function() {
+		localSetImmediate(performWorkUntilDeadline);
+	};
+	else if ("undefined" !== typeof MessageChannel) {
+		var channel = new MessageChannel(), port = channel.port2;
+		channel.port1.onmessage = performWorkUntilDeadline;
+		schedulePerformWorkUntilDeadline = function() {
+			port.postMessage(null);
+		};
+	} else schedulePerformWorkUntilDeadline = function() {
+		localSetTimeout(performWorkUntilDeadline, 0);
+	};
+	function requestHostTimeout(callback, ms) {
+		taskTimeoutID = localSetTimeout(function() {
+			callback(exports.unstable_now());
+		}, ms);
+	}
+	exports.unstable_IdlePriority = 5;
+	exports.unstable_ImmediatePriority = 1;
+	exports.unstable_LowPriority = 4;
+	exports.unstable_NormalPriority = 3;
+	exports.unstable_Profiling = null;
+	exports.unstable_UserBlockingPriority = 2;
+	exports.unstable_cancelCallback = function(task) {
+		task.callback = null;
+	};
+	exports.unstable_forceFrameRate = function(fps) {
+		0 > fps || 125 < fps ? console.error("forceFrameRate takes a positive int between 0 and 125, forcing frame rates higher than 125 fps is not supported") : frameInterval = 0 < fps ? Math.floor(1e3 / fps) : 5;
+	};
+	exports.unstable_getCurrentPriorityLevel = function() {
+		return currentPriorityLevel;
+	};
+	exports.unstable_next = function(eventHandler) {
+		switch (currentPriorityLevel) {
+			case 1:
+			case 2:
+			case 3:
+				var priorityLevel = 3;
+				break;
+			default: priorityLevel = currentPriorityLevel;
+		}
+		var previousPriorityLevel = currentPriorityLevel;
+		currentPriorityLevel = priorityLevel;
+		try {
+			return eventHandler();
+		} finally {
+			currentPriorityLevel = previousPriorityLevel;
+		}
+	};
+	exports.unstable_requestPaint = function() {
+		needsPaint = !0;
+	};
+	exports.unstable_runWithPriority = function(priorityLevel, eventHandler) {
+		switch (priorityLevel) {
+			case 1:
+			case 2:
+			case 3:
+			case 4:
+			case 5: break;
+			default: priorityLevel = 3;
+		}
+		var previousPriorityLevel = currentPriorityLevel;
+		currentPriorityLevel = priorityLevel;
+		try {
+			return eventHandler();
+		} finally {
+			currentPriorityLevel = previousPriorityLevel;
+		}
+	};
+	exports.unstable_scheduleCallback = function(priorityLevel, callback, options) {
+		var currentTime = exports.unstable_now();
+		"object" === typeof options && null !== options ? (options = options.delay, options = "number" === typeof options && 0 < options ? currentTime + options : currentTime) : options = currentTime;
+		switch (priorityLevel) {
+			case 1:
+				var timeout = -1;
+				break;
+			case 2:
+				timeout = 250;
+				break;
+			case 5:
+				timeout = 0x3fffffff;
+				break;
+			case 4:
+				timeout = 1e4;
+				break;
+			default: timeout = 5e3;
+		}
+		timeout = options + timeout;
+		priorityLevel = {
+			id: taskIdCounter++,
+			callback,
+			priorityLevel,
+			startTime: options,
+			expirationTime: timeout,
+			sortIndex: -1
+		};
+		options > currentTime ? (priorityLevel.sortIndex = options, push(timerQueue, priorityLevel), null === peek(taskQueue) && priorityLevel === peek(timerQueue) && (isHostTimeoutScheduled ? (localClearTimeout(taskTimeoutID), taskTimeoutID = -1) : isHostTimeoutScheduled = !0, requestHostTimeout(handleTimeout, options - currentTime))) : (priorityLevel.sortIndex = timeout, push(taskQueue, priorityLevel), isHostCallbackScheduled || isPerformingWork || (isHostCallbackScheduled = !0, isMessageLoopRunning || (isMessageLoopRunning = !0, schedulePerformWorkUntilDeadline())));
+		return priorityLevel;
+	};
+	exports.unstable_shouldYield = shouldYieldToHost;
+	exports.unstable_wrapCallback = function(callback) {
+		var parentPriorityLevel = currentPriorityLevel;
+		return function() {
+			var previousPriorityLevel = currentPriorityLevel;
+			currentPriorityLevel = parentPriorityLevel;
+			try {
+				return callback.apply(this, arguments);
+			} finally {
+				currentPriorityLevel = previousPriorityLevel;
+			}
+		};
+	};
+}));
+// node_modules/scheduler/index.js
+var require_scheduler = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+	module.exports = require_scheduler_production();
 }));
 // node_modules/react-dom/cjs/react-dom.production.js
 /**
@@ -12204,19 +12204,6 @@ var Image$1 = createLucideIcon("image", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var Laptop = createLucideIcon("laptop", [["path", {
-	d: "M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z",
-	key: "1pdavp"
-}], ["path", {
-	d: "M20.054 15.987H3.946",
-	key: "14rxg9"
-}]]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var Layers = createLucideIcon("layers", [
 	["path", {
 		d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
@@ -12457,6 +12444,36 @@ var Minimize2 = createLucideIcon("minimize-2", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Monitor = createLucideIcon("monitor", [
+	["rect", {
+		width: "20",
+		height: "14",
+		x: "2",
+		y: "3",
+		rx: "2",
+		key: "48i651"
+	}],
+	["line", {
+		x1: "8",
+		x2: "16",
+		y1: "21",
+		y2: "21",
+		key: "1svkeh"
+	}],
+	["line", {
+		x1: "12",
+		x2: "12",
+		y1: "17",
+		y2: "21",
+		key: "vw1qmm"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Moon = createLucideIcon("moon", [["path", {
 	d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401",
 	key: "kfwtm"
@@ -12567,6 +12584,19 @@ var Plus = createLucideIcon("plus", [["path", {
 }], ["path", {
 	d: "M12 5v14",
 	key: "s699le"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Power = createLucideIcon("power", [["path", {
+	d: "M12 2v10",
+	key: "mnfbl"
+}], ["path", {
+	d: "M18.4 6.6a9 9 0 1 1-12.77.04",
+	key: "obofu9"
 }]]);
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -24758,6 +24788,526 @@ function requestAndroidNotificationPermissionIfNeeded() {
 		bridge === null || bridge === void 0 || (_bridge$requestNotifi = bridge.requestNotificationPermission) === null || _bridge$requestNotifi === void 0 || _bridge$requestNotifi.call(bridge);
 	} catch {}
 }
+function consumePendingBackgroundVoices() {
+	if (typeof window === "undefined") return [];
+	const bridge = window.RenkNotAndroidLaunch;
+	if (!(bridge === null || bridge === void 0 ? void 0 : bridge.consumePendingBackgroundVoices)) return [];
+	try {
+		const raw = bridge.consumePendingBackgroundVoices();
+		if (!raw) return [];
+		const parsed = JSON.parse(raw);
+		if (!Array.isArray(parsed)) return [];
+		return parsed.filter((item) => Boolean(item) && typeof item.id === "string" && typeof item.dataUrl === "string" && item.dataUrl.startsWith("data:"));
+	} catch {
+		return [];
+	}
+}
+// \0vite/preload-helper.js
+var scriptRel = "modulepreload";
+var assetsURL = function(dep) {
+	return "/" + dep;
+};
+var seen = {};
+var failedCssLinks = {};
+var isCssPreloadUrl = function isCssPreloadUrl(url) {
+	return url.pathname.endsWith(".css");
+};
+var preloadOnce = function preloadOnce(seen, href, preload) {
+	if (href in seen) return seen[href];
+	const promise = preload();
+	if (!promise) {
+		seen[href] = void 0;
+		return;
+	}
+	const preloadPromise = promise.then(() => {
+		seen[href] = void 0;
+	}, (err) => {
+		delete seen[href];
+		throw err;
+	});
+	seen[href] = preloadPromise;
+	return preloadPromise;
+};
+var __vitePreload = function preload(baseModule, deps, importerUrl) {
+	let promise = Promise.resolve();
+	if (deps && deps.length > 0) {
+		let preloadedHrefs;
+		const cspNonceMeta = document.querySelector("meta[property=csp-nonce]");
+		const cspNonce = (cspNonceMeta === null || cspNonceMeta === void 0 ? void 0 : cspNonceMeta.nonce) || (cspNonceMeta === null || cspNonceMeta === void 0 ? void 0 : cspNonceMeta.getAttribute("nonce"));
+		function allSettled(promises) {
+			return Promise.all(promises.map((p) => Promise.resolve(p).then((value) => ({
+				status: "fulfilled",
+				value
+			}), (reason) => ({
+				status: "rejected",
+				reason
+			}))));
+		}
+		function importMetaResolve(specifier) {
+			if (import.meta.resolve) return new URL(import.meta.resolve(specifier));
+			return new URL(
+				specifier,
+				/** #__KEEP__ */
+				import.meta.url
+			);
+		}
+		promise = allSettled(deps.map((depString) => {
+			depString = assetsURL(depString, importerUrl);
+			const dep = importMetaResolve(depString);
+			const isCss = isCssPreloadUrl(dep);
+			return preloadOnce(seen, dep.href, () => {
+				if (preloadedHrefs === void 0) {
+					preloadedHrefs = {
+						all: /* @__PURE__ */ new Set(),
+						styles: /* @__PURE__ */ new Set()
+					};
+					const links = document.getElementsByTagName("link");
+					for (let i = links.length - 1; i >= 0; i--) {
+						const link = links[i];
+						preloadedHrefs.all.add(link.href);
+						if (link.rel === "stylesheet") preloadedHrefs.styles.add(link.href);
+					}
+				}
+				const preloadedHrefSet = isCss ? preloadedHrefs.styles : preloadedHrefs.all;
+				const failedCssLink = isCss ? failedCssLinks[dep.href] : void 0;
+				if (!failedCssLink && preloadedHrefSet.has(dep.href)) return;
+				const link = document.createElement("link");
+				link.rel = isCss ? "stylesheet" : scriptRel;
+				if (!isCss) link.as = "script";
+				link.crossOrigin = "";
+				link.href = dep.href;
+				if (cspNonce) link.setAttribute("nonce", cspNonce);
+				if (failedCssLink) delete failedCssLinks[dep.href];
+				if (failedCssLink === null || failedCssLink === void 0 ? void 0 : failedCssLink.isConnected) failedCssLink.replaceWith(link);
+				else document.head.appendChild(link);
+				if (isCss) return new Promise((res, rej) => {
+					const handleSettle = (e) => {
+						link.removeEventListener("load", handleSettle);
+						link.removeEventListener("error", handleSettle);
+						if (e.type === "error") {
+							failedCssLinks[dep.href] = link;
+							rej(/* @__PURE__ */ new Error(`Unable to preload CSS for ${dep}`));
+						} else res(e);
+					};
+					link.addEventListener("load", handleSettle);
+					link.addEventListener("error", handleSettle);
+				});
+			});
+		}).filter((p) => p !== void 0));
+	}
+	function handlePreloadError(err) {
+		const e = new Event("vite:preloadError", { cancelable: true });
+		e.payload = err;
+		window.dispatchEvent(e);
+		if (!e.defaultPrevented) throw err;
+	}
+	return promise.then((res) => {
+		for (const item of res || []) {
+			if (item.status !== "rejected") continue;
+			handlePreloadError(item.reason);
+		}
+		return baseModule().catch(handlePreloadError);
+	});
+};
+// src/lib/localWhisper.ts
+var cachedTranscriberPromise = null;
+async function getWhisperTranscriber(onProgress) {
+	if (cachedTranscriberPromise) return cachedTranscriberPromise;
+	cachedTranscriberPromise = (async () => {
+		onProgress === null || onProgress === void 0 || onProgress("Yerel ses tanıma motoru başlatılıyor...");
+		const { pipeline, env } = await __vitePreload(async () => {
+			const { pipeline, env } = await import("./transformers.web-6-Jt9HoD.js");
+			return {
+				pipeline,
+				env
+			};
+		}, []);
+		env.allowLocalModels = false;
+		env.useBrowserCache = true;
+		let lastPercent = -1;
+		return await pipeline("automatic-speech-recognition", "Xenova/whisper-base", {
+			dtype: "q8",
+			progress_callback: (info) => {
+				if (info.status === "progress" && typeof info.progress === "number") {
+					const pct = Math.min(99, Math.max(0, Math.round(info.progress)));
+					if (pct !== lastPercent) {
+						lastPercent = pct;
+						onProgress === null || onProgress === void 0 || onProgress(`İlk kullanım için Türkçe ses modeli indiriliyor (%${pct})...`);
+					}
+				} else if (info.status === "ready") onProgress === null || onProgress === void 0 || onProgress("Ses kaydı metne dönüştürülüyor...");
+			}
+		});
+	})().catch((err) => {
+		cachedTranscriberPromise = null;
+		throw err;
+	});
+	return cachedTranscriberPromise;
+}
+async function transcribeWithLocalWhisper(monoSamples16k, onProgress) {
+	var _result$text;
+	const transcriber = await getWhisperTranscriber(onProgress);
+	onProgress === null || onProgress === void 0 || onProgress("Ses kaydı analiz ediliyor...");
+	const result = await transcriber(monoSamples16k, {
+		language: "turkish",
+		task: "transcribe",
+		chunk_length_s: 30,
+		stride_length_s: 5
+	});
+	if (Array.isArray(result)) return result.map((item) => {
+		var _item$text;
+		return (_item$text = item === null || item === void 0 ? void 0 : item.text) !== null && _item$text !== void 0 ? _item$text : "";
+	}).join(" ").trim();
+	return ((_result$text = result === null || result === void 0 ? void 0 : result.text) !== null && _result$text !== void 0 ? _result$text : "").trim();
+}
+// src/lib/voiceRecorder.ts
+var TranscribeBackendUnavailableError = class extends Error {
+	constructor(message = "Ses deşifre sunucusuna şu anda ulaşılamıyor.") {
+		super(message);
+		this.name = "TranscribeBackendUnavailableError";
+	}
+};
+var SilentAudioError = class extends Error {
+	constructor(message = "Mikrofondan ses alınamadı (kayıt tamamen sessiz). Lütfen mikrofon iznini ve ses düzeyini kontrol edin.") {
+		super(message);
+		this.name = "SilentAudioError";
+	}
+};
+function pickSupportedAudioMimeType() {
+	if (typeof MediaRecorder === "undefined") return "";
+	for (const type of [
+		"audio/webm;codecs=opus",
+		"audio/webm",
+		"audio/mp4",
+		"audio/ogg;codecs=opus",
+		"audio/ogg"
+	]) if (MediaRecorder.isTypeSupported(type)) return type;
+	return "";
+}
+function blobToDataUrl$1(blob) {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onloadend = () => {
+			if (typeof reader.result === "string") resolve(reader.result);
+			else reject(/* @__PURE__ */ new Error("Ses dosyası okunamadı."));
+		};
+		reader.onerror = () => reject(/* @__PURE__ */ new Error("Ses dosyası okunurken hata oluştu."));
+		reader.readAsDataURL(blob);
+	});
+}
+function formatDuration(seconds) {
+	const s = Math.max(0, Math.floor(seconds));
+	const mins = Math.floor(s / 60);
+	const secs = s % 60;
+	return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+function uint8ArrayToBase64(bytes) {
+	let binary = "";
+	const chunkSize = 32768;
+	for (let i = 0; i < bytes.length; i += chunkSize) {
+		const slice = bytes.subarray(i, i + chunkSize);
+		binary += String.fromCharCode(...slice);
+	}
+	return btoa(binary);
+}
+function encodeMonoWav(samples, sampleRate) {
+	const buffer = new ArrayBuffer(44 + samples.length * 2);
+	const view = new DataView(buffer);
+	const writeAscii = (offset, str) => {
+		for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+	};
+	writeAscii(0, "RIFF");
+	view.setUint32(4, 36 + samples.length * 2, true);
+	writeAscii(8, "WAVE");
+	writeAscii(12, "fmt ");
+	view.setUint32(16, 16, true);
+	view.setUint16(20, 1, true);
+	view.setUint16(22, 1, true);
+	view.setUint32(24, sampleRate, true);
+	view.setUint32(28, sampleRate * 2, true);
+	view.setUint16(32, 2, true);
+	view.setUint16(34, 16, true);
+	writeAscii(36, "data");
+	view.setUint32(40, samples.length * 2, true);
+	let offset = 44;
+	for (let i = 0; i < samples.length; i++, offset += 2) {
+		const clamped = Math.max(-1, Math.min(1, samples[i]));
+		view.setInt16(offset, clamped < 0 ? clamped * 32768 : clamped * 32767, true);
+	}
+	return new Uint8Array(buffer);
+}
+function dataUrlToArrayBuffer(dataUrl) {
+	const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : dataUrl;
+	const binary = atob(base64);
+	const bytes = new Uint8Array(binary.length);
+	for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+	return bytes.buffer;
+}
+function resampleLinearMono(input, fromRate, toRate) {
+	if (fromRate === toRate) return input;
+	const ratio = fromRate / toRate;
+	const outLen = Math.max(1, Math.round(input.length / ratio));
+	const out = new Float32Array(outLen);
+	for (let i = 0; i < outLen; i++) {
+		const srcIdx = i * ratio;
+		const idx0 = Math.floor(srcIdx);
+		const idx1 = Math.min(input.length - 1, idx0 + 1);
+		const frac = srcIdx - idx0;
+		out[i] = input[idx0] * (1 - frac) + input[idx1] * frac;
+	}
+	return out;
+}
+async function convertAudioDataUrlToWav(dataUrl) {
+	const AudioCtx = window.AudioContext || window.webkitAudioContext;
+	if (!AudioCtx) throw new Error("AudioContext unsupported");
+	const arrayBuffer = dataUrlToArrayBuffer(dataUrl);
+	const ctx = new AudioCtx();
+	try {
+		const decoded = await ctx.decodeAudioData(arrayBuffer.slice(0));
+		const targetSampleRate = 16e3;
+		const targetLength = Math.max(1, Math.ceil(decoded.duration * targetSampleRate));
+		let monoSamples16k;
+		if (typeof OfflineAudioContext !== "undefined") {
+			const offline = new OfflineAudioContext(1, targetLength, targetSampleRate);
+			const source = offline.createBufferSource();
+			source.buffer = decoded;
+			source.connect(offline.destination);
+			source.start(0);
+			monoSamples16k = (await offline.startRendering()).getChannelData(0);
+		} else {
+			const len = decoded.length;
+			const mixed = new Float32Array(len);
+			for (let ch = 0; ch < decoded.numberOfChannels; ch++) {
+				const chData = decoded.getChannelData(ch);
+				for (let i = 0; i < len; i++) mixed[i] += chData[i] / decoded.numberOfChannels;
+			}
+			monoSamples16k = resampleLinearMono(mixed, decoded.sampleRate, targetSampleRate);
+		}
+		let sumSq = 0;
+		let peak = 0;
+		for (let i = 0; i < monoSamples16k.length; i++) {
+			const v = Math.abs(monoSamples16k[i]);
+			if (v > peak) peak = v;
+			sumSq += v * v;
+		}
+		const rms = Math.sqrt(sumSq / Math.max(1, monoSamples16k.length));
+		return {
+			wavDataUrl: `data:audio/wav;base64,${uint8ArrayToBase64(encodeMonoWav(monoSamples16k, targetSampleRate))}`,
+			monoSamples16k,
+			rms,
+			peak
+		};
+	} finally {
+		await ctx.close().catch(() => {});
+	}
+}
+async function tryServerTranscribe(payloadAudio, payloadMime) {
+	let res;
+	try {
+		res = await fetch("/api/transcribe", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				audioBase64: payloadAudio,
+				mimeType: payloadMime
+			})
+		});
+	} catch {
+		throw new TranscribeBackendUnavailableError("Deşifre servisine bağlanılamadı.");
+	}
+	if (!(res.headers.get("content-type") || "").includes("application/json")) throw new TranscribeBackendUnavailableError("Bu ortamda sunucu tabanlı ses deşifre servisi yok.");
+	const data = await res.json().catch(() => ({}));
+	if (!res.ok) {
+		if (res.status === 404 || res.status === 405 || res.status === 503) throw new TranscribeBackendUnavailableError(data.error || "Ses deşifre servisi bu ortamda kullanılamıyor.");
+		throw new Error(data.error || `Deşifre hatası (${res.status})`);
+	}
+	return (data.text || "").trim();
+}
+async function transcribeAudioClip(dataUrl, mimeType, onProgress) {
+	let payloadAudio = dataUrl;
+	let payloadMime = mimeType || "audio/webm";
+	let monoSamples16k = null;
+	try {
+		const converted = await convertAudioDataUrlToWav(dataUrl);
+		if (converted.peak < 8e-4 && converted.rms < 15e-5) throw new SilentAudioError();
+		monoSamples16k = converted.monoSamples16k;
+		if (converted.wavDataUrl.length < 0xe00000) {
+			payloadAudio = converted.wavDataUrl;
+			payloadMime = "audio/wav";
+		}
+	} catch (err) {
+		if (err instanceof SilentAudioError) throw err;
+	}
+	try {
+		onProgress === null || onProgress === void 0 || onProgress("Ses kaydı metne dönüştürülüyor...");
+		const serverText = await tryServerTranscribe(payloadAudio, payloadMime);
+		if (serverText) return serverText;
+	} catch (err) {
+		if (!(err instanceof TranscribeBackendUnavailableError)) throw err;
+	}
+	if (monoSamples16k) return await transcribeWithLocalWhisper(monoSamples16k, onProgress);
+	throw new TranscribeBackendUnavailableError("Ses dosyası yerel deşifre için çözümlenemedi.");
+}
+function createTurkishSpeechRecognizer() {
+	if (typeof window === "undefined") return null;
+	const win = window;
+	const Ctor = win.SpeechRecognition || win.webkitSpeechRecognition;
+	if (!Ctor) return null;
+	try {
+		const rec = new Ctor();
+		rec.lang = "tr-TR";
+		rec.continuous = true;
+		rec.interimResults = true;
+		rec.maxAlternatives = 1;
+		return rec;
+	} catch {
+		return null;
+	}
+}
+function canUseAndroidNativeDictation() {
+	if (typeof window === "undefined") return false;
+	const bridge = window.RenkNotAndroidSpeech;
+	return Boolean(bridge === null || bridge === void 0 ? void 0 : bridge.startDictation);
+}
+function startAndroidNativeDictation() {
+	const bridge = window.RenkNotAndroidSpeech;
+	if (!(bridge === null || bridge === void 0 ? void 0 : bridge.startDictation)) return Promise.reject(/* @__PURE__ */ new Error("Android konuşma tanıma desteği bulunamadı."));
+	return new Promise((resolve, reject) => {
+		const win = window;
+		win.__renknotAndroidSpeechCallback = (rawJson) => {
+			delete win.__renknotAndroidSpeechCallback;
+			try {
+				const parsed = JSON.parse(rawJson);
+				if (parsed.error) {
+					reject(new Error(parsed.error));
+					return;
+				}
+				resolve((parsed.text || "").trim());
+			} catch {
+				reject(/* @__PURE__ */ new Error("Konuşma sonucu okunamadı."));
+			}
+		};
+		try {
+			bridge.startDictation();
+		} catch {
+			delete win.__renknotAndroidSpeechCallback;
+			reject(/* @__PURE__ */ new Error("Android sesle yazdırma başlatılamadı."));
+		}
+	});
+}
+// src/lib/noteTitle.ts
+var MAX_AUTO_TITLE_LEN = 64;
+/**
+* Extracts a clean first-sentence title from raw text content.
+* Preserves decimal numbers (e.g. "12.30") and caps cleanly at word boundaries.
+*/
+function extractFirstSentenceTitle(rawText) {
+	const normalized = (rawText || "").replace(/\r\n/g, "\n").trim();
+	if (!normalized) return "";
+	const firstLine = normalized.split("\n").map((line) => line.replace(/^\s*(?:[-*•]+|\d+[.)])\s+/, "").trim()).find(Boolean) || "";
+	if (!firstLine) return "";
+	const match = firstLine.match(/^(.+?[.!?])(?:\s|$)/);
+	const candidate = (match ? match[1] : firstLine).replace(/[.]+$/, "").trim() || firstLine;
+	if (candidate.length <= MAX_AUTO_TITLE_LEN) return candidate;
+	const sliced = candidate.slice(0, MAX_AUTO_TITLE_LEN);
+	const lastSpace = sliced.lastIndexOf(" ");
+	return `${(lastSpace > 24 ? sliced.slice(0, lastSpace) : sliced).trim()}…`;
+}
+/**
+* Computes an automatic title for a note when its title is blank.
+*/
+function getAutoTitleForNote(note) {
+	if (note.title.trim()) return note.title.trim();
+	if (note.type === "checklist") {
+		const firstItem = note.items.find((item) => item.text.trim().length > 0);
+		return firstItem ? extractFirstSentenceTitle(firstItem.text) : "";
+	}
+	return extractFirstSentenceTitle(note.content);
+}
+/**
+* Returns a new Note with its title populated from the first sentence if blank
+* and autoTitleEnabled is true.
+*/
+function applyAutoTitleIfNeeded(note, autoTitleEnabled = true) {
+	if (!autoTitleEnabled || note.title.trim()) return note;
+	const auto = getAutoTitleForNote(note);
+	if (!auto) return note;
+	return {
+		...note,
+		title: auto
+	};
+}
+// src/lib/desktopControls.ts
+function getBridge() {
+	var _win$renknotDesktop;
+	if (typeof window === "undefined") return null;
+	const win = window;
+	return ((_win$renknotDesktop = win.renknotDesktop) === null || _win$renknotDesktop === void 0 ? void 0 : _win$renknotDesktop.isDesktop) ? win.renknotDesktop : null;
+}
+function isDesktopApp() {
+	return Boolean(getBridge());
+}
+function isDesktopWidgetMode() {
+	if (typeof window === "undefined") return false;
+	try {
+		return new URLSearchParams(window.location.search).get("desktopWidget") === "1";
+	} catch {
+		return false;
+	}
+}
+async function getDesktopPreferences() {
+	const bridge = getBridge();
+	if (!(bridge === null || bridge === void 0 ? void 0 : bridge.getDesktopPrefs)) return null;
+	try {
+		return await bridge.getDesktopPrefs();
+	} catch {
+		return null;
+	}
+}
+async function setDesktopAutoStart(enabled) {
+	const bridge = getBridge();
+	if (!(bridge === null || bridge === void 0 ? void 0 : bridge.setDesktopAutoStart)) return null;
+	try {
+		return await bridge.setDesktopAutoStart(enabled);
+	} catch {
+		return null;
+	}
+}
+async function setDesktopWidgetEnabled(enabled) {
+	const bridge = getBridge();
+	if (!(bridge === null || bridge === void 0 ? void 0 : bridge.setDesktopWidgetEnabled)) return null;
+	try {
+		return await bridge.setDesktopWidgetEnabled(enabled);
+	} catch {
+		return null;
+	}
+}
+async function sendDesktopWidgetAction(payload) {
+	const bridge = getBridge();
+	if (!(bridge === null || bridge === void 0 ? void 0 : bridge.sendWidgetAction)) return;
+	try {
+		await bridge.sendWidgetAction(payload);
+	} catch {}
+}
+function notifyDesktopNotesUpdated() {
+	const bridge = getBridge();
+	if (!(bridge === null || bridge === void 0 ? void 0 : bridge.notifyNotesUpdated)) return;
+	bridge.notifyNotesUpdated().catch(() => {});
+}
+function subscribeDesktopPrefsChanged(cb) {
+	const bridge = getBridge();
+	if (!(bridge === null || bridge === void 0 ? void 0 : bridge.onDesktopPrefsChanged)) return () => {};
+	return bridge.onDesktopPrefsChanged(cb);
+}
+function subscribeDesktopWidgetAction(cb) {
+	const bridge = getBridge();
+	if (!(bridge === null || bridge === void 0 ? void 0 : bridge.onWidgetAction)) return () => {};
+	return bridge.onWidgetAction(cb);
+}
+function subscribeDesktopNotesUpdated(cb) {
+	const bridge = getBridge();
+	if (!(bridge === null || bridge === void 0 ? void 0 : bridge.onNotesUpdated)) return () => {};
+	return bridge.onNotesUpdated(cb);
+}
 var INLINE_STORAGE_THRESHOLD = 262144;
 var MAX_IMAGE_DIMENSION = 1600;
 var AUTO_COMPRESS_IMAGE_THRESHOLD = 460800;
@@ -24874,7 +25424,7 @@ function getAttachmentKindLabel(kind, fileName) {
 		default: return ext || "DOSYA";
 	}
 }
-function blobToDataUrl$1(blob) {
+function blobToDataUrl(blob) {
 	return new Promise((resolve, reject) => {
 		const reader = new FileReader();
 		reader.onload = () => {
@@ -24973,7 +25523,7 @@ async function fileToNoteAttachment(file) {
 		thumbnailDataUrl = processed.thumbnailDataUrl;
 	}
 	if (finalBlob.size <= INLINE_STORAGE_THRESHOLD) {
-		const dataUrl = await blobToDataUrl$1(finalBlob);
+		const dataUrl = await blobToDataUrl(finalBlob);
 		return {
 			id,
 			name: safeName,
@@ -25053,7 +25603,7 @@ async function triggerAttachmentOpenOrDownload(attachment, accessToken) {
 		}
 	}
 	if ((sysBridge === null || sysBridge === void 0 ? void 0 : sysBridge.openAttachment) && blob.size <= 3145728) try {
-		const dataUrl = await blobToDataUrl$1(blob);
+		const dataUrl = await blobToDataUrl(blob);
 		sysBridge.openAttachment(attachment.name, attachment.mimeType, dataUrl);
 		return;
 	} catch {}
@@ -25212,113 +25762,6 @@ async function startUpdateDownloadAndInstall(asset) {
 	}
 	openExternalUrl(asset.downloadUrl);
 }
-// \0vite/preload-helper.js
-var scriptRel = "modulepreload";
-var assetsURL = function(dep) {
-	return "/" + dep;
-};
-var seen = {};
-var failedCssLinks = {};
-var isCssPreloadUrl = function isCssPreloadUrl(url) {
-	return url.pathname.endsWith(".css");
-};
-var preloadOnce = function preloadOnce(seen, href, preload) {
-	if (href in seen) return seen[href];
-	const promise = preload();
-	if (!promise) {
-		seen[href] = void 0;
-		return;
-	}
-	const preloadPromise = promise.then(() => {
-		seen[href] = void 0;
-	}, (err) => {
-		delete seen[href];
-		throw err;
-	});
-	seen[href] = preloadPromise;
-	return preloadPromise;
-};
-var __vitePreload = function preload(baseModule, deps, importerUrl) {
-	let promise = Promise.resolve();
-	if (deps && deps.length > 0) {
-		let preloadedHrefs;
-		const cspNonceMeta = document.querySelector("meta[property=csp-nonce]");
-		const cspNonce = (cspNonceMeta === null || cspNonceMeta === void 0 ? void 0 : cspNonceMeta.nonce) || (cspNonceMeta === null || cspNonceMeta === void 0 ? void 0 : cspNonceMeta.getAttribute("nonce"));
-		function allSettled(promises) {
-			return Promise.all(promises.map((p) => Promise.resolve(p).then((value) => ({
-				status: "fulfilled",
-				value
-			}), (reason) => ({
-				status: "rejected",
-				reason
-			}))));
-		}
-		function importMetaResolve(specifier) {
-			if (import.meta.resolve) return new URL(import.meta.resolve(specifier));
-			return new URL(
-				specifier,
-				/** #__KEEP__ */
-				import.meta.url
-			);
-		}
-		promise = allSettled(deps.map((depString) => {
-			depString = assetsURL(depString, importerUrl);
-			const dep = importMetaResolve(depString);
-			const isCss = isCssPreloadUrl(dep);
-			return preloadOnce(seen, dep.href, () => {
-				if (preloadedHrefs === void 0) {
-					preloadedHrefs = {
-						all: /* @__PURE__ */ new Set(),
-						styles: /* @__PURE__ */ new Set()
-					};
-					const links = document.getElementsByTagName("link");
-					for (let i = links.length - 1; i >= 0; i--) {
-						const link = links[i];
-						preloadedHrefs.all.add(link.href);
-						if (link.rel === "stylesheet") preloadedHrefs.styles.add(link.href);
-					}
-				}
-				const preloadedHrefSet = isCss ? preloadedHrefs.styles : preloadedHrefs.all;
-				const failedCssLink = isCss ? failedCssLinks[dep.href] : void 0;
-				if (!failedCssLink && preloadedHrefSet.has(dep.href)) return;
-				const link = document.createElement("link");
-				link.rel = isCss ? "stylesheet" : scriptRel;
-				if (!isCss) link.as = "script";
-				link.crossOrigin = "";
-				link.href = dep.href;
-				if (cspNonce) link.setAttribute("nonce", cspNonce);
-				if (failedCssLink) delete failedCssLinks[dep.href];
-				if (failedCssLink === null || failedCssLink === void 0 ? void 0 : failedCssLink.isConnected) failedCssLink.replaceWith(link);
-				else document.head.appendChild(link);
-				if (isCss) return new Promise((res, rej) => {
-					const handleSettle = (e) => {
-						link.removeEventListener("load", handleSettle);
-						link.removeEventListener("error", handleSettle);
-						if (e.type === "error") {
-							failedCssLinks[dep.href] = link;
-							rej(/* @__PURE__ */ new Error(`Unable to preload CSS for ${dep}`));
-						} else res(e);
-					};
-					link.addEventListener("load", handleSettle);
-					link.addEventListener("error", handleSettle);
-				});
-			});
-		}).filter((p) => p !== void 0));
-	}
-	function handlePreloadError(err) {
-		const e = new Event("vite:preloadError", { cancelable: true });
-		e.payload = err;
-		window.dispatchEvent(e);
-		if (!e.defaultPrevented) throw err;
-	}
-	return promise.then((res) => {
-		for (const item of res || []) {
-			if (item.status !== "rejected") continue;
-			handlePreloadError(item.reason);
-		}
-		return baseModule().catch(handlePreloadError);
-	});
-};
 // ../../@vite-plugin-pwa/virtual:pwa-register
 var autoUpdateMode = "true";
 var selfDestroying = "false";
@@ -25408,14 +25851,14 @@ function isWebPwaRuntime() {
 }
 function getCurrentWebBuildId() {
 	try {
-		return "1.1.0-1797617477466";
+		return "1.2.0-1797701296587";
 	} catch {
 		return "dev";
 	}
 }
 function getCurrentWebVersion() {
 	try {
-		return "1.1.0";
+		return "1.2.0";
 	} catch {}
 	return "1.1.0";
 }
@@ -25662,7 +26105,10 @@ var DEFAULT_SETTINGS = {
 	lastGoogleSyncAt: null,
 	customCategories: [],
 	githubRepo: "".trim(),
-	autoCheckUpdates: true
+	autoCheckUpdates: true,
+	autoTitleFromContent: true,
+	desktopWidgetEnabled: false,
+	desktopAutoStart: false
 };
 function loadSettings() {
 	try {
@@ -25947,7 +26393,7 @@ var NoteCard = ({ note, layout, onOpen, onTogglePin, onToggleChecklistItem, onAr
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 						className: `font-display font-bold text-base leading-snug truncate ${color.textLight} ${color.textDark}`,
-						children: note.title.trim() || "Başlıksız Not"
+						children: note.title.trim() || getAutoTitleForNote(note) || "Başlıksız Not"
 					}),
 					note.lockedPin ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: `flex items-center gap-2 py-3 text-xs ${color.mutedLight} ${color.mutedDark}`,
@@ -26217,291 +26663,6 @@ function formatCalendarEventTime(ev) {
 		return startStr;
 	}
 	return "";
-}
-// src/lib/localWhisper.ts
-var cachedTranscriberPromise = null;
-async function getWhisperTranscriber(onProgress) {
-	if (cachedTranscriberPromise) return cachedTranscriberPromise;
-	cachedTranscriberPromise = (async () => {
-		onProgress === null || onProgress === void 0 || onProgress("Yerel ses tanıma motoru başlatılıyor...");
-		const { pipeline, env } = await __vitePreload(async () => {
-			const { pipeline, env } = await import("./transformers.web-C2vg08nH.js");
-			return {
-				pipeline,
-				env
-			};
-		}, []);
-		env.allowLocalModels = false;
-		env.useBrowserCache = true;
-		let lastPercent = -1;
-		return await pipeline("automatic-speech-recognition", "Xenova/whisper-base", {
-			dtype: "q8",
-			progress_callback: (info) => {
-				if (info.status === "progress" && typeof info.progress === "number") {
-					const pct = Math.min(99, Math.max(0, Math.round(info.progress)));
-					if (pct !== lastPercent) {
-						lastPercent = pct;
-						onProgress === null || onProgress === void 0 || onProgress(`İlk kullanım için Türkçe ses modeli indiriliyor (%${pct})...`);
-					}
-				} else if (info.status === "ready") onProgress === null || onProgress === void 0 || onProgress("Ses kaydı metne dönüştürülüyor...");
-			}
-		});
-	})().catch((err) => {
-		cachedTranscriberPromise = null;
-		throw err;
-	});
-	return cachedTranscriberPromise;
-}
-async function transcribeWithLocalWhisper(monoSamples16k, onProgress) {
-	var _result$text;
-	const transcriber = await getWhisperTranscriber(onProgress);
-	onProgress === null || onProgress === void 0 || onProgress("Ses kaydı analiz ediliyor...");
-	const result = await transcriber(monoSamples16k, {
-		language: "turkish",
-		task: "transcribe",
-		chunk_length_s: 30,
-		stride_length_s: 5
-	});
-	if (Array.isArray(result)) return result.map((item) => {
-		var _item$text;
-		return (_item$text = item === null || item === void 0 ? void 0 : item.text) !== null && _item$text !== void 0 ? _item$text : "";
-	}).join(" ").trim();
-	return ((_result$text = result === null || result === void 0 ? void 0 : result.text) !== null && _result$text !== void 0 ? _result$text : "").trim();
-}
-// src/lib/voiceRecorder.ts
-var TranscribeBackendUnavailableError = class extends Error {
-	constructor(message = "Ses deşifre sunucusuna şu anda ulaşılamıyor.") {
-		super(message);
-		this.name = "TranscribeBackendUnavailableError";
-	}
-};
-var SilentAudioError = class extends Error {
-	constructor(message = "Mikrofondan ses alınamadı (kayıt tamamen sessiz). Lütfen mikrofon iznini ve ses düzeyini kontrol edin.") {
-		super(message);
-		this.name = "SilentAudioError";
-	}
-};
-function pickSupportedAudioMimeType() {
-	if (typeof MediaRecorder === "undefined") return "";
-	for (const type of [
-		"audio/webm;codecs=opus",
-		"audio/webm",
-		"audio/mp4",
-		"audio/ogg;codecs=opus",
-		"audio/ogg"
-	]) if (MediaRecorder.isTypeSupported(type)) return type;
-	return "";
-}
-function blobToDataUrl(blob) {
-	return new Promise((resolve, reject) => {
-		const reader = new FileReader();
-		reader.onloadend = () => {
-			if (typeof reader.result === "string") resolve(reader.result);
-			else reject(/* @__PURE__ */ new Error("Ses dosyası okunamadı."));
-		};
-		reader.onerror = () => reject(/* @__PURE__ */ new Error("Ses dosyası okunurken hata oluştu."));
-		reader.readAsDataURL(blob);
-	});
-}
-function formatDuration(seconds) {
-	const s = Math.max(0, Math.floor(seconds));
-	const mins = Math.floor(s / 60);
-	const secs = s % 60;
-	return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-}
-function uint8ArrayToBase64(bytes) {
-	let binary = "";
-	const chunkSize = 32768;
-	for (let i = 0; i < bytes.length; i += chunkSize) {
-		const slice = bytes.subarray(i, i + chunkSize);
-		binary += String.fromCharCode(...slice);
-	}
-	return btoa(binary);
-}
-function encodeMonoWav(samples, sampleRate) {
-	const buffer = new ArrayBuffer(44 + samples.length * 2);
-	const view = new DataView(buffer);
-	const writeAscii = (offset, str) => {
-		for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-	};
-	writeAscii(0, "RIFF");
-	view.setUint32(4, 36 + samples.length * 2, true);
-	writeAscii(8, "WAVE");
-	writeAscii(12, "fmt ");
-	view.setUint32(16, 16, true);
-	view.setUint16(20, 1, true);
-	view.setUint16(22, 1, true);
-	view.setUint32(24, sampleRate, true);
-	view.setUint32(28, sampleRate * 2, true);
-	view.setUint16(32, 2, true);
-	view.setUint16(34, 16, true);
-	writeAscii(36, "data");
-	view.setUint32(40, samples.length * 2, true);
-	let offset = 44;
-	for (let i = 0; i < samples.length; i++, offset += 2) {
-		const clamped = Math.max(-1, Math.min(1, samples[i]));
-		view.setInt16(offset, clamped < 0 ? clamped * 32768 : clamped * 32767, true);
-	}
-	return new Uint8Array(buffer);
-}
-function dataUrlToArrayBuffer(dataUrl) {
-	const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : dataUrl;
-	const binary = atob(base64);
-	const bytes = new Uint8Array(binary.length);
-	for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-	return bytes.buffer;
-}
-function resampleLinearMono(input, fromRate, toRate) {
-	if (fromRate === toRate) return input;
-	const ratio = fromRate / toRate;
-	const outLen = Math.max(1, Math.round(input.length / ratio));
-	const out = new Float32Array(outLen);
-	for (let i = 0; i < outLen; i++) {
-		const srcIdx = i * ratio;
-		const idx0 = Math.floor(srcIdx);
-		const idx1 = Math.min(input.length - 1, idx0 + 1);
-		const frac = srcIdx - idx0;
-		out[i] = input[idx0] * (1 - frac) + input[idx1] * frac;
-	}
-	return out;
-}
-async function convertAudioDataUrlToWav(dataUrl) {
-	const AudioCtx = window.AudioContext || window.webkitAudioContext;
-	if (!AudioCtx) throw new Error("AudioContext unsupported");
-	const arrayBuffer = dataUrlToArrayBuffer(dataUrl);
-	const ctx = new AudioCtx();
-	try {
-		const decoded = await ctx.decodeAudioData(arrayBuffer.slice(0));
-		const targetSampleRate = 16e3;
-		const targetLength = Math.max(1, Math.ceil(decoded.duration * targetSampleRate));
-		let monoSamples16k;
-		if (typeof OfflineAudioContext !== "undefined") {
-			const offline = new OfflineAudioContext(1, targetLength, targetSampleRate);
-			const source = offline.createBufferSource();
-			source.buffer = decoded;
-			source.connect(offline.destination);
-			source.start(0);
-			monoSamples16k = (await offline.startRendering()).getChannelData(0);
-		} else {
-			const len = decoded.length;
-			const mixed = new Float32Array(len);
-			for (let ch = 0; ch < decoded.numberOfChannels; ch++) {
-				const chData = decoded.getChannelData(ch);
-				for (let i = 0; i < len; i++) mixed[i] += chData[i] / decoded.numberOfChannels;
-			}
-			monoSamples16k = resampleLinearMono(mixed, decoded.sampleRate, targetSampleRate);
-		}
-		let sumSq = 0;
-		let peak = 0;
-		for (let i = 0; i < monoSamples16k.length; i++) {
-			const v = Math.abs(monoSamples16k[i]);
-			if (v > peak) peak = v;
-			sumSq += v * v;
-		}
-		const rms = Math.sqrt(sumSq / Math.max(1, monoSamples16k.length));
-		return {
-			wavDataUrl: `data:audio/wav;base64,${uint8ArrayToBase64(encodeMonoWav(monoSamples16k, targetSampleRate))}`,
-			monoSamples16k,
-			rms,
-			peak
-		};
-	} finally {
-		await ctx.close().catch(() => {});
-	}
-}
-async function tryServerTranscribe(payloadAudio, payloadMime) {
-	let res;
-	try {
-		res = await fetch("/api/transcribe", {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({
-				audioBase64: payloadAudio,
-				mimeType: payloadMime
-			})
-		});
-	} catch {
-		throw new TranscribeBackendUnavailableError("Deşifre servisine bağlanılamadı.");
-	}
-	if (!(res.headers.get("content-type") || "").includes("application/json")) throw new TranscribeBackendUnavailableError("Bu ortamda sunucu tabanlı ses deşifre servisi yok.");
-	const data = await res.json().catch(() => ({}));
-	if (!res.ok) {
-		if (res.status === 404 || res.status === 405 || res.status === 503) throw new TranscribeBackendUnavailableError(data.error || "Ses deşifre servisi bu ortamda kullanılamıyor.");
-		throw new Error(data.error || `Deşifre hatası (${res.status})`);
-	}
-	return (data.text || "").trim();
-}
-async function transcribeAudioClip(dataUrl, mimeType, onProgress) {
-	let payloadAudio = dataUrl;
-	let payloadMime = mimeType || "audio/webm";
-	let monoSamples16k = null;
-	try {
-		const converted = await convertAudioDataUrlToWav(dataUrl);
-		if (converted.peak < 8e-4 && converted.rms < 15e-5) throw new SilentAudioError();
-		monoSamples16k = converted.monoSamples16k;
-		if (converted.wavDataUrl.length < 0xe00000) {
-			payloadAudio = converted.wavDataUrl;
-			payloadMime = "audio/wav";
-		}
-	} catch (err) {
-		if (err instanceof SilentAudioError) throw err;
-	}
-	try {
-		onProgress === null || onProgress === void 0 || onProgress("Ses kaydı metne dönüştürülüyor...");
-		const serverText = await tryServerTranscribe(payloadAudio, payloadMime);
-		if (serverText) return serverText;
-	} catch (err) {
-		if (!(err instanceof TranscribeBackendUnavailableError)) throw err;
-	}
-	if (monoSamples16k) return await transcribeWithLocalWhisper(monoSamples16k, onProgress);
-	throw new TranscribeBackendUnavailableError("Ses dosyası yerel deşifre için çözümlenemedi.");
-}
-function createTurkishSpeechRecognizer() {
-	if (typeof window === "undefined") return null;
-	const win = window;
-	const Ctor = win.SpeechRecognition || win.webkitSpeechRecognition;
-	if (!Ctor) return null;
-	try {
-		const rec = new Ctor();
-		rec.lang = "tr-TR";
-		rec.continuous = true;
-		rec.interimResults = true;
-		rec.maxAlternatives = 1;
-		return rec;
-	} catch {
-		return null;
-	}
-}
-function canUseAndroidNativeDictation() {
-	if (typeof window === "undefined") return false;
-	const bridge = window.RenkNotAndroidSpeech;
-	return Boolean(bridge === null || bridge === void 0 ? void 0 : bridge.startDictation);
-}
-function startAndroidNativeDictation() {
-	const bridge = window.RenkNotAndroidSpeech;
-	if (!(bridge === null || bridge === void 0 ? void 0 : bridge.startDictation)) return Promise.reject(/* @__PURE__ */ new Error("Android konuşma tanıma desteği bulunamadı."));
-	return new Promise((resolve, reject) => {
-		const win = window;
-		win.__renknotAndroidSpeechCallback = (rawJson) => {
-			delete win.__renknotAndroidSpeechCallback;
-			try {
-				const parsed = JSON.parse(rawJson);
-				if (parsed.error) {
-					reject(new Error(parsed.error));
-					return;
-				}
-				resolve((parsed.text || "").trim());
-			} catch {
-				reject(/* @__PURE__ */ new Error("Konuşma sonucu okunamadı."));
-			}
-		};
-		try {
-			bridge.startDictation();
-		} catch {
-			delete win.__renknotAndroidSpeechCallback;
-			reject(/* @__PURE__ */ new Error("Android sesle yazdırma başlatılamadı."));
-		}
-	});
 }
 // src/components/ConfirmDialog.tsx
 var ConfirmDialog = ({ open, title, description, confirmLabel, cancelLabel = "Vazgeç", variant = "primary", busy = false, onConfirm, onCancel }) => {
@@ -26814,6 +26975,18 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 	};
 	const handleClose = () => {
 		stopActiveRecordingCleanup();
+		const current = draftRef.current;
+		if (current && settings.autoTitleFromContent !== false && !current.title.trim()) {
+			const titled = applyAutoTitleIfNeeded(current, true);
+			if (titled.title !== current.title) {
+				const stamped = {
+					...titled,
+					updatedAt: Date.now()
+				};
+				draftRef.current = stamped;
+				onSave(stamped);
+			}
+		}
 		onClose();
 	};
 	const handleUnlock = (e) => {
@@ -27136,7 +27309,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 				}
 				try {
 					var _draftRef$current3, _currentDraft$voiceCl;
-					const dataUrl = await blobToDataUrl(blob);
+					const dataUrl = await blobToDataUrl$1(blob);
 					const clip = {
 						id: `voice_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
 						dataUrl,
@@ -27185,7 +27358,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 		}
 		try {
 			var _draft$voiceClips;
-			const dataUrl = await blobToDataUrl(file);
+			const dataUrl = await blobToDataUrl$1(file);
 			const mimeType = file.type || "audio/mpeg";
 			const clip = {
 				id: `voice_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -29629,7 +29802,7 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 			transcript: transcript || void 0
 		};
 		const keepAudio = chosenMode === "voice" || chosenMode === "both" || chosenMode === "text" && !transcript;
-		const noteTitle = transcript && transcript.length > 0 ? transcript.split(/[.!?\n]/)[0].trim().slice(0, 46) || `Sesli Not · ${dateLabel} ${timeLabel}` : `Sesli Not · ${dateLabel} ${timeLabel}`;
+		const noteTitle = extractFirstSentenceTitle(transcript) || `Sesli Not · ${dateLabel} ${timeLabel}`;
 		const noteContent = chosenMode === "text" || chosenMode === "both" ? transcript || "Ses kaydı metne çevrilemediği için ses kaydı olarak güvenle saklandı." : transcript ? transcript : "";
 		const newNote = {
 			id: `note_${now}_${Math.random().toString(36).slice(2, 6)}`,
@@ -29747,7 +29920,7 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 					return;
 				}
 				try {
-					const dataUrl = await blobToDataUrl(blob);
+					const dataUrl = await blobToDataUrl$1(blob);
 					const clip = {
 						id: `voice_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
 						dataUrl,
@@ -30207,6 +30380,63 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 		})
 	});
 };
+// src/hooks/usePWAInstall.ts
+function usePWAInstall() {
+	const [deferredPrompt, setDeferredPrompt] = (0, import_react.useState)(null);
+	const [isInstalled, setIsInstalled] = (0, import_react.useState)(false);
+	const [isIOS, setIsIOS] = (0, import_react.useState)(false);
+	(0, import_react.useEffect)(() => {
+		const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+		setIsInstalled(isStandalone);
+		const userAgent = window.navigator.userAgent.toLowerCase();
+		setIsIOS(/iphone|ipad|ipod/.test(userAgent));
+		const handleBeforeInstallPrompt = (e) => {
+			e.preventDefault();
+			setDeferredPrompt(e);
+		};
+		const handleAppInstalled = () => {
+			setIsInstalled(true);
+			setDeferredPrompt(null);
+		};
+		window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+		window.addEventListener("appinstalled", handleAppInstalled);
+		return () => {
+			window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+			window.removeEventListener("appinstalled", handleAppInstalled);
+		};
+	}, []);
+	const install = async () => {
+		if (!deferredPrompt) return false;
+		await deferredPrompt.prompt();
+		const { outcome } = await deferredPrompt.userChoice;
+		if (outcome === "accepted") {
+			setIsInstalled(true);
+			setDeferredPrompt(null);
+			return true;
+		}
+		return false;
+	};
+	return {
+		isInstallable: !!deferredPrompt,
+		isInstalled,
+		isIOS,
+		install
+	};
+}
+function useOnlineStatus() {
+	const [isOnline, setIsOnline] = (0, import_react.useState)(typeof navigator !== "undefined" ? navigator.onLine : true);
+	(0, import_react.useEffect)(() => {
+		const handleOnline = () => setIsOnline(true);
+		const handleOffline = () => setIsOnline(false);
+		window.addEventListener("online", handleOnline);
+		window.addEventListener("offline", handleOffline);
+		return () => {
+			window.removeEventListener("online", handleOnline);
+			window.removeEventListener("offline", handleOffline);
+		};
+	}, []);
+	return isOnline;
+}
 // src/components/SettingsModal.tsx
 var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken, notes, isSigningIn, isSyncing, syncError, authNotice, installedVersionInfo, availableUpdate, checkingUpdate, updateError, updateProgress, webUpdateInfo, webUpdateChecked, isApplyingWebUpdate, onChange, onSignIn, onSwitchAccount, onLogout, onReAuthNeeded, onSyncNow, onRestoreNotes, onCheckUpdates, onApplyWebUpdate, onStartUpdate, onClose }) => {
 	var _installedVersionInfo, _installedVersionInfo2;
@@ -30217,7 +30447,10 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 	const [error, setError] = (0, import_react.useState)(null);
 	const [statusMessage, setStatusMessage] = (0, import_react.useState)(null);
 	const [pendingAction, setPendingAction] = (0, import_react.useState)(null);
+	const [desktopBusy, setDesktopBusy] = (0, import_react.useState)(false);
 	const fileInputRef = (0, import_react.useRef)(null);
+	const pwaInstall = usePWAInstall();
+	const isDesktop = isDesktopApp() || (installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) === "desktop";
 	(0, import_react.useEffect)(() => {
 		if (open) {
 			setActiveTab(initialTab);
@@ -30673,39 +30906,125 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 							className: "pt-5 border-t border-stone-200 dark:border-stone-800 space-y-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-								className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
-								children: "Görünüm ve Düzenleyici"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center gap-3",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => onChange({ linedPaper: !settings.linedPaper }),
-										className: `px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${settings.linedPaper ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent" : "border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300"}`,
-										children: ["Çizgili Kağıt: ", settings.linedPaper ? "Açık" : "Kapalı"]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => onChange({ moveCheckedToBottom: !settings.moveCheckedToBottom }),
-										className: `px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${settings.moveCheckedToBottom ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent" : "border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300"}`,
-										children: "Tamamlanan Maddeleri Alta Taşı"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "flex items-center rounded-lg border border-stone-200 dark:border-stone-700 overflow-hidden text-xs",
-										children: [
-											"sm",
-											"base",
-											"lg"
-										].map((sz) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
+									children: "Görünüm ve Düzenleyici"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center gap-3",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
-											onClick: () => onChange({ fontSize: sz }),
-											className: `px-2.5 py-1.5 font-semibold ${settings.fontSize === sz ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "text-stone-600 dark:text-stone-300"}`,
-											children: sz === "sm" ? "Küçük" : sz === "base" ? "Orta" : "Büyük"
-										}, sz))
-									})
-								]
-							})]
+											onClick: () => onChange({ linedPaper: !settings.linedPaper }),
+											className: `px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${settings.linedPaper ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent" : "border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300"}`,
+											children: ["Çizgili Kağıt: ", settings.linedPaper ? "Açık" : "Kapalı"]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => onChange({ moveCheckedToBottom: !settings.moveCheckedToBottom }),
+											className: `px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${settings.moveCheckedToBottom ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent" : "border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300"}`,
+											children: "Tamamlanan Maddeleri Alta Taşı"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "flex items-center rounded-lg border border-stone-200 dark:border-stone-700 overflow-hidden text-xs",
+											children: [
+												"sm",
+												"base",
+												"lg"
+											].map((sz) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => onChange({ fontSize: sz }),
+												className: `px-2.5 py-1.5 font-semibold ${settings.fontSize === sz ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "text-stone-600 dark:text-stone-300"}`,
+												children: sz === "sm" ? "Küçük" : sz === "base" ? "Orta" : "Büyük"
+											}, sz))
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-xs font-semibold text-stone-900 dark:text-stone-100",
+										children: "İlk Cümleyi Otomatik Başlık Yap"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[11px] text-stone-500 dark:text-stone-400",
+										children: "Not başlığı boş bırakıldığında ilk cümleyi veya ilk liste maddesini başlık olarak kullanır"
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => onChange({ autoTitleFromContent: !(settings.autoTitleFromContent !== false) }),
+										className: `min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${settings.autoTitleFromContent !== false ? "bg-amber-400 text-stone-950" : "bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200"}`,
+										children: settings.autoTitleFromContent !== false ? "Açık" : "Kapalı"
+									})]
+								})
+							]
+						}),
+						isDesktop && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+							className: "pt-5 border-t border-stone-200 dark:border-stone-800 space-y-3",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+									className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100 flex items-center gap-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Monitor, { className: "w-4 h-4 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Windows Masaüstü Widget ve Otomatik Başlama" })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-xs text-stone-500 dark:text-stone-400 mt-0.5",
+									children: "Masaüstünde her zaman üstte kalan küçük not penceresini ve bilgisayar açılışında otomatik başlamayı yönetin."
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-start gap-2.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pin, { className: "w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-xs font-semibold text-stone-900 dark:text-stone-100",
+											children: "Her Zaman Üstte Widget"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-[11px] text-stone-500 dark:text-stone-400",
+											children: "Tüm pencerelerin üzerinde kalır; siz kapatana veya buradan kapatana kadar açık durur"
+										})] })]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										disabled: desktopBusy,
+										onClick: async () => {
+											const next = !settings.desktopWidgetEnabled;
+											setDesktopBusy(true);
+											try {
+												const updated = await setDesktopWidgetEnabled(next);
+												onChange({ desktopWidgetEnabled: updated ? updated.widgetEnabled : next });
+											} finally {
+												setDesktopBusy(false);
+											}
+										},
+										className: `min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-60 ${settings.desktopWidgetEnabled ? "bg-amber-400 text-stone-950" : "bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200"}`,
+										children: settings.desktopWidgetEnabled ? "Açık" : "Kapalı"
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-start gap-2.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Power, { className: "w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-xs font-semibold text-stone-900 dark:text-stone-100",
+											children: "Windows Açılışında Otomatik Başlat"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-[11px] text-stone-500 dark:text-stone-400",
+											children: "Bilgisayarınız açıldığında RenkNot (ve açıksa masaüstü widget’ı) arka planda hazır olur"
+										})] })]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										disabled: desktopBusy,
+										onClick: async () => {
+											const next = !settings.desktopAutoStart;
+											setDesktopBusy(true);
+											try {
+												const updated = await setDesktopAutoStart(next);
+												onChange({ desktopAutoStart: updated ? updated.autoStart : next });
+											} finally {
+												setDesktopBusy(false);
+											}
+										},
+										className: `min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-60 ${settings.desktopAutoStart ? "bg-emerald-600 text-white" : "bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200"}`,
+										children: settings.desktopAutoStart ? "Açık" : "Kapalı"
+									})]
+								})
+							]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
 							className: "pt-5 border-t border-stone-200 dark:border-stone-800",
@@ -30715,22 +31034,38 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 									className: "w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-5 h-5" })
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "space-y-1",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "font-display font-bold text-xs text-stone-900 dark:text-stone-100",
-										children: "Android Ana Ekran Widget’ı"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "text-xs text-stone-600 dark:text-stone-400 leading-relaxed",
-										children: [
-											"Telefonunuzun ana ekranında boş bir alana basılı tutup",
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Widget’lar → RenkNot Hızlı Ses" }),
-											" seçeneğini ekleyin. Tek dokunuşla sesli not alabilir veya doğrudan",
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "+1 sa, Sabah, Akşam" }),
-											" hatırlatması seçebilirsiniz."
-										]
-									})]
+									className: "space-y-1.5",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "font-display font-bold text-xs text-stone-900 dark:text-stone-100",
+											children: "Android Widget, Kilit Ekranı ve Arka Planda Ses Kaydı"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "text-xs text-stone-600 dark:text-stone-400 leading-relaxed",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Ana Ekran Widget’ı:" }),
+												" Boş alana basılı tutup",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Widget’lar → RenkNot Hızlı Ses" }),
+												" ekleyin.",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Arka Plan Kaydı" }),
+												" düğmesi uygulamayı açmadan sesi kaydeder."
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "text-xs text-stone-600 dark:text-stone-400 leading-relaxed",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Kilit Ekranı / Hızlı Ayarlar:" }),
+												" Bildirim panelini düzenleyip",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "RenkNot · Ses Kaydet" }),
+												" kutucuğunu ekleyin veya uygulama simgesine uzun basarak ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Arka Plan Ses" }),
+												" kısayolunu kullanın. Kayıtlar uygulama açıldığında otomatik olarak yazıya çevrilip başlıkla kaydedilir."
+											]
+										})
+									]
 								})]
 							})
 						})
@@ -31036,7 +31371,7 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 									className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100 mt-0.5",
 									children: [
 										"RenkNot v",
-										(_installedVersionInfo = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo !== void 0 ? _installedVersionInfo : "1.1.0",
+										(_installedVersionInfo = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo !== void 0 ? _installedVersionInfo : "1.2.0",
 										" ·",
 										" ",
 										(installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) === "android" ? "Android (.apk)" : (installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) === "desktop" ? installedVersionInfo.isPortable ? "Windows Masaüstü (Taşınabilir .exe)" : "Windows Masaüstü (Kurulum .exe)" : "Web / PWA"
@@ -31064,19 +31399,28 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex flex-wrap items-center gap-2",
-										children: [(webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => void onApplyWebUpdate(),
-											disabled: isApplyingWebUpdate,
-											className: "min-h-[40px] px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-stone-950 font-display font-bold text-xs flex items-center gap-2 transition-colors",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${isApplyingWebUpdate ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isApplyingWebUpdate ? "Güncelleniyor..." : "Şimdi Güncelle ve Yenile" })]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => void onApplyWebUpdate(),
-											disabled: isApplyingWebUpdate,
-											className: "min-h-[38px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 disabled:opacity-60 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-1.5 transition-colors",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: `w-3.5 h-3.5 ${isApplyingWebUpdate ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Önbelleği Temizle ve Yeniden Yükle" })]
-										})]
+										children: [
+											(webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => void onApplyWebUpdate(),
+												disabled: isApplyingWebUpdate,
+												className: "min-h-[40px] px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-stone-950 font-display font-bold text-xs flex items-center gap-2 transition-colors",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${isApplyingWebUpdate ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isApplyingWebUpdate ? "Güncelleniyor..." : "Şimdi Güncelle ve Yenile" })]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => void onApplyWebUpdate(),
+												disabled: isApplyingWebUpdate,
+												className: "min-h-[38px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 disabled:opacity-60 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-1.5 transition-colors",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: `w-3.5 h-3.5 ${isApplyingWebUpdate ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Önbelleği Temizle ve Yeniden Yükle" })]
+											}),
+											pwaInstall.isInstallable && !pwaInstall.isInstalled && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => void pwaInstall.install(),
+												className: "min-h-[38px] px-3.5 py-2 rounded-xl border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-center gap-1.5 transition-colors",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Web Uygulamasını Kur" })]
+											})
+										]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 										className: "text-[11px] text-stone-500 dark:text-stone-400",
@@ -31188,57 +31532,62 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 												})
 											]
 										}),
-										availableUpdate.releaseNotes && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "pt-2.5 border-t border-black/10 dark:border-white/10 min-w-0",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-xs font-display font-bold text-stone-800 dark:text-stone-200 mb-2",
-												children: "Sürüm Notları"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "max-h-64 overflow-y-auto overflow-x-hidden pr-1.5 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]",
-												children: availableUpdate.releaseNotes.split("\n").map((rawLine, idx) => {
-													const line = rawLine.trim();
-													if (!line) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-1" }, idx);
-													if (line === "---") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", { className: "my-2 border-stone-200 dark:border-stone-700/70" }, idx);
-													if (line.startsWith("### ") || line.startsWith("## ")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-														className: "font-display font-bold text-xs text-stone-900 dark:text-stone-100 pt-1",
-														children: line.replace(/^#{2,3}\s+/, "")
-													}, idx);
-													if (line.startsWith("**") && line.endsWith("**")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-														className: "font-semibold text-xs text-stone-800 dark:text-stone-200 pt-1",
-														children: line.slice(2, -2)
-													}, idx);
-													if (line.startsWith("- ")) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "flex items-start gap-2 pl-1",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "text-amber-600 dark:text-amber-400 font-bold shrink-0",
-															children: "•"
-														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "min-w-0 flex-1 break-words",
-															children: line.slice(2)
-														})]
-													}, idx);
-													return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-														className: "break-words",
-														children: line
-													}, idx);
-												})
-											})]
-										})
+										(() => {
+											var _availableUpdate$rele, _availableUpdate$rele2;
+											const remoteNotes = (_availableUpdate$rele = (_availableUpdate$rele2 = availableUpdate.releaseNotes) === null || _availableUpdate$rele2 === void 0 ? void 0 : _availableUpdate$rele2.trim()) !== null && _availableUpdate$rele !== void 0 ? _availableUpdate$rele : "";
+											const notesToShow = remoteNotes.length >= 160 && remoteNotes.includes("###") ? remoteNotes : "### Bu Sürümdeki Yenilikler (v1.2)\n\n- **Detaylı ve Açıklayıcı Sürüm Notları:** Ayarlar → Güncelleme ekranındaki sürüm notları artık her sürümde yapılan değişiklikleri anlaşılır ve detaylı Türkçe açıklamalarla listeler; dikey kaydırılabilir şekilde rahatça okunabilir.\n- **Windows Masaüstü Widget (Her Zaman Üstte):** Bilgisayar sürümünde uygulama içinden açılıp kapatılabilen, diğer tüm pencerelerin üzerinde duran ve siz kapatana kadar açık kalan mini not widget’ı eklendi. Widget üzerinden sabit/son notları görebilir, tek tıkla yeni not veya hızlı sesli not açabilirsiniz.\n- **Windows Otomatik Başlatma:** Ayarlar → Genel bölümüne eklenen seçenekle RenkNot’un bilgisayar açıldığında otomatik olarak başlamasını sağlayabilirsiniz.\n- **İlk Cümleden Otomatik Başlık:** Bir nota başlık yazmadan kaydettiğinizde veya kapattığınızda, metnin ilk cümlesi (kontrol listelerinde ilk madde) otomatik olarak not başlığı yapılır.\n- **Kilit Ekranı ve Hızlı Ayarlar Sesli Not Kısayolu (Android):** Telefonunuzda uygulamayı tamamen açmadan bildirim paneli / kilit ekranındaki Hızlı Ayarlar kutucuğu, uygulama kısayolu veya ana ekran widget’ındaki hızlı kayıt düğmesiyle arka planda ses kaydı başlatabilirsiniz. Kayıt bittiğinde ses güvenli şekilde saklanır ve otomatik olarak metne çevrilip notlarınıza eklenir.\n- **Sadeleştirilmiş Not Düzenleyici:** Not yazma ekranındaki üst buton kalabalığı tek satıra indirildi; renk, kategori, çizgili kağıt ve yazı boyutu palet menüsüne, kilitleme/kopyalama/takvim/arşiv/silme işlemleri üç nokta (⋮) menüsüne toplandı. Alt çubukta yalnızca Sesli Not, Dosya / Fotoğraf, Hatırlatıcı ve Tamam butonları yer alır.\n- **Web / PWA Güncelleme ve Kurulum İyileştirmeleri:** Web / PWA sürümünün eski önbellekte kalmasını önleyen otomatik güncelleme ve güvenli önbellek yenileme eklendi. Üst çubuktaki “Cihaza Kur” kısayolu kaldırılarak kurulum ve indirme dosyaları tek merkezde (Ayarlar → Güncelleme) toplandı.\n\n---\n\n### RenkNot Tüm Özellikler\n\n**Notlar, Listeler ve Düzenleme**\n- 9 farklı renk teması, sabitleme, arşivleme ve çöp kutusu yönetimi\n- İlk cümleden otomatik başlık oluşturma (başlık boş bırakıldığında)\n- Metin notları ve işaretlenebilir kontrol listeleri (tamamlananları alta alma seçeneği)\n- Çizgili kağıt görünümü ve Küçük / Orta / Büyük yazı boyutu seçenekleri\n- Izgara, Liste ve Renk Grupları görünümleri, anlık arama, sıralama ve açılır Filtreler paneli\n- Hazır kategoriler ve manuel özel kategori ekleme\n- 4 haneli PIN ile şifreli not kilitleme\n\n**200 MB’a Kadar Dosya ve Medya Ekleri**\n- Fotoğraf, video, ses, PDF, Office belgeleri, arşiv ve diğer dosya türlerini notlara ekleme\n- Uygulama içi tam ekran fotoğraf büyütme ve video oynatıcı\n- Büyük dosyalar için performans dostu cihaz depolaması ve Google Drive bulut yedeklemesi\n\n**Sesli Notlar, Arka Plan Kaydı ve Widget’lar**\n- Uygulama içi ses kaydı ve konuşmayı otomatik metne dönüştürme\n- Android Ana Ekran Widget’ı, Hızlı Ayarlar / Kilit Ekranı ses kaydı kutucuğu ve uygulama içi kısayollar\n- Android’de uygulama açmadan arka planda ses kaydı alıp not olarak kuyruklama ve metne çevirme\n- Windows Masaüstü’nde her zaman üstte duran, kullanıcı kapatana kadar açık kalan mini not widget’ı\n- Windows açılışında otomatik başlatma seçeneği\n\n**Kalıcı Hatırlatıcılar, Alarmlar ve Takvim**\n- Tek seferlik, günlük, haftalık, aylık ve aralıklı tekrarlanan hatırlatıcılar\n- İptal edilene kadar süren kalıcı alarm, özel zil sesleri ve erteleme seçenekleri\n- Hızlı zaman butonları (+1 sa, +3 sa, +6 sa, Sabah, Akşam, Yarın)\n- Aylık takvim görünümü ve notları Google Takvim’e etkinlik olarak ekleme\n\n**Google Drive Otomatik Eşitleme ve Çoklu Platform**\n- Bilgisayar ve telefon arasında uygulama açılışında ve değişikliklerde otomatik canlı eşitleme\n- Manuel Google Drive yedeği alma, geri yükleme, birleştirme ve JSON dışa/içe aktarma\n- Açık ve Karanlık tema, Android sistem çubuğu ve geri tuşu uyumu\n- Android (.apk), Windows Masaüstü (.exe) ve çevrimdışı Web/PWA desteği\n";
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "pt-2.5 border-t border-black/10 dark:border-white/10 min-w-0",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "text-xs font-display font-bold text-stone-800 dark:text-stone-200 mb-2",
+													children: "Sürüm Notları"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "max-h-72 overflow-y-auto overflow-x-hidden pr-1.5 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]",
+													children: notesToShow.split("\n").map((rawLine, idx) => {
+														const line = rawLine.trim();
+														if (!line) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-1" }, idx);
+														if (line === "---") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", { className: "my-2 border-stone-200 dark:border-stone-700/70" }, idx);
+														if (line.startsWith("### ") || line.startsWith("## ")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+															className: "font-display font-bold text-xs text-stone-900 dark:text-stone-100 pt-1",
+															children: line.replace(/^#{2,3}\s+/, "")
+														}, idx);
+														if (line.startsWith("**") && line.endsWith("**")) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+															className: "font-semibold text-xs text-stone-800 dark:text-stone-200 pt-1",
+															children: line.slice(2, -2)
+														}, idx);
+														if (line.startsWith("- ")) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "flex items-start gap-2 pl-1",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																className: "text-amber-600 dark:text-amber-400 font-bold shrink-0",
+																children: "•"
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																className: "min-w-0 flex-1 break-words",
+																children: line.slice(2)
+															})]
+														}, idx);
+														return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+															className: "break-words",
+															children: line
+														}, idx);
+													})
+												})]
+											});
+										})()
 									]
 								});
 							})(),
-							(!availableUpdate || !availableUpdate.releaseNotes) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							!availableUpdate && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 min-w-0",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 									className: "text-xs font-display font-bold text-stone-900 dark:text-stone-100 mb-2",
 									children: [
 										"Sürüm Notları ve Uygulama Özellikleri (v",
-										(_installedVersionInfo2 = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo2 !== void 0 ? _installedVersionInfo2 : "1.1.0",
+										(_installedVersionInfo2 = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo2 !== void 0 ? _installedVersionInfo2 : "1.2.0",
 										")"
 									]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "max-h-64 overflow-y-auto overflow-x-hidden pr-1.5 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]",
-									children: "### Bu Sürümdeki Yenilikler (v1.1)\n- Sürüm notları ekranı dikey kaydırılabilir (yatay taşma olmadan) hale getirildi ve uygulamadaki tüm özellikler eklendi.\n- Her yeni güncellemede eklenen özellikler sürüm notlarına otomatik olarak yansıtılır.\n- Not ekleme dosya sınırı 200 MB’a çıkarıldı; büyük medya ve belgeler cihaz hafızasında ve Google Drive’da güvenle saklanır.\n- Android (.apk) ve Windows Masaüstü (.exe) için uygulama içi tek tıkla otomatik güncelleme sistemi eklendi.\n\n---\n\n### RenkNot Tüm Özellikler\n\n**Notlar, Listeler ve Düzenleme**\n- 9 farklı renk teması, sabitleme, arşivleme ve çöp kutusu yönetimi\n- Metin notları ve işaretlenebilir kontrol listeleri (tamamlananları alta alma seçeneği)\n- Çizgili kağıt görünümü ve Küçük / Orta / Büyük yazı boyutu seçenekleri\n- Izgara, Liste ve Renk Grupları görünümleri + anlık arama ve sıralama\n- Hazır kategoriler ve kullanıcının kendi özel kategorilerini manuel ekleyebilmesi\n- Şifreli not kilitleme ile hassas notları koruma\n\n**200 MB’a Kadar Dosya ve Medya Ekleri**\n- Fotoğraf, video, ses, PDF, Office belgeleri, arşiv ve diğer tüm dosya türlerini notlara ekleme\n- Uygulama içi fotoğraf tam ekran büyütme ve video oynatıcı\n- Büyük dosyalar için performans dostu yerel depolama ve Google Drive bulut yedeklemesi\n\n**Sesli Notlar, Widget ve Hızlı Kayıt**\n- Uygulama içi ses kaydı ve ses dosyasından metne dönüştürme\n- Kayan hızlı sesli not butonu ve Android Ana Ekran Widget’ı desteği\n- Seçim yapılmadığında geri sayım sonunda varsayılan moda göre otomatik kaydetme\n\n**Kalıcı Hatırlatıcılar, Alarmlar ve Takvim**\n- Tek seferlik, günlük, haftalık ve aylık tekrarlanan hatırlatıcılar\n- Özel alarm zil sesleri, erteleme seçenekleri ve Android yerel alarm bildirimleri\n- Hızlı zaman butonları (+1 sa, +3 sa, +6 sa, Sabah, Akşam, Yarın)\n- Aylık takvim görünümü ve notları Google Takvim’e etkinlik olarak ekleme\n\n**Google Drive Otomatik Eşitleme ve Çoklu Platform**\n- Bilgisayar ve telefon arasında uygulama açılışında ve her değişiklikte otomatik canlı eşitleme\n- Manuel Google Drive yedeği oluşturma, geri yükleme, birleştirme ve JSON dışa/içe aktarma\n- Açık ve Karanlık tema, Android sistem çubuğu ve geri tuşu uyumu\n- Android (.apk), Windows Masaüstü (.exe) ve çevrimdışı Web/PWA desteği\n".split("\n").map((rawLine, idx) => {
+									className: "max-h-72 overflow-y-auto overflow-x-hidden pr-1.5 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed break-words [overflow-wrap:anywhere]",
+									children: "### Bu Sürümdeki Yenilikler (v1.2)\n\n- **Detaylı ve Açıklayıcı Sürüm Notları:** Ayarlar → Güncelleme ekranındaki sürüm notları artık her sürümde yapılan değişiklikleri anlaşılır ve detaylı Türkçe açıklamalarla listeler; dikey kaydırılabilir şekilde rahatça okunabilir.\n- **Windows Masaüstü Widget (Her Zaman Üstte):** Bilgisayar sürümünde uygulama içinden açılıp kapatılabilen, diğer tüm pencerelerin üzerinde duran ve siz kapatana kadar açık kalan mini not widget’ı eklendi. Widget üzerinden sabit/son notları görebilir, tek tıkla yeni not veya hızlı sesli not açabilirsiniz.\n- **Windows Otomatik Başlatma:** Ayarlar → Genel bölümüne eklenen seçenekle RenkNot’un bilgisayar açıldığında otomatik olarak başlamasını sağlayabilirsiniz.\n- **İlk Cümleden Otomatik Başlık:** Bir nota başlık yazmadan kaydettiğinizde veya kapattığınızda, metnin ilk cümlesi (kontrol listelerinde ilk madde) otomatik olarak not başlığı yapılır.\n- **Kilit Ekranı ve Hızlı Ayarlar Sesli Not Kısayolu (Android):** Telefonunuzda uygulamayı tamamen açmadan bildirim paneli / kilit ekranındaki Hızlı Ayarlar kutucuğu, uygulama kısayolu veya ana ekran widget’ındaki hızlı kayıt düğmesiyle arka planda ses kaydı başlatabilirsiniz. Kayıt bittiğinde ses güvenli şekilde saklanır ve otomatik olarak metne çevrilip notlarınıza eklenir.\n- **Sadeleştirilmiş Not Düzenleyici:** Not yazma ekranındaki üst buton kalabalığı tek satıra indirildi; renk, kategori, çizgili kağıt ve yazı boyutu palet menüsüne, kilitleme/kopyalama/takvim/arşiv/silme işlemleri üç nokta (⋮) menüsüne toplandı. Alt çubukta yalnızca Sesli Not, Dosya / Fotoğraf, Hatırlatıcı ve Tamam butonları yer alır.\n- **Web / PWA Güncelleme ve Kurulum İyileştirmeleri:** Web / PWA sürümünün eski önbellekte kalmasını önleyen otomatik güncelleme ve güvenli önbellek yenileme eklendi. Üst çubuktaki “Cihaza Kur” kısayolu kaldırılarak kurulum ve indirme dosyaları tek merkezde (Ayarlar → Güncelleme) toplandı.\n\n---\n\n### RenkNot Tüm Özellikler\n\n**Notlar, Listeler ve Düzenleme**\n- 9 farklı renk teması, sabitleme, arşivleme ve çöp kutusu yönetimi\n- İlk cümleden otomatik başlık oluşturma (başlık boş bırakıldığında)\n- Metin notları ve işaretlenebilir kontrol listeleri (tamamlananları alta alma seçeneği)\n- Çizgili kağıt görünümü ve Küçük / Orta / Büyük yazı boyutu seçenekleri\n- Izgara, Liste ve Renk Grupları görünümleri, anlık arama, sıralama ve açılır Filtreler paneli\n- Hazır kategoriler ve manuel özel kategori ekleme\n- 4 haneli PIN ile şifreli not kilitleme\n\n**200 MB’a Kadar Dosya ve Medya Ekleri**\n- Fotoğraf, video, ses, PDF, Office belgeleri, arşiv ve diğer dosya türlerini notlara ekleme\n- Uygulama içi tam ekran fotoğraf büyütme ve video oynatıcı\n- Büyük dosyalar için performans dostu cihaz depolaması ve Google Drive bulut yedeklemesi\n\n**Sesli Notlar, Arka Plan Kaydı ve Widget’lar**\n- Uygulama içi ses kaydı ve konuşmayı otomatik metne dönüştürme\n- Android Ana Ekran Widget’ı, Hızlı Ayarlar / Kilit Ekranı ses kaydı kutucuğu ve uygulama içi kısayollar\n- Android’de uygulama açmadan arka planda ses kaydı alıp not olarak kuyruklama ve metne çevirme\n- Windows Masaüstü’nde her zaman üstte duran, kullanıcı kapatana kadar açık kalan mini not widget’ı\n- Windows açılışında otomatik başlatma seçeneği\n\n**Kalıcı Hatırlatıcılar, Alarmlar ve Takvim**\n- Tek seferlik, günlük, haftalık, aylık ve aralıklı tekrarlanan hatırlatıcılar\n- İptal edilene kadar süren kalıcı alarm, özel zil sesleri ve erteleme seçenekleri\n- Hızlı zaman butonları (+1 sa, +3 sa, +6 sa, Sabah, Akşam, Yarın)\n- Aylık takvim görünümü ve notları Google Takvim’e etkinlik olarak ekleme\n\n**Google Drive Otomatik Eşitleme ve Çoklu Platform**\n- Bilgisayar ve telefon arasında uygulama açılışında ve değişikliklerde otomatik canlı eşitleme\n- Manuel Google Drive yedeği alma, geri yükleme, birleştirme ve JSON dışa/içe aktarma\n- Açık ve Karanlık tema, Android sistem çubuğu ve geri tuşu uyumu\n- Android (.apk), Windows Masaüstü (.exe) ve çevrimdışı Web/PWA desteği\n".split("\n").map((rawLine, idx) => {
 										const line = rawLine.trim();
 										if (!line) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-1" }, idx);
 										if (line === "---") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", { className: "my-2 border-stone-200 dark:border-stone-800" }, idx);
@@ -31312,162 +31661,28 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 		onCancel: () => !busy && setPendingAction(null)
 	})] });
 };
-// src/hooks/usePWAInstall.ts
-function usePWAInstall() {
-	const [deferredPrompt, setDeferredPrompt] = (0, import_react.useState)(null);
-	const [isInstalled, setIsInstalled] = (0, import_react.useState)(false);
-	const [isIOS, setIsIOS] = (0, import_react.useState)(false);
-	(0, import_react.useEffect)(() => {
-		const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-		setIsInstalled(isStandalone);
-		const userAgent = window.navigator.userAgent.toLowerCase();
-		setIsIOS(/iphone|ipad|ipod/.test(userAgent));
-		const handleBeforeInstallPrompt = (e) => {
-			e.preventDefault();
-			setDeferredPrompt(e);
-		};
-		const handleAppInstalled = () => {
-			setIsInstalled(true);
-			setDeferredPrompt(null);
-		};
-		window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-		window.addEventListener("appinstalled", handleAppInstalled);
-		return () => {
-			window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-			window.removeEventListener("appinstalled", handleAppInstalled);
-		};
-	}, []);
-	const install = async () => {
-		if (!deferredPrompt) return false;
-		await deferredPrompt.prompt();
-		const { outcome } = await deferredPrompt.userChoice;
-		if (outcome === "accepted") {
-			setIsInstalled(true);
-			setDeferredPrompt(null);
-			return true;
-		}
-		return false;
-	};
-	return {
-		isInstallable: !!deferredPrompt,
-		isInstalled,
-		isIOS,
-		install
-	};
-}
-function useOnlineStatus() {
-	const [isOnline, setIsOnline] = (0, import_react.useState)(typeof navigator !== "undefined" ? navigator.onLine : true);
-	(0, import_react.useEffect)(() => {
-		const handleOnline = () => setIsOnline(true);
-		const handleOffline = () => setIsOnline(false);
-		window.addEventListener("online", handleOnline);
-		window.addEventListener("offline", handleOffline);
-		return () => {
-			window.removeEventListener("online", handleOnline);
-			window.removeEventListener("offline", handleOffline);
-		};
-	}, []);
-	return isOnline;
-}
 // src/components/PWAInstallButton.tsx
-var PWAInstallButton = ({ fullWidth = false }) => {
-	const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
-	const [showGuide, setShowGuide] = (0, import_react.useState)(false);
-	if (isInstalled) return null;
+/**
+* Routes installation/download intent straight to Ayarlar → Güncelleme
+* where Web/PWA install and APK/EXE setup files live together.
+*/
+var PWAInstallButton = ({ fullWidth = false, onOpenDownloads, label = "Kurulum ve İndirmeler" }) => {
+	const { isInstallable, isInstalled, install } = usePWAInstall();
 	const handleClick = async () => {
-		if (isInstallable) {
-			await install();
+		if (onOpenDownloads) {
+			onOpenDownloads();
 			return;
 		}
-		setShowGuide(true);
+		if (isInstallable) await install();
 	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+	if (!onOpenDownloads && (isInstalled || !isInstallable)) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 		type: "button",
-		onClick: handleClick,
+		onClick: () => void handleClick(),
 		className: `min-h-[38px] px-3.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900/70 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${fullWidth ? "w-full justify-center min-h-[42px]" : ""}`,
-		title: "Bilgisayara veya Telefona Uygulama Olarak Kur",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5 text-amber-600 dark:text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cihaza Kur" })]
-	}), showGuide && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-[85] flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs",
-		role: "dialog",
-		"aria-modal": "true",
-		"aria-label": "Bilgisayar ve Telefon Kurulum Rehberi",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "w-full max-w-md rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 shadow-2xl p-6 space-y-4",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-start justify-between gap-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-						className: "font-display font-bold text-base text-stone-900 dark:text-stone-100",
-						children: "Bilgisayar & Telefona Kurulum"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-xs text-stone-500 dark:text-stone-400 mt-0.5",
-						children: "RenkNot, masaüstü ve mobil uygulama (PWA) olarak kurulabilir."
-					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => setShowGuide(false),
-						className: "p-1.5 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800",
-						"aria-label": "Kapat",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
-					})]
-				}),
-				isIOS ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-2 text-xs text-stone-700 dark:text-stone-300 leading-relaxed",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "font-semibold text-stone-900 dark:text-stone-100 flex items-center gap-1.5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-4 h-4 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "iPhone / iPad (Safari)" })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
-							"1. Safari alt menüsünden ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Paylaş" }),
-							" simgesine dokunun."
-						] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
-							"2. Aşağı kaydırıp ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Ana Ekrana Ekle" }),
-							" seçeneğini seçin."
-						] })
-					]
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "font-semibold text-stone-900 dark:text-stone-100 flex items-center gap-1.5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Laptop, { className: "w-4 h-4 text-sky-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Bilgisayar (Windows / macOS / Linux)" })]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
-							"Uygulamayı yayınladıktan sonra Chrome veya Edge ile açın. Adres çubuğunun sağındaki",
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Uygulamayı Yükle" }),
-							" simgesine veya ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Menü → Uygulamayı Yükle" }),
-							" ",
-							"seçeneğine tıklayarak masaüstüne gerçek pencere uygulaması olarak kurabilirsiniz."
-						] })]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-1.5 text-xs text-stone-700 dark:text-stone-300 leading-relaxed",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "font-semibold text-stone-900 dark:text-stone-100 flex items-center gap-1.5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-4 h-4 text-emerald-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Telefon (Android)" })]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
-							"Chrome menüsünden ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Uygulamayı Yükle / Ana Ekrana Ekle" }),
-							" seçin veya yayınladığınız bağlantıyı ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "PWABuilder" }),
-							" ile tek tıkla APK’ya dönüştürün."
-						] })]
-					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: () => setShowGuide(false),
-					className: "w-full min-h-[40px] rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-semibold",
-					children: "Anladım"
-				})
-			]
-		})
-	})] });
+		title: "Kurulum dosyaları ve uygulama indirme ekranını aç",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5 text-amber-600 dark:text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: label })]
+	});
 };
 // src/components/OfflineIndicator.tsx
 var OfflineIndicator = () => {
@@ -31774,6 +31989,7 @@ function App() {
 	(0, import_react.useEffect)(() => {
 		saveNotes(user === null || user === void 0 ? void 0 : user.email, notes);
 		syncAndroidNativeAlarms(notes);
+		notifyDesktopNotesUpdated();
 	}, [notes, user]);
 	(0, import_react.useEffect)(() => {
 		saveDeletedNoteIds(deletedNoteIds);
@@ -31797,6 +32013,144 @@ function App() {
 		window.addEventListener("renknot:native-launch", onNativeLaunch);
 		return () => window.removeEventListener("renknot:native-launch", onNativeLaunch);
 	}, []);
+	const bgVoiceIngestBusyRef = (0, import_react.useRef)(false);
+	(0, import_react.useEffect)(() => {
+		const ingestPendingBgVoices = async () => {
+			if (bgVoiceIngestBusyRef.current) return;
+			const pending = consumePendingBackgroundVoices();
+			if (pending.length === 0) return;
+			bgVoiceIngestBusyRef.current = true;
+			setQuickNotice(pending.length === 1 ? "Arka plan ses kaydı alınıyor ve yazıya çevriliyor..." : `${pending.length} arka plan ses kaydı yazıya çevriliyor...`);
+			let savedCount = 0;
+			let transcribedCount = 0;
+			for (const item of pending) {
+				let transcript = "";
+				try {
+					transcript = (await transcribeAudioClip(item.dataUrl, item.mimeType)).trim();
+					if (transcript) transcribedCount += 1;
+				} catch {
+					transcript = "";
+				}
+				const createdAt = item.createdAt || Date.now();
+				const dateObj = new Date(createdAt);
+				const dateLabel = dateObj.toLocaleDateString("tr-TR", {
+					day: "2-digit",
+					month: "short"
+				});
+				const timeLabel = dateObj.toLocaleTimeString("tr-TR", {
+					hour: "2-digit",
+					minute: "2-digit"
+				});
+				const title = extractFirstSentenceTitle(transcript) || `Arka Plan Ses Notu · ${dateLabel} ${timeLabel}`;
+				const newNote = {
+					id: `note_bg_${createdAt}_${Math.random().toString(36).slice(2, 6)}`,
+					type: "text",
+					title,
+					content: transcript || "Ses kaydı arka planda kaydedildi. İnternet bağlantısıyla tekrar metne çevirebilirsiniz.",
+					items: [],
+					voiceClips: [{
+						id: item.id,
+						dataUrl: item.dataUrl,
+						mimeType: item.mimeType || "audio/mp4",
+						durationSec: Math.max(1, item.durationSec || 1),
+						createdAt,
+						transcript: transcript || void 0
+					}],
+					category: settings.quickDefaultCategory || "Hızlı Ses",
+					color: settings.quickDefaultColor || "purple",
+					pinned: false,
+					archived: false,
+					trashed: false,
+					trashedAt: null,
+					createdAt,
+					updatedAt: createdAt,
+					reminder: null
+				};
+				setNotes((prev) => [newNote, ...prev]);
+				savedCount += 1;
+			}
+			if (savedCount > 0) {
+				setFolderFilter("notes");
+				setQuickNotice(transcribedCount > 0 ? `${savedCount} ses kaydı yazıya çevrilip kaydedildi.` : `${savedCount} arka plan ses kaydı not olarak kaydedildi.`);
+			}
+			bgVoiceIngestBusyRef.current = false;
+		};
+		ingestPendingBgVoices();
+		const onResume = () => {
+			ingestPendingBgVoices();
+		};
+		window.addEventListener("renknot:app-resume", onResume);
+		window.addEventListener("renknot:bg-voice-queued", onResume);
+		return () => {
+			window.removeEventListener("renknot:app-resume", onResume);
+			window.removeEventListener("renknot:bg-voice-queued", onResume);
+		};
+	}, [settings.quickDefaultCategory, settings.quickDefaultColor]);
+	(0, import_react.useEffect)(() => {
+		getDesktopPreferences().then((prefs) => {
+			if (!prefs) return;
+			setSettings((prev) => prev.desktopAutoStart === prefs.autoStart && prev.desktopWidgetEnabled === prefs.widgetEnabled ? prev : {
+				...prev,
+				desktopAutoStart: prefs.autoStart,
+				desktopWidgetEnabled: prefs.widgetEnabled
+			});
+		});
+		const unsubPrefs = subscribeDesktopPrefsChanged((prefs) => {
+			setSettings((prev) => ({
+				...prev,
+				desktopAutoStart: prefs.autoStart,
+				desktopWidgetEnabled: prefs.widgetEnabled
+			}));
+		});
+		const unsubWidgetAction = subscribeDesktopWidgetAction((payload) => {
+			if (payload.action === "new-note") {
+				setShowSettingsModal(false);
+				setShowQuickVoiceModal(false);
+				setEditingOpenVoice(false);
+				const now = Date.now();
+				const newNote = {
+					id: `note_${now}_${Math.random().toString(36).slice(2, 6)}`,
+					type: "text",
+					title: "",
+					content: "",
+					items: [],
+					voiceClips: [],
+					color: "yellow",
+					pinned: false,
+					archived: false,
+					trashed: false,
+					trashedAt: null,
+					createdAt: now,
+					updatedAt: now,
+					reminder: null
+				};
+				setNotes((prev) => [newNote, ...prev]);
+				setFolderFilter("notes");
+				setEditingNoteId(newNote.id);
+			} else if (payload.action === "quick-voice") {
+				setEditingNoteId(null);
+				setQuickVoicePreset("none");
+				setShowQuickVoiceModal(true);
+			} else if (payload.action === "open-note" && payload.noteId) {
+				setEditingOpenVoice(false);
+				setEditingNoteId(payload.noteId);
+			}
+		});
+		const reloadFromStorage = () => {
+			setNotes(loadNotes(user === null || user === void 0 ? void 0 : user.email));
+		};
+		const unsubNotes = subscribeDesktopNotesUpdated(reloadFromStorage);
+		const onStorage = (ev) => {
+			if (ev.key && ev.key.includes("renknot_notes")) reloadFromStorage();
+		};
+		window.addEventListener("storage", onStorage);
+		return () => {
+			unsubPrefs();
+			unsubWidgetAction();
+			unsubNotes();
+			window.removeEventListener("storage", onStorage);
+		};
+	}, [user === null || user === void 0 ? void 0 : user.email]);
 	(0, import_react.useEffect)(() => {
 		if (!quickNotice) return;
 		const t = window.setTimeout(() => setQuickNotice(null), 5e3);
@@ -32263,11 +32617,12 @@ function App() {
 		setShowNewMenu(false);
 	};
 	const handleQuickVoiceSave = (newNote, noticeMessage) => {
-		var _newNote$reminder;
-		setNotes((prev) => [newNote, ...prev]);
+		var _titledNote$reminder;
+		const titledNote = applyAutoTitleIfNeeded(newNote, settings.autoTitleFromContent !== false);
+		setNotes((prev) => [titledNote, ...prev]);
 		setFolderFilter("notes");
 		setQuickNotice(noticeMessage);
-		if ((_newNote$reminder = newNote.reminder) === null || _newNote$reminder === void 0 ? void 0 : _newNote$reminder.enabled) requestAndroidNotificationPermissionIfNeeded();
+		if ((_titledNote$reminder = titledNote.reminder) === null || _titledNote$reminder === void 0 ? void 0 : _titledNote$reminder.enabled) requestAndroidNotificationPermissionIfNeeded();
 	};
 	const handleSaveNote = (updated) => {
 		setNotes((prev) => prev.map((n) => n.id === updated.id ? updated : n));
@@ -32614,41 +32969,34 @@ function App() {
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center gap-1.5 sm:gap-2 shrink-0",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "hidden lg:flex",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, {})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => openSettings("general"),
-									"aria-label": "Ayarlar",
-									title: user && accessToken ? `Ayarlar ve Yedekleme (${(_user$email = user.email) !== null && _user$email !== void 0 ? _user$email : "Google Bağlı"})` : "Ayarlar, Google Senkronizasyon ve Yedekleme",
-									className: "relative min-h-[40px] min-w-[40px] sm:px-3 rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0",
-									children: [
-										isSyncing ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-[18px] h-[18px] text-emerald-600 dark:text-emerald-400 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-[18px] h-[18px]" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "hidden sm:inline",
-											children: "Ayarlar"
-										}),
-										!isWebPwaRuntime() && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) || (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "w-2 h-2 rounded-full bg-amber-500 shrink-0 sm:static absolute top-2 right-2",
-											title: (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? `Yeni Web sürümü hazır: v${webUpdateInfo.latestVersion}` : `Yeni sürüm mevcut: v${availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.latestVersion}`
-										}) : user && accessToken ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "w-2 h-2 rounded-full bg-emerald-500 shrink-0 sm:static absolute top-2 right-2",
-											title: "Google Senkron Bağlı"
-										}) : null
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: toggleTheme,
-									"aria-label": settings.theme === "dark" ? "Açık temaya geç" : "Karanlık temaya geç",
-									title: settings.theme === "dark" ? "Açık tema" : "Karanlık tema",
-									className: "min-h-[40px] min-w-[40px] rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center transition-colors shrink-0",
-									children: settings.theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-[18px] h-[18px] text-amber-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-[18px] h-[18px]" })
-								})
-							]
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => openSettings("general"),
+								"aria-label": "Ayarlar",
+								title: user && accessToken ? `Ayarlar ve Yedekleme (${(_user$email = user.email) !== null && _user$email !== void 0 ? _user$email : "Google Bağlı"})` : "Ayarlar, Google Senkronizasyon ve Yedekleme",
+								className: "relative min-h-[40px] min-w-[40px] sm:px-3 rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0",
+								children: [
+									isSyncing ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-[18px] h-[18px] text-emerald-600 dark:text-emerald-400 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-[18px] h-[18px]" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "hidden sm:inline",
+										children: "Ayarlar"
+									}),
+									!isWebPwaRuntime() && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) || (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "w-2 h-2 rounded-full bg-amber-500 shrink-0 sm:static absolute top-2 right-2",
+										title: (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? `Yeni Web sürümü hazır: v${webUpdateInfo.latestVersion}` : `Yeni sürüm mevcut: v${availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.latestVersion}`
+									}) : user && accessToken ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "w-2 h-2 rounded-full bg-emerald-500 shrink-0 sm:static absolute top-2 right-2",
+										title: "Google Senkron Bağlı"
+									}) : null
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: toggleTheme,
+								"aria-label": settings.theme === "dark" ? "Açık temaya geç" : "Karanlık temaya geç",
+								title: settings.theme === "dark" ? "Açık tema" : "Karanlık tema",
+								className: "min-h-[40px] min-w-[40px] rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center transition-colors shrink-0",
+								children: settings.theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-[18px] h-[18px] text-amber-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-[18px] h-[18px]" })
+							})]
 						})
 					]
 				})
@@ -32747,7 +33095,14 @@ function App() {
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "p-4 border-t border-stone-200 dark:border-stone-800 space-y-2 shrink-0 bg-stone-50/70 dark:bg-[#111318]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, { fullWidth: true }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, {
+								fullWidth: true,
+								label: "Kurulum Dosyaları ve Güncelleme",
+								onOpenDownloads: () => {
+									setShowMobileMenu(false);
+									openSettings("updates");
+								}
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "grid grid-cols-2 gap-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
@@ -33315,13 +33670,125 @@ function App() {
 		]
 	});
 }
+// src/components/DesktopWidgetView.tsx
+/**
+* Compact, always-on-top Windows desktop widget rendered inside its own
+* frameless Electron BrowserWindow (`/?desktopWidget=1`).
+* Stays visible over all windows until explicitly closed by the user.
+*/
+var DesktopWidgetView = () => {
+	const [notes, setNotes] = (0, import_react.useState)(() => loadNotes());
+	const [theme, setTheme] = (0, import_react.useState)(() => loadSettings().theme);
+	(0, import_react.useEffect)(() => {
+		const refresh = () => {
+			setNotes(loadNotes());
+			setTheme(loadSettings().theme);
+		};
+		const onStorage = (e) => {
+			if (!e.key || e.key.startsWith("renknot_")) refresh();
+		};
+		window.addEventListener("storage", onStorage);
+		const unsubIpc = subscribeDesktopNotesUpdated(refresh);
+		const interval = window.setInterval(refresh, 4e3);
+		return () => {
+			window.removeEventListener("storage", onStorage);
+			unsubIpc();
+			window.clearInterval(interval);
+		};
+	}, []);
+	(0, import_react.useEffect)(() => {
+		document.documentElement.classList.toggle("dark", theme === "dark");
+	}, [theme]);
+	const activeNotes = (0, import_react.useMemo)(() => {
+		return notes.filter((n) => !n.trashed && !n.archived).sort((a, b) => {
+			if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+			return b.updatedAt - a.updatedAt;
+		}).slice(0, 6);
+	}, [notes]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "h-screen w-screen flex flex-col bg-[#fafaf9] dark:bg-[#13161c] text-stone-900 dark:text-stone-100 border border-stone-300/80 dark:border-stone-700/80 rounded-xl overflow-hidden shadow-2xl select-none",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "h-10 px-3 bg-stone-900 text-stone-50 flex items-center justify-between gap-2 shrink-0",
+				style: { WebkitAppRegion: "drag" },
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2 min-w-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "w-5 h-5 rounded-md bg-amber-400 text-stone-950 text-[11px] font-bold flex items-center justify-center shrink-0",
+						children: "R"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "font-display font-bold text-xs truncate",
+						children: "RenkNot"
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-1 shrink-0",
+					style: { WebkitAppRegion: "no-drag" },
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => void sendDesktopWidgetAction({ action: "open-main" }),
+						title: "Ana Pencereyi Aç",
+						className: "w-7 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center transition-colors",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3.5 h-3.5" })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => void setDesktopWidgetEnabled(false),
+						title: "Widget’ı Kapat",
+						className: "w-7 h-7 rounded-lg hover:bg-rose-600/80 flex items-center justify-center transition-colors",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-3.5 h-3.5" })
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-2.5 grid grid-cols-2 gap-2 border-b border-stone-200 dark:border-stone-800 shrink-0",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => void sendDesktopWidgetAction({ action: "new-note" }),
+					className: "min-h-[36px] px-2.5 rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-950 text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Yeni Not" })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => void sendDesktopWidgetAction({ action: "quick-voice" }),
+					className: "min-h-[36px] px-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Hızlı Ses" })]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "flex-1 overflow-y-auto p-2.5 space-y-2",
+				children: activeNotes.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "h-full flex items-center justify-center text-center px-4 text-xs text-stone-500 dark:text-stone-400",
+					children: "Henüz not yok. Yukarıdan hızlıca yeni not veya sesli not ekleyebilirsiniz."
+				}) : activeNotes.map((note) => {
+					const color = getNoteColorTheme(note.color);
+					const displayTitle = note.lockedPin ? "Kilitli Not" : getAutoTitleForNote(note) || "Başlıksız Not";
+					const snippet = note.lockedPin ? "Görüntülemek için tıklayın" : note.type === "checklist" ? `${note.items.filter((i) => i.checked).length}/${note.items.length} tamamlandı` : note.content.replace(/\s+/g, " ").trim();
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => void sendDesktopWidgetAction({
+							action: "open-note",
+							noteId: note.id
+						}),
+						className: `w-full text-left p-2.5 rounded-xl border transition-transform hover:-translate-y-0.5 ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: `font-display font-bold text-xs truncate ${color.textLight} ${color.textDark}`,
+							children: [note.pinned ? "📌 " : "", displayTitle]
+						}), snippet && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: `text-[11px] line-clamp-2 mt-0.5 leading-snug ${color.mutedLight} ${color.mutedDark}`,
+							children: snippet
+						})]
+					}, note.id);
+				})
+			})
+		]
+	});
+};
 // src/main.tsx
 try {
 	const url = new URL(window.location.href);
 	if (url.searchParams.has("_u")) {
 		url.searchParams.delete("_u");
-		window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+		window.history.replaceState({}, "", url.toString());
 	}
 } catch {}
-(0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}));
+var isWidget = isDesktopWidgetMode();
+(0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.StrictMode, { children: isWidget ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DesktopWidgetView, {}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}) }));
 export { __require as n, __exportAll as t };

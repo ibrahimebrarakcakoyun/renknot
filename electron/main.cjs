@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, screen, session, shell } = require('electron');
 const { spawn } = require('child_process');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -29,10 +29,160 @@ const MIME_TYPES = {
 };
 
 let mainWindow = null;
+let widgetWindow = null;
 let staticServer = null;
 let appOrigin = null;
+let baseAppUrl = null;
+let isAppQuitting = false;
 
 app.setAppUserModelId(APP_ID);
+
+function getDesktopPrefsPath() {
+  return path.join(app.getPath('userData'), 'renknot-desktop-prefs.json');
+}
+
+function readDesktopPrefs() {
+  const defaults = {
+    autoStart: false,
+    widgetEnabled: false,
+    widgetBounds: null,
+  };
+  try {
+    const filePath = getDesktopPrefsPath();
+    if (!fs.existsSync(filePath)) return defaults;
+    const raw = fs.readFileSync(filePath, 'utf8');
+    const parsed = JSON.parse(raw);
+    return {
+      autoStart: Boolean(parsed.autoStart),
+      widgetEnabled: Boolean(parsed.widgetEnabled),
+      widgetBounds:
+        parsed.widgetBounds &&
+        typeof parsed.widgetBounds.width === 'number' &&
+        typeof parsed.widgetBounds.height === 'number'
+          ? parsed.widgetBounds
+          : null,
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+function writeDesktopPrefs(next) {
+  try {
+    const filePath = getDesktopPrefsPath();
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    fs.writeFileSync(filePath, JSON.stringify(next, null, 2), 'utf8');
+  } catch {
+    // ignore preference write failure
+  }
+}
+
+function applyAutoStartSetting(enabled) {
+  try {
+    if (process.platform === 'win32' || process.platform === 'darwin') {
+      app.setLoginItemSettings({
+        openAtLogin: Boolean(enabled),
+        path: process.execPath,
+        args: ['--autostart'],
+      });
+    }
+  } catch {
+    // ignore login item failure in dev/unbundled environments
+  }
+}
+
+function broadcastDesktopPrefs(prefs) {
+  const payload = {
+    autoStart: Boolean(prefs.autoStart),
+    widgetEnabled: Boolean(prefs.widgetEnabled),
+  };
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('renknot:desktop-prefs-changed', payload);
+  }
+  if (widgetWindow && !widgetWindow.isDestroyed()) {
+    widgetWindow.webContents.send('renknot:desktop-prefs-changed', payload);
+  }
+}
+
+function saveWidgetBounds() {
+  if (!widgetWindow || widgetWindow.isDestroyed()) return;
+  try {
+    const bounds = widgetWindow.getBounds();
+    const prefs = readDesktopPrefs();
+    writeDesktopPrefs({ ...prefs, widgetBounds: bounds });
+  } catch {
+    // ignore bounds read failure
+  }
+}
+
+function createWidgetWindow() {
+  if (!baseAppUrl) return null;
+  if (widgetWindow && !widgetWindow.isDestroyed()) {
+    widgetWindow.setAlwaysOnTop(true, 'floating');
+    widgetWindow.show();
+    widgetWindow.focus();
+    return widgetWindow;
+  }
+
+  const prefs = readDesktopPrefs();
+  const display = screen.getPrimaryDisplay().workArea;
+  const width = prefs.widgetBounds?.width || 310;
+  const height = prefs.widgetBounds?.height || 420;
+  const defaultX = Math.max(display.x + 12, display.x + display.width - width - 24);
+  const defaultY = Math.max(display.y + 12, display.y + display.height - height - 24);
+  const x = typeof prefs.widgetBounds?.x === 'number' ? prefs.widgetBounds.x : defaultX;
+  const y = typeof prefs.widgetBounds?.y === 'number' ? prefs.widgetBounds.y : defaultY;
+
+  const iconPath = path.join(__dirname, '..', 'public', 'pwa-512x512.png');
+
+  widgetWindow = new BrowserWindow({
+    width,
+    height,
+    x,
+    y,
+    minWidth: 260,
+    minHeight: 280,
+    frame: false,
+    transparent: false,
+    alwaysOnTop: true,
+    resizable: true,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: false,
+    title: 'RenkNot Widget',
+    icon: fs.existsSync(iconPath) ? iconPath : undefined,
+    backgroundColor: '#13161c',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+
+  widgetWindow.setAlwaysOnTop(true, 'floating');
+  widgetWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+
+  widgetWindow.on('moved', saveWidgetBounds);
+  widgetWindow.on('resized', saveWidgetBounds);
+
+  widgetWindow.on('closed', () => {
+    widgetWindow = null;
+  });
+
+  const widgetUrl = new URL(baseAppUrl);
+  widgetUrl.searchParams.set('desktopWidget', '1');
+  void widgetWindow.loadURL(widgetUrl.toString());
+  return widgetWindow;
+}
+
+function closeWidgetWindow() {
+  if (widgetWindow && !widgetWindow.isDestroyed()) {
+    saveWidgetBounds();
+    widgetWindow.close();
+    widgetWindow = null;
+  }
+}
 
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
 if (!gotSingleInstanceLock) {
@@ -425,6 +575,87 @@ function registerIpcHandlers() {
     };
   });
 
+  ipcMain.handle('renknot:get-desktop-prefs', async (event) => {
+    const senderUrl = event.senderFrame?.url || '';
+    if (!appOrigin || !senderUrl.startsWith(appOrigin)) {
+      throw new Error('Yetkisiz istek.');
+    }
+    const prefs = readDesktopPrefs();
+    return {
+      autoStart: Boolean(prefs.autoStart),
+      widgetEnabled: Boolean(widgetWindow && !widgetWindow.isDestroyed()),
+    };
+  });
+
+  ipcMain.handle('renknot:set-desktop-autostart', async (event, payload) => {
+    const senderUrl = event.senderFrame?.url || '';
+    if (!appOrigin || !senderUrl.startsWith(appOrigin)) {
+      throw new Error('Yetkisiz istek.');
+    }
+    const enabled = Boolean(payload?.enabled);
+    const prefs = readDesktopPrefs();
+    const next = { ...prefs, autoStart: enabled };
+    writeDesktopPrefs(next);
+    applyAutoStartSetting(enabled);
+    broadcastDesktopPrefs(next);
+    return {
+      autoStart: next.autoStart,
+      widgetEnabled: Boolean(widgetWindow && !widgetWindow.isDestroyed()),
+    };
+  });
+
+  ipcMain.handle('renknot:set-desktop-widget', async (event, payload) => {
+    const senderUrl = event.senderFrame?.url || '';
+    if (!appOrigin || !senderUrl.startsWith(appOrigin)) {
+      throw new Error('Yetkisiz istek.');
+    }
+    const enabled = Boolean(payload?.enabled);
+    const prefs = readDesktopPrefs();
+    const next = { ...prefs, widgetEnabled: enabled };
+    writeDesktopPrefs(next);
+    if (enabled) {
+      createWidgetWindow();
+    } else {
+      closeWidgetWindow();
+    }
+    broadcastDesktopPrefs(next);
+    return {
+      autoStart: next.autoStart,
+      widgetEnabled: enabled,
+    };
+  });
+
+  ipcMain.handle('renknot:widget-action', async (event, payload) => {
+    const senderUrl = event.senderFrame?.url || '';
+    if (!appOrigin || !senderUrl.startsWith(appOrigin)) {
+      throw new Error('Yetkisiz istek.');
+    }
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      await createMainWindow();
+    }
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+      mainWindow.webContents.send('renknot:widget-action', payload || { action: 'open-main' });
+    }
+    return true;
+  });
+
+  ipcMain.handle('renknot:notify-notes-updated', async (event) => {
+    const senderUrl = event.senderFrame?.url || '';
+    if (!appOrigin || !senderUrl.startsWith(appOrigin)) {
+      throw new Error('Yetkisiz istek.');
+    }
+    if (widgetWindow && !widgetWindow.isDestroyed()) {
+      widgetWindow.webContents.send('renknot:notes-updated');
+    }
+    if (mainWindow && !mainWindow.isDestroyed() && event.sender !== mainWindow.webContents) {
+      mainWindow.webContents.send('renknot:notes-updated');
+    }
+    return true;
+  });
+
   ipcMain.handle('renknot:download-and-install-update', async (event, payload) => {
     const senderUrl = event.senderFrame?.url || '';
     if (!appOrigin || !senderUrl.startsWith(appOrigin)) {
@@ -453,7 +684,7 @@ function registerIpcHandlers() {
       percent: 0,
       downloadedBytes: 0,
       totalBytes: 0,
-      message: "GitHub'dan kurulum indiriliyor...",
+      message: 'Kurulum paketi indiriliyor...',
     });
 
     try {
@@ -686,6 +917,7 @@ async function createMainWindow() {
     targetUrl = started.url;
   }
 
+  baseAppUrl = targetUrl;
   appOrigin = new URL(targetUrl).origin;
   configurePermissions();
 
@@ -754,10 +986,24 @@ async function createMainWindow() {
   await mainWindow.loadURL(targetUrl);
 }
 
-app.whenReady().then(() => {
+app.on('before-quit', () => {
+  isAppQuitting = true;
+});
+
+app.whenReady().then(async () => {
   if (!gotSingleInstanceLock) return;
   registerIpcHandlers();
-  void createMainWindow();
+  const prefs = readDesktopPrefs();
+  applyAutoStartSetting(prefs.autoStart);
+  const launchedAtLogin = process.argv.includes('--autostart');
+
+  await createMainWindow();
+  if (prefs.widgetEnabled) {
+    createWidgetWindow();
+    if (launchedAtLogin && mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.minimize();
+    }
+  }
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
@@ -767,7 +1013,7 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') {
+  if (isAppQuitting || process.platform !== 'darwin') {
     app.quit();
   }
 });
