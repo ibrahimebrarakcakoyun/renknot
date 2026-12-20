@@ -121,8 +121,11 @@ export type QuickReminderPreset =
   | 'evening'
   | 'tomorrowSame';
 
+export type AppLanguage = 'tr' | 'en' | 'de' | 'fr' | 'es';
+
 export interface AppSettings {
   theme: 'light' | 'dark';
+  language?: AppLanguage;
   viewMode: ViewMode;
   sortBy: SortOption;
   linedPaper: boolean;

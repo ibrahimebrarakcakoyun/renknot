@@ -108,6 +108,7 @@ import {
   markReleaseNotesSeen,
   ReleaseNotesModal,
 } from './components/ReleaseNotesModal';
+import { getTranslations, resolveLanguage } from './lib/i18n';
 import releaseNotesText from '../RELEASE_NOTES.md?raw';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { PWAInstallButton } from './components/PWAInstallButton';
@@ -197,6 +198,7 @@ export default function App() {
   useEffect(() => {
     const isDark = settings.theme === 'dark';
     const root = document.documentElement;
+    root.lang = resolveLanguage(settings.language);
     if (isDark) {
       root.classList.add('dark');
     } else {
@@ -1388,7 +1390,7 @@ export default function App() {
   }> = [
     {
       id: settings.viewMode === 'list' ? 'list' : 'grid',
-      label: 'Notlar',
+      label: getTranslations(settings.language).notes,
       icon: LayoutGrid,
       isActive: settings.viewMode === 'grid' || settings.viewMode === 'list',
     },
@@ -1400,31 +1402,32 @@ export default function App() {
     },
     {
       id: 'calendar',
-      label: 'Takvim',
+      label: getTranslations(settings.language).calendar,
       icon: Calendar,
       isActive: settings.viewMode === 'calendar',
     },
     {
       id: 'reminders',
-      label: 'Hatırlatıcılar',
+      label: getTranslations(settings.language).reminders,
       icon: Bell,
       isActive: settings.viewMode === 'reminders',
       count: activeReminderCount,
     },
   ];
+  const t = getTranslations(settings.language);
 
   return (
-    <div className="min-h-screen flex flex-col bg-stone-50 dark:bg-[#0f1115] text-stone-900 dark:text-stone-100 transition-colors">
+    <div className="min-h-screen flex flex-col bg-stone-50 dark:bg-black text-stone-900 dark:text-stone-100 transition-colors">
       {/* Clean Single-Row Top Bar */}
-      <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#14171d]/90 backdrop-blur-md border-b border-stone-200 dark:border-stone-800">
+      <header className="sticky top-0 z-30 bg-white/90 dark:bg-black/95 backdrop-blur-md border-b border-stone-200 dark:border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Mobile Hamburger + Brand */}
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setShowMobileMenu(true)}
-              aria-label="Menüyü aç"
-              className="md:hidden min-h-[40px] min-w-[40px] -ml-1.5 rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center transition-colors"
+              aria-label={t.menu}
+              className="md:hidden min-h-[40px] min-w-[40px] -ml-1.5 rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center justify-center transition-colors"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -1613,7 +1616,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="p-4 border-t border-stone-200 dark:border-stone-800 space-y-2 shrink-0 bg-stone-50/70 dark:bg-[#111318]">
+            <div className="p-4 border-t border-stone-200 dark:border-stone-800 space-y-2 shrink-0 bg-stone-50/70 dark:bg-[#050505]">
               <PWAInstallButton
                 fullWidth
                 label="Kurulum Dosyaları ve Güncelleme"
@@ -1762,8 +1765,8 @@ export default function App() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Notlarda ara..."
-              className="w-full min-h-[42px] pl-10 pr-9 py-2 rounded-xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+              placeholder={t.searchPlaceholder}
+              className="w-full min-h-[42px] pl-10 pr-9 py-2 rounded-xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-white/15 text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
             />
             {searchQuery && (
               <button
@@ -1799,11 +1802,11 @@ export default function App() {
                 className={`min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 whitespace-nowrap transition-colors ${
                   activeFilterCount > 0 || showFilterMenu
                     ? 'border-stone-900 dark:border-amber-400 bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950'
-                    : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-[#171a21] text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800'
+                    : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-[#090909] text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800'
                 }`}
               >
                 <SlidersHorizontal className="w-4 h-4 shrink-0" />
-                <span className="hidden sm:inline">Filtreler</span>
+                <span className="hidden sm:inline">{t.filters}</span>
                 {activeFilterCount > 0 && (
                   <span className="font-mono tabular-nums text-[11px] opacity-90">
                     ({activeFilterCount})
@@ -1818,7 +1821,7 @@ export default function App() {
                     className="fixed inset-0 z-40 hidden sm:block"
                     onClick={() => setShowFilterMenu(false)}
                   />
-                  <div className="hidden sm:block absolute right-0 mt-2 w-[360px] rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 shadow-2xl p-5 z-50">
+                  <div className="hidden sm:block absolute right-0 mt-2 w-[360px] rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-stone-800 shadow-2xl p-5 z-50">
                     <div className="flex items-center justify-between mb-4">
                       <h3 className="font-display font-bold text-sm text-stone-900 dark:text-stone-100">
                         Filtreler & Görünüm
@@ -1865,7 +1868,7 @@ export default function App() {
               className="fixed inset-0 bg-black/50 backdrop-blur-xs"
               onClick={() => setShowFilterMenu(false)}
             />
-            <div className="relative w-full max-h-[85vh] rounded-t-3xl bg-white dark:bg-[#171a21] border-t border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col">
+            <div className="relative w-full max-h-[85vh] rounded-t-3xl bg-white dark:bg-[#090909] border-t border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col">
               <div className="w-10 h-1 rounded-full bg-stone-300 dark:bg-stone-700 mx-auto mt-3 mb-1 shrink-0" />
               <div className="px-5 py-3 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between shrink-0">
                 <h3 className="font-display font-bold text-sm text-stone-900 dark:text-stone-100">
@@ -1988,7 +1991,7 @@ export default function App() {
             onTestSound={() => playAlarmTone(settings.alarmTone)}
           />
         ) : filteredNotes.length === 0 ? (
-          <div className="rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 p-12 text-center space-y-4">
+          <div className="rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-stone-800 p-12 text-center space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
               <FileText className="w-6 h-6" />
             </div>
@@ -2115,17 +2118,17 @@ export default function App() {
                 className="w-full min-h-[44px] px-4 py-2.5 text-left text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-3 transition-colors"
               >
                 <CheckSquare className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Kontrol Listesi</span>
+                <span>{t.checklistNote}</span>
               </button>
               <button
                 type="button"
                 onClick={() => createNote('text', undefined, true)}
-                className="w-full min-h-[44px] px-4 py-2.5 text-left text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-3 transition-colors"
+                className="w-full min-h-[44px] px-4 py-2.5 text-left text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center gap-3 transition-colors"
               >
                 <Mic className="w-4 h-4 text-violet-500 shrink-0" />
-                <span>Sesli Not</span>
+                <span>{t.voiceNote}</span>
               </button>
-              <div className="my-1 border-t border-stone-200 dark:border-stone-700/80" />
+              <div className="my-1 border-t border-stone-200 dark:border-white/10" />
               <button
                 type="button"
                 onClick={() => {
@@ -2136,7 +2139,7 @@ export default function App() {
                 className="w-full min-h-[44px] px-4 py-2.5 text-left text-sm font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10 flex items-center gap-3 transition-colors"
               >
                 <Mic className="w-4 h-4 shrink-0" />
-                <span>Hızlı Sesli Not</span>
+                <span>{t.quickVoice}</span>
               </button>
             </div>
           </>
@@ -2146,11 +2149,11 @@ export default function App() {
           type="button"
           onClick={() => setShowNewMenu((v) => !v)}
           aria-expanded={showNewMenu}
-          title="Yeni Not Oluştur"
+          title={t.newNote}
           className="relative z-30 min-h-[52px] px-5 py-3 rounded-2xl bg-stone-900 hover:bg-stone-800 dark:bg-amber-400 dark:hover:bg-amber-300 text-white dark:text-stone-950 font-display font-bold text-sm shadow-xl flex items-center gap-2 transition-transform active:scale-95 whitespace-nowrap"
         >
           {showNewMenu ? <X className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
-          <span>{showNewMenu ? 'Kapat' : 'Yeni Not'}</span>
+          <span>{showNewMenu ? t.close : t.newNote}</span>
         </button>
       </div>
 
@@ -2223,7 +2226,8 @@ export default function App() {
 
       <ReleaseNotesModal
         open={showReleaseNotesModal}
-        versionName={installedVersionInfo?.versionName ?? '1.2.0'}
+        versionName={installedVersionInfo?.versionName ?? '1.2.1'}
+        language={settings.language}
         markdown={releaseNotesModalMarkdown}
         onClose={() => {
           if (releaseNotesSignatureRef.current) {

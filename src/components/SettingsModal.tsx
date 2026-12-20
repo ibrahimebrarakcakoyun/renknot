@@ -12,17 +12,20 @@ import {
   ExternalLink,
   FileJson,
   FileText,
+  Globe,
   Layers,
   LogOut,
   Maximize2,
   Mic,
   Monitor,
+  Moon,
   Pin,
   Power,
   RefreshCw,
   RotateCcw,
   Sliders,
   Smartphone,
+  Sun,
   Trash2,
   Upload,
   UserCheck,
@@ -30,6 +33,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  AppLanguage,
   AppSettings,
   BackupPayload,
   DriveBackupFile,
@@ -38,6 +42,7 @@ import {
   NoteColorId,
   QuickSaveMode,
 } from '../types/note';
+import { getTranslations, LANGUAGE_OPTIONS, resolveLanguage } from '../lib/i18n';
 import { NOTE_COLORS } from '../lib/colors';
 import { PRESET_CATEGORIES } from '../lib/storage';
 import { AlarmTone, playAlarmTone } from '../lib/sound';
@@ -156,6 +161,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pwaInstall = usePWAInstall();
   const isDesktop = isDesktopApp() || installedVersionInfo?.platform === 'desktop';
+  const currentLang = resolveLanguage(settings.language);
+  const t = getTranslations(currentLang);
 
   useEffect(() => {
     if (open) {
@@ -383,29 +390,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         aria-modal="true"
         aria-label="RenkNot Ayarları"
       >
-        <div className="w-full max-w-2xl max-h-[92vh] rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col overflow-hidden">
+        <div className="w-full max-w-2xl max-h-[92vh] rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col overflow-hidden">
           {/* Header */}
           <div className="px-6 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3">
             <div>
               <h2 className="font-display font-bold text-base text-stone-900 dark:text-stone-100">
-                Ayarlar
+                {t.settings}
               </h2>
               <p className="text-xs text-stone-500 dark:text-stone-400">
-                Hızlı not, hatırlatıcı saatleri, Google eşitleme ve uygulama güncelleme
+                {t.settingsTitle}
               </p>
             </div>
             <button
               type="button"
               onClick={onClose}
               className="min-h-[40px] min-w-[40px] rounded-xl text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center"
-              aria-label="Kapat"
+              aria-label={t.close}
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Modal Navigation Tabs */}
-          <div className="px-6 pt-3 pb-2 border-b border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-[#13161c] flex items-center gap-2 overflow-x-auto">
+          <div className="px-6 pt-3 pb-2 border-b border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-[#050505] flex items-center gap-2 overflow-x-auto">
             <button
               type="button"
               onClick={() => setActiveTab('general')}
@@ -416,7 +423,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               }`}
             >
               <Sliders className="w-3.5 h-3.5" />
-              <span>Genel & Hızlı Not</span>
+              <span>{t.tabGeneral}</span>
             </button>
             <button
               type="button"
@@ -434,7 +441,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     : ''
                 }`}
               />
-              <span>Google Senkron & Yedekleme</span>
+              <span>{t.tabSync}</span>
             </button>
             <button
               type="button"
@@ -456,7 +463,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     : ''
                 }`}
               />
-              <span>Güncelleme</span>
+              <span>{t.tabUpdates}</span>
               {(webUpdateInfo?.hasUpdate ||
                 (installedVersionInfo?.platform !== 'web' &&
                   Boolean(installedVersionInfo) &&
@@ -470,6 +477,78 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
             {activeTab === 'general' ? (
               <>
+                {/* Language & Pitch-Black Theme */}
+                <section className="space-y-4 pb-5 border-b border-stone-200 dark:border-white/10">
+                  <div className="space-y-2">
+                    <div>
+                      <h3 className="font-display font-bold text-sm text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
+                        <Globe className="w-4 h-4 text-amber-500" />
+                        <span>{t.languageTitle}</span>
+                      </h3>
+                      <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                        {t.languageDesc}
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                      {LANGUAGE_OPTIONS.map((opt) => {
+                        const active = currentLang === opt.code;
+                        return (
+                          <button
+                            key={opt.code}
+                            type="button"
+                            onClick={() => onChange({ language: opt.code as AppLanguage })}
+                            className={`min-h-[38px] px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+                              active
+                                ? 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent'
+                                : 'bg-stone-50 dark:bg-[#050505] border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10'
+                            }`}
+                          >
+                            <span aria-hidden="true">{opt.flag}</span>
+                            <span className="truncate">{opt.nativeName}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-stone-50 dark:bg-[#050505] border border-stone-200 dark:border-white/15">
+                    <div>
+                      <p className="text-xs font-semibold text-stone-900 dark:text-stone-100">
+                        {t.themeTitle}
+                      </p>
+                      <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                        {t.pitchBlackNote}
+                      </p>
+                    </div>
+                    <div className="flex items-center rounded-lg border border-stone-200 dark:border-white/15 overflow-hidden text-xs">
+                      <button
+                        type="button"
+                        onClick={() => onChange({ theme: 'light' })}
+                        className={`px-3 py-1.5 font-semibold flex items-center gap-1.5 transition-colors ${
+                          settings.theme === 'light'
+                            ? 'bg-stone-900 text-white'
+                            : 'text-stone-600 dark:text-stone-300'
+                        }`}
+                      >
+                        <Sun className="w-3.5 h-3.5" />
+                        <span>{t.lightTheme}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onChange({ theme: 'dark' })}
+                        className={`px-3 py-1.5 font-semibold flex items-center gap-1.5 transition-colors ${
+                          settings.theme === 'dark'
+                            ? 'bg-black text-amber-300'
+                            : 'text-stone-600 dark:text-stone-300'
+                        }`}
+                      >
+                        <Moon className="w-3.5 h-3.5" />
+                        <span>{t.darkTheme}</span>
+                      </button>
+                    </div>
+                  </div>
+                </section>
+
                 {/* Quick Voice Defaults */}
                 <section className="space-y-4">
                   <div>
@@ -1143,7 +1222,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           return (
                             <div
                               key={file.id}
-                              className="p-3.5 bg-white dark:bg-[#171a21] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                              className="p-3.5 bg-white dark:bg-[#090909] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                             >
                               <div className="min-w-0">
                                 <p className="font-display font-semibold text-sm text-stone-900 dark:text-stone-100 truncate">
@@ -1599,7 +1678,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           {/* Footer: Primary Close + Developer Credit at the Very Bottom */}
-          <div className="border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-[#171a21]">
+          <div className="border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-[#090909]">
             <div className="px-6 py-3 flex justify-end">
               <button
                 type="button"
@@ -1610,7 +1689,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </button>
             </div>
 
-            <div className="px-6 py-3 bg-stone-50 dark:bg-[#12151b] border-t border-stone-200/80 dark:border-stone-800/80 flex items-center justify-center">
+            <div className="px-6 py-3 bg-stone-50 dark:bg-[#050505] border-t border-stone-200/80 dark:border-stone-800/80 flex items-center justify-center">
               <p className="text-xs text-stone-600 dark:text-stone-400 flex items-center gap-1.5 flex-wrap justify-center">
                 <a
                   href="https://wa.me/BeceriksizPiyade"

@@ -3,6 +3,7 @@ import { ExternalLink, Mic, Plus, X } from 'lucide-react';
 import { Note } from '../types/note';
 import { getNoteColorTheme } from '../lib/colors';
 import { getAutoTitleForNote } from '../lib/noteTitle';
+import { getTranslations } from '../lib/i18n';
 import { loadNotes, loadSettings } from '../lib/storage';
 import {
   sendDesktopWidgetAction,
@@ -18,11 +19,15 @@ import {
 export const DesktopWidgetView: React.FC = () => {
   const [notes, setNotes] = useState<Note[]>(() => loadNotes());
   const [theme, setTheme] = useState<'light' | 'dark'>(() => loadSettings().theme);
+  const [language, setLanguage] = useState(() => loadSettings().language);
+  const t = getTranslations(language);
 
   useEffect(() => {
     const refresh = () => {
       setNotes(loadNotes());
-      setTheme(loadSettings().theme);
+      const s = loadSettings();
+      setTheme(s.theme);
+      setLanguage(s.language);
     };
     const onStorage = (e: StorageEvent) => {
       if (!e.key || e.key.startsWith('renknot_')) {
@@ -54,10 +59,10 @@ export const DesktopWidgetView: React.FC = () => {
   }, [notes]);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#fafaf9] dark:bg-[#13161c] text-stone-900 dark:text-stone-100 border border-stone-300/80 dark:border-stone-700/80 rounded-xl overflow-hidden shadow-2xl select-none">
+    <div className="h-screen w-screen flex flex-col bg-[#fafaf9] dark:bg-black text-stone-900 dark:text-stone-100 border border-stone-300/80 dark:border-white/15 rounded-xl overflow-hidden shadow-2xl select-none">
       {/* Draggable Header Bar */}
       <div
-        className="h-10 px-3 bg-stone-900 text-stone-50 flex items-center justify-between gap-2 shrink-0"
+        className="h-10 px-3 bg-stone-900 dark:bg-black dark:border-b dark:border-white/10 text-stone-50 flex items-center justify-between gap-2 shrink-0"
         style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
       >
         <div className="flex items-center gap-2 min-w-0">
@@ -74,7 +79,7 @@ export const DesktopWidgetView: React.FC = () => {
           <button
             type="button"
             onClick={() => void sendDesktopWidgetAction({ action: 'open-main' })}
-            title="Ana Pencereyi Aç"
+            title={t.widgetOpenMain}
             className="w-7 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5" />
@@ -82,7 +87,7 @@ export const DesktopWidgetView: React.FC = () => {
           <button
             type="button"
             onClick={() => void setDesktopWidgetEnabled(false)}
-            title="Widget’ı Kapat"
+            title={t.widgetClose}
             className="w-7 h-7 rounded-lg hover:bg-rose-600/80 flex items-center justify-center transition-colors"
           >
             <X className="w-3.5 h-3.5" />
@@ -91,14 +96,14 @@ export const DesktopWidgetView: React.FC = () => {
       </div>
 
       {/* Quick Action Buttons */}
-      <div className="p-2.5 grid grid-cols-2 gap-2 border-b border-stone-200 dark:border-stone-800 shrink-0">
+      <div className="p-2.5 grid grid-cols-2 gap-2 border-b border-stone-200 dark:border-white/10 shrink-0">
         <button
           type="button"
           onClick={() => void sendDesktopWidgetAction({ action: 'new-note' })}
           className="min-h-[36px] px-2.5 rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-950 text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"
         >
           <Plus className="w-3.5 h-3.5" />
-          <span>Yeni Not</span>
+          <span>{t.widgetNewNote}</span>
         </button>
         <button
           type="button"
@@ -106,7 +111,7 @@ export const DesktopWidgetView: React.FC = () => {
           className="min-h-[36px] px-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
         >
           <Mic className="w-3.5 h-3.5" />
-          <span>Hızlı Ses</span>
+          <span>{t.widgetQuickVoice}</span>
         </button>
       </div>
 
@@ -114,7 +119,7 @@ export const DesktopWidgetView: React.FC = () => {
       <div className="flex-1 overflow-y-auto p-2.5 space-y-2">
         {activeNotes.length === 0 ? (
           <div className="h-full flex items-center justify-center text-center px-4 text-xs text-stone-500 dark:text-stone-400">
-            Henüz not yok. Yukarıdan hızlıca yeni not veya sesli not ekleyebilirsiniz.
+            {t.widgetEmpty}
           </div>
         ) : (
           activeNotes.map((note) => {

@@ -896,12 +896,12 @@ public class MainActivity extends BridgeActivity {
         boolean supportsLightNav = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O;
 
         int statusColor = Color.parseColor(
-            isDark ? "#0F1115" : (supportsLightStatus ? "#FAFAF9" : "#1C1917")
+            isDark ? "#000000" : (supportsLightStatus ? "#FAFAF9" : "#1C1917")
         );
         int navColor = Color.parseColor(
-            isDark ? "#0F1115" : (supportsLightNav ? "#FAFAF9" : "#1C1917")
+            isDark ? "#000000" : (supportsLightNav ? "#FAFAF9" : "#1C1917")
         );
-        int rootBgColor = Color.parseColor(isDark ? "#0F1115" : "#FAFAF9");
+        int rootBgColor = Color.parseColor(isDark ? "#000000" : "#FAFAF9");
 
         View decorView = window.getDecorView();
         decorView.setBackgroundColor(rootBgColor);

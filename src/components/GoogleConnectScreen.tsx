@@ -19,7 +19,7 @@ export const GoogleConnectScreen: React.FC<GoogleConnectScreenProps> = ({
   onToggleTheme,
 }) => {
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-stone-50 dark:bg-[#0f1115] text-stone-900 dark:text-stone-100 transition-colors">
+    <div className="min-h-screen flex flex-col justify-between bg-stone-50 dark:bg-[#000000] text-stone-900 dark:text-stone-100 transition-colors">
       <header className="w-full max-w-6xl mx-auto px-6 py-5 flex items-center justify-between gap-8">
         <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
           <span className="w-7 h-7 rounded-lg bg-amber-400 dark:bg-amber-500 flex items-center justify-center text-amber-950 font-display font-bold text-sm shadow-xs">
@@ -32,7 +32,7 @@ export const GoogleConnectScreen: React.FC<GoogleConnectScreenProps> = ({
           type="button"
           onClick={onToggleTheme}
           aria-label={theme === 'dark' ? 'Açık temaya geç' : 'Karanlık temaya geç'}
-          className="min-h-[40px] px-3.5 py-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#171a21] text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors flex items-center gap-2 text-xs font-medium whitespace-nowrap shrink-0"
+          className="min-h-[40px] px-3.5 py-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#090909] text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors flex items-center gap-2 text-xs font-medium whitespace-nowrap shrink-0"
         >
           {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-stone-600" />}
           <span>{theme === 'dark' ? 'Açık Tema' : 'Karanlık Tema'}</span>
@@ -92,7 +92,7 @@ export const GoogleConnectScreen: React.FC<GoogleConnectScreenProps> = ({
 
           {/* Right sign-in card */}
           <div className="lg:col-span-5 flex">
-            <div className="w-full rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 p-7 flex flex-col justify-between shadow-sm">
+            <div className="w-full rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-stone-800 p-7 flex flex-col justify-between shadow-sm">
               <div className="space-y-4">
                 <div className="h-2.5 -mx-7 -mt-7 mb-5 rounded-t-2xl bg-gradient-to-r from-amber-400 via-emerald-400 to-sky-400" />
                 <h2 className="font-display text-xl font-bold text-stone-900 dark:text-stone-50">

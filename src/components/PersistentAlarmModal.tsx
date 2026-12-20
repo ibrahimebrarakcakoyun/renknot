@@ -77,7 +77,7 @@ export const PersistentAlarmModal: React.FC<PersistentAlarmModalProps> = ({
       aria-modal="true"
       aria-label="Aktif Hatırlatıcı Alarmı"
     >
-      <div className="w-full max-w-xl max-h-[88vh] rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col overflow-hidden">
+      <div className="w-full max-w-xl max-h-[88vh] rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col overflow-hidden">
         <div className="px-5 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">

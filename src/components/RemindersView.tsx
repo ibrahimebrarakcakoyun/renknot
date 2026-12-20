@@ -44,7 +44,7 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header action strip */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-stone-800 p-5">
         <div>
           <h2 className="font-display font-bold text-lg text-stone-900 dark:text-stone-100">
             Kalıcı Hatırlatıcı Merkezi
@@ -136,7 +136,7 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
         </h3>
 
         {activeUpcoming.length === 0 ? (
-          <div className="rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 p-8 text-center text-sm text-stone-500 dark:text-stone-400">
+          <div className="rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-stone-800 p-8 text-center text-sm text-stone-500 dark:text-stone-400">
             Şu anda aktif bekleyen hatırlatıcı yok. Herhangi bir notu açıp “Hatırlatıcı Kur”
             düğmesiyle saat, gün ve kalıcı tekrar ayarlayabilirsiniz.
           </div>
@@ -219,7 +219,7 @@ export const RemindersView: React.FC<RemindersViewProps> = ({
               return (
                 <div
                   key={note.id}
-                  className="rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 p-4 flex items-center justify-between gap-3"
+                  className="rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-stone-800 p-4 flex items-center justify-between gap-3"
                 >
                   <div onClick={() => onOpenNote(note)} className="cursor-pointer min-w-0">
                     <div className="flex items-center gap-2">

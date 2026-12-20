@@ -37,6 +37,19 @@ let isAppQuitting = false;
 
 app.setAppUserModelId(APP_ID);
 
+function resolveWindowIcon() {
+  const candidates = [
+    path.join(__dirname, '..', 'build', 'icon.ico'),
+    path.join(__dirname, '..', 'build', 'icon.png'),
+    path.join(__dirname, '..', 'public', 'renknot-icon.png'),
+    path.join(__dirname, '..', 'public', 'pwa-512x512.png'),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return undefined;
+}
+
 function getDesktopPrefsPath() {
   return path.join(app.getPath('userData'), 'renknot-desktop-prefs.json');
 }
@@ -133,7 +146,7 @@ function createWidgetWindow() {
   const x = typeof prefs.widgetBounds?.x === 'number' ? prefs.widgetBounds.x : defaultX;
   const y = typeof prefs.widgetBounds?.y === 'number' ? prefs.widgetBounds.y : defaultY;
 
-  const iconPath = path.join(__dirname, '..', 'public', 'pwa-512x512.png');
+  const iconPath = resolveWindowIcon();
 
   widgetWindow = new BrowserWindow({
     width,
@@ -150,8 +163,8 @@ function createWidgetWindow() {
     fullscreenable: false,
     skipTaskbar: false,
     title: 'RenkNot Widget',
-    icon: fs.existsSync(iconPath) ? iconPath : undefined,
-    backgroundColor: '#13161c',
+    icon: iconPath,
+    backgroundColor: '#000000',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -923,7 +936,7 @@ async function createMainWindow() {
 
   Menu.setApplicationMenu(null);
 
-  const iconPath = path.join(__dirname, '..', 'public', 'pwa-512x512.png');
+  const iconPath = resolveWindowIcon();
 
   mainWindow = new BrowserWindow({
     width: 1220,
@@ -931,7 +944,7 @@ async function createMainWindow() {
     minWidth: 380,
     minHeight: 600,
     title: 'RenkNot',
-    icon: fs.existsSync(iconPath) ? iconPath : undefined,
+    icon: iconPath,
     autoHideMenuBar: true,
     backgroundColor: '#fafaf9',
     webPreferences: {

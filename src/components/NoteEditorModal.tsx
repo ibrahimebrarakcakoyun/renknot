@@ -49,6 +49,8 @@ import {
 } from '../types/note';
 import { getNoteColorTheme, NOTE_COLORS } from '../lib/colors';
 import { applyAutoTitleIfNeeded } from '../lib/noteTitle';
+import { getTranslations } from '../lib/i18n';
+import { DateTimePicker } from './DateTimePicker';
 import {
   fileToNoteAttachment,
   formatFileSize,
@@ -407,6 +409,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
   if (!draft) return null;
 
   const color = getNoteColorTheme(draft.color);
+  const t = getTranslations(settings.language);
 
   const commitDraft = (next: Note) => {
     const stamped = { ...next, updatedAt: Date.now() };
@@ -2093,11 +2096,72 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
               </div>
 
               {showReminderPanel && draft.reminder && (
-                <div className="mt-4 p-4 rounded-xl bg-white/75 dark:bg-black/30 border border-black/10 dark:border-white/15 space-y-4 text-stone-900 dark:text-stone-100">
-                  {/* Quick Reminder Presets */}
+                <div className="mt-4 p-4 rounded-xl bg-white/80 dark:bg-black/65 border border-black/10 dark:border-white/15 space-y-4 text-stone-900 dark:text-stone-100">
+                  {/* Schedule Type Tabs */}
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 block">
-                      Hızlı Zamanlama Seçenekleri
+                      {t.reminderTitle}
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(
+                        [
+                          { id: 'once', label: t.scheduleOnce },
+                          { id: 'daily', label: t.scheduleDaily },
+                          { id: 'weekly', label: t.scheduleWeekly },
+                          { id: 'monthly', label: t.scheduleMonthly },
+                          { id: 'interval', label: t.scheduleInterval },
+                        ] as { id: ReminderScheduleType; label: string }[]
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => handleReminderChange({ scheduleType: opt.id, enabled: true })}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                            draft.reminder?.scheduleType === opt.id
+                              ? 'bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950'
+                              : 'bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-white/20'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Full Custom Date, Hour (00-23) & Minute (00-59) Picker */}
+                  <DateTimePicker
+                    date={draft.reminder.date}
+                    time={draft.reminder.time}
+                    showDate={
+                      draft.reminder.scheduleType === 'once' ||
+                      draft.reminder.scheduleType === 'interval'
+                    }
+                    dateLabel={
+                      draft.reminder.scheduleType === 'interval'
+                        ? t.startDateLabel
+                        : t.dateLabel
+                    }
+                    timeLabel={
+                      draft.reminder.scheduleType === 'interval'
+                        ? t.startTimeLabel
+                        : t.timeAndMinuteLabel
+                    }
+                    todayLabel={t.today}
+                    tomorrowLabel={t.tomorrow}
+                    hourLabel={t.hour}
+                    minuteLabel={t.minute}
+                    onChangeDate={(nextDate) =>
+                      handleReminderChange({ date: nextDate, enabled: true })
+                    }
+                    onChangeTime={(nextTime) =>
+                      handleReminderChange({ time: nextTime, enabled: true })
+                    }
+                  />
+
+                  {/* Optional Quick Reminder Shortcuts */}
+                  <div className="space-y-1.5 pt-1">
+                    <label className="text-[11px] font-semibold text-stone-500 dark:text-stone-400 block">
+                      {t.quickPresets}
                     </label>
                     <div className="flex flex-wrap gap-1.5">
                       {QUICK_REMINDER_OPTIONS.filter((o) => o.id !== 'none').map((opt) => (
@@ -2118,7 +2182,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                               });
                             }
                           }}
-                          className="px-2.5 py-1.5 rounded-lg bg-amber-100/80 dark:bg-amber-500/20 hover:bg-amber-200 dark:hover:bg-amber-500/30 text-amber-950 dark:text-amber-200 text-xs font-semibold transition-colors whitespace-nowrap"
+                          className="px-2.5 py-1 rounded-lg bg-amber-100/80 dark:bg-amber-500/15 hover:bg-amber-200 dark:hover:bg-amber-500/25 text-amber-950 dark:text-amber-200 text-[11px] font-semibold transition-colors whitespace-nowrap"
                         >
                           {opt.label} ({opt.getTimeHint(settings)})
                         </button>
@@ -2126,70 +2190,8 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Schedule Type Tabs */}
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 block">
-                      Tekrarlama Düzeni
-                    </label>
-                    <div className="flex flex-wrap gap-1.5">
-                      {(
-                        [
-                          { id: 'once', label: 'Tek Seferlik' },
-                          { id: 'daily', label: 'Her Gün' },
-                          { id: 'weekly', label: 'Belirli Günler' },
-                          { id: 'monthly', label: 'Her Ay' },
-                          { id: 'interval', label: 'Sürekli Aralık' },
-                        ] as { id: ReminderScheduleType; label: string }[]
-                      ).map((opt) => (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => handleReminderChange({ scheduleType: opt.id, enabled: true })}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
-                            draft.reminder?.scheduleType === opt.id
-                              ? 'bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950'
-                              : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Date / Time / Weekdays Controls */}
+                  {/* Monthly / Interval Extra Fields */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {(draft.reminder.scheduleType === 'once' ||
-                      draft.reminder.scheduleType === 'interval') && (
-                      <div>
-                        <label className="text-xs font-medium text-stone-600 dark:text-stone-400 block mb-1">
-                          {draft.reminder.scheduleType === 'interval' ? 'Başlangıç Tarihi' : 'Tarih'}
-                        </label>
-                        <input
-                          type="date"
-                          value={draft.reminder.date}
-                          onChange={(e) =>
-                            handleReminderChange({ date: e.target.value, enabled: true })
-                          }
-                          className="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-sm font-mono"
-                        />
-                      </div>
-                    )}
-
-                    <div>
-                      <label className="text-xs font-medium text-stone-600 dark:text-stone-400 block mb-1">
-                        {draft.reminder.scheduleType === 'interval' ? 'Başlangıç Saati' : 'Saat'}
-                      </label>
-                      <input
-                        type="time"
-                        value={draft.reminder.time}
-                        onChange={(e) =>
-                          handleReminderChange({ time: e.target.value, enabled: true })
-                        }
-                        className="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-sm font-mono"
-                      />
-                    </div>
-
                     {draft.reminder.scheduleType === 'monthly' && (
                       <div>
                         <label className="text-xs font-medium text-stone-600 dark:text-stone-400 block mb-1">

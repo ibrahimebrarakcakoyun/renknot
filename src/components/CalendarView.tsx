@@ -348,7 +348,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Monthly Grid */}
-          <div className="lg:col-span-7 xl:col-span-8 rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 p-4 sm:p-5">
+          <div className="lg:col-span-7 xl:col-span-8 rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-stone-800 p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
                 <h2 className="font-display font-bold text-lg text-stone-900 dark:text-stone-100">
@@ -477,7 +477,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           </div>
 
           {/* Selected Day Side Panel */}
-          <div className="lg:col-span-5 xl:col-span-4 rounded-2xl bg-white dark:bg-[#171a21] border border-stone-200 dark:border-stone-800 p-5 space-y-5">
+          <div className="lg:col-span-5 xl:col-span-4 rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-stone-800 p-5 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-xs text-stone-500 dark:text-stone-400">Seçili Gün</p>

@@ -19,6 +19,15 @@
   .font-mono {
     font-family: var(--font-mono);
   }
+
+  html.dark {
+    color-scheme: dark;
+    background-color: #000000;
+  }
+
+  html.dark body {
+    background-color: #000000;
+  }
 }
 
 /* ColorNote classic ruled paper lines inside text note editor */

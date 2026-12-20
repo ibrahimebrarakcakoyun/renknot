@@ -16,6 +16,7 @@ export const PRESET_CATEGORIES = [
 
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
+  language: 'tr',
   viewMode: 'grid',
   sortBy: 'updated',
   linedPaper: true,

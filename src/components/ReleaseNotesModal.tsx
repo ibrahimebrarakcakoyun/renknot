@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react';
 import { Settings, Sparkles, X } from 'lucide-react';
+import { AppLanguage } from '../types/note';
+import { getTranslations } from '../lib/i18n';
 
 const SEEN_RELEASE_KEY = 'renknot_last_seen_release_notes_v1';
 
@@ -136,6 +138,7 @@ export const ReleaseNotesContent: React.FC<ReleaseNotesContentProps> = ({
 interface ReleaseNotesModalProps {
   open: boolean;
   versionName: string;
+  language?: AppLanguage;
   markdown: string;
   onClose: () => void;
   onOpenSettings: () => void;
@@ -144,10 +147,12 @@ interface ReleaseNotesModalProps {
 export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
   open,
   versionName,
+  language,
   markdown,
   onClose,
   onOpenSettings,
 }) => {
+  const t = getTranslations(language);
   useEffect(() => {
     if (!open) return;
 
@@ -173,13 +178,13 @@ export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex flex-col bg-[#fafaf9] dark:bg-[#0f1115] text-stone-900 dark:text-stone-100"
+      className="fixed inset-0 z-[70] flex flex-col bg-[#fafaf9] dark:bg-[#000000] text-stone-900 dark:text-stone-100"
       role="dialog"
       aria-modal="true"
       aria-labelledby="release-notes-fullscreen-title"
     >
       {/* Top Safe Header */}
-      <header className="shrink-0 border-b border-stone-200 dark:border-stone-800 bg-white/95 dark:bg-[#15181f]/95 backdrop-blur-sm pt-[max(env(safe-area-inset-top),0px)]">
+      <header className="shrink-0 border-b border-stone-200 dark:border-stone-800 bg-white/95 dark:bg-[#070707]/95 backdrop-blur-sm pt-[max(env(safe-area-inset-top),0px)]">
         <div className="max-w-3xl mx-auto px-5 sm:px-8 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-amber-400 text-stone-950 flex items-center justify-center shrink-0">
@@ -190,10 +195,10 @@ export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
                 id="release-notes-fullscreen-title"
                 className="font-display font-bold text-lg sm:text-xl leading-tight truncate"
               >
-                RenkNot Güncellendi · v{versionName}
+                {t.updatedTitle} · v{versionName}
               </h1>
               <p className="text-xs text-stone-500 dark:text-stone-400 truncate mt-0.5">
-                Yeni özellikler, tasarım yenilemesi ve tüm iyileştirmeler
+                {t.updatedSubtitle}
               </p>
             </div>
           </div>
@@ -201,8 +206,8 @@ export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Kapat"
-            className="w-10 h-10 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center text-stone-700 dark:text-stone-200 shrink-0 transition-colors"
+            aria-label={t.close}
+            className="w-10 h-10 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black hover:bg-stone-100 dark:hover:bg-white/10 flex items-center justify-center text-stone-700 dark:text-stone-200 shrink-0 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -217,15 +222,15 @@ export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
       </main>
 
       {/* Sticky Safe Footer */}
-      <footer className="shrink-0 border-t border-stone-200 dark:border-stone-800 bg-white/95 dark:bg-[#15181f]/95 backdrop-blur-sm pb-[max(env(safe-area-inset-bottom),0px)]">
+      <footer className="shrink-0 border-t border-stone-200 dark:border-white/10 bg-white/95 dark:bg-black/95 backdrop-blur-sm pb-[max(env(safe-area-inset-bottom),0px)]">
         <div className="max-w-3xl mx-auto px-5 sm:px-8 py-4 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5">
           <button
             type="button"
             onClick={onOpenSettings}
-            className="min-h-[44px] px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs sm:text-sm font-semibold text-stone-700 dark:text-stone-200 flex items-center justify-center gap-2 transition-colors"
+            className="min-h-[44px] px-4 py-2.5 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-[#090909] hover:bg-stone-100 dark:hover:bg-white/10 text-xs sm:text-sm font-semibold text-stone-700 dark:text-stone-200 flex items-center justify-center gap-2 transition-colors"
           >
             <Settings className="w-4 h-4" />
-            <span>Ayarlar → Güncelleme’de Göster</span>
+            <span>{t.showInSettings}</span>
           </button>
 
           <button
@@ -233,7 +238,7 @@ export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
             onClick={onClose}
             className="min-h-[44px] px-6 py-2.5 rounded-xl bg-stone-900 dark:bg-amber-400 hover:opacity-90 text-white dark:text-stone-950 font-display font-bold text-sm transition-opacity"
           >
-            Tamam, Başlayalım
+            {t.letsStart}
           </button>
         </div>
       </footer>

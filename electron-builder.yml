@@ -8,10 +8,14 @@ files:
   - dist/**/*
   - electron/**/*
   - firebase-applet-config.json
+  - build/icon.ico
+  - build/icon.png
+  - public/renknot-icon.png
   - public/pwa-512x512.png
   - package.json
   - '!**/*.map'
 win:
+  icon: build/icon.ico
   target:
     - target: nsis
       arch:
@@ -26,6 +30,9 @@ nsis:
   createDesktopShortcut: true
   createStartMenuShortcut: true
   shortcutName: RenkNot
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
   artifactName: RenkNot-Kurulum-${version}.${ext}
 portable:
   artifactName: RenkNot-Tasinabilir-${version}.${ext}
