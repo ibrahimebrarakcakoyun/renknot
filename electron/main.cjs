@@ -39,9 +39,9 @@ app.setAppUserModelId(APP_ID);
 
 function resolveWindowIcon() {
   const candidates = [
-    path.join(__dirname, '..', 'build', 'icon.ico'),
-    path.join(__dirname, '..', 'build', 'icon.png'),
+    path.join(__dirname, '..', 'public', 'icon.ico'),
     path.join(__dirname, '..', 'public', 'renknot-icon.png'),
+    path.join(__dirname, '..', 'build', 'icon.ico'),
     path.join(__dirname, '..', 'public', 'pwa-512x512.png'),
   ];
   for (const candidate of candidates) {
