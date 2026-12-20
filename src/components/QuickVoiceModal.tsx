@@ -84,8 +84,13 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
   const t = getTranslations(settings.language);
   const [selectedPreset, setSelectedPreset] = useState<QuickReminderPreset>(initialPreset);
   const [useCustomDateTime, setUseCustomDateTime] = useState(false);
+  const [showCustomPicker, setShowCustomPicker] = useState(false);
   const [customDate, setCustomDate] = useState<string>(() => formatDateYYYYMMDD(new Date()));
   const [customTime, setCustomTime] = useState<string>(() =>
+    formatTimeHHMM(new Date(Date.now() + 30 * 60_000))
+  );
+  const [draftCustomDate, setDraftCustomDate] = useState<string>(() => formatDateYYYYMMDD(new Date()));
+  const [draftCustomTime, setDraftCustomTime] = useState<string>(() =>
     formatTimeHHMM(new Date(Date.now() + 30 * 60_000))
   );
   const [selectedCategory, setSelectedCategory] = useState<string>(
@@ -800,12 +805,26 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-stone-700 dark:text-stone-300">
                   <Bell className="w-3.5 h-3.5 text-amber-500" />
                   <span>{t.reminderTitle}</span>
+                  {useCustomDateTime && !showCustomPicker && (
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono tabular-nums text-[11px] font-bold">
+                      {customDate.split('-').reverse().join('.')} · {customTime}
+                    </span>
+                  )}
                 </span>
                 <button
                   type="button"
-                  onClick={() => setUseCustomDateTime((v) => !v)}
+                  onClick={() => {
+                    if (showCustomPicker) {
+                      setShowCustomPicker(false);
+                    } else {
+                      setDraftCustomDate(customDate);
+                      setDraftCustomTime(customTime);
+                      setCountdownPaused(true);
+                      setShowCustomPicker(true);
+                    }
+                  }}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
-                    useCustomDateTime
+                    showCustomPicker || useCustomDateTime
                       ? 'bg-amber-400 text-stone-950'
                       : 'bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-white/20'
                   }`}
@@ -814,30 +833,48 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
                 </button>
               </div>
 
-              {useCustomDateTime ? (
+              {showCustomPicker ? (
                 <DateTimePicker
                   compact
-                  date={customDate}
-                  time={customTime}
+                  date={draftCustomDate}
+                  time={draftCustomTime}
                   dateLabel={t.dateLabel}
                   timeLabel={t.timeAndMinuteLabel}
                   todayLabel={t.today}
                   tomorrowLabel={t.tomorrow}
                   hourLabel={t.hour}
                   minuteLabel={t.minute}
-                  onChangeDate={setCustomDate}
-                  onChangeTime={setCustomTime}
+                  onChangeDate={setDraftCustomDate}
+                  onChangeTime={setDraftCustomTime}
+                  confirmLabel={t.confirm}
+                  cancelLabel={t.discard}
+                  pendingHint={t.pendingConfirmHint}
+                  hasPendingChanges={
+                    !useCustomDateTime ||
+                    draftCustomDate !== customDate ||
+                    draftCustomTime !== customTime
+                  }
+                  onConfirm={() => {
+                    setCustomDate(draftCustomDate);
+                    setCustomTime(draftCustomTime);
+                    setUseCustomDateTime(true);
+                    setSelectedPreset('none');
+                    setShowCustomPicker(false);
+                  }}
+                  onCancel={() => {
+                    setShowCustomPicker(false);
+                  }}
                 />
               ) : (
                 <>
-                  {selectedPreset !== 'none' && (
+                  {!useCustomDateTime && selectedPreset !== 'none' && (
                     <span className="block text-xs font-mono tabular-nums text-amber-700 dark:text-amber-300">
                       {formatQuickPresetSummary(selectedPreset, settings)}
                     </span>
                   )}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                     {QUICK_REMINDER_OPTIONS.map((opt) => {
-                      const active = selectedPreset === opt.id;
+                      const active = !useCustomDateTime && selectedPreset === opt.id;
                       const hint = opt.getTimeHint(settings);
                       return (
                         <button
@@ -845,6 +882,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
                           type="button"
                           onClick={() => {
                             setUseCustomDateTime(false);
+                            setShowCustomPicker(false);
                             handlePresetClick(opt.id);
                           }}
                           className={`min-h-[44px] px-2.5 py-2 rounded-xl border text-left transition-colors ${

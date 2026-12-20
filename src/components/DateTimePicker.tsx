@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, ChevronDown, ChevronUp, Clock, Minus, Plus } from 'lucide-react';
+import { Calendar, Check, ChevronDown, ChevronUp, Clock, Minus, Plus, X } from 'lucide-react';
 import { formatDateYYYYMMDD, parseTimeHHMM } from '../lib/reminderEngine';
 
 interface DateTimePickerProps {
@@ -15,6 +15,13 @@ interface DateTimePickerProps {
   onChangeDate?: (nextDate: string) => void;
   onChangeTime: (nextTime: string) => void;
   compact?: boolean;
+  /** Optional explicit confirmation gate: when supplied, changes do not activate until user clicks Confirm */
+  onConfirm?: () => void;
+  onCancel?: () => void;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  pendingHint?: string;
+  hasPendingChanges?: boolean;
 }
 
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
@@ -43,12 +50,19 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   onChangeDate,
   onChangeTime,
   compact = false,
+  onConfirm,
+  onCancel,
+  confirmLabel = 'Onayla',
+  cancelLabel = 'Vazgeç',
+  pendingHint,
+  hasPendingChanges = true,
 }) => {
   const { hours, minutes } = parseTimeHHMM(time || '09:00');
   const hh = String(Math.max(0, Math.min(23, hours))).padStart(2, '0');
   const mm = String(Math.max(0, Math.min(59, minutes))).padStart(2, '0');
 
-  const safeDate = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : formatDateYYYYMMDD(new Date());
+  const safeDate =
+    date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : formatDateYYYYMMDD(new Date());
   const todayStr = formatDateYYYYMMDD(new Date());
   const tomorrowStr = shiftDateString(todayStr, 1);
 
@@ -62,6 +76,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
     onChangeTime(`${hh}:${String(wrapped).padStart(2, '0')}`);
   };
 
+  const displayDate = safeDate.split('-').reverse().join('.');
   const pad = compact ? 'p-2.5' : 'p-3';
 
   return (
@@ -105,7 +120,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
             <button
               type="button"
               onClick={() => onChangeDate(shiftDateString(safeDate, -1))}
-              aria-label="-1 gün"
+              aria-label="-1"
               className="w-9 h-10 rounded-lg border border-stone-200 dark:border-white/15 bg-white dark:bg-[#0d0d0f] hover:bg-stone-100 dark:hover:bg-white/10 text-stone-700 dark:text-stone-200 flex items-center justify-center shrink-0 transition-colors"
             >
               <Minus className="w-3.5 h-3.5" />
@@ -121,7 +136,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
             <button
               type="button"
               onClick={() => onChangeDate(shiftDateString(safeDate, 1))}
-              aria-label="+1 gün"
+              aria-label="+1"
               className="w-9 h-10 rounded-lg border border-stone-200 dark:border-white/15 bg-white dark:bg-[#0d0d0f] hover:bg-stone-100 dark:hover:bg-white/10 text-stone-700 dark:text-stone-200 flex items-center justify-center shrink-0 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -140,7 +155,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
             <span>{timeLabel}</span>
           </span>
           <span className="font-mono tabular-nums text-xs font-bold text-amber-700 dark:text-amber-300">
-            {hh}:{mm}
+            {showDate ? `${displayDate} · ${hh}:${mm}` : `${hh}:${mm}`}
           </span>
         </div>
 
@@ -153,7 +168,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
             <button
               type="button"
               onClick={() => setHour(hours + 1)}
-              aria-label="+1 saat"
+              aria-label={`${hourLabel} +1`}
               className="w-full h-8 rounded-lg border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0d0d0f] hover:bg-stone-100 dark:hover:bg-white/10 text-stone-600 dark:text-stone-300 flex items-center justify-center transition-colors"
             >
               <ChevronUp className="w-4 h-4" />
@@ -173,7 +188,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
             <button
               type="button"
               onClick={() => setHour(hours - 1)}
-              aria-label="-1 saat"
+              aria-label={`${hourLabel} -1`}
               className="w-full h-8 rounded-lg border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0d0d0f] hover:bg-stone-100 dark:hover:bg-white/10 text-stone-600 dark:text-stone-300 flex items-center justify-center transition-colors"
             >
               <ChevronDown className="w-4 h-4" />
@@ -192,7 +207,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
             <button
               type="button"
               onClick={() => setMinute(minutes + 1)}
-              aria-label="+1 dakika"
+              aria-label={`${minuteLabel} +1`}
               className="w-full h-8 rounded-lg border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0d0d0f] hover:bg-stone-100 dark:hover:bg-white/10 text-stone-600 dark:text-stone-300 flex items-center justify-center transition-colors"
             >
               <ChevronUp className="w-4 h-4" />
@@ -212,7 +227,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
             <button
               type="button"
               onClick={() => setMinute(minutes - 1)}
-              aria-label="-1 dakika"
+              aria-label={`${minuteLabel} -1`}
               className="w-full h-8 rounded-lg border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0d0d0f] hover:bg-stone-100 dark:hover:bg-white/10 text-stone-600 dark:text-stone-300 flex items-center justify-center transition-colors"
             >
               <ChevronDown className="w-4 h-4" />
@@ -220,6 +235,41 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Explicit Confirmation Bar (when confirm-gated mode is enabled) */}
+      {onConfirm && (
+        <div className="rounded-xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/90 dark:border-amber-500/30 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          {pendingHint && (
+            <p className="text-[11px] font-medium text-amber-900 dark:text-amber-200 leading-snug">
+              {pendingHint}
+            </p>
+          )}
+          <div className="flex items-center justify-end gap-2 shrink-0">
+            {onCancel && (
+              <button
+                type="button"
+                onClick={onCancel}
+                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-stone-300 dark:border-white/20 bg-white dark:bg-[#0d0d0f] hover:bg-stone-100 dark:hover:bg-white/10 text-xs font-semibold text-stone-700 dark:text-stone-200 flex items-center gap-1 transition-colors"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>{cancelLabel}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onConfirm}
+              className={`min-h-[38px] px-4 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+                hasPendingChanges
+                  ? 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 hover:opacity-90'
+                  : 'bg-emerald-600 text-white hover:bg-emerald-700'
+              }`}
+            >
+              <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span>{confirmLabel}</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

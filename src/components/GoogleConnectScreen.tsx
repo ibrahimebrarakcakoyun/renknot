@@ -1,5 +1,7 @@
 import React from 'react';
 import { BellRing, Cloud, Moon, Palette, Sun } from 'lucide-react';
+import { AppLanguage } from '../types/note';
+import { getTranslations } from '../lib/i18n';
 
 interface GoogleConnectScreenProps {
   onSignIn: () => void;
@@ -7,6 +9,7 @@ interface GoogleConnectScreenProps {
   notice: string | null;
   lastEmail?: string | null;
   theme: 'light' | 'dark';
+  language?: AppLanguage;
   onToggleTheme: () => void;
 }
 
@@ -16,100 +19,100 @@ export const GoogleConnectScreen: React.FC<GoogleConnectScreenProps> = ({
   notice,
   lastEmail,
   theme,
+  language,
   onToggleTheme,
 }) => {
+  const t = getTranslations(language);
+
   return (
     <div className="min-h-screen flex flex-col justify-between bg-stone-50 dark:bg-[#000000] text-stone-900 dark:text-stone-100 transition-colors">
       <header className="w-full max-w-6xl mx-auto px-6 py-5 flex items-center justify-between gap-8">
         <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
-          <span className="w-7 h-7 rounded-lg bg-amber-400 dark:bg-amber-500 flex items-center justify-center text-amber-950 font-display font-bold text-sm shadow-xs">
-            R
-          </span>
+          <img
+            src="/renknot-icon.png"
+            alt="RenkNot"
+            className="w-8 h-8 rounded-lg shrink-0 object-cover"
+          />
           <span className="font-display font-bold text-lg tracking-tight">RenkNot</span>
         </div>
 
         <button
           type="button"
           onClick={onToggleTheme}
-          aria-label={theme === 'dark' ? 'Açık temaya geç' : 'Karanlık temaya geç'}
-          className="min-h-[40px] px-3.5 py-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#090909] text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors flex items-center gap-2 text-xs font-medium whitespace-nowrap shrink-0"
+          aria-label={theme === 'dark' ? t.lightTheme : t.darkTheme}
+          className="min-h-[40px] px-3.5 py-2 rounded-lg border border-stone-200 dark:border-white/15 bg-white dark:bg-[#090909] text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 transition-colors flex items-center gap-2 text-xs font-medium whitespace-nowrap shrink-0"
         >
-          {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-stone-600" />}
-          <span>{theme === 'dark' ? 'Açık Tema' : 'Karanlık Tema'}</span>
+          {theme === 'dark' ? (
+            <Sun className="w-4 h-4 text-amber-400" />
+          ) : (
+            <Moon className="w-4 h-4 text-stone-600" />
+          )}
+          <span>{theme === 'dark' ? t.lightTheme : t.darkTheme}</span>
         </button>
       </header>
 
       <main className="flex-1 flex items-center justify-center px-6 py-10">
         <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Left editorial intro */}
           <div className="lg:col-span-7 flex flex-col justify-center space-y-6">
             <div className="space-y-3">
               <p className="text-xs font-medium text-amber-700 dark:text-amber-400 tracking-wide">
-                Akıllı Renkli Not & Hatırlatıcı Defteri
+                {t.connectTagline}
               </p>
               <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 dark:text-stone-50 [text-wrap:balance]">
-                Yedekleme için Google e-posta adresinizi seçerek başlayın
+                {t.connectTitle}
               </h1>
               <p className="text-base text-stone-600 dark:text-stone-400 leading-relaxed max-w-xl">
-                RenkNot, tüm renkli notlarınızı, kontrol listelerinizi ve kalıcı hatırlatıcılarınızı
-                seçtiğiniz Google hesabının <strong>Google Drive</strong> alanına yedekleyebilmeniz ve{' '}
-                <strong>Google Takvim</strong> etkinliklerinizle eşitleyebilmeniz için oturum açmanızı ister.
+                {t.connectDesc}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-              <div className="p-4 rounded-xl bg-amber-50/90 dark:bg-[#241f12] border border-amber-200/80 dark:border-amber-500/25">
+              <div className="p-4 rounded-xl bg-amber-50/90 dark:bg-[#100D04] border border-amber-200/80 dark:border-amber-500/25">
                 <Palette className="w-5 h-5 text-amber-600 dark:text-amber-400 mb-2.5" />
                 <h2 className="font-display font-semibold text-sm text-stone-900 dark:text-stone-100">
-                  İç Renklerle Ayırma
+                  {t.connectFeatureColorsTitle}
                 </h2>
                 <p className="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
-                  9 farklı canlı renk ile notları gruplayın ve filtreleyin.
+                  {t.connectFeatureColorsDesc}
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-sky-50/90 dark:bg-[#121e2d] border border-sky-200/80 dark:border-sky-500/25">
+              <div className="p-4 rounded-xl bg-sky-50/90 dark:bg-[#050C14] border border-sky-200/80 dark:border-sky-500/25">
                 <BellRing className="w-5 h-5 text-sky-600 dark:text-sky-400 mb-2.5" />
                 <h2 className="font-display font-semibold text-sm text-stone-900 dark:text-stone-100">
-                  Kalıcı Hatırlatıcı
+                  {t.connectFeatureAlarmTitle}
                 </h2>
                 <p className="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
-                  Belirlediğiniz saat ve günlerde siz iptal edene kadar uyarır.
+                  {t.connectFeatureAlarmDesc}
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-emerald-50/90 dark:bg-[#11241a] border border-emerald-200/80 dark:border-emerald-500/25">
+              <div className="p-4 rounded-xl bg-emerald-50/90 dark:bg-[#041009] border border-emerald-200/80 dark:border-emerald-500/25">
                 <Cloud className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mb-2.5" />
                 <h2 className="font-display font-semibold text-sm text-stone-900 dark:text-stone-100">
-                  Google Drive Yedek
+                  {t.connectFeatureDriveTitle}
                 </h2>
                 <p className="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
-                  Notlarınızı seçtiğiniz Google hesabına tek tıkla yedekleyin.
+                  {t.connectFeatureDriveDesc}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Right sign-in card */}
           <div className="lg:col-span-5 flex">
-            <div className="w-full rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-stone-800 p-7 flex flex-col justify-between shadow-sm">
+            <div className="w-full rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-white/10 p-7 flex flex-col justify-between shadow-sm">
               <div className="space-y-4">
                 <div className="h-2.5 -mx-7 -mt-7 mb-5 rounded-t-2xl bg-gradient-to-r from-amber-400 via-emerald-400 to-sky-400" />
                 <h2 className="font-display text-xl font-bold text-stone-900 dark:text-stone-50">
-                  Google Hesabı Seçin
+                  {t.connectCardTitle}
                 </h2>
                 <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                  Yedekleme ve geri yükleme işlemleri için yalnızca bu uygulamanın oluşturduğu yedek
-                  dosyalarına erişen güvenli <strong>Google Drive</strong> bağlantısı kullanılır.
+                  {t.connectCardDesc}
                 </p>
 
                 {lastEmail && (
-                  <div className="p-3 rounded-xl bg-stone-100 dark:bg-stone-800/70 border border-stone-200 dark:border-stone-700 text-xs text-stone-700 dark:text-stone-300">
-                    Son seçilen hesap: <strong className="font-medium">{lastEmail}</strong>
-                    <br />
-                    <span className="text-stone-500 dark:text-stone-400">
-                      Aşağıdaki düğmeyle bu hesabı onaylayabilir veya farklı bir e-posta seçebilirsiniz.
-                    </span>
+                  <div className="p-3 rounded-xl bg-stone-100 dark:bg-white/5 border border-stone-200 dark:border-white/10 text-xs text-stone-700 dark:text-stone-300">
+                    {t.lastSelectedAccount}: <strong className="font-medium">{lastEmail}</strong>
                   </div>
                 )}
 
@@ -159,15 +162,11 @@ export const GoogleConnectScreen: React.FC<GoogleConnectScreenProps> = ({
                       </svg>
                     </div>
                     <span className="gsi-material-button-contents">
-                      {isSigningIn ? 'Google Hesabı Açılıyor...' : 'Sign in with Google'}
+                      {isSigningIn ? t.signingInLabel : 'Sign in with Google'}
                     </span>
                     <span style={{ display: 'none' }}>Sign in with Google</span>
                   </div>
                 </button>
-
-                <p className="text-[11px] text-center text-stone-500 dark:text-stone-400">
-                  Açılan pencerede yedekleme için kullanmak istediğiniz e-posta adresini seçebilirsiniz.
-                </p>
               </div>
             </div>
           </div>
@@ -175,8 +174,8 @@ export const GoogleConnectScreen: React.FC<GoogleConnectScreenProps> = ({
       </main>
 
       <footer className="w-full max-w-6xl mx-auto px-6 py-4 text-xs text-stone-500 dark:text-stone-500 flex items-center justify-between">
-        <span>RenkNot · Renkli Notlar ve Kalıcı Hatırlatıcılar</span>
-        <span>Google Drive Yedekleme Destekli</span>
+        <span>{t.connectFooterLeft}</span>
+        <span>{t.connectFooterRight}</span>
       </footer>
     </div>
   );

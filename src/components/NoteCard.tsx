@@ -11,14 +11,16 @@ import {
   RotateCcw,
   Trash2,
 } from 'lucide-react';
-import { Note } from '../types/note';
+import { AppLanguage, Note } from '../types/note';
 import { getNoteColorTheme } from '../lib/colors';
 import { getAutoTitleForNote } from '../lib/noteTitle';
 import { formatReminderSummary } from '../lib/reminderEngine';
+import { getLocaleForLanguage, getLocalizedColorName, getTranslations } from '../lib/i18n';
 
 interface NoteCardProps {
   note: Note;
   layout: 'grid' | 'list';
+  language?: AppLanguage;
   onOpen: (note: Note) => void;
   onTogglePin: (noteId: string) => void;
   onToggleChecklistItem: (noteId: string, itemId: string) => void;
@@ -31,6 +33,7 @@ interface NoteCardProps {
 export const NoteCard: React.FC<NoteCardProps> = ({
   note,
   layout,
+  language,
   onOpen,
   onTogglePin,
   onToggleChecklistItem,
@@ -39,6 +42,8 @@ export const NoteCard: React.FC<NoteCardProps> = ({
   onRestore,
   onPermanentDelete,
 }) => {
+  const t = getTranslations(language);
+  const locale = getLocaleForLanguage(language);
   const color = getNoteColorTheme(note.color);
   const completedCount = note.items.filter((i) => i.checked).length;
   const totalCount = note.items.length;
@@ -48,7 +53,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
   const imageAttachments = attachments.filter((a) => a.kind === 'image');
   const otherAttachments = attachments.filter((a) => a.kind !== 'image');
 
-  const updatedDateLabel = new Date(note.updatedAt).toLocaleDateString('tr-TR', {
+  const updatedDateLabel = new Date(note.updatedAt).toLocaleDateString(locale, {
     day: '2-digit',
     month: 'short',
     hour: '2-digit',
@@ -63,18 +68,21 @@ export const NoteCard: React.FC<NoteCardProps> = ({
         isRinging ? `ring-2 ${color.ringClass}` : ''
       } ${layout === 'list' ? 'flex flex-col sm:flex-row sm:items-stretch' : 'flex flex-col'}`}
     >
-      {/* ColorNote Signature Top Color Strip (or left-free top header in list) */}
+      {/* Signature Top Color Strip */}
       <div
         onClick={() => onOpen(note)}
         className={`cursor-pointer px-4 py-2 flex flex-wrap items-center justify-between gap-2 ${color.headerLight} ${color.headerDark} ${
-          layout === 'list' ? 'sm:w-52 sm:shrink-0 sm:flex-col sm:items-start sm:justify-between sm:py-3' : ''
+          layout === 'list'
+            ? 'sm:w-52 sm:shrink-0 sm:flex-col sm:items-start sm:justify-between sm:py-3'
+            : ''
         }`}
       >
         <div className="flex items-center gap-1.5 min-w-0 max-w-full">
           {note.pinned && <Pin className="w-3.5 h-3.5 shrink-0 fill-current" />}
           {note.lockedPin && <Lock className="w-3.5 h-3.5 shrink-0" />}
           <span className="text-xs font-semibold truncate">
-            {note.type === 'checklist' ? 'Liste' : 'Not'} · {color.shortName}
+            {note.type === 'checklist' ? t.typeListShort : t.typeNoteShort} ·{' '}
+            {getLocalizedColorName(note.color, language, true)}
           </span>
         </div>
 
@@ -82,7 +90,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           {voiceCount > 0 && (
             <span
               className="flex items-center gap-1 text-[11px] font-medium whitespace-nowrap"
-              title={`${voiceCount} ses kaydı`}
+              title={`${voiceCount} ${t.voiceShort}`}
             >
               <Mic className="w-3.5 h-3.5" />
               <span className="font-mono tabular-nums">{voiceCount}</span>
@@ -91,7 +99,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           {attCount > 0 && (
             <span
               className="flex items-center gap-1 text-[11px] font-medium whitespace-nowrap"
-              title={`${attCount} dosya/fotoğraf eki`}
+              title={`${attCount} ${t.attachmentShort}`}
             >
               <Paperclip className="w-3.5 h-3.5" />
               <span className="font-mono tabular-nums">{attCount}</span>
@@ -100,13 +108,9 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           {note.reminder?.enabled && (
             <span
               className="flex items-center gap-1 text-[11px] font-medium whitespace-nowrap"
-              title={formatReminderSummary(note.reminder)}
+              title={formatReminderSummary(note.reminder, language)}
             >
-              {isRinging ? (
-                <BellRing className="w-3.5 h-3.5" />
-              ) : (
-                <Bell className="w-3.5 h-3.5" />
-              )}
+              {isRinging ? <BellRing className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
               <span className="font-mono tabular-nums">{note.reminder.time}</span>
             </span>
           )}
@@ -122,13 +126,15 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           <h3
             className={`font-display font-bold text-base leading-snug truncate ${color.textLight} ${color.textDark}`}
           >
-            {note.title.trim() || getAutoTitleForNote(note) || 'Başlıksız Not'}
+            {note.title.trim() || getAutoTitleForNote(note) || t.untitledNote}
           </h3>
 
           {note.lockedPin ? (
-            <div className={`flex items-center gap-2 py-3 text-xs ${color.mutedLight} ${color.mutedDark}`}>
+            <div
+              className={`flex items-center gap-2 py-3 text-xs ${color.mutedLight} ${color.mutedDark}`}
+            >
               <Lock className="w-4 h-4 shrink-0" />
-              <span>Bu not şifre ile kilitli. Açmak için tıklayın.</span>
+              <span>{t.lockedNoteDesc}</span>
             </div>
           ) : note.type === 'text' ? (
             <p
@@ -136,7 +142,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                 layout === 'list' ? 'line-clamp-2' : 'line-clamp-5'
               } ${color.textLight} ${color.textDark} opacity-90`}
             >
-              {note.content.trim() || 'Boş not...'}
+              {note.content.trim() || t.emptyNotePlaceholder}
             </p>
           ) : (
             <ul className="space-y-1.5" onClick={(e) => e.stopPropagation()}>
@@ -145,7 +151,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                   <button
                     type="button"
                     onClick={() => onToggleChecklistItem(note.id, item.id)}
-                    aria-label={item.checked ? 'İşareti kaldır' : 'Tamamlandı olarak işaretle'}
+                    aria-label={item.text || t.emptyItemPlaceholder}
                     className={`mt-0.5 w-4 h-4 rounded-sm border flex items-center justify-center shrink-0 transition-colors ${
                       item.checked
                         ? 'bg-stone-800 border-stone-800 text-white dark:bg-stone-100 dark:border-stone-100 dark:text-stone-900'
@@ -160,18 +166,18 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                       item.checked ? 'line-through opacity-55' : ''
                     }`}
                   >
-                    {item.text || 'Boş madde'}
+                    {item.text || t.emptyItemPlaceholder}
                   </span>
                 </li>
               ))}
               {note.items.length > (layout === 'list' ? 3 : 5) && (
                 <li className={`text-xs ${color.mutedLight} ${color.mutedDark}`}>
-                  +{note.items.length - (layout === 'list' ? 3 : 5)} madde daha
+                  +{note.items.length - (layout === 'list' ? 3 : 5)} {t.moreItems}
                 </li>
               )}
               {note.items.length === 0 && (
                 <li className={`text-xs ${color.mutedLight} ${color.mutedDark}`}>
-                  Henüz madde eklenmedi
+                  {t.noItemsYet}
                 </li>
               )}
             </ul>
@@ -210,7 +216,9 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           )}
 
           {!note.lockedPin && otherAttachments.length > 0 && (
-            <div className={`flex flex-wrap items-center gap-1 pt-0.5 text-[11px] ${color.mutedLight} ${color.mutedDark}`}>
+            <div
+              className={`flex flex-wrap items-center gap-1 pt-0.5 text-[11px] ${color.mutedLight} ${color.mutedDark}`}
+            >
               <Paperclip className="w-3 h-3 shrink-0" />
               <span className="truncate">
                 {otherAttachments
@@ -223,12 +231,14 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           )}
         </div>
 
-        {/* Clean Unboxed Metadata + Actions Footer */}
+        {/* Clean Metadata + Actions Footer */}
         <div
           className="pt-2 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-2"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className={`flex items-center gap-1.5 text-[11px] truncate ${color.mutedLight} ${color.mutedDark}`}>
+          <div
+            className={`flex items-center gap-1.5 text-[11px] truncate ${color.mutedLight} ${color.mutedDark}`}
+          >
             <span className="font-mono tabular-nums">{updatedDateLabel}</span>
             {note.category && (
               <>
@@ -247,20 +257,24 @@ export const NoteCard: React.FC<NoteCardProps> = ({
             {voiceCount > 0 && (
               <>
                 <span aria-hidden="true">·</span>
-                <span>{voiceCount} ses</span>
+                <span>
+                  {voiceCount} {t.voiceShort}
+                </span>
               </>
             )}
             {attCount > 0 && (
               <>
                 <span aria-hidden="true">·</span>
-                <span>{attCount} ek</span>
+                <span>
+                  {attCount} {t.attachmentShort}
+                </span>
               </>
             )}
             {note.reminder?.enabled && (
               <>
                 <span aria-hidden="true">·</span>
                 <span className="truncate">
-                  {note.reminder.persistUntilCanceled ? 'Kalıcı alarm' : 'Hatırlatıcı'}
+                  {note.reminder.persistUntilCanceled ? t.persistentAlarmShort : t.reminderTitle}
                 </span>
               </>
             )}
@@ -272,7 +286,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                 <button
                   type="button"
                   onClick={() => onTogglePin(note.id)}
-                  title={note.pinned ? 'Sabitlemeyi Kaldır' : 'Başa Sabitle'}
+                  title={note.pinned ? t.unpinLabel : t.pinLabel}
                   className={`p-1.5 rounded-lg transition-colors hover:bg-black/10 dark:hover:bg-white/10 ${color.textLight} ${color.textDark}`}
                 >
                   <Pin className={`w-3.5 h-3.5 ${note.pinned ? 'fill-current' : ''}`} />
@@ -280,7 +294,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                 <button
                   type="button"
                   onClick={() => onArchive(note.id)}
-                  title={note.archived ? 'Arşivden Çıkar' : 'Arşivle'}
+                  title={note.archived ? t.unarchiveLabel : t.archiveLabel}
                   className={`p-1.5 rounded-lg transition-colors hover:bg-black/10 dark:hover:bg-white/10 ${color.textLight} ${color.textDark}`}
                 >
                   <Archive className="w-3.5 h-3.5" />
@@ -288,8 +302,8 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                 <button
                   type="button"
                   onClick={() => onTrash(note.id)}
-                  title="Çöp Kutusuna Taşı"
-                  className={`p-1.5 rounded-lg transition-colors hover:bg-rose-500/20 text-rose-700 dark:text-rose-300`}
+                  title={t.moveToTrash}
+                  className="p-1.5 rounded-lg transition-colors hover:bg-rose-500/20 text-rose-700 dark:text-rose-300"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -299,7 +313,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                 <button
                   type="button"
                   onClick={() => onRestore(note.id)}
-                  title="Geri Yükle"
+                  title={t.restoreNote}
                   className={`p-1.5 rounded-lg transition-colors hover:bg-black/10 dark:hover:bg-white/10 ${color.textLight} ${color.textDark}`}
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -307,7 +321,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                 <button
                   type="button"
                   onClick={() => onPermanentDelete(note.id)}
-                  title="Kalıcı Olarak Sil"
+                  title={t.deletePermanently}
                   className="p-1.5 rounded-lg transition-colors hover:bg-rose-500/20 text-rose-700 dark:text-rose-300"
                 >
                   <Trash2 className="w-3.5 h-3.5" />

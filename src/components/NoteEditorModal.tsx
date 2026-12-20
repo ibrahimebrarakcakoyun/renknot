@@ -49,7 +49,7 @@ import {
 } from '../types/note';
 import { getNoteColorTheme, NOTE_COLORS } from '../lib/colors';
 import { applyAutoTitleIfNeeded } from '../lib/noteTitle';
-import { getTranslations } from '../lib/i18n';
+import { getLocaleForLanguage, getTranslations } from '../lib/i18n';
 import { DateTimePicker } from './DateTimePicker';
 import {
   fileToNoteAttachment,
@@ -173,6 +173,8 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
   const [draft, setDraft] = useState<Note | null>(null);
   const [newItemText, setNewItemText] = useState('');
   const [showReminderPanel, setShowReminderPanel] = useState(false);
+  const [reminderDraft, setReminderDraft] = useState<NoteReminder | null>(null);
+  const [reminderDraftDirty, setReminderDraftDirty] = useState(false);
   const [showPinSetup, setShowPinSetup] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [pinUnlockInput, setPinUnlockInput] = useState('');
@@ -279,6 +281,10 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
       setShowPinSetup(false);
       setPinInput('');
       setShowReminderPanel(Boolean(note.reminder?.enabled));
+      setReminderDraft(
+        cloned.reminder ? { ...cloned.reminder, weekdays: [...cloned.reminder.weekdays] } : null
+      );
+      setReminderDraftDirty(false);
       setShowVoicePanel(initialOpenVoice || (note.voiceClips?.length ?? 0) > 0);
       setShowAttachmentsPanel((note.attachments?.length ?? 0) > 0);
       setAttachmentBusy(false);
@@ -511,49 +517,88 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
     });
   };
 
-  const handleReminderChange = (patch: Partial<NoteReminder>) => {
-    const base = draft.reminder ?? createDefaultReminder();
-    const updatedReminder: NoteReminder = {
-      ...base,
-      ...patch,
-      isRinging: patch.enabled === false ? false : base.isRinging,
+  const openOrInitReminderDraft = () => {
+    const base = draft.reminder
+      ? { ...draft.reminder, weekdays: [...draft.reminder.weekdays] }
+      : { ...createDefaultReminder(), enabled: false };
+    setReminderDraft(base);
+    setReminderDraftDirty(!draft.reminder?.enabled);
+    setShowReminderPanel(true);
+  };
+
+  const handleReminderDraftPatch = (patch: Partial<NoteReminder>) => {
+    setReminderDraft((prev) => {
+      const base = prev ?? (draft.reminder ? { ...draft.reminder, weekdays: [...draft.reminder.weekdays] } : { ...createDefaultReminder(), enabled: false });
+      return { ...base, ...patch };
+    });
+    setReminderDraftDirty(true);
+    setNotifStatus(null);
+  };
+
+  const handleConfirmReminder = async () => {
+    if (!reminderDraft) return;
+    const confirmed: NoteReminder = {
+      ...reminderDraft,
+      enabled: true,
+      isRinging: false,
+      ringCount: 0,
       snoozedUntil: null,
       canceledAt: null,
     };
-    commitDraft({ ...draft, reminder: updatedReminder });
+    commitDraft({ ...draft, reminder: confirmed });
+    setReminderDraft(confirmed);
+    setReminderDraftDirty(false);
+    const perm = await requestBrowserNotificationPermission();
+    setNotifStatus(
+      perm === 'granted'
+        ? `${t.confirmedReminderBadge} · ${t.browserNotifActive}`
+        : t.confirmedReminderBadge
+    );
   };
 
-  const handleToggleReminderEnabled = async () => {
-    if (!draft.reminder) {
-      const created = createDefaultReminder();
-      commitDraft({ ...draft, reminder: created });
-      setShowReminderPanel(true);
-      const perm = await requestBrowserNotificationPermission();
-      if (perm === 'granted') setNotifStatus('Tarayıcı bildirimleri aktif');
+  const handleDiscardReminderDraft = () => {
+    if (draft.reminder?.enabled) {
+      setReminderDraft({ ...draft.reminder, weekdays: [...draft.reminder.weekdays] });
+      setReminderDraftDirty(false);
+    } else {
+      setReminderDraft(null);
+      setReminderDraftDirty(false);
+      setShowReminderPanel(false);
+    }
+    setNotifStatus(null);
+  };
+
+  const handleToggleReminderEnabled = () => {
+    if (draft.reminder?.enabled) {
+      const disabled: NoteReminder = {
+        ...draft.reminder,
+        enabled: false,
+        isRinging: false,
+        snoozedUntil: null,
+      };
+      commitDraft({ ...draft, reminder: disabled });
+      setReminderDraft(disabled);
+      setReminderDraftDirty(false);
+      setNotifStatus(null);
       return;
     }
-    const nextEnabled = !draft.reminder.enabled;
-    handleReminderChange({
-      enabled: nextEnabled,
-      isRinging: false,
-      ringCount: nextEnabled ? 0 : draft.reminder.ringCount,
-    });
-    if (nextEnabled) {
-      setShowReminderPanel(true);
-      const perm = await requestBrowserNotificationPermission();
-      if (perm === 'granted') setNotifStatus('Tarayıcı bildirimleri aktif');
-    }
+    openOrInitReminderDraft();
   };
 
   const handleWeekdayToggle = (dayNum: number) => {
-    const base = draft.reminder ?? createDefaultReminder();
-    const exists = base.weekdays.includes(dayNum);
-    const nextDays = exists
-      ? base.weekdays.filter((d) => d !== dayNum)
-      : [...base.weekdays, dayNum];
-    handleReminderChange({
-      weekdays: nextDays.length > 0 ? nextDays : [dayNum],
+    setReminderDraft((prev) => {
+      const base = prev ?? (draft.reminder ? { ...draft.reminder, weekdays: [...draft.reminder.weekdays] } : { ...createDefaultReminder(), enabled: false });
+      const exists = base.weekdays.includes(dayNum);
+      const nextDays = exists
+        ? base.weekdays.filter((d) => d !== dayNum)
+        : [...base.weekdays, dayNum];
+      return {
+        ...base,
+        weekdays: nextDays.length > 0 ? nextDays : [dayNum],
+      };
     });
+    setReminderDraftDirty(true);
+    setNotifStatus(null);
   };
 
   const handleCopyNote = async () => {
@@ -1294,7 +1339,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                       className="w-full min-h-[40px] px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold flex items-center gap-2.5 text-left"
                     >
                       <CalendarPlus className="w-4 h-4 shrink-0" />
-                      <span>Google Takvime Ekle</span>
+                      <span>{t.addToGoogleCalendar}</span>
                     </button>
                   )}
 
@@ -1486,7 +1531,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
               type="text"
               value={draft.title}
               onChange={(e) => commitDraft({ ...draft, title: e.target.value })}
-              placeholder="Not başlığı..."
+              placeholder={t.noteTitlePlaceholder}
               className={`w-full bg-transparent font-display font-bold text-xl sm:text-2xl focus:outline-none placeholder:opacity-45 ${color.textLight} ${color.textDark}`}
             />
 
@@ -1495,7 +1540,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
               <textarea
                 value={draft.content}
                 onChange={(e) => commitDraft({ ...draft, content: e.target.value })}
-                placeholder="Notunuzu buraya yazın..."
+                placeholder={t.noteBodyPlaceholder}
                 rows={12}
                 className={`w-full bg-transparent resize-none min-h-[42vh] sm:min-h-[320px] focus:outline-none placeholder:opacity-45 ${fontSizeClass} ${
                   linedPaper ? 'note-lined-paper' : 'leading-relaxed'
@@ -1509,7 +1554,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                     type="text"
                     value={newItemText}
                     onChange={(e) => setNewItemText(e.target.value)}
-                    placeholder="Yeni yapılacak madde ekle..."
+                    placeholder={t.addChecklistItemPlaceholder}
                     className="flex-1 px-3.5 py-2.5 rounded-xl bg-white/70 dark:bg-black/25 border border-black/10 dark:border-white/15 text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-500 dark:placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-900/20 dark:focus:ring-white/20"
                   />
                   <button
@@ -2054,20 +2099,26 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
             </div>
             )}
 
-            {/* Persistent Reminder Configuration Section (Only shown when active or opened) */}
+            {/* Persistent Reminder Configuration Section (Confirm-Gated) */}
             {(showReminderPanel || draft.reminder?.enabled) && (
             <div className="pt-3 border-t border-black/10 dark:border-white/10">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <button
                   type="button"
-                  onClick={() => setShowReminderPanel((v) => !v)}
+                  onClick={() => {
+                    if (showReminderPanel) {
+                      setShowReminderPanel(false);
+                    } else {
+                      openOrInitReminderDraft();
+                    }
+                  }}
                   className={`flex items-center gap-2 text-sm font-display font-semibold ${color.textLight} ${color.textDark}`}
                 >
                   <BellRing className="w-4 h-4" />
-                  <span>Hatırlatıcı & Kalıcı Alarm</span>
+                  <span>{t.reminderAndAlarmTitle}</span>
                   {draft.reminder?.enabled && (
                     <span className={`text-xs font-normal ${color.mutedLight} ${color.mutedDark}`}>
-                      · {formatReminderSummary(draft.reminder)}
+                      · {formatReminderSummary(draft.reminder, settings.language)}
                     </span>
                   )}
                 </button>
@@ -2084,19 +2135,19 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                   {draft.reminder?.enabled ? (
                     <>
                       <Bell className="w-3.5 h-3.5" />
-                      <span>Hatırlatıcı Aktif (Kapat)</span>
+                      <span>{t.reminderActiveClose}</span>
                     </>
                   ) : (
                     <>
                       <BellOff className="w-3.5 h-3.5" />
-                      <span>Hatırlatıcı Kur</span>
+                      <span>{t.setupReminder}</span>
                     </>
                   )}
                 </button>
               </div>
 
-              {showReminderPanel && draft.reminder && (
-                <div className="mt-4 p-4 rounded-xl bg-white/80 dark:bg-black/65 border border-black/10 dark:border-white/15 space-y-4 text-stone-900 dark:text-stone-100">
+              {showReminderPanel && reminderDraft && (
+                <div className="mt-4 p-4 rounded-xl bg-white/85 dark:bg-black/75 border border-black/10 dark:border-white/15 space-y-4 text-stone-900 dark:text-stone-100">
                   {/* Schedule Type Tabs */}
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 block">
@@ -2115,9 +2166,9 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                         <button
                           key={opt.id}
                           type="button"
-                          onClick={() => handleReminderChange({ scheduleType: opt.id, enabled: true })}
+                          onClick={() => handleReminderDraftPatch({ scheduleType: opt.id })}
                           className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
-                            draft.reminder?.scheduleType === opt.id
+                            reminderDraft.scheduleType === opt.id
                               ? 'bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950'
                               : 'bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-white/20'
                           }`}
@@ -2128,38 +2179,165 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Full Custom Date, Hour (00-23) & Minute (00-59) Picker */}
-                  <DateTimePicker
-                    date={draft.reminder.date}
-                    time={draft.reminder.time}
-                    showDate={
-                      draft.reminder.scheduleType === 'once' ||
-                      draft.reminder.scheduleType === 'interval'
-                    }
-                    dateLabel={
-                      draft.reminder.scheduleType === 'interval'
-                        ? t.startDateLabel
-                        : t.dateLabel
-                    }
-                    timeLabel={
-                      draft.reminder.scheduleType === 'interval'
-                        ? t.startTimeLabel
-                        : t.timeAndMinuteLabel
-                    }
-                    todayLabel={t.today}
-                    tomorrowLabel={t.tomorrow}
-                    hourLabel={t.hour}
-                    minuteLabel={t.minute}
-                    onChangeDate={(nextDate) =>
-                      handleReminderChange({ date: nextDate, enabled: true })
-                    }
-                    onChangeTime={(nextTime) =>
-                      handleReminderChange({ time: nextTime, enabled: true })
-                    }
-                  />
+                  {/* Monthly / Interval Extra Fields */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {reminderDraft.scheduleType === 'monthly' && (
+                      <div>
+                        <label className="text-xs font-medium text-stone-600 dark:text-stone-400 block mb-1">
+                          {t.monthDayLabel}
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={31}
+                          value={reminderDraft.monthDay}
+                          onChange={(e) =>
+                            handleReminderDraftPatch({
+                              monthDay: Math.min(31, Math.max(1, Number(e.target.value) || 1)),
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0d0d0f] border border-stone-300 dark:border-white/15 text-sm font-mono"
+                        />
+                      </div>
+                    )}
 
-                  {/* Optional Quick Reminder Shortcuts */}
-                  <div className="space-y-1.5 pt-1">
+                    {reminderDraft.scheduleType === 'interval' && (
+                      <div>
+                        <label className="text-xs font-medium text-stone-600 dark:text-stone-400 block mb-1">
+                          {t.repeatFrequencyLabel}
+                        </label>
+                        <select
+                          value={reminderDraft.intervalMinutes}
+                          onChange={(e) =>
+                            handleReminderDraftPatch({
+                              intervalMinutes: Number(e.target.value),
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0d0d0f] border border-stone-300 dark:border-white/15 text-sm"
+                        >
+                          <option value={5}>{t.everyMinutes(5)}</option>
+                          <option value={15}>{t.everyMinutes(15)}</option>
+                          <option value={30}>{t.everyMinutes(30)}</option>
+                          <option value={60}>{t.everyHours(1)}</option>
+                          <option value={120}>{t.everyHours(2)}</option>
+                          <option value={240}>{t.everyHours(4)}</option>
+                        </select>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Weekday multi-selector */}
+                  {reminderDraft.scheduleType === 'weekly' && (
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-stone-600 dark:text-stone-400 block">
+                        {t.whichDaysLabel}
+                      </label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {WEEKDAY_LABELS_ORDER.map((dayNum) => {
+                          const selected = reminderDraft.weekdays.includes(dayNum);
+                          return (
+                            <button
+                              key={dayNum}
+                              type="button"
+                              onClick={() => handleWeekdayToggle(dayNum)}
+                              className={`min-w-[44px] py-2 px-2.5 rounded-lg text-xs font-semibold transition-colors ${
+                                selected
+                                  ? 'bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950'
+                                  : 'bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-white/20'
+                              }`}
+                            >
+                              {t.weekdaysShortSunFirst[dayNum]}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Persist Until Canceled Toggle */}
+                  <div className="p-3 rounded-xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-500/30 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+                          {t.persistUntilCanceledTitle}
+                        </p>
+                        <p className="text-xs text-stone-600 dark:text-stone-400 mt-0.5">
+                          {t.persistUntilCanceledDesc}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleReminderDraftPatch({
+                            persistUntilCanceled: !reminderDraft.persistUntilCanceled,
+                          })
+                        }
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                          reminderDraft.persistUntilCanceled
+                            ? 'bg-amber-500 text-stone-950'
+                            : 'bg-stone-200 dark:bg-white/15 text-stone-700 dark:text-stone-200'
+                        }`}
+                      >
+                        {reminderDraft.persistUntilCanceled ? t.on : t.off}
+                      </button>
+                    </div>
+
+                    {reminderDraft.persistUntilCanceled && (
+                      <div className="flex flex-wrap items-center gap-3 pt-1">
+                        <label className="text-xs font-medium text-stone-700 dark:text-stone-300">
+                          {t.nagIntervalLabel}
+                        </label>
+                        <select
+                          value={reminderDraft.nagIntervalMinutes}
+                          onChange={(e) =>
+                            handleReminderDraftPatch({ nagIntervalMinutes: Number(e.target.value) })
+                          }
+                          className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#0d0d0f] border border-stone-300 dark:border-white/15 text-xs font-medium"
+                        >
+                          <option value={1}>{t.everyMinutes(1)}</option>
+                          <option value={3}>{t.everyMinutes(3)}</option>
+                          <option value={5}>{t.everyMinutes(5)}</option>
+                          <option value={10}>{t.everyMinutes(10)}</option>
+                          <option value={15}>{t.everyMinutes(15)}</option>
+                        </select>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Sound & Test Controls */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleReminderDraftPatch({ soundEnabled: !reminderDraft.soundEnabled })
+                        }
+                        className="px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-white/10 text-xs font-medium flex items-center gap-1.5"
+                      >
+                        <Volume2 className="w-3.5 h-3.5" />
+                        <span>
+                          {t.soundLabel}: {reminderDraft.soundEnabled ? t.on : t.silent}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => playAlarmTone(alarmTone)}
+                        className="px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-white/10 hover:bg-stone-200 dark:hover:bg-white/20 text-xs font-medium transition-colors"
+                      >
+                        {t.testAlarmSound}
+                      </button>
+                    </div>
+
+                    {notifStatus && (
+                      <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                        {notifStatus}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Optional Quick Reminder Shortcuts (fill draft only — still require Confirm) */}
+                  <div className="space-y-1.5">
                     <label className="text-[11px] font-semibold text-stone-500 dark:text-stone-400 block">
                       {t.quickPresets}
                     </label>
@@ -2174,8 +2352,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                               settings
                             );
                             if (target) {
-                              handleReminderChange({
-                                enabled: true,
+                              handleReminderDraftPatch({
                                 scheduleType: 'once',
                                 date: formatDateYYYYMMDD(target),
                                 time: formatTimeHHMM(target),
@@ -2190,163 +2367,45 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Monthly / Interval Extra Fields */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {draft.reminder.scheduleType === 'monthly' && (
-                      <div>
-                        <label className="text-xs font-medium text-stone-600 dark:text-stone-400 block mb-1">
-                          Ayın Günü (1-31)
-                        </label>
-                        <input
-                          type="number"
-                          min={1}
-                          max={31}
-                          value={draft.reminder.monthDay}
-                          onChange={(e) =>
-                            handleReminderChange({
-                              monthDay: Math.min(31, Math.max(1, Number(e.target.value) || 1)),
-                              enabled: true,
-                            })
-                          }
-                          className="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-sm font-mono"
-                        />
-                      </div>
-                    )}
-
-                    {draft.reminder.scheduleType === 'interval' && (
-                      <div>
-                        <label className="text-xs font-medium text-stone-600 dark:text-stone-400 block mb-1">
-                          Tekrarlama Sıklığı
-                        </label>
-                        <select
-                          value={draft.reminder.intervalMinutes}
-                          onChange={(e) =>
-                            handleReminderChange({
-                              intervalMinutes: Number(e.target.value),
-                              enabled: true,
-                            })
-                          }
-                          className="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-sm"
-                        >
-                          <option value={5}>Her 5 dakikada bir</option>
-                          <option value={15}>Her 15 dakikada bir</option>
-                          <option value={30}>Her 30 dakikada bir</option>
-                          <option value={60}>Her 1 saatte bir</option>
-                          <option value={120}>Her 2 saatte bir</option>
-                          <option value={240}>Her 4 saatte bir</option>
-                        </select>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Weekday multi-selector */}
-                  {draft.reminder.scheduleType === 'weekly' && (
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-stone-600 dark:text-stone-400 block">
-                        Hangi Günler Hatırlatılsın?
-                      </label>
-                      <div className="flex flex-wrap gap-1.5">
-                        {WEEKDAY_LABELS_ORDER.map((dayNum) => {
-                          const selected = draft.reminder?.weekdays.includes(dayNum);
-                          return (
-                            <button
-                              key={dayNum}
-                              type="button"
-                              onClick={() => handleWeekdayToggle(dayNum)}
-                              className={`min-w-[44px] py-2 px-2.5 rounded-lg text-xs font-semibold transition-colors ${
-                                selected
-                                  ? 'bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950'
-                                  : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700'
-                              }`}
-                            >
-                              {WEEKDAY_LABELS_SHORT[dayNum]}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Persist Until Canceled Toggle */}
-                  <div className="p-3 rounded-xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-500/30 space-y-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">
-                          İptal Edene Kadar Hatırlat (Kalıcı Alarm)
-                        </p>
-                        <p className="text-xs text-stone-600 dark:text-stone-400 mt-0.5">
-                          Siz "İptal Et" diyene kadar belirlediğiniz aralıklarla tekrar uyarmaya ve
-                          ses çalmaya devam eder.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleReminderChange({
-                            persistUntilCanceled: !draft.reminder?.persistUntilCanceled,
-                          })
-                        }
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
-                          draft.reminder.persistUntilCanceled
-                            ? 'bg-amber-500 text-stone-950'
-                            : 'bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200'
-                        }`}
-                      >
-                        {draft.reminder.persistUntilCanceled ? 'Açık' : 'Kapalı'}
-                      </button>
-                    </div>
-
-                    {draft.reminder.persistUntilCanceled && (
-                      <div className="flex flex-wrap items-center gap-3 pt-1">
-                        <label className="text-xs font-medium text-stone-700 dark:text-stone-300">
-                          İptal edilmezse tekrar çalma sıklığı:
-                        </label>
-                        <select
-                          value={draft.reminder.nagIntervalMinutes}
-                          onChange={(e) =>
-                            handleReminderChange({ nagIntervalMinutes: Number(e.target.value) })
-                          }
-                          className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs font-medium"
-                        >
-                          <option value={1}>Her 1 dakikada</option>
-                          <option value={3}>Her 3 dakikada</option>
-                          <option value={5}>Her 5 dakikada</option>
-                          <option value={10}>Her 10 dakikada</option>
-                          <option value={15}>Her 15 dakikada</option>
-                        </select>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Sound & Test Controls */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleReminderChange({ soundEnabled: !draft.reminder?.soundEnabled })
-                        }
-                        className="px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-xs font-medium flex items-center gap-1.5"
-                      >
-                        <Volume2 className="w-3.5 h-3.5" />
-                        <span>Ses: {draft.reminder.soundEnabled ? 'Açık' : 'Sessiz'}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => playAlarmTone(alarmTone)}
-                        className="px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-medium transition-colors"
-                      >
-                        Alarm Sesini Test Et
-                      </button>
-                    </div>
-
-                    {notifStatus && (
-                      <span className="text-xs text-emerald-700 dark:text-emerald-400">
-                        {notifStatus}
-                      </span>
-                    )}
-                  </div>
+                  {/* Full Custom Date, Hour (00-23) & Minute (00-59) Picker WITH Explicit Confirm Gate */}
+                  <DateTimePicker
+                    date={reminderDraft.date}
+                    time={reminderDraft.time}
+                    showDate={
+                      reminderDraft.scheduleType === 'once' ||
+                      reminderDraft.scheduleType === 'interval'
+                    }
+                    dateLabel={
+                      reminderDraft.scheduleType === 'interval'
+                        ? t.startDateLabel
+                        : t.dateLabel
+                    }
+                    timeLabel={
+                      reminderDraft.scheduleType === 'interval'
+                        ? t.startTimeLabel
+                        : t.timeAndMinuteLabel
+                    }
+                    todayLabel={t.today}
+                    tomorrowLabel={t.tomorrow}
+                    hourLabel={t.hour}
+                    minuteLabel={t.minute}
+                    onChangeDate={(nextDate) => handleReminderDraftPatch({ date: nextDate })}
+                    onChangeTime={(nextTime) => handleReminderDraftPatch({ time: nextTime })}
+                    confirmLabel={
+                      draft.reminder?.enabled
+                        ? t.confirmReminderChanges
+                        : t.confirmAndEnableReminder
+                    }
+                    cancelLabel={t.discard}
+                    pendingHint={
+                      reminderDraftDirty || !draft.reminder?.enabled
+                        ? t.pendingConfirmHint
+                        : `${t.confirmedReminderBadge}: ${formatReminderSummary(draft.reminder!, settings.language)}`
+                    }
+                    hasPendingChanges={reminderDraftDirty || !draft.reminder?.enabled}
+                    onConfirm={handleConfirmReminder}
+                    onCancel={handleDiscardReminderDraft}
+                  />
                 </div>
               )}
             </div>
@@ -2362,8 +2421,8 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowVoicePanel((v) => !v)}
-                  title="Sesli Not"
-                  aria-label="Sesli Not"
+                  title={t.voiceNote}
+                  aria-label={t.voiceNote}
                   className={`min-h-[42px] px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                     isRecording
                       ? 'bg-rose-600 text-white'
@@ -2383,8 +2442,8 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAttachmentsPanel((v) => !v)}
-                  title="Fotoğraf ve Dosya Ekle"
-                  aria-label="Fotoğraf ve Dosya Ekle"
+                  title={t.attachFilePhoto}
+                  aria-label={t.attachFilePhoto}
                   className={`min-h-[42px] px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                     showAttachmentsPanel || attachments.length > 0
                       ? 'bg-black/15 dark:bg-white/15'
@@ -2399,9 +2458,15 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => setShowReminderPanel((v) => !v)}
-                  title="Hatırlatıcı"
-                  aria-label="Hatırlatıcı"
+                  onClick={() => {
+                    if (showReminderPanel) {
+                      setShowReminderPanel(false);
+                    } else {
+                      openOrInitReminderDraft();
+                    }
+                  }}
+                  title={t.reminderTitle}
+                  aria-label={t.reminderTitle}
                   className={`min-h-[42px] px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                     showReminderPanel || draft.reminder?.enabled
                       ? 'bg-black/15 dark:bg-white/15'
@@ -2427,8 +2492,8 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
             >
               {calendarExportMsg ||
                 (copiedNotice
-                  ? 'Kopyalandı'
-                  : new Date(draft.updatedAt).toLocaleString('tr-TR', {
+                  ? t.copied
+                  : new Date(draft.updatedAt).toLocaleString(getLocaleForLanguage(settings.language), {
                       day: '2-digit',
                       month: 'short',
                       hour: '2-digit',
@@ -2442,20 +2507,19 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
             onClick={handleClose}
             className="min-h-[42px] px-5 py-2 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
           >
-            Tamam
+            {t.done}
           </button>
         </div>
       </div>
 
       <ConfirmDialog
         open={confirmCalendarExport}
-        title="Bu Not Google Takvime Eklensin mi?"
-        description={`"${draft.title.trim() || 'RenkNot Notu'}" notunuz ${
+        language={settings.language}
+        title={t.addToGoogleCalendar}
+        description={`"${draft.title.trim() || 'RenkNot'}" · ${
           (draft.reminder?.date || formatDateYYYYMMDD(new Date())).split('-').reverse().join('.')
-        } ${
-          draft.reminder?.enabled ? `saat ${draft.reminder.time}` : '(Tüm gün)'
-        } olarak Google Takviminize eklenecektir.`}
-        confirmLabel="Google Takvime Ekle"
+        }${draft.reminder?.enabled ? ` · ${draft.reminder.time}` : ''}`}
+        confirmLabel={t.addToGoogleCalendar}
         busy={calendarExportBusy}
         onConfirm={handleExportToGoogleCalendar}
         onCancel={() => !calendarExportBusy && setConfirmCalendarExport(false)}

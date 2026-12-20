@@ -1440,9 +1440,11 @@ export default function App() {
               }}
               className="font-display font-extrabold text-lg sm:text-xl tracking-tight text-stone-900 dark:text-stone-50 whitespace-nowrap shrink-0 flex items-center gap-2"
             >
-              <span className="w-6 h-6 rounded-md bg-amber-400 dark:bg-amber-500 text-amber-950 text-xs font-bold flex items-center justify-center">
-                R
-              </span>
+              <img
+                src="/renknot-icon.png"
+                alt="RenkNot"
+                className="w-7 h-7 rounded-lg shrink-0 object-cover"
+              />
               <span>RenkNot</span>
             </button>
           </div>
@@ -1470,33 +1472,23 @@ export default function App() {
             <button
               type="button"
               onClick={() => openSettings('general')}
-              aria-label="Ayarlar"
-              title={
-                user && accessToken
-                  ? `Ayarlar ve Yedekleme (${user.email ?? 'Google Bağlı'})`
-                  : 'Ayarlar, Google Senkronizasyon ve Yedekleme'
-              }
-              className="relative min-h-[40px] min-w-[40px] sm:px-3 rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+              aria-label={t.settings}
+              title={t.settingsTitle}
+              className="relative min-h-[40px] min-w-[40px] sm:px-3 rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
             >
               {isSyncing ? (
                 <RefreshCw className="w-[18px] h-[18px] text-emerald-600 dark:text-emerald-400 animate-spin" />
               ) : (
                 <Settings className="w-[18px] h-[18px]" />
               )}
-              <span className="hidden sm:inline">Ayarlar</span>
+              <span className="hidden sm:inline">{t.settings}</span>
               {(!isWebPwaRuntime() && availableUpdate?.hasUpdate) || webUpdateInfo?.hasUpdate ? (
                 <span
                   className="w-2 h-2 rounded-full bg-amber-500 shrink-0 sm:static absolute top-2 right-2"
-                  title={
-                    webUpdateInfo?.hasUpdate
-                      ? `Yeni Web sürümü hazır: v${webUpdateInfo.latestVersion}`
-                      : `Yeni sürüm mevcut: v${availableUpdate?.latestVersion}`
-                  }
                 />
               ) : user && accessToken ? (
                 <span
                   className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 sm:static absolute top-2 right-2"
-                  title="Google Senkron Bağlı"
                 />
               ) : null}
             </button>
@@ -1504,9 +1496,9 @@ export default function App() {
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={settings.theme === 'dark' ? 'Açık temaya geç' : 'Karanlık temaya geç'}
-              title={settings.theme === 'dark' ? 'Açık tema' : 'Karanlık tema'}
-              className="min-h-[40px] min-w-[40px] rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center transition-colors shrink-0"
+              aria-label={settings.theme === 'dark' ? t.lightTheme : t.darkTheme}
+              title={settings.theme === 'dark' ? t.lightTheme : t.darkTheme}
+              className="min-h-[40px] min-w-[40px] rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center justify-center transition-colors shrink-0"
             >
               {settings.theme === 'dark' ? (
                 <Sun className="w-[18px] h-[18px] text-amber-400" />
@@ -1520,24 +1512,26 @@ export default function App() {
 
       {/* Mobile Hamburger Drawer */}
       {showMobileMenu && (
-        <div className="fixed inset-0 z-50 md:hidden flex" role="dialog" aria-modal="true" aria-label="Menü">
+        <div className="fixed inset-0 z-50 md:hidden flex" role="dialog" aria-modal="true" aria-label={t.menu}>
           <div
-            className="fixed inset-0 bg-black/45 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             onClick={() => setShowMobileMenu(false)}
           />
-          <aside className="relative w-[300px] max-w-[85vw] h-full bg-white dark:bg-[#14171d] border-r border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col">
-            <div className="px-5 h-14 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between shrink-0">
+          <aside className="relative w-[300px] max-w-[85vw] h-full bg-white dark:bg-[#050505] border-r border-stone-200 dark:border-white/10 shadow-2xl flex flex-col">
+            <div className="px-5 h-14 border-b border-stone-200 dark:border-white/10 flex items-center justify-between shrink-0">
               <div className="font-display font-extrabold text-lg tracking-tight text-stone-900 dark:text-stone-50 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-md bg-amber-400 dark:bg-amber-500 text-amber-950 text-xs font-bold flex items-center justify-center">
-                  R
-                </span>
+                <img
+                  src="/renknot-icon.png"
+                  alt="RenkNot"
+                  className="w-7 h-7 rounded-lg shrink-0 object-cover"
+                />
                 <span>RenkNot</span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowMobileMenu(false)}
-                aria-label="Menüyü kapat"
-                className="min-h-[40px] min-w-[40px] rounded-xl text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center"
+                aria-label={t.close}
+                className="min-h-[40px] min-w-[40px] rounded-xl text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center justify-center"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1579,7 +1573,7 @@ export default function App() {
                 })}
               </div>
 
-              <div className="border-t border-stone-200 dark:border-stone-800 pt-5">
+              <div className="border-t border-stone-200 dark:border-white/10 pt-5">
                 <FilterControls
                   folderFilter={folderFilter}
                   folderCounts={folderCounts}
@@ -1589,6 +1583,7 @@ export default function App() {
                   availableCategories={availableCategories}
                   sortBy={settings.sortBy}
                   viewMode={settings.viewMode}
+                  language={settings.language}
                   compact
                   onFolderChange={(folder) => {
                     setFolderFilter(folder);
@@ -1616,10 +1611,11 @@ export default function App() {
               </div>
             </div>
 
-            <div className="p-4 border-t border-stone-200 dark:border-stone-800 space-y-2 shrink-0 bg-stone-50/70 dark:bg-[#050505]">
+            <div className="p-4 border-t border-stone-200 dark:border-white/10 space-y-2 shrink-0 bg-stone-50/70 dark:bg-black">
               <PWAInstallButton
                 fullWidth
-                label="Kurulum Dosyaları ve Güncelleme"
+                language={settings.language}
+                label={t.downloadsLabel}
                 onOpenDownloads={() => {
                   setShowMobileMenu(false);
                   openSettings('updates');
@@ -1632,10 +1628,10 @@ export default function App() {
                     setShowMobileMenu(false);
                     openSettings('general');
                   }}
-                  className="relative min-h-[42px] px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center justify-center gap-1.5"
+                  className="relative min-h-[42px] px-3 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-white dark:bg-[#090909] text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center justify-center gap-1.5"
                 >
                   <Settings className="w-4 h-4" />
-                  <span>Ayarlar</span>
+                  <span>{t.settings}</span>
                   {((!isWebPwaRuntime() && availableUpdate?.hasUpdate) || webUpdateInfo?.hasUpdate) && (
                     <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
                   )}
@@ -1824,13 +1820,13 @@ export default function App() {
                   <div className="hidden sm:block absolute right-0 mt-2 w-[360px] rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-stone-800 shadow-2xl p-5 z-50">
                     <div className="flex items-center justify-between mb-4">
                       <h3 className="font-display font-bold text-sm text-stone-900 dark:text-stone-100">
-                        Filtreler & Görünüm
+                        {t.filters} & {t.viewLabel}
                       </h3>
                       <button
                         type="button"
                         onClick={() => setShowFilterMenu(false)}
-                        aria-label="Filtreleri kapat"
-                        className="p-1 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800"
+                        aria-label={t.close}
+                        className="p-1 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -1844,6 +1840,7 @@ export default function App() {
                       availableCategories={availableCategories}
                       sortBy={settings.sortBy}
                       viewMode={settings.viewMode}
+                      language={settings.language}
                       onFolderChange={(folder) => setFolderFilter(folder)}
                       onColorChange={(color) => setSelectedColorFilter(color)}
                       onCategoryChange={(cat) => setSelectedCategoryFilter(cat)}
@@ -1863,22 +1860,22 @@ export default function App() {
 
         {/* Mobile Filter Bottom Sheet */}
         {isBoardView && showFilterMenu && (
-          <div className="fixed inset-0 z-50 sm:hidden flex items-end" role="dialog" aria-modal="true" aria-label="Filtreler ve klasörler">
+          <div className="fixed inset-0 z-50 sm:hidden flex items-end" role="dialog" aria-modal="true" aria-label={t.filters}>
             <div
-              className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+              className="fixed inset-0 bg-black/60 backdrop-blur-xs"
               onClick={() => setShowFilterMenu(false)}
             />
-            <div className="relative w-full max-h-[85vh] rounded-t-3xl bg-white dark:bg-[#090909] border-t border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col">
+            <div className="relative w-full max-h-[85vh] rounded-t-3xl bg-white dark:bg-[#090909] border-t border-stone-200 dark:border-white/15 shadow-2xl flex flex-col">
               <div className="w-10 h-1 rounded-full bg-stone-300 dark:bg-stone-700 mx-auto mt-3 mb-1 shrink-0" />
-              <div className="px-5 py-3 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between shrink-0">
+              <div className="px-5 py-3 border-b border-stone-200 dark:border-white/10 flex items-center justify-between shrink-0">
                 <h3 className="font-display font-bold text-sm text-stone-900 dark:text-stone-100">
-                  Filtreler & Görünüm
+                  {t.filters} & {t.viewLabel}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowFilterMenu(false)}
-                  aria-label="Kapat"
-                  className="min-h-[38px] min-w-[38px] rounded-xl text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center"
+                  aria-label={t.close}
+                  className="min-h-[38px] min-w-[38px] rounded-xl text-stone-500 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center justify-center"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1893,6 +1890,7 @@ export default function App() {
                   availableCategories={availableCategories}
                   sortBy={settings.sortBy}
                   viewMode={settings.viewMode}
+                  language={settings.language}
                   onFolderChange={(folder) => setFolderFilter(folder)}
                   onColorChange={(color) => setSelectedColorFilter(color)}
                   onCategoryChange={(cat) => setSelectedCategoryFilter(cat)}
@@ -1904,13 +1902,13 @@ export default function App() {
                   }}
                 />
               </div>
-              <div className="p-4 border-t border-stone-200 dark:border-stone-800 shrink-0">
+              <div className="p-4 border-t border-stone-200 dark:border-white/10 shrink-0">
                 <button
                   type="button"
                   onClick={() => setShowFilterMenu(false)}
                   className="w-full min-h-[44px] rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-sm font-semibold"
                 >
-                  Sonuçları Göster ({filteredNotes.length})
+                  {t.done} ({filteredNotes.length})
                 </button>
               </div>
             </div>
@@ -1976,6 +1974,7 @@ export default function App() {
           <CalendarView
             notes={notes}
             accessToken={accessToken}
+            language={settings.language}
             onOpenNote={(n) => setEditingNoteId(n.id)}
             onCreateNoteForDate={(dateStr) => createNote('text', dateStr)}
             onRefreshPermissions={handleLogin}
@@ -1984,6 +1983,7 @@ export default function App() {
           <RemindersView
             notes={notes}
             nowMs={nowMs}
+            language={settings.language}
             onOpenNote={(n) => setEditingNoteId(n.id)}
             onCancelAlarm={handleCancelAlarm}
             onSnoozeAlarm={handleSnoozeAlarm}
@@ -1991,24 +1991,16 @@ export default function App() {
             onTestSound={() => playAlarmTone(settings.alarmTone)}
           />
         ) : filteredNotes.length === 0 ? (
-          <div className="rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-stone-800 p-12 text-center space-y-4">
+          <div className="rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-white/10 p-12 text-center space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
               <FileText className="w-6 h-6" />
             </div>
             <div className="space-y-1">
               <h3 className="font-display font-bold text-lg text-stone-900 dark:text-stone-100">
-                {searchQuery || selectedColorFilter !== 'all'
-                  ? 'Eşleşen not bulunamadı'
-                  : folderFilter === 'trash'
-                  ? 'Çöp kutusu boş'
-                  : folderFilter === 'archive'
-                  ? 'Arşivde not yok'
-                  : 'Henüz notunuz yok'}
+                {t.noNotesTitle}
               </h3>
               <p className="text-sm text-stone-500 dark:text-stone-400 max-w-md mx-auto">
-                {searchQuery || selectedColorFilter !== 'all'
-                  ? 'Farklı bir arama kelimesi veya renk filtresi deneyebilirsiniz.'
-                  : 'Renkli bir metin notu veya kontrol listesi oluşturarak başlayın.'}
+                {t.noNotesSubtitle}
               </p>
             </div>
             {folderFilter === 'notes' && !searchQuery && selectedColorFilter === 'all' && (
@@ -2018,14 +2010,14 @@ export default function App() {
                   onClick={() => createNote('text')}
                   className="px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-semibold"
                 >
-                  Metin Notu Oluştur
+                  {t.textNote}
                 </button>
                 <button
                   type="button"
                   onClick={() => createNote('checklist')}
-                  className="px-4 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200"
+                  className="px-4 py-2 rounded-xl border border-stone-200 dark:border-white/15 text-xs font-semibold text-stone-700 dark:text-stone-200"
                 >
-                  Kontrol Listesi Oluştur
+                  {t.checklistNote}
                 </button>
               </div>
             )}
@@ -2035,17 +2027,17 @@ export default function App() {
           <div className="space-y-8">
             {groupedByColor.map(({ colorTheme, items }) => (
               <section key={colorTheme.id} className="space-y-3">
-                <div className="flex items-center justify-between gap-3 pb-2 border-b border-stone-200 dark:border-stone-800">
+                <div className="flex items-center justify-between gap-3 pb-2 border-b border-stone-200 dark:border-white/10">
                   <div className="flex items-center gap-2.5">
                     <span
                       className="w-4 h-4 rounded-full border border-black/15"
                       style={{ backgroundColor: colorTheme.swatch }}
                     />
                     <h2 className="font-display font-bold text-base text-stone-900 dark:text-stone-100">
-                      {colorTheme.name}
+                      {t.colors[colorTheme.id]?.name || colorTheme.name}
                     </h2>
                     <span className="text-xs text-stone-500 dark:text-stone-400 font-mono tabular-nums">
-                      · {items.length} not
+                      · {items.length}
                     </span>
                   </div>
                 </div>
@@ -2055,6 +2047,7 @@ export default function App() {
                       key={note.id}
                       note={note}
                       layout="grid"
+                      language={settings.language}
                       onOpen={(n) => setEditingNoteId(n.id)}
                       onTogglePin={handleTogglePin}
                       onToggleChecklistItem={handleToggleChecklistItem}
@@ -2082,6 +2075,7 @@ export default function App() {
                 key={note.id}
                 note={note}
                 layout={settings.viewMode === 'list' ? 'list' : 'grid'}
+                language={settings.language}
                 onOpen={(n) => setEditingNoteId(n.id)}
                 onTogglePin={handleTogglePin}
                 onToggleChecklistItem={handleToggleChecklistItem}
@@ -2103,14 +2097,14 @@ export default function App() {
               className="fixed inset-0 z-20"
               onClick={() => setShowNewMenu(false)}
             />
-            <div className="relative z-30 w-56 rounded-2xl bg-white dark:bg-[#1b1f27] border border-stone-200 dark:border-stone-700 shadow-2xl py-1.5 overflow-hidden">
+            <div className="relative z-30 w-56 rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-white/15 shadow-2xl py-1.5 overflow-hidden">
               <button
                 type="button"
                 onClick={() => createNote('text')}
-                className="w-full min-h-[44px] px-4 py-2.5 text-left text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-3 transition-colors"
+                className="w-full min-h-[44px] px-4 py-2.5 text-left text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center gap-3 transition-colors"
               >
                 <FileText className="w-4 h-4 text-amber-500 shrink-0" />
-                <span>Metin Notu</span>
+                <span>{t.textNote}</span>
               </button>
               <button
                 type="button"
@@ -2226,7 +2220,7 @@ export default function App() {
 
       <ReleaseNotesModal
         open={showReleaseNotesModal}
-        versionName={installedVersionInfo?.versionName ?? '1.2.1'}
+        versionName={installedVersionInfo?.versionName ?? '1.2.2'}
         language={settings.language}
         markdown={releaseNotesModalMarkdown}
         onClose={() => {
@@ -2271,6 +2265,7 @@ export default function App() {
       <PersistentAlarmModal
         ringingNotes={ringingNotes}
         minimized={alarmMinimized}
+        language={settings.language}
         onMinimize={() => setAlarmMinimized(true)}
         onExpand={() => setAlarmMinimized(false)}
         onCancelAlarm={handleCancelAlarm}
@@ -2281,9 +2276,10 @@ export default function App() {
 
       <ConfirmDialog
         open={confirmPermanentDeleteId !== null}
-        title="Not Kalıcı Olarak Silinsin mi?"
-        description="Bu not çöp kutusundan kalıcı olarak silinecek ve geri alınamayacaktır."
-        confirmLabel="Kalıcı Sil"
+        language={settings.language}
+        title={t.deletePermanently}
+        description={t.moveToTrash}
+        confirmLabel={t.deletePermanently}
         variant="danger"
         onConfirm={() =>
           confirmPermanentDeleteId && handlePermanentDelete(confirmPermanentDeleteId)
@@ -2293,15 +2289,16 @@ export default function App() {
 
       <ConfirmDialog
         open={confirmEmptyTrash}
-        title="Çöp Kutusu Boşaltılsın mı?"
-        description="Çöp kutusundaki tüm notlar kalıcı olarak silinecektir."
-        confirmLabel="Tümünü Sil"
+        language={settings.language}
+        title={t.emptyTrash}
+        description={t.deletePermanently}
+        confirmLabel={t.emptyTrash}
         variant="danger"
         onConfirm={handleEmptyTrash}
         onCancel={() => setConfirmEmptyTrash(false)}
       />
 
-      <OfflineIndicator />
+      <OfflineIndicator language={settings.language} />
     </div>
   );
 }

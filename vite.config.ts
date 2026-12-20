@@ -64,15 +64,15 @@ export default defineConfig(() => {
       },
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+        includeAssets: ['icon.ico', 'renknot-icon.png', 'apple-touch-icon.png'],
         manifest: {
           id: '/',
           name: 'RenkNot — Renkli Notlar ve Kalıcı Hatırlatıcılar',
           short_name: 'RenkNot',
           description:
             'Renkli notlar, kontrol listeleri, iptal edene kadar süren kalıcı hatırlatıcılar ve Google Drive yedekleme.',
-          theme_color: '#f59e0b',
-          background_color: '#fafaf9',
+          theme_color: '#08090d',
+          background_color: '#000000',
           display: 'standalone',
           start_url: '/',
           scope: '/',

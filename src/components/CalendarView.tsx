@@ -10,8 +10,9 @@ import {
   RefreshCw,
   Trash2,
 } from 'lucide-react';
-import { Note } from '../types/note';
+import { AppLanguage, Note } from '../types/note';
 import { getNoteColorTheme } from '../lib/colors';
+import { getTranslations } from '../lib/i18n';
 import { doesReminderOccurOnDate, formatDateYYYYMMDD } from '../lib/reminderEngine';
 import {
   CalendarAuthExpiredError,
@@ -28,27 +29,11 @@ import { ConfirmDialog } from './ConfirmDialog';
 interface CalendarViewProps {
   notes: Note[];
   accessToken: string | null;
+  language?: AppLanguage;
   onOpenNote: (note: Note) => void;
   onCreateNoteForDate: (dateStr: string) => void;
   onRefreshPermissions: () => Promise<void>;
 }
-
-const MONTH_NAMES_TR = [
-  'Ocak',
-  'Şubat',
-  'Mart',
-  'Nisan',
-  'Mayıs',
-  'Haziran',
-  'Temmuz',
-  'Ağustos',
-  'Eylül',
-  'Ekim',
-  'Kasım',
-  'Aralık',
-];
-
-const WEEKDAYS_MON_FIRST = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
 type PendingCalendarAction =
   | { type: 'create'; payload: CreateCalendarEventInput }
@@ -58,10 +43,12 @@ type PendingCalendarAction =
 export const CalendarView: React.FC<CalendarViewProps> = ({
   notes,
   accessToken,
+  language,
   onOpenNote,
   onCreateNoteForDate,
   onRefreshPermissions,
 }) => {
+  const t = getTranslations(language);
   const todayStr = formatDateYYYYMMDD(new Date());
   const [cursorDate, setCursorDate] = useState(() => {
     const d = new Date();
@@ -311,16 +298,14 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       <div className="space-y-4">
         {/* Google Calendar Sync Status / Optional Connect Strip */}
         {!accessToken && !calendarError && (
-          <div className="rounded-xl px-4 py-3 border bg-stone-50 dark:bg-stone-900/60 border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <span>
-              Yerel Takvim Modu — Notlarınız ve hatırlatıcılarınız takvimde görünüyor. İsterseniz Google Takvim etkinliklerinizi de bağlayabilirsiniz.
-            </span>
+          <div className="rounded-xl px-4 py-3 border bg-stone-50 dark:bg-[#090909] border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-300 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span>{t.localCalendarBanner}</span>
             <button
               type="button"
               onClick={onRefreshPermissions}
               className="px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 font-semibold whitespace-nowrap shrink-0"
             >
-              Google Takvim’i Bağla
+              {t.connectGoogleCalendar}
             </button>
           </div>
         )}
@@ -340,7 +325,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 onClick={onRefreshPermissions}
                 className="px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 font-semibold whitespace-nowrap shrink-0"
               >
-                Google Takvim İznini Yenile
+                {t.refreshCalendarAuth}
               </button>
             )}
           </div>
@@ -348,14 +333,14 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Monthly Grid */}
-          <div className="lg:col-span-7 xl:col-span-8 rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-stone-800 p-4 sm:p-5">
+          <div className="lg:col-span-7 xl:col-span-8 rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-white/10 p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
                 <h2 className="font-display font-bold text-lg text-stone-900 dark:text-stone-100">
-                  {MONTH_NAMES_TR[month]} {year}
+                  {t.months[month]} {year}
                 </h2>
                 <p className="text-xs text-stone-500 dark:text-stone-400">
-                  Renkli noktalar: RenkNot notları · Mavi çizgi: Google Takvim etkinlikleri
+                  {t.calendarLegend}
                 </p>
               </div>
 
@@ -364,31 +349,31 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   type="button"
                   onClick={fetchGoogleEvents}
                   disabled={loadingEvents}
-                  title="Google Takvimi Yenile"
-                  className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+                  title={t.refreshCalendar}
+                  className="p-2 rounded-lg border border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 transition-colors"
                 >
                   <RefreshCw className={`w-4 h-4 ${loadingEvents ? 'animate-spin' : ''}`} />
                 </button>
                 <button
                   type="button"
                   onClick={goToday}
-                  className="px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+                  className="px-3 py-1.5 rounded-lg border border-stone-200 dark:border-white/15 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 transition-colors"
                 >
-                  Bugün
+                  {t.today}
                 </button>
                 <button
                   type="button"
                   onClick={goPrevMonth}
-                  aria-label="Önceki Ay"
-                  className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+                  aria-label={t.prevMonth}
+                  className="p-2 rounded-lg border border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 transition-colors"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={goNextMonth}
-                  aria-label="Sonraki Ay"
-                  className="p-2 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+                  aria-label={t.nextMonth}
+                  className="p-2 rounded-lg border border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 transition-colors"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -396,7 +381,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             </div>
 
             <div className="grid grid-cols-7 gap-1 mb-1">
-              {WEEKDAYS_MON_FIRST.map((day) => (
+              {t.weekdaysMonFirst.map((day) => (
                 <div
                   key={day}
                   className="py-1.5 text-center text-xs font-semibold text-stone-500 dark:text-stone-400"
@@ -477,10 +462,10 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           </div>
 
           {/* Selected Day Side Panel */}
-          <div className="lg:col-span-5 xl:col-span-4 rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-stone-800 p-5 space-y-5">
+          <div className="lg:col-span-5 xl:col-span-4 rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-white/10 p-5 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-xs text-stone-500 dark:text-stone-400">Seçili Gün</p>
+                <p className="text-xs text-stone-500 dark:text-stone-400">{t.dateLabel}</p>
                 <h3 className="font-display font-bold text-base text-stone-900 dark:text-stone-100 font-mono tabular-nums">
                   {selectedDateStr.split('-').reverse().join('.')}
                 </h3>
@@ -493,7 +478,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                     className="min-h-[36px] px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <CalendarPlus className="w-3.5 h-3.5" />
-                    <span>Takvim Etkinliği</span>
+                    <span>{t.newEventLabel}</span>
                   </button>
                 )}
                 <button
@@ -502,7 +487,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   className="min-h-[36px] px-3 py-1.5 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>Not Ekle</span>
+                  <span>{t.newNoteForDay}</span>
                 </button>
               </div>
             </div>
@@ -514,15 +499,15 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 className="p-3.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/25 border border-sky-200 dark:border-sky-800/60 space-y-3"
               >
                 <p className="font-display font-semibold text-xs text-sky-900 dark:text-sky-200">
-                  Yeni Google Takvim Etkinliği
+                  {t.newEventLabel}
                 </p>
                 <input
                   type="text"
                   required
                   value={eventTitle}
                   onChange={(e) => setEventTitle(e.target.value)}
-                  placeholder="Etkinlik başlığı..."
-                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-stone-900 dark:text-stone-100"
+                  placeholder={t.noteTitlePlaceholder}
+                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0d0d0f] border border-stone-200 dark:border-white/15 text-xs text-stone-900 dark:text-stone-100"
                 />
                 <div className="flex items-center justify-between gap-2">
                   <label className="flex items-center gap-1.5 text-xs text-stone-700 dark:text-stone-300">
@@ -531,14 +516,14 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                       checked={eventAllDay}
                       onChange={(e) => setEventAllDay(e.target.checked)}
                     />
-                    <span>Tüm gün</span>
+                    <span>{t.allLabel}</span>
                   </label>
                   {!eventAllDay && (
                     <input
                       type="time"
                       value={eventTime}
                       onChange={(e) => setEventTime(e.target.value)}
-                      className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs font-mono"
+                      className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#0d0d0f] border border-stone-200 dark:border-white/15 text-xs font-mono"
                     />
                   )}
                 </div>
@@ -546,22 +531,22 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   rows={2}
                   value={eventDescription}
                   onChange={(e) => setEventDescription(e.target.value)}
-                  placeholder="Açıklama (isteğe bağlı)..."
-                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-stone-900 dark:text-stone-100"
+                  placeholder={t.noteBodyPlaceholder}
+                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0d0d0f] border border-stone-200 dark:border-white/15 text-xs text-stone-900 dark:text-stone-100"
                 />
                 <div className="flex items-center justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setShowAddEventForm(false)}
-                    className="px-3 py-1.5 rounded-lg text-xs text-stone-600 dark:text-stone-300 hover:bg-stone-200/60 dark:hover:bg-stone-800"
+                    className="px-3 py-1.5 rounded-lg text-xs text-stone-600 dark:text-stone-300 hover:bg-stone-200/60 dark:hover:bg-white/10"
                   >
-                    Vazgeç
+                    {t.discard}
                   </button>
                   <button
                     type="submit"
                     className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold"
                   >
-                    Google Takvime Ekle
+                    {t.addToGoogleCalendar}
                   </button>
                 </div>
               </form>
@@ -572,15 +557,15 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
               <div className="flex items-center justify-between">
                 <h4 className="font-display font-semibold text-xs text-sky-700 dark:text-sky-300 flex items-center gap-1.5">
                   <CalendarIcon className="w-3.5 h-3.5" />
-                  <span>Google Takvim Etkinlikleri ({selectedDayEvents.length})</span>
+                  <span>{t.calendar} ({selectedDayEvents.length})</span>
                 </h4>
               </div>
 
               {loadingEvents ? (
-                <div className="h-14 rounded-xl bg-stone-100 dark:bg-stone-800/60 animate-pulse" />
+                <div className="h-14 rounded-xl bg-stone-100 dark:bg-white/10 animate-pulse" />
               ) : selectedDayEvents.length === 0 ? (
                 <p className="text-xs text-stone-500 dark:text-stone-400 py-2">
-                  Bu gün için Google Takvim etkinliği yok.
+                  {t.noEventsForDay}
                 </p>
               ) : (
                 <div className="space-y-2">
@@ -619,7 +604,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setPendingAction({ type: 'delete', event: ev })}
-                          title="Google Takvimden Sil"
+                          title={t.deleteLabel}
                           className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/50"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -634,12 +619,12 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             {/* RenkNot Notes Section */}
             <div className="space-y-2.5 pt-3 border-t border-stone-200 dark:border-stone-800">
               <h4 className="font-display font-semibold text-xs text-stone-700 dark:text-stone-300">
-                RenkNot Notları & Hatırlatıcıları ({selectedDayNotes.length})
+                RenkNot {t.notes} & {t.reminders} ({selectedDayNotes.length})
               </h4>
 
               {selectedDayNotes.length === 0 ? (
                 <p className="text-xs text-stone-500 dark:text-stone-400 py-2">
-                  Bu tarih için kayıtlı not veya hatırlatıcı yok.
+                  {t.noEventsForDay}
                 </p>
               ) : (
                 <div className="space-y-2.5">
@@ -662,7 +647,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                               <span
                                 className={`font-display font-bold text-sm truncate ${color.textLight} ${color.textDark}`}
                               >
-                                {n.title.trim() || 'Başlıksız Not'}
+                                {n.title.trim() || t.untitledNote}
                               </span>
                               {reminderToday && (
                                 <span
@@ -675,8 +660,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                             </div>
                             <p className={`text-xs truncate ${color.mutedLight} ${color.mutedDark}`}>
                               {n.type === 'checklist'
-                                ? `${n.items.filter((i) => i.checked).length}/${n.items.length} madde`
-                                : n.content.trim() || 'Boş not'}
+                                ? `${n.items.filter((i) => i.checked).length}/${n.items.length}`
+                                : n.content.trim() || t.emptyNotePlaceholder}
                             </p>
                           </div>
 
@@ -687,7 +672,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                               className={`text-[11px] font-semibold flex items-center gap-1 hover:underline ${color.textLight} ${color.textDark}`}
                             >
                               <CalendarPlus className="w-3 h-3" />
-                              <span>Google Takvime Aktar</span>
+                              <span>{t.addToGoogleCalendar}</span>
                             </button>
                           </div>
                         </div>
@@ -706,6 +691,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         title={confirmDialogConfig.title}
         description={confirmDialogConfig.description}
         confirmLabel={confirmDialogConfig.confirmLabel}
+        language={language}
         variant={confirmDialogConfig.variant}
         busy={mutatingCalendar}
         onConfirm={executeCalendarMutation}

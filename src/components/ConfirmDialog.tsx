@@ -1,12 +1,16 @@
 import React from 'react';
 import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
 
+import { AppLanguage } from '../types/note';
+import { getTranslations } from '../lib/i18n';
+
 interface ConfirmDialogProps {
   open: boolean;
   title: string;
   description: string;
   confirmLabel: string;
   cancelLabel?: string;
+  language?: AppLanguage;
   variant?: 'danger' | 'primary';
   busy?: boolean;
   onConfirm: () => void;
@@ -18,12 +22,15 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   title,
   description,
   confirmLabel,
-  cancelLabel = 'Vazgeç',
+  cancelLabel,
+  language,
   variant = 'primary',
   busy = false,
   onConfirm,
   onCancel,
 }) => {
+  const t = getTranslations(language);
+  const resolvedCancel = cancelLabel ?? t.discard;
   if (!open) return null;
 
   return (
@@ -33,7 +40,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#1a1d24] border border-stone-200 dark:border-stone-800 shadow-2xl p-6 space-y-4">
+      <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-white/15 shadow-2xl p-6 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div
@@ -61,7 +68,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             onClick={onCancel}
             disabled={busy}
             className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
-            aria-label="Kapat"
+            aria-label={t.close}
           >
             <X className="w-4 h-4" />
           </button>
@@ -78,7 +85,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             disabled={busy}
             className="min-h-[40px] px-4 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors whitespace-nowrap shrink-0"
           >
-            {cancelLabel}
+            {resolvedCancel}
           </button>
           <button
             type="button"
@@ -90,7 +97,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                 : 'bg-stone-900 hover:bg-stone-800 dark:bg-amber-500 dark:text-stone-950 dark:hover:bg-amber-400'
             }`}
           >
-            {busy ? 'İşleniyor...' : confirmLabel}
+            {busy ? t.processing : confirmLabel}
           </button>
         </div>
       </div>

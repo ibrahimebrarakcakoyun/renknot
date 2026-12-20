@@ -1,4 +1,5 @@
-import { Note, NoteReminder } from '../types/note';
+import { AppLanguage, Note, NoteReminder } from '../types/note';
+import { getTranslations } from './i18n';
 
 export const WEEKDAY_LABELS_SHORT = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
 export const WEEKDAY_LABELS_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Pzt -> Paz
@@ -274,7 +275,8 @@ export function doesReminderOccurOnDate(reminder: NoteReminder, dateStr: string)
   return false;
 }
 
-export function formatReminderSummary(reminder: NoteReminder): string {
+export function formatReminderSummary(reminder: NoteReminder, lang?: AppLanguage): string {
+  const t = getTranslations(lang);
   const timePart = reminder.time;
   let scheduleText = '';
   switch (reminder.scheduleType) {
@@ -284,43 +286,44 @@ export function formatReminderSummary(reminder: NoteReminder): string {
       break;
     }
     case 'daily':
-      scheduleText = `Her gün · ${timePart}`;
+      scheduleText = t.summaryDaily(timePart);
       break;
     case 'weekly': {
       const ordered = WEEKDAY_LABELS_ORDER.filter((day) => reminder.weekdays.includes(day));
-      const names = ordered.map((d) => WEEKDAY_LABELS_SHORT[d]).join(', ');
-      scheduleText = `${names || 'Haftalık'} · ${timePart}`;
+      const names = ordered.map((d) => t.weekdaysShortSunFirst[d]).join(', ');
+      scheduleText = t.summaryWeekly(names, timePart);
       break;
     }
     case 'monthly':
-      scheduleText = `Her ayın ${reminder.monthDay}. günü · ${timePart}`;
+      scheduleText = t.summaryMonthly(reminder.monthDay, timePart);
       break;
     case 'interval':
       scheduleText =
         reminder.intervalMinutes >= 60 && reminder.intervalMinutes % 60 === 0
-          ? `Her ${reminder.intervalMinutes / 60} saatte bir`
-          : `Her ${reminder.intervalMinutes} dk'da bir`;
+          ? t.summaryIntervalHours(reminder.intervalMinutes / 60)
+          : t.summaryIntervalMins(reminder.intervalMinutes);
       break;
   }
 
   return reminder.persistUntilCanceled
-    ? `${scheduleText} · İptal edene kadar`
+    ? `${scheduleText} · ${t.summaryUntilCanceled}`
     : scheduleText;
 }
 
-export function formatCountdown(target: Date | null, nowMs: number): string {
-  if (!target) return 'Planlanmadı';
+export function formatCountdown(target: Date | null, nowMs: number, lang?: AppLanguage): string {
+  const t = getTranslations(lang);
+  if (!target) return t.notScheduled;
   const diffMs = target.getTime() - nowMs;
-  if (diffMs <= 0) return 'Şimdi';
+  if (diffMs <= 0) return t.nowLabel;
   const totalMinutes = Math.floor(diffMs / 60_000);
   const days = Math.floor(totalMinutes / (60 * 24));
   const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
   const mins = totalMinutes % 60;
-  if (days > 0) return `${days}g ${hours}s kaldı`;
-  if (hours > 0) return `${hours}s ${mins}dk kaldı`;
-  if (mins > 0) return `${mins}dk kaldı`;
+  if (days > 0) return t.countdownDaysHours(days, hours);
+  if (hours > 0) return t.countdownHoursMins(hours, mins);
+  if (mins > 0) return t.countdownMins(mins);
   const secs = Math.max(1, Math.floor(diffMs / 1000));
-  return `${secs}sn kaldı`;
+  return t.countdownSecs(secs);
 }
 
 export async function requestBrowserNotificationPermission(): Promise<NotificationPermission | 'unsupported'> {
