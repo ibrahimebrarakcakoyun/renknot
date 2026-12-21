@@ -13,6 +13,7 @@ import {
 import { AppLanguage, Note } from '../types/note';
 import { getNoteColorTheme } from '../lib/colors';
 import { getTranslations } from '../lib/i18n';
+import { getUiStrings } from '../lib/uiStrings';
 import { doesReminderOccurOnDate, formatDateYYYYMMDD } from '../lib/reminderEngine';
 import {
   CalendarAuthExpiredError,
@@ -49,6 +50,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   onRefreshPermissions,
 }) => {
   const t = getTranslations(language);
+  const u = getUiStrings(language);
   const todayStr = formatDateYYYYMMDD(new Date());
   const [cursorDate, setCursorDate] = useState(() => {
     const d = new Date();
@@ -91,12 +93,10 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     } catch (err) {
       if (err instanceof CalendarAuthExpiredError) {
         setNeedsCalendarAuth(true);
-        setCalendarError(
-          'Google Takvim etkinliklerini görüntülemek için Google hesabınızdan takvim iznini yenileyin.'
-        );
+        setCalendarError(u.calAuthNeeded);
       } else {
         setCalendarError(
-          err instanceof Error ? err.message : 'Google Takvim etkinlikleri yüklenemedi.'
+          err instanceof Error ? err.message : u.calLoadFailed
         );
       }
     } finally {
@@ -200,7 +200,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
   const handleRequestExportNoteToCalendar = (note: Note) => {
     if (!accessToken) {
-      setCalendarError('Notu Google Takvime aktarmak için önce Google hesabınızı bağlayın.');
+      setCalendarError(u.calConnectFirst);
       setNeedsCalendarAuth(true);
       return;
     }
@@ -246,12 +246,10 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       if (err instanceof CalendarAuthExpiredError) {
         setPendingAction(null);
         setNeedsCalendarAuth(true);
-        setCalendarError(
-          'Google Takvim izni süresi doldu. Lütfen tekrar Google hesabınızı onaylayın.'
-        );
+        setCalendarError(u.calAuthNeeded);
       } else {
         setCalendarError(
-          err instanceof Error ? err.message : 'Google Takvim işlemi tamamlanamadı.'
+          err instanceof Error ? err.message : u.calActionFailed
         );
         setPendingAction(null);
       }
@@ -264,25 +262,23 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     ? pendingAction.type === 'create'
       ? {
           open: true,
-          title: 'Google Takvime Etkinlik Eklensin mi?',
-          description: `"${pendingAction.payload.summary}" etkinliği ${pendingAction.payload.date
+          title: u.calConfirmAddTitle,
+          description: `"${pendingAction.payload.summary}" · ${pendingAction.payload.date
             .split('-')
             .reverse()
             .join('.')} ${
             pendingAction.payload.allDay || !pendingAction.payload.time
-              ? '(Tüm gün)'
-              : `saat ${pendingAction.payload.time}`
-          } olarak birincil Google Takviminize eklenecektir.`,
-          confirmLabel: 'Takvime Ekle',
+              ? `(${u.calAllDay})`
+              : pendingAction.payload.time
+          }`,
+          confirmLabel: u.calConfirmAddBtn,
           variant: 'primary' as const,
         }
       : {
           open: true,
-          title: 'Google Takvim Etkinliği Silinsin mi?',
-          description: `"${
-            pendingAction.event.summary || 'Etkinlik'
-          }" kalıcı olarak Google Takviminizden silinecektir.`,
-          confirmLabel: 'Takvimden Sil',
+          title: u.calConfirmDeleteTitle,
+          description: `"${pendingAction.event.summary || u.calUntitledEvent}"`,
+          confirmLabel: u.calConfirmDeleteBtn,
           variant: 'danger' as const,
         }
     : {
@@ -576,7 +572,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                     >
                       <div className="min-w-0 space-y-0.5">
                         <p className="font-display font-semibold text-sm text-stone-900 dark:text-sky-50 truncate">
-                          {ev.summary || 'Başlıksız Etkinlik'}
+                          {ev.summary || u.calUntitledEvent}
                         </p>
                         <p className="text-xs text-sky-800/80 dark:text-sky-200/75 font-mono tabular-nums">
                           {formatCalendarEventTime(ev)}
@@ -595,7 +591,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                             href={ev.htmlLink}
                             target="_blank"
                             rel="noreferrer"
-                            title="Google Takvimde Aç"
+                            title={u.calOpenInGoogle}
                             className="p-1.5 rounded-lg text-sky-700 dark:text-sky-300 hover:bg-sky-200/60 dark:hover:bg-sky-800/50"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />

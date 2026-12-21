@@ -49,7 +49,13 @@ import {
 } from '../types/note';
 import { getNoteColorTheme, NOTE_COLORS } from '../lib/colors';
 import { applyAutoTitleIfNeeded } from '../lib/noteTitle';
-import { getLocaleForLanguage, getTranslations } from '../lib/i18n';
+import {
+  getLocaleForLanguage,
+  getLocalizedCategoryName,
+  getLocalizedColorName,
+  getTranslations,
+} from '../lib/i18n';
+import { getUiStrings } from '../lib/uiStrings';
 import { DateTimePicker } from './DateTimePicker';
 import {
   fileToNoteAttachment,
@@ -94,7 +100,8 @@ import { ConfirmDialog } from './ConfirmDialog';
 const AttachmentVideoPlayer: React.FC<{
   attachment: NoteAttachment;
   accessToken: string | null;
-}> = ({ attachment, accessToken }) => {
+  loadingHint: string;
+}> = ({ attachment, accessToken, loadingHint }) => {
   const [videoSrc, setVideoSrc] = useState<string | null>(attachment.dataUrl || null);
 
   useEffect(() => {
@@ -125,7 +132,7 @@ const AttachmentVideoPlayer: React.FC<{
   if (!videoSrc) {
     return (
       <p className="text-[11px] text-stone-500 dark:text-stone-400">
-        Video önizlemesi cihaz depolamasından yükleniyor veya indirilmeyi bekliyor...
+        {loadingHint}
       </p>
     );
   }
@@ -416,6 +423,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
 
   const color = getNoteColorTheme(draft.color);
   const t = getTranslations(settings.language);
+  const u = getUiStrings(settings.language);
 
   const commitDraft = (next: Note) => {
     const stamped = { ...next, updatedAt: Date.now() };
@@ -444,7 +452,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
       setIsUnlocked(true);
       setPinError(null);
     } else {
-      setPinError('Hatalı PIN kodu.');
+      setPinError(u.wrongPin);
     }
   };
 
@@ -452,7 +460,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
     e.preventDefault();
     const cleaned = pinInput.trim();
     if (!/^\d{4}$/.test(cleaned)) {
-      setPinError('Lütfen 4 haneli rakam girin.');
+      setPinError(u.pin4Digits);
       return;
     }
     commitDraft({ ...draft, lockedPin: cleaned });
@@ -619,9 +627,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
   const handleExportToGoogleCalendar = async () => {
     if (!accessToken) {
       setConfirmCalendarExport(false);
-      setCalendarExportMsg(
-        'Google Takvime aktarmak için önce Google hesabınızı bağlamanız gerekir.'
-      );
+      setCalendarExportMsg(u.needGoogleForCalendar);
       await onRefreshPermissions();
       return;
     }
@@ -634,22 +640,22 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
           ? draft.items.map((i) => `${i.checked ? '[x]' : '[ ]'} ${i.text}`).join('\n')
           : draft.content;
       await createCalendarEvent(accessToken, {
-        summary: draft.title.trim() || 'RenkNot Notu',
+        summary: draft.title.trim() || u.defaultCalendarTitle,
         description: desc,
         date: targetDate,
         time: draft.reminder?.enabled ? draft.reminder.time : undefined,
         allDay: !draft.reminder?.enabled,
       });
-      setCalendarExportMsg('Google Takvime eklendi.');
+      setCalendarExportMsg(u.calendarAdded);
       setConfirmCalendarExport(false);
     } catch (err) {
       setConfirmCalendarExport(false);
       if (err instanceof CalendarAuthExpiredError) {
-        setCalendarExportMsg('Takvim izni yenilenmeli. Lütfen Google hesabını yeniden onaylayın.');
+        setCalendarExportMsg(u.calendarAuthExpired);
         await onRefreshPermissions();
       } else {
         setCalendarExportMsg(
-          err instanceof Error ? err.message : 'Google Takvime eklenemedi.'
+          err instanceof Error ? err.message : u.calendarAddFailed
         );
       }
     } finally {
@@ -668,7 +674,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
     if (!clip) return;
 
     setTranscribingClipId(clipId);
-    setTranscribeProgress('Ses kaydı hazırlanıyor...');
+    setTranscribeProgress(u.audioPreparing);
     setVoiceError(null);
     try {
       let text = '';
@@ -694,11 +700,9 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
 
       if (!text) {
         if (backendUnavailableMsg) {
-          setVoiceError(
-            `${backendUnavailableMsg} Ses kaydınız güvenli şekilde saklandı.`
-          );
+          setVoiceError(u.audioSavedBackupHint(backendUnavailableMsg));
         } else {
-          setVoiceError('Ses kaydında anlaşılır konuşma tespit edilemedi.');
+          setVoiceError(u.audioNoSpeech);
         }
         return;
       }
@@ -716,7 +720,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
         setVoiceError(err.message);
       } else {
         setVoiceError(
-          err instanceof Error ? err.message : 'Ses metne dönüştürülemedi.'
+          err instanceof Error ? err.message : u.audioTranscribeFailed
         );
       }
     } finally {
@@ -760,11 +764,11 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
         handleInsertTranscriptToNote(recognized);
         setShowVoicePanel(true);
       } else {
-        setVoiceError('Konuşma algılanamadı.');
+        setVoiceError(u.noSpeechDetected);
       }
     } catch (err) {
       setVoiceError(
-        err instanceof Error ? err.message : 'Sesli yazdırma başlatılamadı.'
+        err instanceof Error ? err.message : u.dictationStartFailed
       );
     } finally {
       setNativeDictationBusy(false);
@@ -778,7 +782,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
     speechLatestTextRef.current = '';
 
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      setVoiceError('Bu tarayıcıda mikrofon kaydı desteklenmiyor.');
+      setVoiceError(u.micNotSupported);
       return;
     }
 
@@ -858,7 +862,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
         stopActiveRecordingCleanup();
 
         if (blob.size === 0) {
-          setVoiceError('Ses verisi kaydedilemedi. Lütfen tekrar deneyin.');
+          setVoiceError(u.audioSaveRetry);
           return;
         }
 
@@ -884,7 +888,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
           }
         } catch (err) {
           setVoiceError(
-            err instanceof Error ? err.message : 'Ses kaydı kaydedilemedi.'
+            err instanceof Error ? err.message : u.audioSaveFailed
           );
         }
       };
@@ -900,7 +904,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
       }, 1000);
     } catch {
       stopActiveRecordingCleanup();
-      setVoiceError('Mikrofon izni verilmedi veya mikrofon bulunamadı.');
+      setVoiceError(u.micDenied);
     }
   };
 
@@ -918,7 +922,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
     if (!file) return;
     setVoiceError(null);
     if (file.size > 12 * 1024 * 1024) {
-      setVoiceError('Ses dosyası 12 MB boyutundan küçük olmalıdır.');
+      setVoiceError(u.audioMaxSize);
       return;
     }
 
@@ -943,7 +947,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
         await handleTranscribeClip(clip.id, clip, updatedNote);
       }
     } catch (err) {
-      setVoiceError(err instanceof Error ? err.message : 'Ses dosyası eklenemedi.');
+      setVoiceError(err instanceof Error ? err.message : u.audioAttachFailed);
     }
   };
 
@@ -985,7 +989,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
         added.push(attachment);
       } catch (err) {
         errors.push(
-          err instanceof Error ? err.message : `"${file.name}" dosyası eklenemedi.`
+          err instanceof Error ? err.message : u.fileAttachFailed(file.name)
         );
       }
     }
@@ -1031,7 +1035,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
       await triggerAttachmentOpenOrDownload(att, accessToken);
     } catch (err) {
       setAttachmentError(
-        err instanceof Error ? err.message : `"${att.name}" açılamadı.`
+        err instanceof Error ? err.message : u.fileOpenFailed(att.name)
       );
     }
   };
@@ -1084,7 +1088,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-5 bg-black/60 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      aria-label="Not Düzenleyici"
+      aria-label={u.editorAriaLabel}
     >
       <div
         onPaste={handleEditorPaste}
@@ -1104,20 +1108,20 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
             }
             title={
               draft.type === 'text'
-                ? 'Kontrol Listesine Çevir'
-                : 'Metin Notuna Çevir'
+                ? u.convertToChecklist
+                : u.convertToText
             }
             className="min-h-[40px] px-3 py-1.5 rounded-xl bg-black/10 dark:bg-black/20 hover:bg-black/15 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
           >
             {draft.type === 'checklist' ? (
               <>
                 <CheckSquare className="w-4 h-4 shrink-0" />
-                <span>Liste</span>
+                <span>{u.listShort}</span>
               </>
             ) : (
               <>
                 <FileText className="w-4 h-4 shrink-0" />
-                <span>Metin</span>
+                <span>{u.textShort}</span>
               </>
             )}
           </button>
@@ -1126,8 +1130,8 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
             <button
               type="button"
               onClick={() => commitDraft({ ...draft, pinned: !draft.pinned })}
-              title={draft.pinned ? 'Sabitlemeyi Kaldır' : 'Başa Sabitle'}
-              aria-label={draft.pinned ? 'Sabitlemeyi Kaldır' : 'Başa Sabitle'}
+              title={draft.pinned ? u.unpinNote : u.pinNote}
+              aria-label={draft.pinned ? u.unpinNote : u.pinNote}
               className={`min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center transition-colors ${
                 draft.pinned ? 'bg-black/20' : 'hover:bg-black/10'
               }`}
@@ -1143,8 +1147,8 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                     setShowMoreMenu(false);
                     setShowAppearanceMenu((v) => !v);
                   }}
-                  title="Renk, Kategori ve Görünüm"
-                  aria-label="Renk, Kategori ve Görünüm"
+                  title={u.colorCategoryView}
+                  aria-label={u.colorCategoryView}
                   className={`min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center transition-colors ${
                     showAppearanceMenu ? 'bg-black/20' : 'hover:bg-black/10'
                   }`}
@@ -1158,13 +1162,16 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold text-stone-600 dark:text-stone-300">
-                          Not Rengi
+                          {u.noteColorLabel}
                         </span>
-                        <span className="text-[11px] text-stone-400">{color.name}</span>
+                        <span className="text-[11px] text-stone-400">
+                          {getLocalizedColorName(draft.color, settings.language)}
+                        </span>
                       </div>
                       <div className="flex items-center justify-between gap-1.5 flex-wrap">
                         {NOTE_COLORS.map((c) => {
                           const active = c.id === draft.color;
+                          const colorName = getLocalizedColorName(c.id, settings.language);
                           return (
                             <button
                               key={c.id}
@@ -1172,8 +1179,8 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                               onClick={() =>
                                 commitDraft({ ...draft, color: c.id as NoteColorId })
                               }
-                              title={c.name}
-                              aria-label={`Not rengi: ${c.name}`}
+                              title={colorName}
+                              aria-label={`${u.noteColorLabel}: ${colorName}`}
                               className={`w-7 h-7 rounded-full border-2 flex items-center justify-center transition-transform ${
                                 active
                                   ? 'scale-110 border-stone-900 dark:border-white'
@@ -1194,7 +1201,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                     <div className="space-y-2 pt-3 border-t border-stone-200 dark:border-stone-800">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold text-stone-600 dark:text-stone-300">
-                          Kategori
+                          {t.categoryLabel}
                         </span>
                         <button
                           type="button"
@@ -1205,7 +1212,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                           className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1"
                         >
                           <Tag className="w-3 h-3" />
-                          <span>+ Özel Ekle</span>
+                          <span>{u.addCustom}</span>
                         </button>
                       </div>
                       <select
@@ -1218,16 +1225,16 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                           }
                           commitDraft({ ...draft, category: e.target.value || undefined });
                         }}
-                        aria-label="Not kategorisi"
+                        aria-label={t.categoryLabel}
                         className="w-full min-h-[38px] px-3 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-xs font-medium text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
                       >
-                        <option value="">Kategorisiz</option>
+                        <option value="">{u.categoryNone}</option>
                         {mergedCategories.map((cat) => (
                           <option key={cat} value={cat}>
-                            {cat}
+                            {getLocalizedCategoryName(cat, settings.language)}
                           </option>
                         ))}
-                        <option value="__custom__">+ Özel Kategori Yaz...</option>
+                        <option value="__custom__">{u.customCategoryOption}</option>
                       </select>
                     </div>
 
@@ -1236,7 +1243,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                       <div className="space-y-2.5 pt-3 border-t border-stone-200 dark:border-stone-800">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-semibold text-stone-600 dark:text-stone-300">
-                            Çizgili Kağıt
+                            {u.linedPaper}
                           </span>
                           <button
                             type="button"
@@ -1247,13 +1254,13 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                                 : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300'
                             }`}
                           >
-                            {linedPaper ? 'Açık' : 'Kapalı'}
+                            {linedPaper ? t.on : t.off}
                           </button>
                         </div>
 
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-semibold text-stone-600 dark:text-stone-300">
-                            Yazı Boyutu
+                            {u.fontSize}
                           </span>
                           <div className="flex items-center rounded-lg border border-stone-200 dark:border-stone-700 overflow-hidden bg-stone-50 dark:bg-stone-900">
                             {(['sm', 'base', 'lg'] as FontSizeOption[]).map((sz) => (
@@ -1286,8 +1293,8 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                   setShowAppearanceMenu(false);
                   setShowMoreMenu((v) => !v);
                 }}
-                title="Diğer İşlemler"
-                aria-label="Diğer İşlemler"
+                title={u.moreActions}
+                aria-label={u.moreActions}
                 className={`min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center transition-colors ${
                   showMoreMenu ? 'bg-black/20' : 'hover:bg-black/10'
                 }`}
@@ -1310,7 +1317,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                     ) : (
                       <Unlock className="w-4 h-4 shrink-0" />
                     )}
-                    <span>{draft.lockedPin ? 'Not Kilidini Yönet' : 'PIN ile Kilitle'}</span>
+                    <span>{draft.lockedPin ? u.manageLock : u.lockWithPin}</span>
                   </button>
 
                   <button
@@ -1326,7 +1333,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                     ) : (
                       <Copy className="w-4 h-4 shrink-0" />
                     )}
-                    <span>{copiedNotice ? 'Kopyalandı' : 'Notu Kopyala'}</span>
+                    <span>{copiedNotice ? t.copied : u.copyNote}</span>
                   </button>
 
                   {isUnlocked && (
@@ -1352,7 +1359,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                     className="w-full min-h-[40px] px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold flex items-center gap-2.5 text-left"
                   >
                     <Archive className="w-4 h-4 shrink-0" />
-                    <span>{draft.archived ? 'Arşivden Çıkar' : 'Arşivle'}</span>
+                    <span>{draft.archived ? t.unarchiveLabel : t.archiveLabel}</span>
                   </button>
 
                   <div className="my-1 border-t border-stone-200 dark:border-stone-800" />
@@ -1367,7 +1374,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                     className="w-full min-h-[40px] px-3 py-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-2.5 text-left"
                   >
                     <Trash2 className="w-4 h-4 shrink-0" />
-                    <span>Çöp Kutusuna Taşı</span>
+                    <span>{u.moveToTrash}</span>
                   </button>
                 </div>
               )}
@@ -1376,8 +1383,8 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
             <button
               type="button"
               onClick={handleClose}
-              title="Kaydet ve Kapat"
-              aria-label="Kaydet ve Kapat"
+              title={u.saveAndClose}
+              aria-label={u.saveAndClose}
               className="min-h-[40px] min-w-[40px] rounded-xl bg-black/15 hover:bg-black/25 flex items-center justify-center transition-colors ml-0.5"
             >
               <X className="w-[18px] h-[18px]" />
@@ -1398,14 +1405,14 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
               maxLength={40}
               value={customCategoryInput}
               onChange={(e) => setCustomCategoryInput(e.target.value)}
-              placeholder="Özel kategori adı yazın (örn: Fatura, Proje, Okul)..."
+              placeholder={u.customCategoryPlaceholder}
               className="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg bg-white/85 dark:bg-black/30 border border-black/15 dark:border-white/15 text-xs text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none"
             />
             <button
               type="submit"
               className="px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-semibold whitespace-nowrap"
             >
-              Kategoriyi Ekle
+              {u.addCategoryBtn}
             </button>
             <button
               type="button"
@@ -1415,7 +1422,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
               }}
               className={`px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-black/10 dark:hover:bg-white/10 ${color.textLight} ${color.textDark}`}
             >
-              Vazgeç
+              {t.discard}
             </button>
           </form>
         )}
@@ -1426,20 +1433,20 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
             {draft.lockedPin ? (
               <div className="flex items-center justify-between w-full gap-3">
                 <span className={`text-xs font-medium ${color.textLight} ${color.textDark}`}>
-                  Bu not 4 haneli bir PIN ile kilitli.
+                  {u.lockedByPinDesc}
                 </span>
                 <button
                   type="button"
                   onClick={handleRemovePin}
                   className="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition-colors"
                 >
-                  Kilidi Kaldır
+                  {u.removeLock}
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSetPin} className="flex flex-wrap items-center gap-2 w-full">
                 <label className={`text-xs font-medium ${color.textLight} ${color.textDark}`}>
-                  4 Haneli Not Kilidi:
+                  {u.pinSetupLabel}
                 </label>
                 <input
                   type="password"
@@ -1447,14 +1454,14 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                   maxLength={4}
                   value={pinInput}
                   onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ''))}
-                  placeholder="Örn: 1234"
+                  placeholder={u.pinExample}
                   className="w-28 px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-black/30 border border-black/15 dark:border-white/15 text-sm font-mono tabular-nums text-stone-900 dark:text-stone-100"
                 />
                 <button
                   type="submit"
                   className="px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-semibold"
                 >
-                  Kilitle
+                  {u.lockBtn}
                 </button>
                 {pinError && <span className="text-xs text-rose-600 dark:text-rose-400">{pinError}</span>}
               </form>
@@ -1471,10 +1478,10 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
               </div>
               <div>
                 <h4 className={`font-display font-bold text-lg ${color.textLight} ${color.textDark}`}>
-                  Kilitli Not
+                  {u.lockedNoteTitle}
                 </h4>
                 <p className={`text-xs mt-1 ${color.mutedLight} ${color.mutedDark}`}>
-                  İçeriği görüntülemek için 4 haneli PIN kodunu girin.
+                  {u.enterPinPrompt}
                 </p>
               </div>
               <input
@@ -1492,7 +1499,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                 type="submit"
                 className="w-full py-2.5 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-sm font-semibold"
               >
-                Kilidi Aç
+                {u.unlockNote}
               </button>
             </form>
           </div>
@@ -1504,7 +1511,9 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
               <div
                 className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs ${color.mutedLight} ${color.mutedDark}`}
               >
-                {draft.category && <span>{draft.category}</span>}
+                {draft.category && (
+                  <span>{getLocalizedCategoryName(draft.category, settings.language)}</span>
+                )}
                 {draft.category && (draft.reminder?.enabled || draft.lockedPin || draft.archived) && (
                   <span aria-hidden="true">·</span>
                 )}
@@ -1514,15 +1523,15 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                     onClick={() => setShowReminderPanel(true)}
                     className="hover:underline font-medium"
                   >
-                    Alarm {draft.reminder.time}
+                    {u.alarmPrefix} {draft.reminder.time}
                   </button>
                 )}
                 {draft.reminder?.enabled && (draft.lockedPin || draft.archived) && (
                   <span aria-hidden="true">·</span>
                 )}
-                {draft.lockedPin && <span>Kilitli</span>}
+                {draft.lockedPin && <span>{u.lockedStatus}</span>}
                 {draft.lockedPin && draft.archived && <span aria-hidden="true">·</span>}
-                {draft.archived && <span>Arşivde</span>}
+                {draft.archived && <span>{u.archivedBadge}</span>}
               </div>
             )}
 
@@ -1562,7 +1571,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                     className="min-h-[42px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:opacity-90 transition-opacity"
                   >
                     <Plus className="w-4 h-4" />
-                    <span>Ekle</span>
+                    <span>{u.addBtn}</span>
                   </button>
                 </form>
 
@@ -1599,7 +1608,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                           onClick={() => handleMoveItem(idx, -1)}
                           disabled={idx === 0}
                           className="p-1 rounded-md opacity-60 hover:opacity-100 disabled:opacity-25"
-                          title="Yukarı Taşı"
+                          title={u.moveUp}
                         >
                           <ArrowUp className="w-3.5 h-3.5" />
                         </button>
@@ -1608,7 +1617,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                           onClick={() => handleMoveItem(idx, 1)}
                           disabled={idx === draft.items.length - 1}
                           className="p-1 rounded-md opacity-60 hover:opacity-100 disabled:opacity-25"
-                          title="Aşağı Taşı"
+                          title={u.moveDown}
                         >
                           <ArrowDown className="w-3.5 h-3.5" />
                         </button>
@@ -1616,7 +1625,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                           type="button"
                           onClick={() => handleDeleteItem(item.id)}
                           className="p-1 rounded-md text-rose-600 dark:text-rose-400 opacity-75 hover:opacity-100"
-                          title="Maddeyi Sil"
+                          title={u.deleteItem}
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -1625,7 +1634,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                   ))}
                   {draft.items.length === 0 && (
                     <p className={`text-sm py-4 text-center ${color.mutedLight} ${color.mutedDark}`}>
-                      Yukarıdan kontrol listesi maddesi ekleyin.
+                      {u.addChecklistHint}
                     </p>
                   )}
                 </ul>
@@ -1642,10 +1651,10 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                   className={`flex items-center gap-2 text-sm font-display font-semibold ${color.textLight} ${color.textDark}`}
                 >
                   <Mic className="w-4 h-4" />
-                  <span>Sesli Not & Metne Dönüştürme</span>
+                  <span>{u.voicePanelTitle}</span>
                   {(draft.voiceClips?.length ?? 0) > 0 && (
                     <span className={`text-xs font-normal ${color.mutedLight} ${color.mutedDark}`}>
-                      · {draft.voiceClips?.length} kayıt
+                      {u.clipsCount(draft.voiceClips?.length ?? 0)}
                     </span>
                   )}
                 </button>
@@ -1658,7 +1667,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                       className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
                     >
                       <Square className="w-3.5 h-3.5 fill-current" />
-                      <span>Durdur ({formatDuration(recordSeconds)})</span>
+                      <span>{u.stopWithDur(formatDuration(recordSeconds))}</span>
                     </button>
                   ) : (
                     <>
@@ -1670,7 +1679,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                           className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
                         >
                           <Wand2 className="w-3.5 h-3.5" />
-                          <span>{nativeDictationBusy ? 'Dinleniyor...' : 'Canlı Dikte'}</span>
+                          <span>{nativeDictationBusy ? u.listening : u.liveDictation}</span>
                         </button>
                       )}
                       <button
@@ -1679,7 +1688,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                         className="px-3.5 py-1.5 rounded-xl bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
                       >
                         <Mic className="w-3.5 h-3.5" />
-                        <span>Ses Kaydet</span>
+                        <span>{u.recordVoice}</span>
                       </button>
                     </>
                   )}
@@ -1695,7 +1704,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                         checked={autoTranscribeOnStop}
                         onChange={(e) => setAutoTranscribeOnStop(e.target.checked)}
                       />
-                      <span>Kaydı bitirince otomatik metne dönüştür</span>
+                      <span>{u.autoTranscribeAfterStop}</span>
                     </label>
 
                     <button
@@ -1704,7 +1713,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                       className="px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-medium flex items-center gap-1.5"
                     >
                       <Upload className="w-3.5 h-3.5" />
-                      <span>Ses Dosyası Yükle</span>
+                      <span>{u.uploadAudioFile}</span>
                     </button>
                     <input
                       ref={audioUploadRef}
@@ -1717,7 +1726,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
 
                   {isRecording && liveSpeechText && (
                     <div className="p-2.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 text-xs text-sky-900 dark:text-sky-100">
-                      <span className="font-semibold">Canlı algılanan: </span>
+                      <span className="font-semibold">{u.liveHeard}</span>
                       <span>{liveSpeechText}</span>
                     </div>
                   )}
@@ -1736,7 +1745,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
 
                   {(draft.voiceClips?.length ?? 0) === 0 ? (
                     <p className="text-xs text-stone-500 dark:text-stone-400 text-center py-2">
-                      Henüz ses kaydı yok. “Ses Kaydet” düğmesine basarak sesli not ekleyebilirsiniz.
+                      {u.noVoiceClipsYet}
                     </p>
                   ) : (
                     <div className="space-y-2.5">
@@ -1749,7 +1758,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-xs font-semibold font-mono tabular-nums text-stone-600 dark:text-stone-300">
-                                Kayıt #{idx + 1}
+                                {u.clipNumber(idx + 1)}
                                 {clip.durationSec > 0 ? ` · ${formatDuration(clip.durationSec)}` : ''}
                               </span>
                               <div className="flex items-center gap-1.5">
@@ -1762,16 +1771,16 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                                   <Wand2 className="w-3 h-3" />
                                   <span>
                                     {isTranscribing
-                                      ? 'Dönüştürülüyor...'
+                                      ? u.transcribing
                                       : clip.transcript
-                                      ? 'Yeniden Dönüştür'
-                                      : 'Metne Dönüştür'}
+                                      ? u.retranscribe
+                                      : u.transcribe}
                                   </span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteVoiceClip(clip.id)}
-                                  title="Ses Kaydını Sil"
+                                  title={u.deleteVoiceClip}
                                   className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -1797,8 +1806,8 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                                     className="px-2.5 py-1 rounded-md bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-[11px] font-semibold"
                                   >
                                     {draft.type === 'checklist'
-                                      ? 'Maddelere Ekle'
-                                      : 'Not Metnine Ekle'}
+                                      ? u.insertToChecklist
+                                      : u.insertToText}
                                   </button>
                                 </div>
                               </div>
@@ -1854,10 +1863,10 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                   className={`flex items-center gap-2 text-sm font-display font-semibold ${color.textLight} ${color.textDark}`}
                 >
                   <Paperclip className="w-4 h-4" />
-                  <span>Dosya & Fotoğraf Ekleri</span>
+                  <span>{u.filesPanelTitle}</span>
                   {attachments.length > 0 && (
                     <span className={`text-xs font-normal ${color.mutedLight} ${color.mutedDark}`}>
-                      · {attachments.length} ek
+                      {u.attachmentsCountLabel(attachments.length)}
                     </span>
                   )}
                 </button>
@@ -1870,7 +1879,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                     className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <ImageIcon className="w-3.5 h-3.5" />
-                    <span>Fotoğraf</span>
+                    <span>{u.photoLabel}</span>
                   </button>
                   <button
                     type="button"
@@ -1879,7 +1888,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                     className="px-3 py-1.5 rounded-xl bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950 disabled:opacity-60 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <Upload className="w-3.5 h-3.5" />
-                    <span>Dosya Seç</span>
+                    <span>{u.selectFile}</span>
                   </button>
                 </div>
               </div>
@@ -1913,7 +1922,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                       className="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200 text-xs font-semibold flex items-center gap-1.5"
                     >
                       <ImageIcon className="w-3.5 h-3.5" />
-                      <span>Fotoğraf Ekle</span>
+                      <span>{u.addPhoto}</span>
                     </button>
                     <button
                       type="button"
@@ -1922,7 +1931,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                       className="px-2.5 py-1.5 rounded-lg bg-violet-50 dark:bg-violet-950/40 hover:bg-violet-100 dark:hover:bg-violet-900/50 border border-violet-200 dark:border-violet-800/60 text-violet-900 dark:text-violet-200 text-xs font-semibold flex items-center gap-1.5"
                     >
                       <Film className="w-3.5 h-3.5" />
-                      <span>Video / Ses</span>
+                      <span>{u.videoAudioLabel}</span>
                     </button>
                     <button
                       type="button"
@@ -1931,7 +1940,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                       className="px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/50 border border-sky-200 dark:border-sky-800/60 text-sky-900 dark:text-sky-200 text-xs font-semibold flex items-center gap-1.5"
                     >
                       <FileText className="w-3.5 h-3.5" />
-                      <span>PDF / Belge</span>
+                      <span>{u.pdfDocLabel}</span>
                     </button>
                     <button
                       type="button"
@@ -1940,17 +1949,17 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                       className="px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-xs font-semibold flex items-center gap-1.5"
                     >
                       <Paperclip className="w-3.5 h-3.5" />
-                      <span>Tüm Dosyalar (ZIP, Office, Kod vb.)</span>
+                      <span>{u.allFilesLabel}</span>
                     </button>
                   </div>
 
                   <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                    Fotoğraf, PDF, Word, Excel, PowerPoint, ZIP/RAR, video ve neredeyse tüm dosya türlerini ekleyebilir (tek dosya en fazla 200 MB), sürükleyip bırakabilir veya görseli panodan (Ctrl+V) yapıştırabilirsiniz.
+                    {u.filesHelpText}
                   </p>
 
                   {attachmentBusy && (
                     <div className="p-2.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 text-xs font-medium text-sky-900 dark:text-sky-100">
-                      Dosyalar hazırlanıyor...
+                      {u.preparingFiles}
                     </div>
                   )}
 
@@ -1964,7 +1973,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                   {imageAttachments.length > 0 && (
                     <div className="space-y-1.5">
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                        Fotoğraflar ({imageAttachments.length})
+                        {u.photosCount(imageAttachments.length)}
                       </p>
                       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
                         {imageAttachments.map((img) => {
@@ -1977,7 +1986,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setLightboxAttachment(img)}
-                                title="Tam ekranda görüntüle"
+                                title={u.viewFullscreen}
                                 className="block w-full aspect-square overflow-hidden"
                               >
                                 {previewSrc ? (
@@ -2005,7 +2014,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => setLightboxAttachment(img)}
-                                    title="Büyüt"
+                                    title={u.enlarge}
                                     className="p-1 rounded text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
                                   >
                                     <Maximize2 className="w-3 h-3" />
@@ -2013,7 +2022,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => void handleOpenOrDownloadAttachment(img)}
-                                    title="Aç / İndir"
+                                    title={u.openDownload}
                                     className="p-1 rounded text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
                                   >
                                     <Download className="w-3 h-3" />
@@ -2021,7 +2030,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteAttachment(img.id)}
-                                    title="Sil"
+                                    title={t.deleteLabel}
                                     className="p-1 rounded text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                                   >
                                     <Trash2 className="w-3 h-3" />
@@ -2039,7 +2048,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                   {otherAttachments.length > 0 && (
                     <div className="space-y-2">
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                        Dosyalar ({otherAttachments.length})
+                        {u.filesCountLabel(otherAttachments.length)}
                       </p>
                       <div className="space-y-2">
                         {otherAttachments.map((att) => (
@@ -2067,12 +2076,12 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                                   className="px-2.5 py-1 rounded-lg bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-[11px] font-semibold flex items-center gap-1 whitespace-nowrap"
                                 >
                                   <Download className="w-3 h-3" />
-                                  <span>Aç / İndir</span>
+                                  <span>{u.openDownload}</span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteAttachment(att.id)}
-                                  title="Dosyayı Sil"
+                                  title={u.deleteFile}
                                   className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -2081,7 +2090,11 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                             </div>
 
                             {att.kind === 'video' && (
-                              <AttachmentVideoPlayer attachment={att} accessToken={accessToken} />
+                              <AttachmentVideoPlayer
+                                attachment={att}
+                                accessToken={accessToken}
+                                loadingHint={u.videoLoadingHint}
+                              />
                             )}
                           </div>
                         ))}
@@ -2091,7 +2104,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
 
                   {attachments.length === 0 && !attachmentBusy && (
                     <p className="text-xs text-stone-500 dark:text-stone-400 text-center py-1">
-                      Henüz eklenmiş dosya veya fotoğraf yok.
+                      {u.noAttachmentsYet}
                     </p>
                   )}
                 </div>
@@ -2553,12 +2566,12 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                   className="px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 text-xs font-semibold flex items-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Aç / İndir</span>
+                  <span>{u.openDownload}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setLightboxAttachment(null)}
-                  aria-label="Önizlemeyi kapat"
+                  aria-label={u.closePreview}
                   className="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white"
                 >
                   <X className="w-4 h-4" />
@@ -2574,7 +2587,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
               />
             ) : (
               <div className="p-10 rounded-xl bg-white/10 text-white text-sm">
-                Fotoğraf yükleniyor...
+                {u.loadingPhoto}
               </div>
             )}
           </div>

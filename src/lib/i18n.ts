@@ -1430,3 +1430,83 @@ export function getLocalizedColorName(
   if (!entry) return colorId;
   return short ? entry.short : entry.name;
 }
+
+const PRESET_CATEGORY_TRANSLATIONS: Record<string, Record<AppLanguage, string>> = {
+  'Hızlı Ses': {
+    tr: 'Hızlı Ses',
+    en: 'Quick Voice',
+    de: 'Schnell-Sprache',
+    fr: 'Voix rapide',
+    es: 'Voz rápida',
+  },
+  Genel: {
+    tr: 'Genel',
+    en: 'General',
+    de: 'Allgemein',
+    fr: 'Général',
+    es: 'General',
+  },
+  İş: {
+    tr: 'İş',
+    en: 'Work',
+    de: 'Arbeit',
+    fr: 'Travail',
+    es: 'Trabajo',
+  },
+  Alışveriş: {
+    tr: 'Alışveriş',
+    en: 'Shopping',
+    de: 'Einkauf',
+    fr: 'Courses',
+    es: 'Compras',
+  },
+  Fikir: {
+    tr: 'Fikir',
+    en: 'Idea',
+    de: 'Idee',
+    fr: 'Idée',
+    es: 'Idea',
+  },
+  Sağlık: {
+    tr: 'Sağlık',
+    en: 'Health',
+    de: 'Gesundheit',
+    fr: 'Santé',
+    es: 'Salud',
+  },
+  Kişisel: {
+    tr: 'Kişisel',
+    en: 'Personal',
+    de: 'Persönlich',
+    fr: 'Personnel',
+    es: 'Personal',
+  },
+};
+
+export function resolveCanonicalPresetCategory(category?: string | null): string | null {
+  const trimmed = (category ?? '').trim();
+  if (!trimmed) return null;
+  if (Object.prototype.hasOwnProperty.call(PRESET_CATEGORY_TRANSLATIONS, trimmed)) {
+    return trimmed;
+  }
+  const needle = trimmed.toLocaleLowerCase();
+  for (const [canonical, map] of Object.entries(PRESET_CATEGORY_TRANSLATIONS)) {
+    if (canonical.toLocaleLowerCase() === needle) return canonical;
+    for (const label of Object.values(map)) {
+      if (label.toLocaleLowerCase() === needle) return canonical;
+    }
+  }
+  return null;
+}
+
+export function getLocalizedCategoryName(
+  category?: string | null,
+  lang?: AppLanguage
+): string {
+  const raw = category ?? '';
+  if (!raw.trim()) return raw;
+  const canonical = resolveCanonicalPresetCategory(raw);
+  if (!canonical) return raw;
+  return PRESET_CATEGORY_TRANSLATIONS[canonical][resolveLanguage(lang)] ?? raw;
+}
+

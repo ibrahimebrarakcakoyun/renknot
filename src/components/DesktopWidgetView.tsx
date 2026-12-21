@@ -4,6 +4,7 @@ import { Note } from '../types/note';
 import { getNoteColorTheme } from '../lib/colors';
 import { getAutoTitleForNote } from '../lib/noteTitle';
 import { getTranslations } from '../lib/i18n';
+import { getUiStrings } from '../lib/uiStrings';
 import { loadNotes, loadSettings } from '../lib/storage';
 import {
   sendDesktopWidgetAction,
@@ -21,6 +22,7 @@ export const DesktopWidgetView: React.FC = () => {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => loadSettings().theme);
   const [language, setLanguage] = useState(() => loadSettings().language);
   const t = getTranslations(language);
+  const u = getUiStrings(language);
 
   useEffect(() => {
     const refresh = () => {
@@ -126,12 +128,15 @@ export const DesktopWidgetView: React.FC = () => {
             const color = getNoteColorTheme(note.color);
             const displayTitle =
               note.lockedPin
-                ? 'Kilitli Not'
-                : getAutoTitleForNote(note) || 'Başlıksız Not';
+                ? t.lockedNote
+                : getAutoTitleForNote(note) || t.untitledNote;
             const snippet = note.lockedPin
-              ? 'Görüntülemek için tıklayın'
+              ? u.widgetLockedHint
               : note.type === 'checklist'
-              ? `${note.items.filter((i) => i.checked).length}/${note.items.length} tamamlandı`
+              ? u.widgetCompletedCount(
+                  note.items.filter((i) => i.checked).length,
+                  note.items.length
+                )
               : note.content.replace(/\s+/g, ' ').trim();
 
             return (

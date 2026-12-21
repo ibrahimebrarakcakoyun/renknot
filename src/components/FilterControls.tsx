@@ -17,7 +17,11 @@ import {
   ViewMode,
 } from '../types/note';
 import { NOTE_COLORS } from '../lib/colors';
-import { getLocalizedColorName, getTranslations } from '../lib/i18n';
+import {
+  getLocalizedCategoryName,
+  getLocalizedColorName,
+  getTranslations,
+} from '../lib/i18n';
 
 interface FilterControlsProps {
   folderFilter: FolderFilter;
@@ -186,7 +190,7 @@ export const FilterControls: React.FC<FilterControlsProps> = ({
             <option value="all">{t.allCategories}</option>
             {availableCategories.map((cat) => (
               <option key={cat} value={cat}>
-                {cat}
+                {getLocalizedCategoryName(cat, language)}
               </option>
             ))}
           </select>

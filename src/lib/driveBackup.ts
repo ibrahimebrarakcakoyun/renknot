@@ -4,8 +4,13 @@ import { getAttachmentBlob } from './attachmentStore';
 const DRIVE_FILES_API = 'https://www.googleapis.com/drive/v3/files';
 const DRIVE_UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3/files';
 const BACKUP_APP_TAG = 'renknot-backup-v1';
+const BACKUP_FOLDER_KIND = 'backup-folder';
+const FOLDER_MIME_TYPE = 'application/vnd.google-apps.folder';
+export const BACKUP_FOLDER_NAME = 'RenkNot Yedekleri';
 export const AUTO_SYNC_FILENAME = 'RenkNot_Otomatik_Senkron.json';
 const SYNC_TYPE_PRIMARY = 'auto-primary';
+
+let cachedFolderRef: { token: string; folderId: string } | null = null;
 
 export class DriveAuthExpiredError extends Error {
   constructor() {
@@ -34,18 +39,139 @@ async function ensureOk(res: Response): Promise<Response> {
 }
 
 interface RawDriveFile extends DriveBackupFile {
+  mimeType?: string;
+  parents?: string[];
   appProperties?: Record<string, string>;
 }
 
-export async function listDriveBackups(accessToken: string): Promise<DriveBackupFile[]> {
+export async function ensureBackupFolder(accessToken: string): Promise<string> {
+  if (cachedFolderRef && cachedFolderRef.token === accessToken && cachedFolderRef.folderId) {
+    return cachedFolderRef.folderId;
+  }
+
+  const escapedName = BACKUP_FOLDER_NAME.replace(/'/g, "\\'");
   const q = encodeURIComponent(
-    `trashed = false and appProperties has { key='app' and value='${BACKUP_APP_TAG}' }`
+    `trashed = false and mimeType = '${FOLDER_MIME_TYPE}' and (appProperties has { key='app' and value='${BACKUP_APP_TAG}' } or name = '${escapedName}')`
   );
-  const fields = encodeURIComponent('files(id,name,createdTime,modifiedTime,size,appProperties)');
+  const fields = encodeURIComponent('files(id,name,createdTime,appProperties)');
+  const orderBy = encodeURIComponent('createdTime asc');
+
+  const searchRes = await fetch(
+    `${DRIVE_FILES_API}?q=${q}&fields=${fields}&orderBy=${orderBy}&pageSize=10`,
+    {
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    }
+  );
+  await ensureOk(searchRes);
+  const searchData = await searchRes.json();
+  const candidates: RawDriveFile[] = Array.isArray(searchData.files) ? searchData.files : [];
+
+  const existing =
+    candidates.find((f) => f.appProperties?.kind === BACKUP_FOLDER_KIND) ||
+    candidates.find((f) => f.appProperties?.app === BACKUP_APP_TAG) ||
+    candidates.find((f) => f.name === BACKUP_FOLDER_NAME) ||
+    null;
+
+  if (existing?.id) {
+    cachedFolderRef = { token: accessToken, folderId: existing.id };
+    return existing.id;
+  }
+
+  const createRes = await fetch(`${DRIVE_FILES_API}?fields=id`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json; charset=UTF-8',
+    },
+    body: JSON.stringify({
+      name: BACKUP_FOLDER_NAME,
+      mimeType: FOLDER_MIME_TYPE,
+      description: 'RenkNot yedekleri ve dosya ekleri',
+      appProperties: {
+        app: BACKUP_APP_TAG,
+        kind: BACKUP_FOLDER_KIND,
+      },
+    }),
+  });
+  await ensureOk(createRes);
+  const created = (await createRes.json()) as { id?: string };
+  if (!created?.id) {
+    throw new Error('Google Drive yedekleme klasörü oluşturulamadı.');
+  }
+
+  cachedFolderRef = { token: accessToken, folderId: created.id };
+  return created.id;
+}
+
+async function moveFileIntoFolder(
+  accessToken: string,
+  file: RawDriveFile,
+  folderId: string
+): Promise<RawDriveFile | null> {
+  if (!file.id || file.id === folderId) return null;
+  if (file.parents?.includes(folderId)) return null;
+
+  const removeParents = (file.parents ?? []).filter((p) => p !== folderId).join(',');
+  const params = new URLSearchParams({
+    addParents: folderId,
+    fields: 'id,name,createdTime,modifiedTime,size,mimeType,parents,appProperties',
+  });
+  if (removeParents) {
+    params.set('removeParents', removeParents);
+  }
+
+  const res = await fetch(
+    `${DRIVE_FILES_API}/${encodeURIComponent(file.id)}?${params.toString()}`,
+    {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    }
+  );
+  await ensureOk(res);
+  return (await res.json()) as RawDriveFile;
+}
+
+async function organizeFilesInBackupFolder(
+  accessToken: string,
+  files: RawDriveFile[],
+  folderId: string
+): Promise<RawDriveFile[]> {
+  const result: RawDriveFile[] = [];
+  for (const file of files) {
+    if (file.parents?.includes(folderId)) {
+      result.push(file);
+      continue;
+    }
+    try {
+      const moved = await moveFileIntoFolder(accessToken, file, folderId);
+      result.push(moved ?? file);
+    } catch (err) {
+      if (err instanceof DriveAuthExpiredError) {
+        throw err;
+      }
+      // Keep syncing even if a single legacy file cannot be moved
+      result.push(file);
+    }
+  }
+  return result;
+}
+
+async function listAllAppDriveFiles(accessToken: string): Promise<RawDriveFile[]> {
+  const q = encodeURIComponent(
+    `trashed = false and mimeType != '${FOLDER_MIME_TYPE}' and appProperties has { key='app' and value='${BACKUP_APP_TAG}' }`
+  );
+  const fields = encodeURIComponent(
+    'files(id,name,createdTime,modifiedTime,size,mimeType,parents,appProperties)'
+  );
   const orderBy = encodeURIComponent('modifiedTime desc');
 
   const res = await fetch(
-    `${DRIVE_FILES_API}?q=${q}&fields=${fields}&orderBy=${orderBy}&pageSize=50`,
+    `${DRIVE_FILES_API}?q=${q}&fields=${fields}&orderBy=${orderBy}&pageSize=100`,
     {
       cache: 'no-store',
       headers: {
@@ -55,7 +181,15 @@ export async function listDriveBackups(accessToken: string): Promise<DriveBackup
   );
   await ensureOk(res);
   const data = await res.json();
-  return Array.isArray(data.files) ? data.files : [];
+  const raw: RawDriveFile[] = Array.isArray(data.files) ? data.files : [];
+  return raw.filter(
+    (f) => f.mimeType !== FOLDER_MIME_TYPE && f.appProperties?.kind !== BACKUP_FOLDER_KIND
+  );
+}
+
+export async function listDriveBackups(accessToken: string): Promise<DriveBackupFile[]> {
+  const all = await listAllAppDriveFiles(accessToken);
+  return all.filter((f) => f.appProperties?.kind !== 'attachment');
 }
 
 function buildMultipartBody(
@@ -79,7 +213,8 @@ async function uploadAttachmentBlobToDrive(
   attachmentId: string,
   fileName: string,
   mimeType: string,
-  blob: Blob
+  blob: Blob,
+  folderId?: string
 ): Promise<string> {
   const initRes = await fetch(`${DRIVE_UPLOAD_API}?uploadType=resumable&fields=id`, {
     method: 'POST',
@@ -92,6 +227,7 @@ async function uploadAttachmentBlobToDrive(
     body: JSON.stringify({
       name: `RenkNot_Ek_${attachmentId}_${fileName}`,
       mimeType: mimeType || 'application/octet-stream',
+      ...(folderId ? { parents: [folderId] } : {}),
       appProperties: {
         app: BACKUP_APP_TAG,
         kind: 'attachment',
@@ -123,7 +259,8 @@ async function uploadAttachmentBlobToDrive(
 
 async function ensureLargeAttachmentsBackedUp(
   accessToken: string,
-  notes: Note[]
+  notes: Note[],
+  folderId?: string
 ): Promise<{ notes: Note[]; changed: boolean }> {
   let anyChanged = false;
   const updatedNotes: Note[] = [];
@@ -147,7 +284,8 @@ async function ensureLargeAttachmentsBackedUp(
               att.id,
               att.name,
               att.mimeType,
-              blob
+              blob,
+              folderId
             );
             nextAtts.push({ ...att, driveFileId, dataUrl: '' });
             noteChanged = true;
@@ -174,11 +312,13 @@ export async function createDriveBackup(
   accessToken: string,
   payload: BackupPayload,
   fileName: string,
-  options?: { isAutoSync?: boolean }
+  options?: { isAutoSync?: boolean; folderId?: string }
 ): Promise<DriveBackupFile> {
+  const folderId = options?.folderId ?? (await ensureBackupFolder(accessToken));
   const metadata = {
     name: fileName,
     mimeType: 'application/json',
+    parents: [folderId],
     description: options?.isAutoSync
       ? `RenkNot otomatik senkron (${payload.notes.length} not)`
       : `RenkNot yedeği (${payload.notes.length} not)`,
@@ -192,7 +332,7 @@ export async function createDriveBackup(
   const { body, boundary } = buildMultipartBody(metadata, JSON.stringify(payload, null, 2));
 
   const res = await fetch(
-    `${DRIVE_UPLOAD_API}?uploadType=multipart&fields=id,name,createdTime,modifiedTime,size,appProperties`,
+    `${DRIVE_UPLOAD_API}?uploadType=multipart&fields=id,name,createdTime,modifiedTime,size,parents,appProperties`,
     {
       method: 'POST',
       headers: {
@@ -232,7 +372,7 @@ export async function updateDriveBackup(
   const { body, boundary } = buildMultipartBody(metadata, JSON.stringify(payload, null, 2));
 
   const res = await fetch(
-    `${DRIVE_UPLOAD_API}/${encodeURIComponent(fileId)}?uploadType=multipart&fields=id,name,createdTime,modifiedTime,size,appProperties`,
+    `${DRIVE_UPLOAD_API}/${encodeURIComponent(fileId)}?uploadType=multipart&fields=id,name,createdTime,modifiedTime,size,parents,appProperties`,
     {
       method: 'PATCH',
       headers: {
@@ -394,7 +534,10 @@ export async function syncNotesWithDrive(
     localDeletedIds = {},
   } = options;
 
-  const files = (await listDriveBackups(accessToken)) as RawDriveFile[];
+  const folderId = await ensureBackupFolder(accessToken);
+  const rawAllFiles = await listAllAppDriveFiles(accessToken);
+  const allFiles = await organizeFilesInBackupFolder(accessToken, rawAllFiles, folderId);
+  const files = allFiles.filter((f) => f.appProperties?.kind !== 'attachment');
   const primaryFile =
     files.find((f) => f.appProperties?.syncType === SYNC_TYPE_PRIMARY) ||
     files.find((f) => f.name === AUTO_SYNC_FILENAME) ||
@@ -443,7 +586,7 @@ export async function syncNotesWithDrive(
     remoteDeletedIds
   );
 
-  const attSync = await ensureLargeAttachmentsBackedUp(accessToken, merged);
+  const attSync = await ensureLargeAttachmentsBackedUp(accessToken, merged, folderId);
   const finalMerged = attSync.notes;
   const finalLocalChanged = localChanged || attSync.changed;
   const finalRemoteChanged = remoteChanged || attSync.changed;
@@ -463,6 +606,7 @@ export async function syncNotesWithDrive(
   if (!primaryFile) {
     syncFile = await createDriveBackup(accessToken, payloadToUpload, AUTO_SYNC_FILENAME, {
       isAutoSync: true,
+      folderId,
     });
   } else if (finalRemoteChanged || sourceToPull?.id !== primaryFile.id) {
     syncFile = await updateDriveBackup(
@@ -494,10 +638,14 @@ export async function pushAutoSyncToDrive(
   knownPrimaryFileId?: string | null,
   deletedNoteIds: Record<string, number> = {}
 ): Promise<{ syncedAt: number; syncFile: DriveBackupFile }> {
+  const folderId = await ensureBackupFolder(accessToken);
   let targetFileId = knownPrimaryFileId || null;
 
+  const rawAllFiles = await listAllAppDriveFiles(accessToken);
+  const allFiles = await organizeFilesInBackupFolder(accessToken, rawAllFiles, folderId);
+
   if (!targetFileId) {
-    const files = (await listDriveBackups(accessToken)) as RawDriveFile[];
+    const files = allFiles.filter((f) => f.appProperties?.kind !== 'attachment');
     const primaryFile =
       files.find((f) => f.appProperties?.syncType === SYNC_TYPE_PRIMARY) ||
       files.find((f) => f.name === AUTO_SYNC_FILENAME) ||
@@ -505,7 +653,7 @@ export async function pushAutoSyncToDrive(
     targetFileId = primaryFile?.id ?? null;
   }
 
-  const attSync = await ensureLargeAttachmentsBackedUp(accessToken, localNotes);
+  const attSync = await ensureLargeAttachmentsBackedUp(accessToken, localNotes, folderId);
 
   const now = Date.now();
   const payloadToUpload: BackupPayload = {
@@ -528,6 +676,7 @@ export async function pushAutoSyncToDrive(
       )
     : await createDriveBackup(accessToken, payloadToUpload, AUTO_SYNC_FILENAME, {
         isAutoSync: true,
+        folderId,
       });
 
   return { syncedAt: now, syncFile };

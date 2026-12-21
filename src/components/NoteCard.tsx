@@ -15,7 +15,12 @@ import { AppLanguage, Note } from '../types/note';
 import { getNoteColorTheme } from '../lib/colors';
 import { getAutoTitleForNote } from '../lib/noteTitle';
 import { formatReminderSummary } from '../lib/reminderEngine';
-import { getLocaleForLanguage, getLocalizedColorName, getTranslations } from '../lib/i18n';
+import {
+  getLocaleForLanguage,
+  getLocalizedCategoryName,
+  getLocalizedColorName,
+  getTranslations,
+} from '../lib/i18n';
 
 interface NoteCardProps {
   note: Note;
@@ -243,7 +248,9 @@ export const NoteCard: React.FC<NoteCardProps> = ({
             {note.category && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="truncate">{note.category}</span>
+                <span className="truncate">
+                  {getLocalizedCategoryName(note.category, language)}
+                </span>
               </>
             )}
             {note.type === 'checklist' && (

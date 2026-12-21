@@ -11573,6 +11573,19 @@ var ArrowDown = createLucideIcon("arrow-down", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ArrowLeft = createLucideIcon("arrow-left", [["path", {
+	d: "m12 19-7-7 7-7",
+	key: "1l729n"
+}], ["path", {
+	d: "M19 12H5",
+	key: "x3x0zl"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var ArrowUp = createLucideIcon("arrow-up", [["path", {
 	d: "m5 12 7-7 7 7",
 	key: "hav0vg"
@@ -12812,50 +12825,6 @@ var ShieldCheck = createLucideIcon("shield-check", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var SlidersVertical = createLucideIcon("sliders-vertical", [
-	["path", {
-		d: "M10 8h4",
-		key: "1sr2af"
-	}],
-	["path", {
-		d: "M12 21v-9",
-		key: "17s77i"
-	}],
-	["path", {
-		d: "M12 8V3",
-		key: "13r4qs"
-	}],
-	["path", {
-		d: "M17 16h4",
-		key: "h1uq16"
-	}],
-	["path", {
-		d: "M19 12V3",
-		key: "o1uvq1"
-	}],
-	["path", {
-		d: "M19 21v-5",
-		key: "qua636"
-	}],
-	["path", {
-		d: "M3 14h4",
-		key: "bcjad9"
-	}],
-	["path", {
-		d: "M5 10V3",
-		key: "cb8scm"
-	}],
-	["path", {
-		d: "M5 21v-7",
-		key: "1w1uti"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var SlidersHorizontal = createLucideIcon("sliders-horizontal", [
 	["path", {
 		d: "M10 5H3",
@@ -13086,6 +13055,26 @@ var TriangleAlert = createLucideIcon("triangle-alert", [
 	["path", {
 		d: "M12 17h.01",
 		key: "p32p05"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Type = createLucideIcon("type", [
+	["path", {
+		d: "M12 4v16",
+		key: "1654pz"
+	}],
+	["path", {
+		d: "M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2",
+		key: "e0r10z"
+	}],
+	["path", {
+		d: "M9 20h6",
+		key: "s66wpe"
 	}]
 ]);
 /**
@@ -24177,8 +24166,12 @@ async function streamBlobAsBase64Chunks(blob, onChunk, chunkBytes = 393216) {
 var DRIVE_FILES_API = "https://www.googleapis.com/drive/v3/files";
 var DRIVE_UPLOAD_API = "https://www.googleapis.com/upload/drive/v3/files";
 var BACKUP_APP_TAG = "renknot-backup-v1";
+var BACKUP_FOLDER_KIND = "backup-folder";
+var FOLDER_MIME_TYPE = "application/vnd.google-apps.folder";
+var BACKUP_FOLDER_NAME = "RenkNot Yedekleri";
 var AUTO_SYNC_FILENAME = "RenkNot_Otomatik_Senkron.json";
 var SYNC_TYPE_PRIMARY = "auto-primary";
+var cachedFolderRef = null;
 var DriveAuthExpiredError = class extends Error {
 	constructor() {
 		super("Google oturum süresi doldu. Lütfen tekrar e-posta seçerek bağlanın.");
@@ -24198,15 +24191,109 @@ async function ensureOk$1(res) {
 	}
 	return res;
 }
-async function listDriveBackups(accessToken) {
-	const q = encodeURIComponent(`trashed = false and appProperties has { key='app' and value='${BACKUP_APP_TAG}' }`);
-	const res = await fetch(`${DRIVE_FILES_API}?q=${q}&fields=${encodeURIComponent("files(id,name,createdTime,modifiedTime,size,appProperties)")}&orderBy=${encodeURIComponent("modifiedTime desc")}&pageSize=50`, {
+async function ensureBackupFolder(accessToken) {
+	if (cachedFolderRef && cachedFolderRef.token === accessToken && cachedFolderRef.folderId) return cachedFolderRef.folderId;
+	const escapedName = BACKUP_FOLDER_NAME.replace(/'/g, "\\'");
+	const q = encodeURIComponent(`trashed = false and mimeType = '${FOLDER_MIME_TYPE}' and (appProperties has { key='app' and value='${BACKUP_APP_TAG}' } or name = '${escapedName}')`);
+	const searchRes = await fetch(`${DRIVE_FILES_API}?q=${q}&fields=${encodeURIComponent("files(id,name,createdTime,appProperties)")}&orderBy=${encodeURIComponent("createdTime asc")}&pageSize=10`, {
+		cache: "no-store",
+		headers: { Authorization: `Bearer ${accessToken}` }
+	});
+	await ensureOk$1(searchRes);
+	const searchData = await searchRes.json();
+	const candidates = Array.isArray(searchData.files) ? searchData.files : [];
+	const existing = candidates.find((f) => {
+		var _f$appProperties;
+		return ((_f$appProperties = f.appProperties) === null || _f$appProperties === void 0 ? void 0 : _f$appProperties.kind) === BACKUP_FOLDER_KIND;
+	}) || candidates.find((f) => {
+		var _f$appProperties2;
+		return ((_f$appProperties2 = f.appProperties) === null || _f$appProperties2 === void 0 ? void 0 : _f$appProperties2.app) === BACKUP_APP_TAG;
+	}) || candidates.find((f) => f.name === "RenkNot Yedekleri") || null;
+	if (existing === null || existing === void 0 ? void 0 : existing.id) {
+		cachedFolderRef = {
+			token: accessToken,
+			folderId: existing.id
+		};
+		return existing.id;
+	}
+	const createRes = await fetch(`${DRIVE_FILES_API}?fields=id`, {
+		method: "POST",
+		headers: {
+			Authorization: `Bearer ${accessToken}`,
+			"Content-Type": "application/json; charset=UTF-8"
+		},
+		body: JSON.stringify({
+			name: BACKUP_FOLDER_NAME,
+			mimeType: FOLDER_MIME_TYPE,
+			description: "RenkNot yedekleri ve dosya ekleri",
+			appProperties: {
+				app: BACKUP_APP_TAG,
+				kind: BACKUP_FOLDER_KIND
+			}
+		})
+	});
+	await ensureOk$1(createRes);
+	const created = await createRes.json();
+	if (!(created === null || created === void 0 ? void 0 : created.id)) throw new Error("Google Drive yedekleme klasörü oluşturulamadı.");
+	cachedFolderRef = {
+		token: accessToken,
+		folderId: created.id
+	};
+	return created.id;
+}
+async function moveFileIntoFolder(accessToken, file, folderId) {
+	var _file$parents, _file$parents2;
+	if (!file.id || file.id === folderId) return null;
+	if ((_file$parents = file.parents) === null || _file$parents === void 0 ? void 0 : _file$parents.includes(folderId)) return null;
+	const removeParents = ((_file$parents2 = file.parents) !== null && _file$parents2 !== void 0 ? _file$parents2 : []).filter((p) => p !== folderId).join(",");
+	const params = new URLSearchParams({
+		addParents: folderId,
+		fields: "id,name,createdTime,modifiedTime,size,mimeType,parents,appProperties"
+	});
+	if (removeParents) params.set("removeParents", removeParents);
+	const res = await fetch(`${DRIVE_FILES_API}/${encodeURIComponent(file.id)}?${params.toString()}`, {
+		method: "PATCH",
+		headers: { Authorization: `Bearer ${accessToken}` }
+	});
+	await ensureOk$1(res);
+	return await res.json();
+}
+async function organizeFilesInBackupFolder(accessToken, files, folderId) {
+	const result = [];
+	for (const file of files) {
+		var _file$parents3;
+		if ((_file$parents3 = file.parents) === null || _file$parents3 === void 0 ? void 0 : _file$parents3.includes(folderId)) {
+			result.push(file);
+			continue;
+		}
+		try {
+			const moved = await moveFileIntoFolder(accessToken, file, folderId);
+			result.push(moved !== null && moved !== void 0 ? moved : file);
+		} catch (err) {
+			if (err instanceof DriveAuthExpiredError) throw err;
+			result.push(file);
+		}
+	}
+	return result;
+}
+async function listAllAppDriveFiles(accessToken) {
+	const q = encodeURIComponent(`trashed = false and mimeType != '${FOLDER_MIME_TYPE}' and appProperties has { key='app' and value='${BACKUP_APP_TAG}' }`);
+	const res = await fetch(`${DRIVE_FILES_API}?q=${q}&fields=${encodeURIComponent("files(id,name,createdTime,modifiedTime,size,mimeType,parents,appProperties)")}&orderBy=${encodeURIComponent("modifiedTime desc")}&pageSize=100`, {
 		cache: "no-store",
 		headers: { Authorization: `Bearer ${accessToken}` }
 	});
 	await ensureOk$1(res);
 	const data = await res.json();
-	return Array.isArray(data.files) ? data.files : [];
+	return (Array.isArray(data.files) ? data.files : []).filter((f) => {
+		var _f$appProperties3;
+		return f.mimeType !== FOLDER_MIME_TYPE && ((_f$appProperties3 = f.appProperties) === null || _f$appProperties3 === void 0 ? void 0 : _f$appProperties3.kind) !== BACKUP_FOLDER_KIND;
+	});
+}
+async function listDriveBackups(accessToken) {
+	return (await listAllAppDriveFiles(accessToken)).filter((f) => {
+		var _f$appProperties4;
+		return ((_f$appProperties4 = f.appProperties) === null || _f$appProperties4 === void 0 ? void 0 : _f$appProperties4.kind) !== "attachment";
+	});
 }
 function buildMultipartBody(metadata, jsonContent) {
 	const boundary = `renknot_boundary_${Date.now()}_${Math.random().toString(36).slice(2)}`;
@@ -24215,7 +24302,7 @@ function buildMultipartBody(metadata, jsonContent) {
 		boundary
 	};
 }
-async function uploadAttachmentBlobToDrive(accessToken, attachmentId, fileName, mimeType, blob) {
+async function uploadAttachmentBlobToDrive(accessToken, attachmentId, fileName, mimeType, blob, folderId) {
 	const initRes = await fetch(`${DRIVE_UPLOAD_API}?uploadType=resumable&fields=id`, {
 		method: "POST",
 		headers: {
@@ -24227,6 +24314,7 @@ async function uploadAttachmentBlobToDrive(accessToken, attachmentId, fileName, 
 		body: JSON.stringify({
 			name: `RenkNot_Ek_${attachmentId}_${fileName}`,
 			mimeType: mimeType || "application/octet-stream",
+			...folderId ? { parents: [folderId] } : {},
 			appProperties: {
 				app: BACKUP_APP_TAG,
 				kind: "attachment",
@@ -24247,7 +24335,7 @@ async function uploadAttachmentBlobToDrive(accessToken, attachmentId, fileName, 
 	if (!(uploaded === null || uploaded === void 0 ? void 0 : uploaded.id)) throw new Error("Google Drive ek kimliği alınamadı.");
 	return uploaded.id;
 }
-async function ensureLargeAttachmentsBackedUp(accessToken, notes) {
+async function ensureLargeAttachmentsBackedUp(accessToken, notes, folderId) {
 	let anyChanged = false;
 	const updatedNotes = [];
 	for (const note of notes) {
@@ -24262,7 +24350,7 @@ async function ensureLargeAttachmentsBackedUp(accessToken, notes) {
 			if (att.storage === "indexeddb" && !att.driveFileId) {
 				const blob = await getAttachmentBlob(att.id);
 				if (blob) try {
-					const driveFileId = await uploadAttachmentBlobToDrive(accessToken, att.id, att.name, att.mimeType, blob);
+					const driveFileId = await uploadAttachmentBlobToDrive(accessToken, att.id, att.name, att.mimeType, blob, folderId);
 					nextAtts.push({
 						...att,
 						driveFileId,
@@ -24288,9 +24376,11 @@ async function ensureLargeAttachmentsBackedUp(accessToken, notes) {
 	};
 }
 async function createDriveBackup(accessToken, payload, fileName, options) {
+	var _options$folderId;
 	const { body, boundary } = buildMultipartBody({
 		name: fileName,
 		mimeType: "application/json",
+		parents: [(_options$folderId = options === null || options === void 0 ? void 0 : options.folderId) !== null && _options$folderId !== void 0 ? _options$folderId : await ensureBackupFolder(accessToken)],
 		description: (options === null || options === void 0 ? void 0 : options.isAutoSync) ? `RenkNot otomatik senkron (${payload.notes.length} not)` : `RenkNot yedeği (${payload.notes.length} not)`,
 		appProperties: {
 			app: BACKUP_APP_TAG,
@@ -24298,7 +24388,7 @@ async function createDriveBackup(accessToken, payload, fileName, options) {
 			syncType: (options === null || options === void 0 ? void 0 : options.isAutoSync) ? SYNC_TYPE_PRIMARY : "manual"
 		}
 	}, JSON.stringify(payload, null, 2));
-	const res = await fetch(`${DRIVE_UPLOAD_API}?uploadType=multipart&fields=id,name,createdTime,modifiedTime,size,appProperties`, {
+	const res = await fetch(`${DRIVE_UPLOAD_API}?uploadType=multipart&fields=id,name,createdTime,modifiedTime,size,parents,appProperties`, {
 		method: "POST",
 		headers: {
 			Authorization: `Bearer ${accessToken}`,
@@ -24321,7 +24411,7 @@ async function updateDriveBackup(accessToken, fileId, payload, newFileName, opti
 	};
 	if (newFileName) metadata.name = newFileName;
 	const { body, boundary } = buildMultipartBody(metadata, JSON.stringify(payload, null, 2));
-	const res = await fetch(`${DRIVE_UPLOAD_API}/${encodeURIComponent(fileId)}?uploadType=multipart&fields=id,name,createdTime,modifiedTime,size,appProperties`, {
+	const res = await fetch(`${DRIVE_UPLOAD_API}/${encodeURIComponent(fileId)}?uploadType=multipart&fields=id,name,createdTime,modifiedTime,size,parents,appProperties`, {
 		method: "PATCH",
 		headers: {
 			Authorization: `Bearer ${accessToken}`,
@@ -24399,10 +24489,14 @@ function mergeNotesByUpdatedAt(localNotes, remoteNotes, localDeletedIds = {}, re
 }
 async function syncNotesWithDrive(accessToken, localNotes, settings, accountEmail, options = {}) {
 	const { knownRemoteModifiedTime = null, hasPendingLocalChanges = false, forceDownload = false, localDeletedIds = {} } = options;
-	const files = await listDriveBackups(accessToken);
+	const folderId = await ensureBackupFolder(accessToken);
+	const files = (await organizeFilesInBackupFolder(accessToken, await listAllAppDriveFiles(accessToken), folderId)).filter((f) => {
+		var _f$appProperties5;
+		return ((_f$appProperties5 = f.appProperties) === null || _f$appProperties5 === void 0 ? void 0 : _f$appProperties5.kind) !== "attachment";
+	});
 	const primaryFile = files.find((f) => {
-		var _f$appProperties;
-		return ((_f$appProperties = f.appProperties) === null || _f$appProperties === void 0 ? void 0 : _f$appProperties.syncType) === SYNC_TYPE_PRIMARY;
+		var _f$appProperties6;
+		return ((_f$appProperties6 = f.appProperties) === null || _f$appProperties6 === void 0 ? void 0 : _f$appProperties6.syncType) === SYNC_TYPE_PRIMARY;
 	}) || files.find((f) => f.name === "RenkNot_Otomatik_Senkron.json") || null;
 	if (primaryFile && !forceDownload && !hasPendingLocalChanges && knownRemoteModifiedTime && primaryFile.modifiedTime === knownRemoteModifiedTime) return {
 		mergedNotes: localNotes,
@@ -24425,7 +24519,7 @@ async function syncNotesWithDrive(accessToken, localNotes, settings, accountEmai
 		remoteNotes = [];
 	}
 	const { merged, mergedDeletedIds, localChanged, remoteChanged } = mergeNotesByUpdatedAt(localNotes, remoteNotes, localDeletedIds, remoteDeletedIds);
-	const attSync = await ensureLargeAttachmentsBackedUp(accessToken, merged);
+	const attSync = await ensureLargeAttachmentsBackedUp(accessToken, merged, folderId);
 	const finalMerged = attSync.notes;
 	const finalLocalChanged = localChanged || attSync.changed;
 	const finalRemoteChanged = remoteChanged || attSync.changed;
@@ -24440,7 +24534,10 @@ async function syncNotesWithDrive(accessToken, localNotes, settings, accountEmai
 		settings
 	};
 	let syncFile;
-	if (!primaryFile) syncFile = await createDriveBackup(accessToken, payloadToUpload, AUTO_SYNC_FILENAME, { isAutoSync: true });
+	if (!primaryFile) syncFile = await createDriveBackup(accessToken, payloadToUpload, AUTO_SYNC_FILENAME, {
+		isAutoSync: true,
+		folderId
+	});
 	else if (finalRemoteChanged || (sourceToPull === null || sourceToPull === void 0 ? void 0 : sourceToPull.id) !== primaryFile.id) syncFile = await updateDriveBackup(accessToken, primaryFile.id, payloadToUpload, AUTO_SYNC_FILENAME, { isAutoSync: true });
 	else syncFile = primaryFile;
 	return {
@@ -24453,17 +24550,22 @@ async function syncNotesWithDrive(accessToken, localNotes, settings, accountEmai
 	};
 }
 async function pushAutoSyncToDrive(accessToken, localNotes, settings, accountEmail, knownPrimaryFileId, deletedNoteIds = {}) {
+	const folderId = await ensureBackupFolder(accessToken);
 	let targetFileId = knownPrimaryFileId || null;
+	const allFiles = await organizeFilesInBackupFolder(accessToken, await listAllAppDriveFiles(accessToken), folderId);
 	if (!targetFileId) {
 		var _primaryFile$id;
-		const files = await listDriveBackups(accessToken);
+		const files = allFiles.filter((f) => {
+			var _f$appProperties7;
+			return ((_f$appProperties7 = f.appProperties) === null || _f$appProperties7 === void 0 ? void 0 : _f$appProperties7.kind) !== "attachment";
+		});
 		const primaryFile = files.find((f) => {
-			var _f$appProperties2;
-			return ((_f$appProperties2 = f.appProperties) === null || _f$appProperties2 === void 0 ? void 0 : _f$appProperties2.syncType) === SYNC_TYPE_PRIMARY;
+			var _f$appProperties8;
+			return ((_f$appProperties8 = f.appProperties) === null || _f$appProperties8 === void 0 ? void 0 : _f$appProperties8.syncType) === SYNC_TYPE_PRIMARY;
 		}) || files.find((f) => f.name === "RenkNot_Otomatik_Senkron.json") || null;
 		targetFileId = (_primaryFile$id = primaryFile === null || primaryFile === void 0 ? void 0 : primaryFile.id) !== null && _primaryFile$id !== void 0 ? _primaryFile$id : null;
 	}
-	const attSync = await ensureLargeAttachmentsBackedUp(accessToken, localNotes);
+	const attSync = await ensureLargeAttachmentsBackedUp(accessToken, localNotes, folderId);
 	const now = Date.now();
 	const payloadToUpload = {
 		version: 1,
@@ -24476,7 +24578,10 @@ async function pushAutoSyncToDrive(accessToken, localNotes, settings, accountEma
 	};
 	return {
 		syncedAt: now,
-		syncFile: targetFileId ? await updateDriveBackup(accessToken, targetFileId, payloadToUpload, AUTO_SYNC_FILENAME, { isAutoSync: true }) : await createDriveBackup(accessToken, payloadToUpload, AUTO_SYNC_FILENAME, { isAutoSync: true })
+		syncFile: targetFileId ? await updateDriveBackup(accessToken, targetFileId, payloadToUpload, AUTO_SYNC_FILENAME, { isAutoSync: true }) : await createDriveBackup(accessToken, payloadToUpload, AUTO_SYNC_FILENAME, {
+			isAutoSync: true,
+			folderId
+		})
 	};
 }
 // src/lib/i18n.ts
@@ -25921,6 +26026,76 @@ function getLocalizedColorName(colorId, lang, short = false) {
 	if (!entry) return colorId;
 	return short ? entry.short : entry.name;
 }
+var PRESET_CATEGORY_TRANSLATIONS = {
+	"Hızlı Ses": {
+		tr: "Hızlı Ses",
+		en: "Quick Voice",
+		de: "Schnell-Sprache",
+		fr: "Voix rapide",
+		es: "Voz rápida"
+	},
+	Genel: {
+		tr: "Genel",
+		en: "General",
+		de: "Allgemein",
+		fr: "Général",
+		es: "General"
+	},
+	İş: {
+		tr: "İş",
+		en: "Work",
+		de: "Arbeit",
+		fr: "Travail",
+		es: "Trabajo"
+	},
+	Alışveriş: {
+		tr: "Alışveriş",
+		en: "Shopping",
+		de: "Einkauf",
+		fr: "Courses",
+		es: "Compras"
+	},
+	Fikir: {
+		tr: "Fikir",
+		en: "Idea",
+		de: "Idee",
+		fr: "Idée",
+		es: "Idea"
+	},
+	Sağlık: {
+		tr: "Sağlık",
+		en: "Health",
+		de: "Gesundheit",
+		fr: "Santé",
+		es: "Salud"
+	},
+	Kişisel: {
+		tr: "Kişisel",
+		en: "Personal",
+		de: "Persönlich",
+		fr: "Personnel",
+		es: "Personal"
+	}
+};
+function resolveCanonicalPresetCategory(category) {
+	const trimmed = (category !== null && category !== void 0 ? category : "").trim();
+	if (!trimmed) return null;
+	if (Object.prototype.hasOwnProperty.call(PRESET_CATEGORY_TRANSLATIONS, trimmed)) return trimmed;
+	const needle = trimmed.toLocaleLowerCase();
+	for (const [canonical, map] of Object.entries(PRESET_CATEGORY_TRANSLATIONS)) {
+		if (canonical.toLocaleLowerCase() === needle) return canonical;
+		for (const label of Object.values(map)) if (label.toLocaleLowerCase() === needle) return canonical;
+	}
+	return null;
+}
+function getLocalizedCategoryName(category, lang) {
+	var _PRESET_CATEGORY_TRAN;
+	const raw = category !== null && category !== void 0 ? category : "";
+	if (!raw.trim()) return raw;
+	const canonical = resolveCanonicalPresetCategory(raw);
+	if (!canonical) return raw;
+	return (_PRESET_CATEGORY_TRAN = PRESET_CATEGORY_TRANSLATIONS[canonical][resolveLanguage(lang)]) !== null && _PRESET_CATEGORY_TRAN !== void 0 ? _PRESET_CATEGORY_TRAN : raw;
+}
 // src/lib/reminderEngine.ts
 var WEEKDAY_LABELS_ORDER = [
 	1,
@@ -26506,7 +26681,7 @@ async function getWhisperTranscriber(onProgress) {
 	cachedTranscriberPromise = (async () => {
 		onProgress === null || onProgress === void 0 || onProgress("Yerel ses tanıma motoru başlatılıyor...");
 		const { pipeline, env } = await __vitePreload(async () => {
-			const { pipeline, env } = await import("./transformers.web-B9g-7a1I.js");
+			const { pipeline, env } = await import("./transformers.web-B4J1WS7K.js");
 			return {
 				pipeline,
 				env
@@ -27441,7 +27616,7 @@ function isWebPwaRuntime() {
 }
 function getCurrentWebBuildId() {
 	try {
-		return "1.2.2-1797773058886";
+		return "1.2.2-1797841079655";
 	} catch {
 		return "dev";
 	}
@@ -28072,7 +28247,7 @@ var NoteCard = ({ note, layout, language, onOpen, onTogglePin, onToggleChecklist
 							children: "·"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "truncate",
-							children: note.category
+							children: getLocalizedCategoryName(note.category, language)
 						})] }),
 						note.type === "checklist" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							"aria-hidden": "true",
@@ -28151,6 +28326,902 @@ var NoteCard = ({ note, layout, language, onOpen, onTogglePin, onToggleChecklist
 		})]
 	});
 };
+// src/lib/uiStrings.ts
+var STRINGS = {
+	tr: {
+		colorGroups: "Renk Grupları",
+		activeFolder: "Aktif",
+		clearSearch: "Aramayı temizle",
+		closeNotice: "Güncelleme uyarısını kapat",
+		updateDownloading: (p) => `Güncelleme İndiriliyor (%${p})...`,
+		updateInstalling: "Kurulum Başlatılıyor...",
+		updatePermWaiting: "Yükleme İzni Bekleniyor",
+		newWebVersionReady: (v) => `Yeni Web Sürümü Hazır: v${v}`,
+		newAppVersionReady: (v) => `Yeni RenkNot Sürümü Hazır: v${v}`,
+		safeRefreshHint: "Notlarınız ve dosyalarınız korunarak sayfa yenilenecektir",
+		updateNow: "Şimdi Güncelle",
+		updateAndReloadShort: "Şimdi Güncelle ve Yenile",
+		updatingShort: "Güncelleniyor...",
+		syncDoneNotice: "Google Drive ile eşitleme tamamlandı.",
+		bgVoiceProcessingOne: "Arka plan ses kaydı alınıyor ve yazıya çevriliyor...",
+		bgVoiceProcessingMany: (n) => `${n} arka plan ses kaydı yazıya çevriliyor...`,
+		bgVoiceSavedTranscribed: (n) => `${n} ses kaydı yazıya çevrilip kaydedildi.`,
+		bgVoiceSavedAudioOnly: (n) => `${n} arka plan ses kaydı not olarak kaydedildi.`,
+		bgVoiceSavedContent: "Ses kaydı arka planda kaydedildi. İnternet bağlantısıyla tekrar metne çevirebilirsiniz.",
+		bgVoiceTitlePrefix: "Arka Plan Ses Notu",
+		updateCheckFailed: "Güncelleme kontrolü başarısız.",
+		webUpdateApplyFailed: "Web güncellemesi uygulanamadı.",
+		updateDownloadFailed: "Güncelleme indirilemedi.",
+		driveSessionExpired: "Google Drive oturumunuzun süresi doldu. Lütfen tekrar hesabınızı seçin.",
+		syncFailed: "Google Drive eşitlemesi başarısız.",
+		autoSyncError: "Otomatik eşitleme hatası.",
+		popupBlockedNotice: "Açılır pencere engellendi veya kapatıldı. Lütfen açılır pencereye izin verip tekrar deneyin.",
+		googleConnectFailed: "Google hesabı bağlanamadı. İnternet veya tarayıcı ayarlarınızı kontrol edin; Google olmadan da tüm notları kullanabilirsiniz.",
+		accountSwitchCanceled: "Hesap değiştirme işlemi iptal edildi.",
+		tabShortGeneral: "Genel",
+		tabShortGoogle: "Google Yedekleme",
+		tabShortUpdates: "Güncelleme",
+		tabShortVoice: "Sesli Not & Widget",
+		tabShortReminders: "Hatırlatıcı & Ses",
+		convertToChecklist: "Kontrol Listesine Çevir",
+		convertToText: "Metin Notuna Çevir",
+		colorCategoryView: "Renk, Kategori ve Görünüm",
+		moreActions: "Diğer İşlemler",
+		addCustom: "+ Özel Ekle",
+		customCategoryOption: "+ Özel Kategori Yaz...",
+		customCategoryPlaceholder: "Özel kategori adı yazın (örn: Fatura, Proje, Okul)...",
+		linedPaper: "Çizgili Kağıt",
+		fontSize: "Yazı Boyutu",
+		manageLock: "Not Kilidini Yönet",
+		lockWithPin: "PIN ile Kilitle",
+		copyNote: "Notu Kopyala",
+		moveToTrash: "Çöp Kutusuna Taşı",
+		archivedBadge: "Arşivde",
+		unlockNote: "Kilidi Aç",
+		removeLock: "Kilidi Kaldır",
+		enterPinPrompt: "İçeriği görüntülemek için 4 haneli PIN kodunu girin.",
+		pinExample: "Örn: 1234",
+		wrongPin: "Hatalı PIN kodu.",
+		pin4Digits: "Lütfen 4 haneli rakam girin.",
+		moveUp: "Yukarı Taşı",
+		moveDown: "Aşağı Taşı",
+		deleteItem: "Maddeyi Sil",
+		addChecklistHint: "Yukarıdan kontrol listesi maddesi ekleyin.",
+		addBtn: "Ekle",
+		voicePanelTitle: "Sesli Not & Metne Dönüştürme",
+		clipsCount: (n) => `· ${n} kayıt`,
+		listening: "Dinleniyor...",
+		liveDictation: "Canlı Dikte",
+		autoTranscribeAfterStop: "Kaydı bitirince otomatik metne dönüştür",
+		uploadAudioFile: "Ses Dosyası Yükle",
+		liveHeard: "Canlı algılanan: ",
+		noVoiceClipsYet: "Henüz ses kaydı yok. “Ses Kaydet” düğmesine basarak sesli not ekleyebilirsiniz.",
+		clipNumber: (n) => `Kayıt #${n}`,
+		transcribing: "Dönüştürülüyor...",
+		retranscribe: "Yeniden Dönüştür",
+		transcribe: "Metne Dönüştür",
+		deleteVoiceClip: "Ses Kaydını Sil",
+		filesPanelTitle: "Dosya & Fotoğraf Ekleri",
+		photoLabel: "Fotoğraf",
+		selectFile: "Dosya Seç",
+		addPhoto: "Fotoğraf Ekle",
+		allFilesLabel: "Tüm Dosyalar (ZIP, Office, Kod vb.)",
+		filesHelpText: "Fotoğraf, PDF, Office, ZIP/RAR, video vb. dosyaları ekleyebilir (maks. 200 MB), sürükleyip bırakabilir veya görseli yapıştırabilirsiniz.",
+		preparingFiles: "Dosyalar hazırlanıyor...",
+		photosCount: (n) => `Fotoğraflar (${n})`,
+		viewFullscreen: "Tam ekranda görüntüle",
+		enlarge: "Büyüt",
+		openDownload: "Aç / İndir",
+		deleteFile: "Dosyayı Sil",
+		noAttachmentsYet: "Henüz eklenmiş dosya veya fotoğraf yok.",
+		closePreview: "Önizlemeyi kapat",
+		loadingPhoto: "Fotoğraf yükleniyor...",
+		videoLoadingHint: "Video önizlemesi cihaz depolamasından yükleniyor...",
+		needGoogleForCalendar: "Google Takvime aktarmak için önce Google hesabınızı bağlamanız gerekir.",
+		calendarAuthExpired: "Takvim izni yenilenmeli. Lütfen Google hesabını yeniden onaylayın.",
+		calendarAdded: "Google Takvime eklendi.",
+		calendarAddFailed: "Google Takvime eklenemedi.",
+		editorAriaLabel: "Not Düzenleyici",
+		listShort: "Liste",
+		textShort: "Metin",
+		pinNote: "Başa Sabitle",
+		unpinNote: "Sabitlemeyi Kaldır",
+		noteColorLabel: "Not Rengi",
+		categoryNone: "Kategorisiz",
+		addCategoryBtn: "Kategoriyi Ekle",
+		lockedByPinDesc: "Bu not 4 haneli bir PIN ile kilitli.",
+		pinSetupLabel: "4 Haneli Not Kilidi:",
+		lockBtn: "Kilitle",
+		lockedNoteTitle: "Kilitli Not",
+		lockedStatus: "Kilitli",
+		alarmPrefix: "Alarm",
+		saveAndClose: "Kaydet ve Kapat",
+		recordVoice: "Ses Kaydet",
+		stopWithDur: (d) => `Durdur (${d})`,
+		insertToChecklist: "Maddelere Ekle",
+		insertToText: "Not Metnine Ekle",
+		attachmentsCountLabel: (n) => `· ${n} ek`,
+		videoAudioLabel: "Video / Ses",
+		pdfDocLabel: "PDF / Belge",
+		filesCountLabel: (n) => `Dosyalar (${n})`,
+		defaultCalendarTitle: "RenkNot Notu",
+		audioPreparing: "Ses kaydı hazırlanıyor...",
+		audioNoSpeech: "Ses kaydında anlaşılır konuşma tespit edilemedi.",
+		audioTranscribeFailed: "Ses metne dönüştürülemedi.",
+		audioSavedBackupHint: (m) => `${m} Ses kaydınız güvenli şekilde saklandı.`,
+		noSpeechDetected: "Konuşma algılanamadı.",
+		dictationStartFailed: "Sesli yazdırma başlatılamadı.",
+		micNotSupported: "Bu tarayıcıda mikrofon kaydı desteklenmiyor.",
+		audioSaveRetry: "Ses verisi kaydedilemedi. Lütfen tekrar deneyin.",
+		audioSaveFailed: "Ses kaydı kaydedilemedi.",
+		micDenied: "Mikrofon izni verilmedi veya mikrofon bulunamadı.",
+		audioMaxSize: "Ses dosyası 12 MB boyutundan küçük olmalıdır.",
+		audioAttachFailed: "Ses dosyası eklenemedi.",
+		fileAttachFailed: (n) => `"${n}" dosyası eklenemedi.`,
+		fileOpenFailed: (n) => `"${n}" açılamadı.`,
+		qvTitle: "Hızlı Sesli Not",
+		qvSubtitle: "Konuşun, hatırlatıcı seçin veya kaydedin",
+		qvSettingsTooltip: "Hızlı Not Ayarları",
+		qvStartRec: "Kaydı Başlat",
+		qvStopRec: "Kaydı Durdur",
+		qvListeningHint: "Dinleniyor... Bitirdiğinizde aşağıdaki düğmeye basın",
+		qvTapToStart: "Başlamak için mikrofona dokunun",
+		qvDetectedSpeech: "Algılanan konuşma:",
+		qvFinishAndChoose: "Kaydı Bitir ve Seçenekleri Gör",
+		qvHowToSave: "Sesi nasıl saklamak istersiniz?",
+		qvTimerPaused: "Sayaç duraklatıldı. İstediğiniz seçeneğe dokunun.",
+		qvTimerHint: (s, m) => `${s} sn içinde karar vermezseniz varsayılan (${m}) uygulanır.`,
+		qvPauseTimer: "Sayacı Duraklat",
+		qvResumeTimer: "Sayacı Devam Ettir",
+		qvVoiceDefaultHint: "Varsayılan · Hemen sakla",
+		qvVoiceSaveHint: "Ses kaydı sakla",
+		qvTextTitle: "Yazılı Not",
+		qvTextDefaultHint: "Varsayılan · Metne çevir",
+		qvTextSaveHint: "Metne dönüştür",
+		qvBothDefaultHint: "Varsayılan · İkisi birden",
+		qvBothSaveHint: "İkisini de sakla",
+		qvTranscribing: "Konuşmanız metne dönüştürülüyor...",
+		qvFallbackVoiceOnly: "Ses kaydı metne çevrilemediği için ses kaydı olarak güvenle saklandı.",
+		qvSavedWithReminder: (m, r) => `${m} kaydedildi · Hatırlatıcı: ${r}`,
+		qvNoMicSupport: "Bu cihazda mikrofon kaydı desteklenmiyor.",
+		qvNoAudioData: "Ses verisi alınamadı. Lütfen tekrar konuşun.",
+		qvProcessFailed: "Ses kaydı işlenemedi.",
+		qvMicDenied: "Mikrofon izni verilmedi veya mikrofon bulunamadı.",
+		qvCustomCatPlaceholder: "Özel kategori adı...",
+		qvSavedAudioLabel: "Kaydedilen Ses",
+		qvAsAudioLabel: "Ses Olarak",
+		qvDefaultCategory: "Hızlı Ses",
+		qvAudioBackupMode: "Ses Notu (koruma amaçlı)",
+		calUntitledEvent: "Başlıksız Etkinlik",
+		calOpenInGoogle: "Google Takvimde Aç",
+		calAuthNeeded: "Google Takvim etkinliklerini görüntülemek için takvim iznini yenileyin.",
+		calLoadFailed: "Google Takvim etkinlikleri yüklenemedi.",
+		calConnectFirst: "Notu Google Takvime aktarmak için önce Google hesabınızı bağlayın.",
+		calActionFailed: "Google Takvim işlemi tamamlanamadı.",
+		calConfirmAddTitle: "Google Takvime Etkinlik Eklensin mi?",
+		calConfirmAddBtn: "Takvime Ekle",
+		calConfirmDeleteTitle: "Google Takvim Etkinliği Silinsin mi?",
+		calConfirmDeleteBtn: "Takvimden Sil",
+		calAllDay: "Tüm gün",
+		widgetLockedHint: "Görüntülemek için tıklayın",
+		widgetCompletedCount: (d, t) => `${d}/${t} tamamlandı`
+	},
+	en: {
+		colorGroups: "Color Groups",
+		activeFolder: "Active",
+		clearSearch: "Clear search",
+		closeNotice: "Dismiss update notice",
+		updateDownloading: (p) => `Downloading update (${p}%)...`,
+		updateInstalling: "Starting installer...",
+		updatePermWaiting: "Waiting for install permission",
+		newWebVersionReady: (v) => `New Web Version Ready: v${v}`,
+		newAppVersionReady: (v) => `New RenkNot Version Ready: v${v}`,
+		safeRefreshHint: "The page will refresh safely while keeping all notes and files",
+		updateNow: "Update Now",
+		updateAndReloadShort: "Update & Reload",
+		updatingShort: "Updating...",
+		syncDoneNotice: "Google Drive sync completed.",
+		bgVoiceProcessingOne: "Processing and transcribing background voice note...",
+		bgVoiceProcessingMany: (n) => `Transcribing ${n} background voice notes...`,
+		bgVoiceSavedTranscribed: (n) => `${n} voice note(s) transcribed and saved.`,
+		bgVoiceSavedAudioOnly: (n) => `${n} background voice note(s) saved.`,
+		bgVoiceSavedContent: "Voice recording saved in background. You can transcribe it again when online.",
+		bgVoiceTitlePrefix: "Background Voice Note",
+		updateCheckFailed: "Update check failed.",
+		webUpdateApplyFailed: "Could not apply web update.",
+		updateDownloadFailed: "Could not download update.",
+		driveSessionExpired: "Your Google Drive session expired. Please reconnect your account.",
+		syncFailed: "Google Drive sync failed.",
+		autoSyncError: "Automatic sync error.",
+		popupBlockedNotice: "The popup was blocked or closed. Please allow popups and try again.",
+		googleConnectFailed: "Could not connect Google account. Check your connection; you can still use all notes offline.",
+		accountSwitchCanceled: "Account switch was canceled.",
+		tabShortGeneral: "General",
+		tabShortGoogle: "Google Backup",
+		tabShortUpdates: "Updates",
+		tabShortVoice: "Voice & Widget",
+		tabShortReminders: "Reminders",
+		convertToChecklist: "Convert to Checklist",
+		convertToText: "Convert to Text Note",
+		colorCategoryView: "Color, Category & View",
+		moreActions: "More Actions",
+		addCustom: "+ Add Custom",
+		customCategoryOption: "+ Custom Category...",
+		customCategoryPlaceholder: "Enter custom category name...",
+		linedPaper: "Lined Paper",
+		fontSize: "Font Size",
+		manageLock: "Manage Note Lock",
+		lockWithPin: "Lock with PIN",
+		copyNote: "Copy Note",
+		moveToTrash: "Move to Trash",
+		archivedBadge: "Archived",
+		unlockNote: "Unlock",
+		removeLock: "Remove Lock",
+		enterPinPrompt: "Enter the 4-digit PIN code to view this note.",
+		pinExample: "e.g. 1234",
+		wrongPin: "Incorrect PIN code.",
+		pin4Digits: "Please enter 4 digits.",
+		moveUp: "Move Up",
+		moveDown: "Move Down",
+		deleteItem: "Delete Item",
+		addChecklistHint: "Add a checklist item above.",
+		addBtn: "Add",
+		voicePanelTitle: "Voice Notes & Transcription",
+		clipsCount: (n) => `· ${n} clips`,
+		listening: "Listening...",
+		liveDictation: "Live Dictation",
+		autoTranscribeAfterStop: "Auto-transcribe after stopping recording",
+		uploadAudioFile: "Upload Audio File",
+		liveHeard: "Live transcript: ",
+		noVoiceClipsYet: "No voice recordings yet. Press “Record Voice” to add one.",
+		clipNumber: (n) => `Clip #${n}`,
+		transcribing: "Transcribing...",
+		retranscribe: "Retranscribe",
+		transcribe: "Transcribe",
+		deleteVoiceClip: "Delete Recording",
+		filesPanelTitle: "Files & Photo Attachments",
+		photoLabel: "Photo",
+		selectFile: "Select File",
+		addPhoto: "Add Photo",
+		allFilesLabel: "All Files (ZIP, Office, Code, etc.)",
+		filesHelpText: "Attach photos, PDFs, Office docs, archives, or videos (up to 200 MB), drag & drop, or paste images.",
+		preparingFiles: "Preparing files...",
+		photosCount: (n) => `Photos (${n})`,
+		viewFullscreen: "View fullscreen",
+		enlarge: "Enlarge",
+		openDownload: "Open / Download",
+		deleteFile: "Delete File",
+		noAttachmentsYet: "No attached files or photos yet.",
+		closePreview: "Close preview",
+		loadingPhoto: "Loading photo...",
+		videoLoadingHint: "Loading video preview from device storage...",
+		needGoogleForCalendar: "Connect your Google account first to export to Google Calendar.",
+		calendarAuthExpired: "Calendar permission expired. Please reconnect Google.",
+		calendarAdded: "Added to Google Calendar.",
+		calendarAddFailed: "Could not add to Google Calendar.",
+		editorAriaLabel: "Note Editor",
+		listShort: "List",
+		textShort: "Text",
+		pinNote: "Pin to top",
+		unpinNote: "Unpin",
+		noteColorLabel: "Note Color",
+		categoryNone: "Uncategorized",
+		addCategoryBtn: "Add Category",
+		lockedByPinDesc: "This note is locked with a 4-digit PIN.",
+		pinSetupLabel: "4-Digit Note Lock:",
+		lockBtn: "Lock",
+		lockedNoteTitle: "Locked Note",
+		lockedStatus: "Locked",
+		alarmPrefix: "Alarm",
+		saveAndClose: "Save & Close",
+		recordVoice: "Record Voice",
+		stopWithDur: (d) => `Stop (${d})`,
+		insertToChecklist: "Add as Items",
+		insertToText: "Insert into Note",
+		attachmentsCountLabel: (n) => `· ${n} files`,
+		videoAudioLabel: "Video / Audio",
+		pdfDocLabel: "PDF / Doc",
+		filesCountLabel: (n) => `Files (${n})`,
+		defaultCalendarTitle: "RenkNot Note",
+		audioPreparing: "Preparing voice recording...",
+		audioNoSpeech: "No clear speech detected in recording.",
+		audioTranscribeFailed: "Could not transcribe audio.",
+		audioSavedBackupHint: (m) => `${m} Your voice recording was saved safely.`,
+		noSpeechDetected: "No speech detected.",
+		dictationStartFailed: "Could not start dictation.",
+		micNotSupported: "Microphone recording is not supported in this browser.",
+		audioSaveRetry: "Could not save audio data. Please try again.",
+		audioSaveFailed: "Could not save voice recording.",
+		micDenied: "Microphone permission denied or microphone not found.",
+		audioMaxSize: "Audio file must be smaller than 12 MB.",
+		audioAttachFailed: "Could not attach audio file.",
+		fileAttachFailed: (n) => `Could not attach "${n}".`,
+		fileOpenFailed: (n) => `Could not open "${n}".`,
+		qvTitle: "Quick Voice Note",
+		qvSubtitle: "Speak, pick a reminder, or save instantly",
+		qvSettingsTooltip: "Quick Note Settings",
+		qvStartRec: "Start Recording",
+		qvStopRec: "Stop Recording",
+		qvListeningHint: "Listening... Tap below when you finish",
+		qvTapToStart: "Tap the microphone to begin",
+		qvDetectedSpeech: "Detected speech:",
+		qvFinishAndChoose: "Stop & See Options",
+		qvHowToSave: "How would you like to save this?",
+		qvTimerPaused: "Countdown paused. Pick any option.",
+		qvTimerHint: (s, m) => `Defaults to (${m}) in ${s}s if no option is selected.`,
+		qvPauseTimer: "Pause Timer",
+		qvResumeTimer: "Resume Timer",
+		qvVoiceDefaultHint: "Default · Save audio now",
+		qvVoiceSaveHint: "Save voice clip",
+		qvTextTitle: "Text Note",
+		qvTextDefaultHint: "Default · Transcribe",
+		qvTextSaveHint: "Convert to text",
+		qvBothDefaultHint: "Default · Save both",
+		qvBothSaveHint: "Keep both",
+		qvTranscribing: "Transcribing your voice note...",
+		qvFallbackVoiceOnly: "Could not transcribe, so the voice recording was saved safely.",
+		qvSavedWithReminder: (m, r) => `${m} saved · Reminder: ${r}`,
+		qvNoMicSupport: "Microphone recording is not supported on this device.",
+		qvNoAudioData: "No audio data captured. Please speak again.",
+		qvProcessFailed: "Could not process voice recording.",
+		qvMicDenied: "Microphone permission denied or microphone not found.",
+		qvCustomCatPlaceholder: "Custom category...",
+		qvSavedAudioLabel: "Recorded Audio",
+		qvAsAudioLabel: "As Audio",
+		qvDefaultCategory: "Quick Voice",
+		qvAudioBackupMode: "Voice Note (backup)",
+		calUntitledEvent: "Untitled Event",
+		calOpenInGoogle: "Open in Google Calendar",
+		calAuthNeeded: "Please renew Calendar permission to view Google Calendar events.",
+		calLoadFailed: "Could not load Google Calendar events.",
+		calConnectFirst: "Connect your Google account first to export this note.",
+		calActionFailed: "Google Calendar action failed.",
+		calConfirmAddTitle: "Add Event to Google Calendar?",
+		calConfirmAddBtn: "Add Event",
+		calConfirmDeleteTitle: "Delete Google Calendar Event?",
+		calConfirmDeleteBtn: "Delete Event",
+		calAllDay: "All day",
+		widgetLockedHint: "Click to view",
+		widgetCompletedCount: (d, t) => `${d}/${t} done`
+	},
+	de: {
+		colorGroups: "Farbgruppen",
+		activeFolder: "Aktiv",
+		clearSearch: "Suche löschen",
+		closeNotice: "Update-Hinweis schließen",
+		updateDownloading: (p) => `Update wird geladen (${p}%)...`,
+		updateInstalling: "Installation startet...",
+		updatePermWaiting: "Warte auf Installationsfreigabe",
+		newWebVersionReady: (v) => `Neue Web-Version bereit: v${v}`,
+		newAppVersionReady: (v) => `Neue RenkNot-Version bereit: v${v}`,
+		safeRefreshHint: "Seite wird neu geladen; alle Notizen und Dateien bleiben erhalten",
+		updateNow: "Jetzt aktualisieren",
+		updateAndReloadShort: "Aktualisieren & neu laden",
+		updatingShort: "Aktualisiere...",
+		syncDoneNotice: "Google Drive Synchronisierung abgeschlossen.",
+		bgVoiceProcessingOne: "Hintergrund-Sprachnotiz wird verarbeitet...",
+		bgVoiceProcessingMany: (n) => `${n} Sprachnotizen werden transkribiert...`,
+		bgVoiceSavedTranscribed: (n) => `${n} Sprachnotiz(en) transkribiert und gespeichert.`,
+		bgVoiceSavedAudioOnly: (n) => `${n} Sprachnotiz(en) gespeichert.`,
+		bgVoiceSavedContent: "Aufnahme im Hintergrund gespeichert. Online erneut transkribierbar.",
+		bgVoiceTitlePrefix: "Hintergrund-Sprachnotiz",
+		updateCheckFailed: "Update-Prüfung fehlgeschlagen.",
+		webUpdateApplyFailed: "Web-Update konnte nicht angewendet werden.",
+		updateDownloadFailed: "Update konnte nicht geladen werden.",
+		driveSessionExpired: "Google Drive-Sitzung abgelaufen. Bitte erneut anmelden.",
+		syncFailed: "Google Drive Synchronisierung fehlgeschlagen.",
+		autoSyncError: "Fehler bei der automatischen Synchronisierung.",
+		popupBlockedNotice: "Popup wurde blockiert oder geschlossen. Bitte zulassen und erneut versuchen.",
+		googleConnectFailed: "Google-Konto konnte nicht verbunden werden. Alle Notizen funktionieren auch offline.",
+		accountSwitchCanceled: "Kontowechsel abgebrochen.",
+		tabShortGeneral: "Allgemein",
+		tabShortGoogle: "Google-Backup",
+		tabShortUpdates: "Updates",
+		tabShortVoice: "Sprache & Widget",
+		tabShortReminders: "Erinnerungen",
+		convertToChecklist: "In Checkliste umwandeln",
+		convertToText: "In Textnotiz umwandeln",
+		colorCategoryView: "Farbe, Kategorie & Ansicht",
+		moreActions: "Weitere Aktionen",
+		addCustom: "+ Eigene",
+		customCategoryOption: "+ Eigene Kategorie...",
+		customCategoryPlaceholder: "Kategorienamen eingeben...",
+		linedPaper: "Linienpapier",
+		fontSize: "Schriftgröße",
+		manageLock: "Sperre verwalten",
+		lockWithPin: "Mit PIN sperren",
+		copyNote: "Notiz kopieren",
+		moveToTrash: "In Papierkorb",
+		archivedBadge: "Archiviert",
+		unlockNote: "Entsperren",
+		removeLock: "Sperre entfernen",
+		enterPinPrompt: "Geben Sie den 4-stelligen PIN-Code ein.",
+		pinExample: "z. B. 1234",
+		wrongPin: "Falscher PIN-Code.",
+		pin4Digits: "Bitte 4 Ziffern eingeben.",
+		moveUp: "Nach oben",
+		moveDown: "Nach unten",
+		deleteItem: "Punkt löschen",
+		addChecklistHint: "Oben einen Listenpunkt hinzufügen.",
+		addBtn: "Hinzufügen",
+		voicePanelTitle: "Sprachnotizen & Transkription",
+		clipsCount: (n) => `· ${n} Aufnahmen`,
+		listening: "Hört zu...",
+		liveDictation: "Live-Diktat",
+		autoTranscribeAfterStop: "Nach Stopp automatisch transkribieren",
+		uploadAudioFile: "Audiodatei hochladen",
+		liveHeard: "Erkannt: ",
+		noVoiceClipsYet: "Noch keine Sprachaufnahmen vorhanden.",
+		clipNumber: (n) => `Aufnahme #${n}`,
+		transcribing: "Transkribiere...",
+		retranscribe: "Erneut umwandeln",
+		transcribe: "Transkribieren",
+		deleteVoiceClip: "Aufnahme löschen",
+		filesPanelTitle: "Dateien & Fotos",
+		photoLabel: "Foto",
+		selectFile: "Datei wählen",
+		addPhoto: "Foto hinzufügen",
+		allFilesLabel: "Alle Dateien (ZIP, Office, Code)",
+		filesHelpText: "Fotos, PDFs, Office, ZIP oder Videos anhängen (max. 200 MB).",
+		preparingFiles: "Dateien werden vorbereitet...",
+		photosCount: (n) => `Fotos (${n})`,
+		viewFullscreen: "Vollbild",
+		enlarge: "Vergrößern",
+		openDownload: "Öffnen / Laden",
+		deleteFile: "Datei löschen",
+		noAttachmentsYet: "Noch keine Anhänge.",
+		closePreview: "Vorschau schließen",
+		loadingPhoto: "Foto wird geladen...",
+		videoLoadingHint: "Videovorschau wird geladen...",
+		needGoogleForCalendar: "Bitte zuerst Google-Konto verbinden.",
+		calendarAuthExpired: "Kalenderberechtigung abgelaufen.",
+		calendarAdded: "Zu Google Kalender hinzugefügt.",
+		calendarAddFailed: "Kalender-Export fehlgeschlagen.",
+		editorAriaLabel: "Notizeditor",
+		listShort: "Liste",
+		textShort: "Text",
+		pinNote: "Anheften",
+		unpinNote: "Lösen",
+		noteColorLabel: "Notizfarbe",
+		categoryNone: "Ohne Kategorie",
+		addCategoryBtn: "Kategorie hinzufügen",
+		lockedByPinDesc: "Diese Notiz ist mit einer 4-stelligen PIN gesperrt.",
+		pinSetupLabel: "4-stellige Notizsperre:",
+		lockBtn: "Sperren",
+		lockedNoteTitle: "Gesperrte Notiz",
+		lockedStatus: "Gesperrt",
+		alarmPrefix: "Alarm",
+		saveAndClose: "Speichern & Schließen",
+		recordVoice: "Aufnehmen",
+		stopWithDur: (d) => `Stopp (${d})`,
+		insertToChecklist: "Als Punkte einfügen",
+		insertToText: "In Notiz einfügen",
+		attachmentsCountLabel: (n) => `· ${n} Dateien`,
+		videoAudioLabel: "Video / Audio",
+		pdfDocLabel: "PDF / Dokument",
+		filesCountLabel: (n) => `Dateien (${n})`,
+		defaultCalendarTitle: "RenkNot-Notiz",
+		audioPreparing: "Aufnahme wird vorbereitet...",
+		audioNoSpeech: "Keine deutliche Sprache erkannt.",
+		audioTranscribeFailed: "Audio konnte nicht transkribiert werden.",
+		audioSavedBackupHint: (m) => `${m} Die Aufnahme wurde sicher gespeichert.`,
+		noSpeechDetected: "Keine Sprache erkannt.",
+		dictationStartFailed: "Diktat konnte nicht gestartet werden.",
+		micNotSupported: "Mikrofonaufnahme wird in diesem Browser nicht unterstützt.",
+		audioSaveRetry: "Audiodaten konnten nicht gespeichert werden.",
+		audioSaveFailed: "Aufnahme konnte nicht gespeichert werden.",
+		micDenied: "Mikrofonzugriff verweigert oder kein Mikrofon gefunden.",
+		audioMaxSize: "Audiodatei muss kleiner als 12 MB sein.",
+		audioAttachFailed: "Audiodatei konnte nicht angehängt werden.",
+		fileAttachFailed: (n) => `„${n}“ konnte nicht angehängt werden.`,
+		fileOpenFailed: (n) => `„${n}“ konnte nicht geöffnet werden.`,
+		qvTitle: "Schnell-Sprachnotiz",
+		qvSubtitle: "Sprechen, Erinnerung wählen oder speichern",
+		qvSettingsTooltip: "Schnellnotiz-Einstellungen",
+		qvStartRec: "Aufnahme starten",
+		qvStopRec: "Aufnahme stoppen",
+		qvListeningHint: "Hört zu... Zum Beenden unten tippen",
+		qvTapToStart: "Mikrofon antippen",
+		qvDetectedSpeech: "Erkannte Sprache:",
+		qvFinishAndChoose: "Stoppen & Optionen",
+		qvHowToSave: "Wie möchten Sie speichern?",
+		qvTimerPaused: "Countdown pausiert.",
+		qvTimerHint: (s, m) => `Standard (${m}) in ${s}s.`,
+		qvPauseTimer: "Pausieren",
+		qvResumeTimer: "Fortsetzen",
+		qvVoiceDefaultHint: "Standard · Audio speichern",
+		qvVoiceSaveHint: "Audio speichern",
+		qvTextTitle: "Textnotiz",
+		qvTextDefaultHint: "Standard · Transkribieren",
+		qvTextSaveHint: "In Text umwandeln",
+		qvBothDefaultHint: "Standard · Beide",
+		qvBothSaveHint: "Beides speichern",
+		qvTranscribing: "Sprache wird umgewandelt...",
+		qvFallbackVoiceOnly: "Transkription nicht möglich; Audio wurde sicher gespeichert.",
+		qvSavedWithReminder: (m, r) => `${m} gespeichert · Erinnerung: ${r}`,
+		qvNoMicSupport: "Mikrofonaufnahme wird nicht unterstützt.",
+		qvNoAudioData: "Keine Audiodaten empfangen.",
+		qvProcessFailed: "Aufnahme konnte nicht verarbeitet werden.",
+		qvMicDenied: "Mikrofonzugriff verweigert.",
+		qvCustomCatPlaceholder: "Eigene Kategorie...",
+		qvSavedAudioLabel: "Aufgenommenes Audio",
+		qvAsAudioLabel: "Als Audio",
+		qvDefaultCategory: "Schnell-Audio",
+		qvAudioBackupMode: "Sprachnotiz (Sicherung)",
+		calUntitledEvent: "Unbenannter Termin",
+		calOpenInGoogle: "In Google Kalender öffnen",
+		calAuthNeeded: "Bitte Kalenderberechtigung erneuern.",
+		calLoadFailed: "Kalendertermine konnten nicht geladen werden.",
+		calConnectFirst: "Bitte zuerst Google-Konto verbinden.",
+		calActionFailed: "Kalender-Aktion fehlgeschlagen.",
+		calConfirmAddTitle: "Zu Google Kalender hinzufügen?",
+		calConfirmAddBtn: "Hinzufügen",
+		calConfirmDeleteTitle: "Kalendertermin löschen?",
+		calConfirmDeleteBtn: "Löschen",
+		calAllDay: "Ganztägig",
+		widgetLockedHint: "Zum Anzeigen klicken",
+		widgetCompletedCount: (d, t) => `${d}/${t} erledigt`
+	},
+	fr: {
+		colorGroups: "Groupes de couleurs",
+		activeFolder: "Actives",
+		clearSearch: "Effacer la recherche",
+		closeNotice: "Fermer la notification",
+		updateDownloading: (p) => `Téléchargement (${p}%)...`,
+		updateInstalling: "Installation...",
+		updatePermWaiting: "Autorisation requise",
+		newWebVersionReady: (v) => `Nouvelle version Web prête : v${v}`,
+		newAppVersionReady: (v) => `Nouvelle version RenkNot prête : v${v}`,
+		safeRefreshHint: "La page va se recharger sans perdre vos notes ni fichiers",
+		updateNow: "Mettre à jour",
+		updateAndReloadShort: "Mettre à jour",
+		updatingShort: "Mise à jour...",
+		syncDoneNotice: "Synchronisation Google Drive terminée.",
+		bgVoiceProcessingOne: "Traitement de la note vocale...",
+		bgVoiceProcessingMany: (n) => `Transcription de ${n} notes vocales...`,
+		bgVoiceSavedTranscribed: (n) => `${n} note(s) vocale(s) transcrite(s).`,
+		bgVoiceSavedAudioOnly: (n) => `${n} note(s) vocale(s) enregistrée(s).`,
+		bgVoiceSavedContent: "Enregistrement sauvegardé en arrière-plan. Transcrivez-le une fois en ligne.",
+		bgVoiceTitlePrefix: "Note vocale arrière-plan",
+		updateCheckFailed: "Échec de la vérification des mises à jour.",
+		webUpdateApplyFailed: "Impossible d’appliquer la mise à jour Web.",
+		updateDownloadFailed: "Échec du téléchargement.",
+		driveSessionExpired: "Session Google Drive expirée. Veuillez vous reconnecter.",
+		syncFailed: "Échec de la synchronisation Google Drive.",
+		autoSyncError: "Erreur de synchronisation automatique.",
+		popupBlockedNotice: "La fenêtre popup a été bloquée ou fermée. Autorisez les popups et réessayez.",
+		googleConnectFailed: "Impossible de connecter le compte Google. Toutes les notes fonctionnent hors ligne.",
+		accountSwitchCanceled: "Changement de compte annulé.",
+		tabShortGeneral: "Général",
+		tabShortGoogle: "Sauvegarde Google",
+		tabShortUpdates: "Mises à jour",
+		tabShortVoice: "Voix & Widget",
+		tabShortReminders: "Rappels",
+		convertToChecklist: "Convertir en liste",
+		convertToText: "Convertir en texte",
+		colorCategoryView: "Couleur, catégorie & vue",
+		moreActions: "Plus d’actions",
+		addCustom: "+ Personnaliser",
+		customCategoryOption: "+ Catégorie personnalisée...",
+		customCategoryPlaceholder: "Nom de la catégorie...",
+		linedPaper: "Papier ligné",
+		fontSize: "Taille de police",
+		manageLock: "Gérer le verrou",
+		lockWithPin: "Verrouiller (PIN)",
+		copyNote: "Copier la note",
+		moveToTrash: "Mettre à la corbeille",
+		archivedBadge: "Archivée",
+		unlockNote: "Déverrouiller",
+		removeLock: "Retirer le verrou",
+		enterPinPrompt: "Entrez le code PIN à 4 chiffres.",
+		pinExample: "ex. 1234",
+		wrongPin: "Code PIN incorrect.",
+		pin4Digits: "Veuillez entrer 4 chiffres.",
+		moveUp: "Monter",
+		moveDown: "Descendre",
+		deleteItem: "Supprimer",
+		addChecklistHint: "Ajoutez un élément ci-dessus.",
+		addBtn: "Ajouter",
+		voicePanelTitle: "Notes vocales & Transcription",
+		clipsCount: (n) => `· ${n} audio`,
+		listening: "Écoute...",
+		liveDictation: "Dictée en direct",
+		autoTranscribeAfterStop: "Transcrire automatiquement à l’arrêt",
+		uploadAudioFile: "Importer un audio",
+		liveHeard: "Détecté : ",
+		noVoiceClipsYet: "Aucun enregistrement vocal.",
+		clipNumber: (n) => `Audio #${n}`,
+		transcribing: "Transcription...",
+		retranscribe: "Retranscrire",
+		transcribe: "Transcrire",
+		deleteVoiceClip: "Supprimer l’audio",
+		filesPanelTitle: "Fichiers & Photos",
+		photoLabel: "Photo",
+		selectFile: "Choisir fichier",
+		addPhoto: "Ajouter photo",
+		allFilesLabel: "Tous les fichiers",
+		filesHelpText: "Ajoutez photos, PDF, Office, ZIP ou vidéos (200 Mo max).",
+		preparingFiles: "Préparation...",
+		photosCount: (n) => `Photos (${n})`,
+		viewFullscreen: "Plein écran",
+		enlarge: "Agrandir",
+		openDownload: "Ouvrir / Télécharger",
+		deleteFile: "Supprimer le fichier",
+		noAttachmentsYet: "Aucune pièce jointe.",
+		closePreview: "Fermer l’aperçu",
+		loadingPhoto: "Chargement...",
+		videoLoadingHint: "Chargement de l’aperçu vidéo...",
+		needGoogleForCalendar: "Connectez d’abord Google.",
+		calendarAuthExpired: "Autorisation agenda expirée.",
+		calendarAdded: "Ajouté à Google Agenda.",
+		calendarAddFailed: "Échec de l’ajout.",
+		editorAriaLabel: "Éditeur de note",
+		listShort: "Liste",
+		textShort: "Texte",
+		pinNote: "Épingler",
+		unpinNote: "Désépingler",
+		noteColorLabel: "Couleur",
+		categoryNone: "Sans catégorie",
+		addCategoryBtn: "Ajouter",
+		lockedByPinDesc: "Cette note est verrouillée par un code PIN à 4 chiffres.",
+		pinSetupLabel: "Code PIN (4 chiffres) :",
+		lockBtn: "Verrouiller",
+		lockedNoteTitle: "Note verrouillée",
+		lockedStatus: "Verrouillée",
+		alarmPrefix: "Alarme",
+		saveAndClose: "Enregistrer et fermer",
+		recordVoice: "Enregistrer",
+		stopWithDur: (d) => `Arrêter (${d})`,
+		insertToChecklist: "Ajouter à la liste",
+		insertToText: "Insérer dans la note",
+		attachmentsCountLabel: (n) => `· ${n} fichiers`,
+		videoAudioLabel: "Vidéo / Audio",
+		pdfDocLabel: "PDF / Doc",
+		filesCountLabel: (n) => `Fichiers (${n})`,
+		defaultCalendarTitle: "Note RenkNot",
+		audioPreparing: "Préparation de l’audio...",
+		audioNoSpeech: "Aucune parole claire détectée.",
+		audioTranscribeFailed: "Transcription impossible.",
+		audioSavedBackupHint: (m) => `${m} L’enregistrement a été sauvegardé.`,
+		noSpeechDetected: "Aucune parole détectée.",
+		dictationStartFailed: "Impossible de démarrer la dictée.",
+		micNotSupported: "Enregistrement micro non pris en charge.",
+		audioSaveRetry: "Impossible d’enregistrer l’audio.",
+		audioSaveFailed: "Échec de la sauvegarde audio.",
+		micDenied: "Accès au micro refusé ou introuvable.",
+		audioMaxSize: "Le fichier audio doit faire moins de 12 Mo.",
+		audioAttachFailed: "Impossible de joindre le fichier audio.",
+		fileAttachFailed: (n) => `Impossible de joindre « ${n} ».`,
+		fileOpenFailed: (n) => `Impossible d’ouvrir « ${n} ».`,
+		qvTitle: "Note vocale rapide",
+		qvSubtitle: "Parlez, choisissez un rappel ou enregistrez",
+		qvSettingsTooltip: "Paramètres rapides",
+		qvStartRec: "Démarrer",
+		qvStopRec: "Arrêter",
+		qvListeningHint: "Écoute... Appuyez ci-dessous pour arrêter",
+		qvTapToStart: "Appuyez sur le micro",
+		qvDetectedSpeech: "Texte détecté :",
+		qvFinishAndChoose: "Arrêter & choisir",
+		qvHowToSave: "Comment enregistrer ?",
+		qvTimerPaused: "Compte à rebours en pause.",
+		qvTimerHint: (s, m) => `Par défaut (${m}) dans ${s}s.`,
+		qvPauseTimer: "Pause",
+		qvResumeTimer: "Reprendre",
+		qvVoiceDefaultHint: "Défaut · Audio",
+		qvVoiceSaveHint: "Garder l’audio",
+		qvTextTitle: "Note texte",
+		qvTextDefaultHint: "Défaut · Transcrire",
+		qvTextSaveHint: "Convertir en texte",
+		qvBothDefaultHint: "Défaut · Les deux",
+		qvBothSaveHint: "Garder les deux",
+		qvTranscribing: "Transcription en cours...",
+		qvFallbackVoiceOnly: "Transcription indisponible ; audio sauvegardé.",
+		qvSavedWithReminder: (m, r) => `${m} enregistré · Rappel : ${r}`,
+		qvNoMicSupport: "Enregistrement non pris en charge.",
+		qvNoAudioData: "Aucun audio détecté.",
+		qvProcessFailed: "Impossible de traiter l’audio.",
+		qvMicDenied: "Accès micro refusé.",
+		qvCustomCatPlaceholder: "Catégorie...",
+		qvSavedAudioLabel: "Audio enregistré",
+		qvAsAudioLabel: "En audio",
+		qvDefaultCategory: "Voix rapide",
+		qvAudioBackupMode: "Note vocale (secours)",
+		calUntitledEvent: "Événement sans titre",
+		calOpenInGoogle: "Ouvrir dans Google Agenda",
+		calAuthNeeded: "Renouvelez l’autorisation Agenda.",
+		calLoadFailed: "Impossible de charger les événements.",
+		calConnectFirst: "Connectez d’abord Google.",
+		calActionFailed: "Action agenda échouée.",
+		calConfirmAddTitle: "Ajouter à Google Agenda ?",
+		calConfirmAddBtn: "Ajouter",
+		calConfirmDeleteTitle: "Supprimer l’événement ?",
+		calConfirmDeleteBtn: "Supprimer",
+		calAllDay: "Toute la journée",
+		widgetLockedHint: "Cliquer pour voir",
+		widgetCompletedCount: (d, t) => `${d}/${t} faits`
+	},
+	es: {
+		colorGroups: "Grupos de color",
+		activeFolder: "Activas",
+		clearSearch: "Limpiar búsqueda",
+		closeNotice: "Cerrar aviso",
+		updateDownloading: (p) => `Descargando (${p}%)...`,
+		updateInstalling: "Iniciando instalación...",
+		updatePermWaiting: "Esperando permiso",
+		newWebVersionReady: (v) => `Nueva versión Web lista: v${v}`,
+		newAppVersionReady: (v) => `Nueva versión RenkNot lista: v${v}`,
+		safeRefreshHint: "La página se recargará conservando tus notas y archivos",
+		updateNow: "Actualizar ahora",
+		updateAndReloadShort: "Actualizar y recargar",
+		updatingShort: "Actualizando...",
+		syncDoneNotice: "Sincronización con Google Drive completada.",
+		bgVoiceProcessingOne: "Procesando nota de voz...",
+		bgVoiceProcessingMany: (n) => `Transcribiendo ${n} notas de voz...`,
+		bgVoiceSavedTranscribed: (n) => `${n} nota(s) de voz transcrita(s).`,
+		bgVoiceSavedAudioOnly: (n) => `${n} nota(s) de voz guardada(s).`,
+		bgVoiceSavedContent: "Grabación guardada en segundo plano. Puedes transcribirla con conexión.",
+		bgVoiceTitlePrefix: "Nota de voz en segundo plano",
+		updateCheckFailed: "Error al comprobar actualizaciones.",
+		webUpdateApplyFailed: "No se pudo aplicar la actualización web.",
+		updateDownloadFailed: "No se pudo descargar la actualización.",
+		driveSessionExpired: "Tu sesión de Google Drive ha caducado. Vuelve a conectarte.",
+		syncFailed: "Error al sincronizar con Google Drive.",
+		autoSyncError: "Error de sincronización automática.",
+		popupBlockedNotice: "La ventana emergente fue bloqueada o cerrada. Permítela e inténtalo de nuevo.",
+		googleConnectFailed: "No se pudo conectar Google. Todas las notas siguen disponibles sin conexión.",
+		accountSwitchCanceled: "Cambio de cuenta cancelado.",
+		tabShortGeneral: "General",
+		tabShortGoogle: "Copia Google",
+		tabShortUpdates: "Actualizaciones",
+		tabShortVoice: "Voz y Widget",
+		tabShortReminders: "Recordatorios",
+		convertToChecklist: "Convertir en lista",
+		convertToText: "Convertir en texto",
+		colorCategoryView: "Color, categoría y vista",
+		moreActions: "Más acciones",
+		addCustom: "+ Personalizada",
+		customCategoryOption: "+ Categoría personalizada...",
+		customCategoryPlaceholder: "Nombre de categoría...",
+		linedPaper: "Papel rayado",
+		fontSize: "Tamaño de fuente",
+		manageLock: "Gestionar bloqueo",
+		lockWithPin: "Bloquear con PIN",
+		copyNote: "Copiar nota",
+		moveToTrash: "Mover a papelera",
+		archivedBadge: "Archivada",
+		unlockNote: "Desbloquear",
+		removeLock: "Quitar bloqueo",
+		enterPinPrompt: "Introduce el código PIN de 4 dígitos.",
+		pinExample: "ej. 1234",
+		wrongPin: "PIN incorrecto.",
+		pin4Digits: "Introduce 4 dígitos.",
+		moveUp: "Subir",
+		moveDown: "Bajar",
+		deleteItem: "Eliminar",
+		addChecklistHint: "Añade un elemento arriba.",
+		addBtn: "Añadir",
+		voicePanelTitle: "Notas de voz y transcripción",
+		clipsCount: (n) => `· ${n} audios`,
+		listening: "Escuchando...",
+		liveDictation: "Dictado en vivo",
+		autoTranscribeAfterStop: "Transcribir al detener",
+		uploadAudioFile: "Subir audio",
+		liveHeard: "Detectado: ",
+		noVoiceClipsYet: "Aún no hay grabaciones.",
+		clipNumber: (n) => `Audio #${n}`,
+		transcribing: "Transcribiendo...",
+		retranscribe: "Retranscribir",
+		transcribe: "Transcribir",
+		deleteVoiceClip: "Eliminar audio",
+		filesPanelTitle: "Archivos y fotos",
+		photoLabel: "Foto",
+		selectFile: "Elegir archivo",
+		addPhoto: "Añadir foto",
+		allFilesLabel: "Todos los archivos",
+		filesHelpText: "Adjunta fotos, PDF, Office, ZIP o vídeos (máx. 200 MB).",
+		preparingFiles: "Preparando archivos...",
+		photosCount: (n) => `Fotos (${n})`,
+		viewFullscreen: "Pantalla completa",
+		enlarge: "Ampliar",
+		openDownload: "Abrir / Descargar",
+		deleteFile: "Eliminar archivo",
+		noAttachmentsYet: "Aún no hay adjuntos.",
+		closePreview: "Cerrar vista previa",
+		loadingPhoto: "Cargando foto...",
+		videoLoadingHint: "Cargando vista previa...",
+		needGoogleForCalendar: "Conecta Google primero.",
+		calendarAuthExpired: "Permiso de calendario caducado.",
+		calendarAdded: "Añadido a Google Calendar.",
+		calendarAddFailed: "No se pudo añadir.",
+		editorAriaLabel: "Editor de notas",
+		listShort: "Lista",
+		textShort: "Texto",
+		pinNote: "Fijar arriba",
+		unpinNote: "Desfijar",
+		noteColorLabel: "Color de nota",
+		categoryNone: "Sin categoría",
+		addCategoryBtn: "Añadir",
+		lockedByPinDesc: "Esta nota está bloqueada con un PIN de 4 dígitos.",
+		pinSetupLabel: "Bloqueo PIN (4 dígitos):",
+		lockBtn: "Bloquear",
+		lockedNoteTitle: "Nota bloqueada",
+		lockedStatus: "Bloqueada",
+		alarmPrefix: "Alarma",
+		saveAndClose: "Guardar y cerrar",
+		recordVoice: "Grabar voz",
+		stopWithDur: (d) => `Detener (${d})`,
+		insertToChecklist: "Añadir a lista",
+		insertToText: "Insertar en nota",
+		attachmentsCountLabel: (n) => `· ${n} archivos`,
+		videoAudioLabel: "Vídeo / Audio",
+		pdfDocLabel: "PDF / Doc",
+		filesCountLabel: (n) => `Archivos (${n})`,
+		defaultCalendarTitle: "Nota de RenkNot",
+		audioPreparing: "Preparando grabación...",
+		audioNoSpeech: "No se detectó voz clara.",
+		audioTranscribeFailed: "No se pudo transcribir el audio.",
+		audioSavedBackupHint: (m) => `${m} Tu grabación se guardó correctamente.`,
+		noSpeechDetected: "No se detectó voz.",
+		dictationStartFailed: "No se pudo iniciar el dictado.",
+		micNotSupported: "La grabación no es compatible en este navegador.",
+		audioSaveRetry: "No se pudo guardar el audio. Inténtalo de nuevo.",
+		audioSaveFailed: "Error al guardar la grabación.",
+		micDenied: "Permiso de micrófono denegado o no encontrado.",
+		audioMaxSize: "El audio debe ser menor de 12 MB.",
+		audioAttachFailed: "No se pudo adjuntar el archivo de audio.",
+		fileAttachFailed: (n) => `No se pudo adjuntar "${n}".`,
+		fileOpenFailed: (n) => `No se pudo abrir "${n}".`,
+		qvTitle: "Nota de voz rápida",
+		qvSubtitle: "Habla, elige recordatorio o guarda",
+		qvSettingsTooltip: "Ajustes rápidos",
+		qvStartRec: "Iniciar grabación",
+		qvStopRec: "Detener grabación",
+		qvListeningHint: "Escuchando... Toca abajo al terminar",
+		qvTapToStart: "Toca el micrófono",
+		qvDetectedSpeech: "Voz detectada:",
+		qvFinishAndChoose: "Detener y ver opciones",
+		qvHowToSave: "¿Cómo quieres guardar?",
+		qvTimerPaused: "Contador pausado.",
+		qvTimerHint: (s, m) => `Por defecto (${m}) en ${s}s.`,
+		qvPauseTimer: "Pausar",
+		qvResumeTimer: "Reanudar",
+		qvVoiceDefaultHint: "Defecto · Audio",
+		qvVoiceSaveHint: "Guardar audio",
+		qvTextTitle: "Nota de texto",
+		qvTextDefaultHint: "Defecto · Transcribir",
+		qvTextSaveHint: "Convertir a texto",
+		qvBothDefaultHint: "Defecto · Ambos",
+		qvBothSaveHint: "Guardar ambos",
+		qvTranscribing: "Transcribiendo audio...",
+		qvFallbackVoiceOnly: "Audio guardado sin transcripción.",
+		qvSavedWithReminder: (m, r) => `${m} guardada · Recordatorio: ${r}`,
+		qvNoMicSupport: "Micrófono no compatible.",
+		qvNoAudioData: "No se detectó audio.",
+		qvProcessFailed: "Error al procesar audio.",
+		qvMicDenied: "Permiso de micrófono denegado.",
+		qvCustomCatPlaceholder: "Categoría...",
+		qvSavedAudioLabel: "Audio guardado",
+		qvAsAudioLabel: "Como audio",
+		qvDefaultCategory: "Voz rápida",
+		qvAudioBackupMode: "Nota de voz (copia)",
+		calUntitledEvent: "Evento sin título",
+		calOpenInGoogle: "Abrir en Google Calendar",
+		calAuthNeeded: "Renueva el permiso de calendario.",
+		calLoadFailed: "No se pudieron cargar los eventos.",
+		calConnectFirst: "Conecta Google primero.",
+		calActionFailed: "Error en Google Calendar.",
+		calConfirmAddTitle: "¿Añadir a Google Calendar?",
+		calConfirmAddBtn: "Añadir",
+		calConfirmDeleteTitle: "¿Eliminar evento?",
+		calConfirmDeleteBtn: "Eliminar",
+		calAllDay: "Todo el día",
+		widgetLockedHint: "Clic para ver",
+		widgetCompletedCount: (d, t) => `${d}/${t} hechos`
+	}
+};
+function getUiStrings(lang) {
+	return STRINGS[resolveLanguage(lang)];
+}
 // src/components/DateTimePicker.tsx
 var HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
 var MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
@@ -28160,7 +29231,7 @@ function shiftDateString(dateStr, deltaDays) {
 	base.setDate(base.getDate() + deltaDays);
 	return formatDateYYYYMMDD(base);
 }
-var DateTimePicker = ({ date, time, showDate = true, dateLabel = "Tarih", timeLabel = "Saat ve Dakika", todayLabel = "Bugün", tomorrowLabel = "Yarın", hourLabel = "Saat", minuteLabel = "Dakika", onChangeDate, onChangeTime, compact = false, onConfirm, onCancel, confirmLabel = "Onayla", cancelLabel = "Vazgeç", pendingHint, hasPendingChanges = true }) => {
+var DateTimePicker = ({ date, time, showDate = true, dateLabel = "Date", timeLabel = "Time", todayLabel = "Today", tomorrowLabel = "Tomorrow", hourLabel = "Hour", minuteLabel = "Minute", onChangeDate, onChangeTime, compact = false, onConfirm, onCancel, confirmLabel = "Confirm", cancelLabel = "Cancel", pendingHint, hasPendingChanges = true }) => {
 	const { hours, minutes } = parseTimeHHMM(time || "09:00");
 	const hh = String(Math.max(0, Math.min(23, hours))).padStart(2, "0");
 	const mm = String(Math.max(0, Math.min(59, minutes))).padStart(2, "0");
@@ -28514,7 +29585,7 @@ var ConfirmDialog = ({ open, title, description, confirmLabel, cancelLabel, lang
 	});
 };
 // src/components/NoteEditorModal.tsx
-var AttachmentVideoPlayer = ({ attachment, accessToken }) => {
+var AttachmentVideoPlayer = ({ attachment, accessToken, loadingHint }) => {
 	const [videoSrc, setVideoSrc] = (0, import_react.useState)(attachment.dataUrl || null);
 	(0, import_react.useEffect)(() => {
 		let active = true;
@@ -28540,7 +29611,7 @@ var AttachmentVideoPlayer = ({ attachment, accessToken }) => {
 	}, [attachment, accessToken]);
 	if (!videoSrc) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 		className: "text-[11px] text-stone-500 dark:text-stone-400",
-		children: "Video önizlemesi cihaz depolamasından yükleniyor veya indirilmeyi bekliyor..."
+		children: loadingHint
 	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
 		controls: true,
@@ -28549,7 +29620,7 @@ var AttachmentVideoPlayer = ({ attachment, accessToken }) => {
 	});
 };
 var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, availableCategories, linedPaper, fontSize, alarmTone, moveCheckedToBottom, onToggleLinedPaper, onChangeFontSize, onAddCustomCategory, onSave, onClose, onDeleteToTrash, onRefreshPermissions }) => {
-	var _draft$category, _draft$attachments, _draft$reminder7, _draft$reminder8, _draft$reminder9, _draft$reminder10, _draft$voiceClips$len, _draft$voiceClips3, _draft$voiceClips$len2, _draft$voiceClips4, _draft$voiceClips5, _draft$voiceClips$len3, _draft$voiceClips6, _draft$voiceClips7, _draft$reminder11, _draft$reminder12, _draft$reminder13, _draft$reminder14, _draft$reminder15, _draft$reminder16, _draft$reminder17, _draft$voiceClips$len4, _draft$voiceClips8, _draft$voiceClips$len5, _draft$voiceClips9, _draft$voiceClips10, _draft$reminder18, _draft$reminder19, _draft$reminder20, _draft$reminder21, _draft$reminder22;
+	var _draft$category, _draft$attachments, _draft$reminder7, _draft$reminder8, _draft$reminder9, _draft$reminder10, _draft$voiceClips$len, _draft$voiceClips3, _draft$voiceClips$len2, _draft$voiceClips4, _draft$voiceClips$len3, _draft$voiceClips5, _draft$voiceClips$len4, _draft$voiceClips6, _draft$voiceClips7, _draft$reminder11, _draft$reminder12, _draft$reminder13, _draft$reminder14, _draft$reminder15, _draft$reminder16, _draft$reminder17, _draft$voiceClips$len5, _draft$voiceClips8, _draft$voiceClips$len6, _draft$voiceClips9, _draft$voiceClips10, _draft$reminder18, _draft$reminder19, _draft$reminder20, _draft$reminder21, _draft$reminder22;
 	const [draft, setDraft] = (0, import_react.useState)(null);
 	const [newItemText, setNewItemText] = (0, import_react.useState)("");
 	const [showReminderPanel, setShowReminderPanel] = (0, import_react.useState)(false);
@@ -28765,6 +29836,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 	if (!draft) return null;
 	const color = getNoteColorTheme(draft.color);
 	const t = getTranslations(settings.language);
+	const u = getUiStrings(settings.language);
 	const commitDraft = (next) => {
 		const stamped = {
 			...next,
@@ -28795,13 +29867,13 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 		if (pinUnlockInput === draft.lockedPin) {
 			setIsUnlocked(true);
 			setPinError(null);
-		} else setPinError("Hatalı PIN kodu.");
+		} else setPinError(u.wrongPin);
 	};
 	const handleSetPin = (e) => {
 		e.preventDefault();
 		const cleaned = pinInput.trim();
 		if (!/^\d{4}$/.test(cleaned)) {
-			setPinError("Lütfen 4 haneli rakam girin.");
+			setPinError(u.pin4Digits);
 			return;
 		}
 		commitDraft({
@@ -28993,7 +30065,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 	const handleExportToGoogleCalendar = async () => {
 		if (!accessToken) {
 			setConfirmCalendarExport(false);
-			setCalendarExportMsg("Google Takvime aktarmak için önce Google hesabınızı bağlamanız gerekir.");
+			setCalendarExportMsg(u.needGoogleForCalendar);
 			await onRefreshPermissions();
 			return;
 		}
@@ -29004,20 +30076,20 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 			const targetDate = ((_draft$reminder4 = draft.reminder) === null || _draft$reminder4 === void 0 ? void 0 : _draft$reminder4.date) || formatDateYYYYMMDD(/* @__PURE__ */ new Date());
 			const desc = draft.type === "checklist" ? draft.items.map((i) => `${i.checked ? "[x]" : "[ ]"} ${i.text}`).join("\n") : draft.content;
 			await createCalendarEvent(accessToken, {
-				summary: draft.title.trim() || "RenkNot Notu",
+				summary: draft.title.trim() || u.defaultCalendarTitle,
 				description: desc,
 				date: targetDate,
 				time: ((_draft$reminder5 = draft.reminder) === null || _draft$reminder5 === void 0 ? void 0 : _draft$reminder5.enabled) ? draft.reminder.time : void 0,
 				allDay: !((_draft$reminder6 = draft.reminder) === null || _draft$reminder6 === void 0 ? void 0 : _draft$reminder6.enabled)
 			});
-			setCalendarExportMsg("Google Takvime eklendi.");
+			setCalendarExportMsg(u.calendarAdded);
 			setConfirmCalendarExport(false);
 		} catch (err) {
 			setConfirmCalendarExport(false);
 			if (err instanceof CalendarAuthExpiredError) {
-				setCalendarExportMsg("Takvim izni yenilenmeli. Lütfen Google hesabını yeniden onaylayın.");
+				setCalendarExportMsg(u.calendarAuthExpired);
 				await onRefreshPermissions();
-			} else setCalendarExportMsg(err instanceof Error ? err.message : "Google Takvime eklenemedi.");
+			} else setCalendarExportMsg(err instanceof Error ? err.message : u.calendarAddFailed);
 		} finally {
 			setCalendarExportBusy(false);
 		}
@@ -29028,7 +30100,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 		const clip = overrideClip !== null && overrideClip !== void 0 ? overrideClip : (_targetNote$voiceClip = targetNote.voiceClips) === null || _targetNote$voiceClip === void 0 ? void 0 : _targetNote$voiceClip.find((c) => c.id === clipId);
 		if (!clip) return;
 		setTranscribingClipId(clipId);
-		setTranscribeProgress("Ses kaydı hazırlanıyor...");
+		setTranscribeProgress(u.audioPreparing);
 		setVoiceError(null);
 		try {
 			var _draftRef$current, _currentLatest$voiceC;
@@ -29042,8 +30114,8 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 			}
 			if (!text && (fallbackSpeech === null || fallbackSpeech === void 0 ? void 0 : fallbackSpeech.trim())) text = fallbackSpeech.trim();
 			if (!text) {
-				if (backendUnavailableMsg) setVoiceError(`${backendUnavailableMsg} Ses kaydınız güvenli şekilde saklandı.`);
-				else setVoiceError("Ses kaydında anlaşılır konuşma tespit edilemedi.");
+				if (backendUnavailableMsg) setVoiceError(u.audioSavedBackupHint(backendUnavailableMsg));
+				else setVoiceError(u.audioNoSpeech);
 				return;
 			}
 			const currentLatest = (_draftRef$current = draftRef.current) !== null && _draftRef$current !== void 0 ? _draftRef$current : targetNote;
@@ -29057,7 +30129,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 			});
 		} catch (err) {
 			if (err instanceof SilentAudioError) setVoiceError(err.message);
-			else setVoiceError(err instanceof Error ? err.message : "Ses metne dönüştürülemedi.");
+			else setVoiceError(err instanceof Error ? err.message : u.audioTranscribeFailed);
 		} finally {
 			setTranscribingClipId(null);
 			setTranscribeProgress(null);
@@ -29093,9 +30165,9 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 			if (recognized) {
 				handleInsertTranscriptToNote(recognized);
 				setShowVoicePanel(true);
-			} else setVoiceError("Konuşma algılanamadı.");
+			} else setVoiceError(u.noSpeechDetected);
 		} catch (err) {
-			setVoiceError(err instanceof Error ? err.message : "Sesli yazdırma başlatılamadı.");
+			setVoiceError(err instanceof Error ? err.message : u.dictationStartFailed);
 		} finally {
 			setNativeDictationBusy(false);
 		}
@@ -29107,7 +30179,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 		speechFinalTextRef.current = "";
 		speechLatestTextRef.current = "";
 		if (!((_navigator$mediaDevic = navigator.mediaDevices) === null || _navigator$mediaDevic === void 0 ? void 0 : _navigator$mediaDevic.getUserMedia) || typeof MediaRecorder === "undefined") {
-			setVoiceError("Bu tarayıcıda mikrofon kaydı desteklenmiyor.");
+			setVoiceError(u.micNotSupported);
 			return;
 		}
 		try {
@@ -29163,7 +30235,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 				const capturedSpeech = (speechFinalTextRef.current || speechLatestTextRef.current).trim();
 				stopActiveRecordingCleanup();
 				if (blob.size === 0) {
-					setVoiceError("Ses verisi kaydedilemedi. Lütfen tekrar deneyin.");
+					setVoiceError(u.audioSaveRetry);
 					return;
 				}
 				try {
@@ -29185,7 +30257,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 					commitDraft(updatedNote);
 					if (autoTranscribeOnStop) await handleTranscribeClip(clip.id, clip, updatedNote, capturedSpeech);
 				} catch (err) {
-					setVoiceError(err instanceof Error ? err.message : "Ses kaydı kaydedilemedi.");
+					setVoiceError(err instanceof Error ? err.message : u.audioSaveFailed);
 				}
 			};
 			mediaRecorderRef.current = recorder;
@@ -29198,7 +30270,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 			}, 1e3);
 		} catch {
 			stopActiveRecordingCleanup();
-			setVoiceError("Mikrofon izni verilmedi veya mikrofon bulunamadı.");
+			setVoiceError(u.micDenied);
 		}
 	};
 	const handleStopRecording = () => {
@@ -29212,7 +30284,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 		if (!file) return;
 		setVoiceError(null);
 		if (file.size > 0xc00000) {
-			setVoiceError("Ses dosyası 12 MB boyutundan küçük olmalıdır.");
+			setVoiceError(u.audioMaxSize);
 			return;
 		}
 		try {
@@ -29235,7 +30307,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 			setShowVoicePanel(true);
 			if (autoTranscribeOnStop) await handleTranscribeClip(clip.id, clip, updatedNote);
 		} catch (err) {
-			setVoiceError(err instanceof Error ? err.message : "Ses dosyası eklenemedi.");
+			setVoiceError(err instanceof Error ? err.message : u.audioAttachFailed);
 		}
 	};
 	const handleDeleteVoiceClip = (clipId) => {
@@ -29274,7 +30346,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 			const attachment = await fileToNoteAttachment(file);
 			added.push(attachment);
 		} catch (err) {
-			errors.push(err instanceof Error ? err.message : `"${file.name}" dosyası eklenemedi.`);
+			errors.push(err instanceof Error ? err.message : u.fileAttachFailed(file.name));
 		}
 		if (added.length > 0) {
 			var _draftRef$current5, _latest$attachments;
@@ -29307,7 +30379,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 		try {
 			await triggerAttachmentOpenOrDownload(att, accessToken);
 		} catch (err) {
-			setAttachmentError(err instanceof Error ? err.message : `"${att.name}" açılamadı.`);
+			setAttachmentError(err instanceof Error ? err.message : u.fileOpenFailed(att.name));
 		}
 	};
 	const handleEditorPaste = (e) => {
@@ -29340,7 +30412,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 		className: "fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-5 bg-black/60 backdrop-blur-xs",
 		role: "dialog",
 		"aria-modal": "true",
-		"aria-label": "Not Düzenleyici",
+		"aria-label": u.editorAriaLabel,
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				onPaste: handleEditorPaste,
@@ -29354,9 +30426,9 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 								...draft,
 								type: draft.type === "text" ? "checklist" : "text"
 							}),
-							title: draft.type === "text" ? "Kontrol Listesine Çevir" : "Metin Notuna Çevir",
+							title: draft.type === "text" ? u.convertToChecklist : u.convertToText,
 							className: "min-h-[40px] px-3 py-1.5 rounded-xl bg-black/10 dark:bg-black/20 hover:bg-black/15 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors",
-							children: draft.type === "checklist" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SquareCheckBig, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Liste" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Metin" })] })
+							children: draft.type === "checklist" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SquareCheckBig, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.listShort })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.textShort })] })
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center gap-1 shrink-0",
 							children: [
@@ -29366,8 +30438,8 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 										...draft,
 										pinned: !draft.pinned
 									}),
-									title: draft.pinned ? "Sabitlemeyi Kaldır" : "Başa Sabitle",
-									"aria-label": draft.pinned ? "Sabitlemeyi Kaldır" : "Başa Sabitle",
+									title: draft.pinned ? u.unpinNote : u.pinNote,
+									"aria-label": draft.pinned ? u.unpinNote : u.pinNote,
 									className: `min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center transition-colors ${draft.pinned ? "bg-black/20" : "hover:bg-black/10"}`,
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pin, { className: `w-[18px] h-[18px] ${draft.pinned ? "fill-current" : ""}` })
 								}),
@@ -29380,8 +30452,8 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 											setShowMoreMenu(false);
 											setShowAppearanceMenu((v) => !v);
 										},
-										title: "Renk, Kategori ve Görünüm",
-										"aria-label": "Renk, Kategori ve Görünüm",
+										title: u.colorCategoryView,
+										"aria-label": u.colorCategoryView,
 										className: `min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center transition-colors ${showAppearanceMenu ? "bg-black/20" : "hover:bg-black/10"}`,
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Palette, { className: "w-[18px] h-[18px]" })
 									}), showAppearanceMenu && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -29393,23 +30465,24 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 													className: "flex items-center justify-between",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 														className: "text-xs font-semibold text-stone-600 dark:text-stone-300",
-														children: "Not Rengi"
+														children: u.noteColorLabel
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 														className: "text-[11px] text-stone-400",
-														children: color.name
+														children: getLocalizedColorName(draft.color, settings.language)
 													})]
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "flex items-center justify-between gap-1.5 flex-wrap",
 													children: NOTE_COLORS.map((c) => {
 														const active = c.id === draft.color;
+														const colorName = getLocalizedColorName(c.id, settings.language);
 														return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 															type: "button",
 															onClick: () => commitDraft({
 																...draft,
 																color: c.id
 															}),
-															title: c.name,
-															"aria-label": `Not rengi: ${c.name}`,
+															title: colorName,
+															"aria-label": `${u.noteColorLabel}: ${colorName}`,
 															className: `w-7 h-7 rounded-full border-2 flex items-center justify-center transition-transform ${active ? "scale-110 border-stone-900 dark:border-white" : "border-black/15 dark:border-white/20 hover:scale-105"}`,
 															style: { backgroundColor: c.swatch },
 															children: active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-stone-950 stroke-[2.75]" })
@@ -29423,7 +30496,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 													className: "flex items-center justify-between",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 														className: "text-xs font-semibold text-stone-600 dark:text-stone-300",
-														children: "Kategori"
+														children: t.categoryLabel
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 														type: "button",
 														onClick: () => {
@@ -29431,7 +30504,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 															setShowCustomCategoryInput(true);
 														},
 														className: "text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tag, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "+ Özel Ekle" })]
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tag, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.addCustom })]
 													})]
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
 													value: draft.category || "",
@@ -29446,20 +30519,20 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 															category: e.target.value || void 0
 														});
 													},
-													"aria-label": "Not kategorisi",
+													"aria-label": t.categoryLabel,
 													className: "w-full min-h-[38px] px-3 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-xs font-medium text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400/50",
 													children: [
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 															value: "",
-															children: "Kategorisiz"
+															children: u.categoryNone
 														}),
 														mergedCategories.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 															value: cat,
-															children: cat
+															children: getLocalizedCategoryName(cat, settings.language)
 														}, cat)),
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 															value: "__custom__",
-															children: "+ Özel Kategori Yaz..."
+															children: u.customCategoryOption
 														})
 													]
 												})]
@@ -29470,18 +30543,18 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 													className: "flex items-center justify-between gap-2",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 														className: "text-xs font-semibold text-stone-600 dark:text-stone-300",
-														children: "Çizgili Kağıt"
+														children: u.linedPaper
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 														type: "button",
 														onClick: onToggleLinedPaper,
 														className: `min-h-[32px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${linedPaper ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300"}`,
-														children: linedPaper ? "Açık" : "Kapalı"
+														children: linedPaper ? t.on : t.off
 													})]
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 													className: "flex items-center justify-between gap-2",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 														className: "text-xs font-semibold text-stone-600 dark:text-stone-300",
-														children: "Yazı Boyutu"
+														children: u.fontSize
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 														className: "flex items-center rounded-lg border border-stone-200 dark:border-stone-700 overflow-hidden bg-stone-50 dark:bg-stone-900",
 														children: [
@@ -29509,8 +30582,8 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 											setShowAppearanceMenu(false);
 											setShowMoreMenu((v) => !v);
 										},
-										title: "Diğer İşlemler",
-										"aria-label": "Diğer İşlemler",
+										title: u.moreActions,
+										"aria-label": u.moreActions,
 										className: `min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center transition-colors ${showMoreMenu ? "bg-black/20" : "hover:bg-black/10"}`,
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EllipsisVertical, { className: "w-[18px] h-[18px]" })
 									}), showMoreMenu && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -29523,7 +30596,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 													setShowPinSetup((v) => !v);
 												},
 												className: "w-full min-h-[40px] px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold flex items-center gap-2.5 text-left",
-												children: [draft.lockedPin ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-4 h-4 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LockOpen, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: draft.lockedPin ? "Not Kilidini Yönet" : "PIN ile Kilitle" })]
+												children: [draft.lockedPin ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-4 h-4 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LockOpen, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: draft.lockedPin ? u.manageLock : u.lockWithPin })]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 												type: "button",
@@ -29532,7 +30605,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 													setShowMoreMenu(false);
 												},
 												className: "w-full min-h-[40px] px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold flex items-center gap-2.5 text-left",
-												children: [copiedNotice ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4 shrink-0 text-emerald-600" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: copiedNotice ? "Kopyalandı" : "Notu Kopyala" })]
+												children: [copiedNotice ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4 shrink-0 text-emerald-600" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: copiedNotice ? t.copied : u.copyNote })]
 											}),
 											isUnlocked && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 												type: "button",
@@ -29553,7 +30626,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 													setShowMoreMenu(false);
 												},
 												className: "w-full min-h-[40px] px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold flex items-center gap-2.5 text-left",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: draft.archived ? "Arşivden Çıkar" : "Arşivle" })]
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: draft.archived ? t.unarchiveLabel : t.archiveLabel })]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "my-1 border-t border-stone-200 dark:border-stone-800" }),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -29564,7 +30637,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 													onClose();
 												},
 												className: "w-full min-h-[40px] px-3 py-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-2.5 text-left",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Çöp Kutusuna Taşı" })]
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.moveToTrash })]
 											})
 										]
 									})]
@@ -29572,8 +30645,8 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: handleClose,
-									title: "Kaydet ve Kapat",
-									"aria-label": "Kaydet ve Kapat",
+									title: u.saveAndClose,
+									"aria-label": u.saveAndClose,
 									className: "min-h-[40px] min-w-[40px] rounded-xl bg-black/15 hover:bg-black/25 flex items-center justify-center transition-colors ml-0.5",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-[18px] h-[18px]" })
 								})
@@ -29591,13 +30664,13 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 								maxLength: 40,
 								value: customCategoryInput,
 								onChange: (e) => setCustomCategoryInput(e.target.value),
-								placeholder: "Özel kategori adı yazın (örn: Fatura, Proje, Okul)...",
+								placeholder: u.customCategoryPlaceholder,
 								className: "flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg bg-white/85 dark:bg-black/30 border border-black/15 dark:border-white/15 text-xs text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "submit",
 								className: "px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-semibold whitespace-nowrap",
-								children: "Kategoriyi Ekle"
+								children: u.addCategoryBtn
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
@@ -29606,7 +30679,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 									setCustomCategoryInput("");
 								},
 								className: `px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-black/10 dark:hover:bg-white/10 ${color.textLight} ${color.textDark}`,
-								children: "Vazgeç"
+								children: t.discard
 							})
 						]
 					}),
@@ -29616,12 +30689,12 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 							className: "flex items-center justify-between w-full gap-3",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: `text-xs font-medium ${color.textLight} ${color.textDark}`,
-								children: "Bu not 4 haneli bir PIN ile kilitli."
+								children: u.lockedByPinDesc
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: handleRemovePin,
 								className: "px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition-colors",
-								children: "Kilidi Kaldır"
+								children: u.removeLock
 							})]
 						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 							onSubmit: handleSetPin,
@@ -29629,7 +30702,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									className: `text-xs font-medium ${color.textLight} ${color.textDark}`,
-									children: "4 Haneli Not Kilidi:"
+									children: u.pinSetupLabel
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									type: "password",
@@ -29637,13 +30710,13 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 									maxLength: 4,
 									value: pinInput,
 									onChange: (e) => setPinInput(e.target.value.replace(/\D/g, "")),
-									placeholder: "Örn: 1234",
+									placeholder: u.pinExample,
 									className: "w-28 px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-black/30 border border-black/15 dark:border-white/15 text-sm font-mono tabular-nums text-stone-900 dark:text-stone-100"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "submit",
 									className: "px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-semibold",
-									children: "Kilitle"
+									children: u.lockBtn
 								}),
 								pinError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "text-xs text-rose-600 dark:text-rose-400",
@@ -29664,10 +30737,10 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
 									className: `font-display font-bold text-lg ${color.textLight} ${color.textDark}`,
-									children: "Kilitli Not"
+									children: u.lockedNoteTitle
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 									className: `text-xs mt-1 ${color.mutedLight} ${color.mutedDark}`,
-									children: "İçeriği görüntülemek için 4 haneli PIN kodunu girin."
+									children: u.enterPinPrompt
 								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									type: "password",
@@ -29686,7 +30759,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "submit",
 									className: "w-full py-2.5 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-sm font-semibold",
-									children: "Kilidi Aç"
+									children: u.unlockNote
 								})
 							]
 						})
@@ -29696,7 +30769,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 							(draft.category || ((_draft$reminder7 = draft.reminder) === null || _draft$reminder7 === void 0 ? void 0 : _draft$reminder7.enabled) || draft.lockedPin || draft.archived) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: `flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs ${color.mutedLight} ${color.mutedDark}`,
 								children: [
-									draft.category && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: draft.category }),
+									draft.category && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: getLocalizedCategoryName(draft.category, settings.language) }),
 									draft.category && (((_draft$reminder8 = draft.reminder) === null || _draft$reminder8 === void 0 ? void 0 : _draft$reminder8.enabled) || draft.lockedPin || draft.archived) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										"aria-hidden": "true",
 										children: "·"
@@ -29705,18 +30778,22 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 										type: "button",
 										onClick: () => setShowReminderPanel(true),
 										className: "hover:underline font-medium",
-										children: ["Alarm ", draft.reminder.time]
+										children: [
+											u.alarmPrefix,
+											" ",
+											draft.reminder.time
+										]
 									}),
 									((_draft$reminder10 = draft.reminder) === null || _draft$reminder10 === void 0 ? void 0 : _draft$reminder10.enabled) && (draft.lockedPin || draft.archived) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										"aria-hidden": "true",
 										children: "·"
 									}),
-									draft.lockedPin && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Kilitli" }),
+									draft.lockedPin && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.lockedStatus }),
 									draft.lockedPin && draft.archived && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										"aria-hidden": "true",
 										children: "·"
 									}),
-									draft.archived && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Arşivde" })
+									draft.archived && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.archivedBadge })
 								]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -29753,7 +30830,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "submit",
 										className: "min-h-[42px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:opacity-90 transition-opacity",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ekle" })]
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.addBtn })]
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
 									className: "space-y-1.5",
@@ -29780,7 +30857,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 														onClick: () => handleMoveItem(idx, -1),
 														disabled: idx === 0,
 														className: "p-1 rounded-md opacity-60 hover:opacity-100 disabled:opacity-25",
-														title: "Yukarı Taşı",
+														title: u.moveUp,
 														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUp, { className: "w-3.5 h-3.5" })
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -29788,14 +30865,14 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 														onClick: () => handleMoveItem(idx, 1),
 														disabled: idx === draft.items.length - 1,
 														className: "p-1 rounded-md opacity-60 hover:opacity-100 disabled:opacity-25",
-														title: "Aşağı Taşı",
+														title: u.moveDown,
 														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowDown, { className: "w-3.5 h-3.5" })
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 														type: "button",
 														onClick: () => handleDeleteItem(item.id),
 														className: "p-1 rounded-md text-rose-600 dark:text-rose-400 opacity-75 hover:opacity-100",
-														title: "Maddeyi Sil",
+														title: u.deleteItem,
 														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-3.5 h-3.5" })
 													})
 												]
@@ -29803,7 +30880,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 										]
 									}, item.id)), draft.items.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 										className: `text-sm py-4 text-center ${color.mutedLight} ${color.mutedDark}`,
-										children: "Yukarıdan kontrol listesi maddesi ekleyin."
+										children: u.addChecklistHint
 									})]
 								})]
 							}),
@@ -29817,14 +30894,10 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 										className: `flex items-center gap-2 text-sm font-display font-semibold ${color.textLight} ${color.textDark}`,
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-4 h-4" }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Sesli Not & Metne Dönüştürme" }),
-											((_draft$voiceClips$len2 = (_draft$voiceClips4 = draft.voiceClips) === null || _draft$voiceClips4 === void 0 ? void 0 : _draft$voiceClips4.length) !== null && _draft$voiceClips$len2 !== void 0 ? _draft$voiceClips$len2 : 0) > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.voicePanelTitle }),
+											((_draft$voiceClips$len2 = (_draft$voiceClips4 = draft.voiceClips) === null || _draft$voiceClips4 === void 0 ? void 0 : _draft$voiceClips4.length) !== null && _draft$voiceClips$len2 !== void 0 ? _draft$voiceClips$len2 : 0) > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: `text-xs font-normal ${color.mutedLight} ${color.mutedDark}`,
-												children: [
-													"· ",
-													(_draft$voiceClips5 = draft.voiceClips) === null || _draft$voiceClips5 === void 0 ? void 0 : _draft$voiceClips5.length,
-													" kayıt"
-												]
+												children: u.clipsCount((_draft$voiceClips$len3 = (_draft$voiceClips5 = draft.voiceClips) === null || _draft$voiceClips5 === void 0 ? void 0 : _draft$voiceClips5.length) !== null && _draft$voiceClips$len3 !== void 0 ? _draft$voiceClips$len3 : 0)
 											})
 										]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -29833,22 +30906,18 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 											type: "button",
 											onClick: handleStopRecording,
 											className: "px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Square, { className: "w-3.5 h-3.5 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-												"Durdur (",
-												formatDuration(recordSeconds),
-												")"
-											] })]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Square, { className: "w-3.5 h-3.5 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.stopWithDur(formatDuration(recordSeconds)) })]
 										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [canUseAndroidNativeDictation() && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											onClick: handleAndroidNativeDictation,
 											disabled: nativeDictationBusy,
 											className: "px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WandSparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: nativeDictationBusy ? "Dinleniyor..." : "Canlı Dikte" })]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WandSparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: nativeDictationBusy ? u.listening : u.liveDictation })]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											onClick: handleStartRecording,
 											className: "px-3.5 py-1.5 rounded-xl bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ses Kaydet" })]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.recordVoice })]
 										})] })
 									})]
 								}), showVoicePanel && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -29863,7 +30932,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 														type: "checkbox",
 														checked: autoTranscribeOnStop,
 														onChange: (e) => setAutoTranscribeOnStop(e.target.checked)
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Kaydı bitirince otomatik metne dönüştür" })]
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.autoTranscribeAfterStop })]
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
@@ -29872,7 +30941,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 														return (_audioUploadRef$curre = audioUploadRef.current) === null || _audioUploadRef$curre === void 0 ? void 0 : _audioUploadRef$curre.click();
 													},
 													className: "px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-medium flex items-center gap-1.5",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ses Dosyası Yükle" })]
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.uploadAudioFile })]
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 													ref: audioUploadRef,
@@ -29887,7 +30956,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 											className: "p-2.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 text-xs text-sky-900 dark:text-sky-100",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "font-semibold",
-												children: "Canlı algılanan: "
+												children: u.liveHeard
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: liveSpeechText })]
 										}),
 										transcribingClipId && transcribeProgress && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -29898,9 +30967,9 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 											className: "p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200",
 											children: voiceError
 										}),
-										((_draft$voiceClips$len3 = (_draft$voiceClips6 = draft.voiceClips) === null || _draft$voiceClips6 === void 0 ? void 0 : _draft$voiceClips6.length) !== null && _draft$voiceClips$len3 !== void 0 ? _draft$voiceClips$len3 : 0) === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										((_draft$voiceClips$len4 = (_draft$voiceClips6 = draft.voiceClips) === null || _draft$voiceClips6 === void 0 ? void 0 : _draft$voiceClips6.length) !== null && _draft$voiceClips$len4 !== void 0 ? _draft$voiceClips$len4 : 0) === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 											className: "text-xs text-stone-500 dark:text-stone-400 text-center py-2",
-											children: "Henüz ses kaydı yok. “Ses Kaydet” düğmesine basarak sesli not ekleyebilirsiniz."
+											children: u.noVoiceClipsYet
 										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "space-y-2.5",
 											children: ((_draft$voiceClips7 = draft.voiceClips) !== null && _draft$voiceClips7 !== void 0 ? _draft$voiceClips7 : []).map((clip, idx) => {
@@ -29912,11 +30981,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 															className: "flex items-center justify-between gap-2",
 															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 																className: "text-xs font-semibold font-mono tabular-nums text-stone-600 dark:text-stone-300",
-																children: [
-																	"Kayıt #",
-																	idx + 1,
-																	clip.durationSec > 0 ? ` · ${formatDuration(clip.durationSec)}` : ""
-																]
+																children: [u.clipNumber(idx + 1), clip.durationSec > 0 ? ` · ${formatDuration(clip.durationSec)}` : ""]
 															}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 																className: "flex items-center gap-1.5",
 																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -29924,11 +30989,11 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 																	onClick: () => handleTranscribeClip(clip.id),
 																	disabled: isTranscribing,
 																	className: "px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1",
-																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WandSparkles, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isTranscribing ? "Dönüştürülüyor..." : clip.transcript ? "Yeniden Dönüştür" : "Metne Dönüştür" })]
+																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WandSparkles, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isTranscribing ? u.transcribing : clip.transcript ? u.retranscribe : u.transcribe })]
 																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 																	type: "button",
 																	onClick: () => handleDeleteVoiceClip(clip.id),
-																	title: "Ses Kaydını Sil",
+																	title: u.deleteVoiceClip,
 																	className: "p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40",
 																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" })
 																})]
@@ -29950,7 +31015,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 																	type: "button",
 																	onClick: () => handleInsertTranscriptToNote(clip.transcript),
 																	className: "px-2.5 py-1 rounded-md bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-[11px] font-semibold",
-																	children: draft.type === "checklist" ? "Maddelere Ekle" : "Not Metnine Ekle"
+																	children: draft.type === "checklist" ? u.insertToChecklist : u.insertToText
 																})
 															})]
 														})
@@ -30002,14 +31067,10 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 										className: `flex items-center gap-2 text-sm font-display font-semibold ${color.textLight} ${color.textDark}`,
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Paperclip, { className: "w-4 h-4" }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Dosya & Fotoğraf Ekleri" }),
-											attachments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.filesPanelTitle }),
+											attachments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: `text-xs font-normal ${color.mutedLight} ${color.mutedDark}`,
-												children: [
-													"· ",
-													attachments.length,
-													" ek"
-												]
+												children: u.attachmentsCountLabel(attachments.length)
 											})
 										]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -30022,7 +31083,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 												return (_photoInputRef$curren = photoInputRef.current) === null || _photoInputRef$curren === void 0 ? void 0 : _photoInputRef$curren.click();
 											},
 											className: "px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image$1, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Fotoğraf" })]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image$1, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.photoLabel })]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											disabled: attachmentBusy,
@@ -30031,7 +31092,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 												return (_anyFileInputRef$curr = anyFileInputRef.current) === null || _anyFileInputRef$curr === void 0 ? void 0 : _anyFileInputRef$curr.click();
 											},
 											className: "px-3 py-1.5 rounded-xl bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950 disabled:opacity-60 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Dosya Seç" })]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.selectFile })]
 										})]
 									})]
 								}), showAttachmentsPanel && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -30059,7 +31120,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 														return (_photoInputRef$curren2 = photoInputRef.current) === null || _photoInputRef$curren2 === void 0 ? void 0 : _photoInputRef$curren2.click();
 													},
 													className: "px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200 text-xs font-semibold flex items-center gap-1.5",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image$1, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Fotoğraf Ekle" })]
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image$1, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.addPhoto })]
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
@@ -30069,7 +31130,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 														return (_mediaInputRef$curren = mediaInputRef.current) === null || _mediaInputRef$curren === void 0 ? void 0 : _mediaInputRef$curren.click();
 													},
 													className: "px-2.5 py-1.5 rounded-lg bg-violet-50 dark:bg-violet-950/40 hover:bg-violet-100 dark:hover:bg-violet-900/50 border border-violet-200 dark:border-violet-800/60 text-violet-900 dark:text-violet-200 text-xs font-semibold flex items-center gap-1.5",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Film, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Video / Ses" })]
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Film, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.videoAudioLabel })]
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
@@ -30079,7 +31140,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 														return (_docInputRef$current = docInputRef.current) === null || _docInputRef$current === void 0 ? void 0 : _docInputRef$current.click();
 													},
 													className: "px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/50 border border-sky-200 dark:border-sky-800/60 text-sky-900 dark:text-sky-200 text-xs font-semibold flex items-center gap-1.5",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "PDF / Belge" })]
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.pdfDocLabel })]
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
@@ -30089,17 +31150,17 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 														return (_anyFileInputRef$curr2 = anyFileInputRef.current) === null || _anyFileInputRef$curr2 === void 0 ? void 0 : _anyFileInputRef$curr2.click();
 													},
 													className: "px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-xs font-semibold flex items-center gap-1.5",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Paperclip, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Tüm Dosyalar (ZIP, Office, Kod vb.)" })]
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Paperclip, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.allFilesLabel })]
 												})
 											]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 											className: "text-[11px] text-stone-500 dark:text-stone-400",
-											children: "Fotoğraf, PDF, Word, Excel, PowerPoint, ZIP/RAR, video ve neredeyse tüm dosya türlerini ekleyebilir (tek dosya en fazla 200 MB), sürükleyip bırakabilir veya görseli panodan (Ctrl+V) yapıştırabilirsiniz."
+											children: u.filesHelpText
 										}),
 										attachmentBusy && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "p-2.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 text-xs font-medium text-sky-900 dark:text-sky-100",
-											children: "Dosyalar hazırlanıyor..."
+											children: u.preparingFiles
 										}),
 										attachmentError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200",
@@ -30107,13 +31168,9 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 										}),
 										imageAttachments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "space-y-1.5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 												className: "text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400",
-												children: [
-													"Fotoğraflar (",
-													imageAttachments.length,
-													")"
-												]
+												children: u.photosCount(imageAttachments.length)
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5",
 												children: imageAttachments.map((img) => {
@@ -30123,7 +31180,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 															type: "button",
 															onClick: () => setLightboxAttachment(img),
-															title: "Tam ekranda görüntüle",
+															title: u.viewFullscreen,
 															className: "block w-full aspect-square overflow-hidden",
 															children: previewSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 																src: previewSrc,
@@ -30148,21 +31205,21 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 																		type: "button",
 																		onClick: () => setLightboxAttachment(img),
-																		title: "Büyüt",
+																		title: u.enlarge,
 																		className: "p-1 rounded text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800",
 																		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Maximize2, { className: "w-3 h-3" })
 																	}),
 																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 																		type: "button",
 																		onClick: () => void handleOpenOrDownloadAttachment(img),
-																		title: "Aç / İndir",
+																		title: u.openDownload,
 																		className: "p-1 rounded text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800",
 																		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3 h-3" })
 																	}),
 																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 																		type: "button",
 																		onClick: () => handleDeleteAttachment(img.id),
-																		title: "Sil",
+																		title: t.deleteLabel,
 																		className: "p-1 rounded text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40",
 																		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3 h-3" })
 																	})
@@ -30175,13 +31232,9 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 										}),
 										otherAttachments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "space-y-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 												className: "text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400",
-												children: [
-													"Dosyalar (",
-													otherAttachments.length,
-													")"
-												]
+												children: u.filesCountLabel(otherAttachments.length)
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "space-y-2",
 												children: otherAttachments.map((att) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -30210,25 +31263,26 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 																type: "button",
 																onClick: () => void handleOpenOrDownloadAttachment(att),
 																className: "px-2.5 py-1 rounded-lg bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-[11px] font-semibold flex items-center gap-1 whitespace-nowrap",
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Aç / İndir" })]
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.openDownload })]
 															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 																type: "button",
 																onClick: () => handleDeleteAttachment(att.id),
-																title: "Dosyayı Sil",
+																title: u.deleteFile,
 																className: "p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40",
 																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" })
 															})]
 														})]
 													}), att.kind === "video" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttachmentVideoPlayer, {
 														attachment: att,
-														accessToken
+														accessToken,
+														loadingHint: u.videoLoadingHint
 													})]
 												}, att.id))
 											})]
 										}),
 										attachments.length === 0 && !attachmentBusy && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 											className: "text-xs text-stone-500 dark:text-stone-400 text-center py-1",
-											children: "Henüz eklenmiş dosya veya fotoğraf yok."
+											children: u.noAttachmentsYet
 										})
 									]
 								})]
@@ -30497,11 +31551,11 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 									onClick: () => setShowVoicePanel((v) => !v),
 									title: t.voiceNote,
 									"aria-label": t.voiceNote,
-									className: `min-h-[42px] px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${isRecording ? "bg-rose-600 text-white" : showVoicePanel || ((_draft$voiceClips$len4 = (_draft$voiceClips8 = draft.voiceClips) === null || _draft$voiceClips8 === void 0 ? void 0 : _draft$voiceClips8.length) !== null && _draft$voiceClips$len4 !== void 0 ? _draft$voiceClips$len4 : 0) > 0 ? "bg-black/15 dark:bg-white/15" : "hover:bg-black/10 dark:hover:bg-white/10"} ${isRecording ? "" : `${color.textLight} ${color.textDark}`}`,
+									className: `min-h-[42px] px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${isRecording ? "bg-rose-600 text-white" : showVoicePanel || ((_draft$voiceClips$len5 = (_draft$voiceClips8 = draft.voiceClips) === null || _draft$voiceClips8 === void 0 ? void 0 : _draft$voiceClips8.length) !== null && _draft$voiceClips$len5 !== void 0 ? _draft$voiceClips$len5 : 0) > 0 ? "bg-black/15 dark:bg-white/15" : "hover:bg-black/10 dark:hover:bg-white/10"} ${isRecording ? "" : `${color.textLight} ${color.textDark}`}`,
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-[18px] h-[18px] shrink-0" }), isRecording ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "font-mono tabular-nums",
 										children: formatDuration(recordSeconds)
-									}) : ((_draft$voiceClips$len5 = (_draft$voiceClips9 = draft.voiceClips) === null || _draft$voiceClips9 === void 0 ? void 0 : _draft$voiceClips9.length) !== null && _draft$voiceClips$len5 !== void 0 ? _draft$voiceClips$len5 : 0) > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									}) : ((_draft$voiceClips$len6 = (_draft$voiceClips9 = draft.voiceClips) === null || _draft$voiceClips9 === void 0 ? void 0 : _draft$voiceClips9.length) !== null && _draft$voiceClips$len6 !== void 0 ? _draft$voiceClips$len6 : 0) > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "font-mono tabular-nums",
 										children: (_draft$voiceClips10 = draft.voiceClips) === null || _draft$voiceClips10 === void 0 ? void 0 : _draft$voiceClips10.length
 									}) : null]
@@ -30590,11 +31644,11 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 								type: "button",
 								onClick: () => void handleOpenOrDownloadAttachment(lightboxAttachment),
 								className: "px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 text-xs font-semibold flex items-center gap-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Aç / İndir" })]
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.openDownload })]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: () => setLightboxAttachment(null),
-								"aria-label": "Önizlemeyi kapat",
+								"aria-label": u.closePreview,
 								className: "p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
 							})]
@@ -30605,7 +31659,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 						className: "max-h-[80vh] w-auto max-w-full rounded-xl object-contain shadow-2xl border border-white/15"
 					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "p-10 rounded-xl bg-white/10 text-white text-sm",
-						children: "Fotoğraf yükleniyor..."
+						children: u.loadingPhoto
 					})]
 				})
 			})
@@ -30615,6 +31669,7 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 // src/components/CalendarView.tsx
 var CalendarView = ({ notes, accessToken, language, onOpenNote, onCreateNoteForDate, onRefreshPermissions }) => {
 	const t = getTranslations(language);
+	const u = getUiStrings(language);
 	const todayStr = formatDateYYYYMMDD(/* @__PURE__ */ new Date());
 	const [cursorDate, setCursorDate] = (0, import_react.useState)(() => {
 		const d = /* @__PURE__ */ new Date();
@@ -30651,8 +31706,8 @@ var CalendarView = ({ notes, accessToken, language, onOpenNote, onCreateNoteForD
 		} catch (err) {
 			if (err instanceof CalendarAuthExpiredError) {
 				setNeedsCalendarAuth(true);
-				setCalendarError("Google Takvim etkinliklerini görüntülemek için Google hesabınızdan takvim iznini yenileyin.");
-			} else setCalendarError(err instanceof Error ? err.message : "Google Takvim etkinlikleri yüklenemedi.");
+				setCalendarError(u.calAuthNeeded);
+			} else setCalendarError(err instanceof Error ? err.message : u.calLoadFailed);
 		} finally {
 			setLoadingEvents(false);
 		}
@@ -30747,7 +31802,7 @@ var CalendarView = ({ notes, accessToken, language, onOpenNote, onCreateNoteForD
 	const handleRequestExportNoteToCalendar = (note) => {
 		var _note$reminder, _note$reminder2;
 		if (!accessToken) {
-			setCalendarError("Notu Google Takvime aktarmak için önce Google hesabınızı bağlayın.");
+			setCalendarError(u.calConnectFirst);
 			setNeedsCalendarAuth(true);
 			return;
 		}
@@ -30786,9 +31841,9 @@ var CalendarView = ({ notes, accessToken, language, onOpenNote, onCreateNoteForD
 			if (err instanceof CalendarAuthExpiredError) {
 				setPendingAction(null);
 				setNeedsCalendarAuth(true);
-				setCalendarError("Google Takvim izni süresi doldu. Lütfen tekrar Google hesabınızı onaylayın.");
+				setCalendarError(u.calAuthNeeded);
 			} else {
-				setCalendarError(err instanceof Error ? err.message : "Google Takvim işlemi tamamlanamadı.");
+				setCalendarError(err instanceof Error ? err.message : u.calActionFailed);
 				setPendingAction(null);
 			}
 		} finally {
@@ -30797,15 +31852,15 @@ var CalendarView = ({ notes, accessToken, language, onOpenNote, onCreateNoteForD
 	};
 	const confirmDialogConfig = pendingAction ? pendingAction.type === "create" ? {
 		open: true,
-		title: "Google Takvime Etkinlik Eklensin mi?",
-		description: `"${pendingAction.payload.summary}" etkinliği ${pendingAction.payload.date.split("-").reverse().join(".")} ${pendingAction.payload.allDay || !pendingAction.payload.time ? "(Tüm gün)" : `saat ${pendingAction.payload.time}`} olarak birincil Google Takviminize eklenecektir.`,
-		confirmLabel: "Takvime Ekle",
+		title: u.calConfirmAddTitle,
+		description: `"${pendingAction.payload.summary}" · ${pendingAction.payload.date.split("-").reverse().join(".")} ${pendingAction.payload.allDay || !pendingAction.payload.time ? `(${u.calAllDay})` : pendingAction.payload.time}`,
+		confirmLabel: u.calConfirmAddBtn,
 		variant: "primary"
 	} : {
 		open: true,
-		title: "Google Takvim Etkinliği Silinsin mi?",
-		description: `"${pendingAction.event.summary || "Etkinlik"}" kalıcı olarak Google Takviminizden silinecektir.`,
-		confirmLabel: "Takvimden Sil",
+		title: u.calConfirmDeleteTitle,
+		description: `"${pendingAction.event.summary || u.calUntitledEvent}"`,
+		confirmLabel: u.calConfirmDeleteBtn,
 		variant: "danger"
 	} : {
 		open: false,
@@ -31043,7 +32098,7 @@ var CalendarView = ({ notes, accessToken, language, onOpenNote, onCreateNoteForD
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 												className: "font-display font-semibold text-sm text-stone-900 dark:text-sky-50 truncate",
-												children: ev.summary || "Başlıksız Etkinlik"
+												children: ev.summary || u.calUntitledEvent
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 												className: "text-xs text-sky-800/80 dark:text-sky-200/75 font-mono tabular-nums",
@@ -31060,7 +32115,7 @@ var CalendarView = ({ notes, accessToken, language, onOpenNote, onCreateNoteForD
 											href: ev.htmlLink,
 											target: "_blank",
 											rel: "noreferrer",
-											title: "Google Takvimde Aç",
+											title: u.calOpenInGoogle,
 											className: "p-1.5 rounded-lg text-sky-700 dark:text-sky-300 hover:bg-sky-200/60 dark:hover:bg-sky-800/50",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3.5 h-3.5" })
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -31551,6 +32606,7 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 	const [capturedClip, setCapturedClip] = (0, import_react.useState)(null);
 	const [capturedSpeech, setCapturedSpeech] = (0, import_react.useState)("");
 	const t = getTranslations(settings.language);
+	const u = getUiStrings(settings.language);
 	const [selectedPreset, setSelectedPreset] = (0, import_react.useState)(initialPreset);
 	const [useCustomDateTime, setUseCustomDateTime] = (0, import_react.useState)(false);
 	const [showCustomPicker, setShowCustomPicker] = (0, import_react.useState)(false);
@@ -31558,7 +32614,7 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 	const [customTime, setCustomTime] = (0, import_react.useState)(() => formatTimeHHMM(new Date(Date.now() + 18e5)));
 	const [draftCustomDate, setDraftCustomDate] = (0, import_react.useState)(() => formatDateYYYYMMDD(/* @__PURE__ */ new Date()));
 	const [draftCustomTime, setDraftCustomTime] = (0, import_react.useState)(() => formatTimeHHMM(new Date(Date.now() + 18e5)));
-	const [selectedCategory, setSelectedCategory] = (0, import_react.useState)(settings.quickDefaultCategory || "Hızlı Ses");
+	const [selectedCategory, setSelectedCategory] = (0, import_react.useState)(settings.quickDefaultCategory || u.qvDefaultCategory);
 	const [showCustomCategoryInput, setShowCustomCategoryInput] = (0, import_react.useState)(false);
 	const [customCategoryInput, setCustomCategoryInput] = (0, import_react.useState)("");
 	const [selectedColor, setSelectedColor] = (0, import_react.useState)(settings.quickDefaultColor || "purple");
@@ -31607,7 +32663,7 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 		setErrorMsg(null);
 		let transcript = capturedSpeech.trim();
 		if (chosenMode === "text" || chosenMode === "both") {
-			setSavingStatus("Konuşmanız metne dönüştürülüyor...");
+			setSavingStatus(u.qvTranscribing);
 			try {
 				const decodedText = await transcribeAudioClip(capturedClip.dataUrl, capturedClip.mimeType, (msg) => setSavingStatus(msg));
 				if (decodedText.trim()) transcript = decodedText.trim();
@@ -31617,11 +32673,12 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 		}
 		const now = Date.now();
 		const dateObj = new Date(now);
-		const timeLabel = dateObj.toLocaleTimeString("tr-TR", {
+		const locale = getLocaleForLanguage(settings.language);
+		const timeLabel = dateObj.toLocaleTimeString(locale, {
 			hour: "2-digit",
 			minute: "2-digit"
 		});
-		const dateLabel = dateObj.toLocaleDateString("tr-TR", {
+		const dateLabel = dateObj.toLocaleDateString(locale, {
 			day: "2-digit",
 			month: "short"
 		});
@@ -31652,8 +32709,8 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 			transcript: transcript || void 0
 		};
 		const keepAudio = chosenMode === "voice" || chosenMode === "both" || chosenMode === "text" && !transcript;
-		const noteTitle = extractFirstSentenceTitle(transcript) || `Sesli Not · ${dateLabel} ${timeLabel}`;
-		const noteContent = chosenMode === "text" || chosenMode === "both" ? transcript || "Ses kaydı metne çevrilemediği için ses kaydı olarak güvenle saklandı." : transcript ? transcript : "";
+		const noteTitle = extractFirstSentenceTitle(transcript) || `${t.voiceNote} · ${dateLabel} ${timeLabel}`;
+		const noteContent = chosenMode === "text" || chosenMode === "both" ? transcript || u.qvFallbackVoiceOnly : transcript ? transcript : "";
 		const newNote = {
 			id: `note_${now}_${Math.random().toString(36).slice(2, 6)}`,
 			type: "text",
@@ -31661,7 +32718,7 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 			content: noteContent,
 			items: [],
 			voiceClips: keepAudio ? [clipWithTranscript] : [],
-			category: selectedCategory.trim() || "Hızlı Ses",
+			category: selectedCategory.trim() || u.qvDefaultCategory,
 			color: selectedColor,
 			pinned: false,
 			archived: false,
@@ -31672,8 +32729,8 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 			reminder
 		};
 		const reminderSummary = useCustomDateTime ? `${customDate} ${customTime}` : formatQuickPresetSummary(selectedPreset, settings, dateObj);
-		const modeName = chosenMode === "text" && !transcript ? "Ses Notu (koruma amaçlı)" : formatQuickSaveModeLabel(chosenMode);
-		onSaveNewNote(newNote, reminderSummary ? `${modeName} kaydedildi · Hatırlatıcı: ${reminderSummary}` : `${modeName} kaydedildi.`);
+		const modeName = chosenMode === "text" && !transcript ? u.qvAudioBackupMode : formatQuickSaveModeLabel(chosenMode);
+		onSaveNewNote(newNote, reminderSummary ? u.qvSavedWithReminder(modeName, reminderSummary) : `${modeName} · ${t.save}`);
 		onClose();
 	}, [
 		capturedClip,
@@ -31710,7 +32767,7 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 		autoSaveTriggeredRef.current = false;
 		deadlineMsRef.current = null;
 		if (!((_navigator$mediaDevic = navigator.mediaDevices) === null || _navigator$mediaDevic === void 0 ? void 0 : _navigator$mediaDevic.getUserMedia) || typeof MediaRecorder === "undefined") {
-			setErrorMsg("Bu cihazda veya tarayıcıda mikrofon kaydı desteklenmiyor.");
+			setErrorMsg(u.qvNoMicSupport);
 			setStage("ready");
 			return;
 		}
@@ -31768,7 +32825,7 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 				const spokenPreview = (speechFinalRef.current || speechLatestRef.current).trim();
 				stopRecordingHardware();
 				if (blob.size === 0) {
-					setErrorMsg("Ses verisi alınamadı. Lütfen mikrofona tekrar konuşun.");
+					setErrorMsg(u.qvNoAudioData);
 					setStage("ready");
 					return;
 				}
@@ -31795,7 +32852,7 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 						setStage("decision");
 					}
 				} catch {
-					setErrorMsg("Ses kaydı işlenemedi.");
+					setErrorMsg(u.qvProcessFailed);
 					setStage("ready");
 				}
 			};
@@ -31807,13 +32864,14 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 			}, 1e3);
 		} catch {
 			stopRecordingHardware();
-			setErrorMsg("Mikrofon izni verilmedi veya mikrofon bulunamadı.");
+			setErrorMsg(u.qvMicDenied);
 			setStage("ready");
 		}
 	}, [
 		settings.quickDecisionSeconds,
 		settings.quickSaveMode,
-		stopRecordingHardware
+		stopRecordingHardware,
+		u
 	]);
 	(0, import_react.useEffect)(() => {
 		if (!open) {
@@ -31826,7 +32884,7 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 			return;
 		}
 		setSelectedPreset(initialPreset);
-		setSelectedCategory(settings.quickDefaultCategory || "Hızlı Ses");
+		setSelectedCategory(settings.quickDefaultCategory || u.qvDefaultCategory);
 		setSelectedColor(settings.quickDefaultColor || "purple");
 		setSecondsLeft(settings.quickDecisionSeconds);
 		setCountdownPaused(false);
@@ -31908,7 +32966,7 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 		className: "fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-xs",
 		role: "dialog",
 		"aria-modal": "true",
-		"aria-label": "Hızlı Sesli Not Widget'ı",
+		"aria-label": u.qvTitle,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "w-full sm:max-w-lg max-h-[94vh] rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col overflow-hidden",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -31922,10 +32980,10 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 						className: "min-w-0",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 							className: "font-display font-bold text-base text-stone-900 dark:text-stone-50 truncate",
-							children: "Hızlı Sesli Not"
+							children: u.qvTitle
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "text-xs text-stone-500 dark:text-stone-400 truncate",
-							children: "Konuşun, hatırlatıcı seçin veya cebinize koyun"
+							children: u.qvSubtitle
 						})]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -31936,13 +32994,13 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 							handleCancelAndClose();
 							onOpenSettings();
 						},
-						title: "Hızlı Not Ayarları",
+						title: u.qvSettingsTooltip,
 						className: "min-h-[40px] min-w-[40px] rounded-xl text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings2, { className: "w-4 h-4" })
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: handleCancelAndClose,
-						title: "Kapat",
+						title: t.close,
 						className: "min-h-[40px] min-w-[40px] rounded-xl text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
 					})]
@@ -31965,28 +33023,28 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 										type: "button",
 										onClick: stage === "recording" ? handleStopRecording : () => void startRecording(),
 										className: `w-20 h-20 rounded-full flex items-center justify-center transition-transform active:scale-95 shadow-lg ${stage === "recording" ? "bg-rose-600 text-white" : "bg-amber-400 text-stone-950 hover:bg-amber-300"}`,
-										"aria-label": stage === "recording" ? "Kaydı Durdur" : "Kaydı Başlat",
+										"aria-label": stage === "recording" ? u.qvStopRec : u.qvStartRec,
 										children: stage === "recording" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Square, { className: "w-8 h-8 fill-current" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-9 h-9" })
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 										className: "font-mono tabular-nums text-2xl font-bold text-stone-900 dark:text-stone-50",
 										children: formatDuration(recordSeconds)
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 										className: "text-xs text-stone-500 dark:text-stone-400 mt-1",
-										children: stage === "recording" ? "Dinleniyor... Bitirdiğinizde aşağıdaki düğmeye basın" : "Başlamak için mikrofona dokunun"
+										children: stage === "recording" ? u.qvListeningHint : u.qvTapToStart
 									})] })]
 								}),
 								liveSpeechText && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "p-3 rounded-xl bg-white dark:bg-stone-950/60 border border-stone-200 dark:border-stone-800 text-left text-xs text-stone-700 dark:text-stone-200",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "font-semibold text-stone-500 dark:text-stone-400 block mb-0.5",
-										children: "Algılanan konuşma:"
+										children: u.qvDetectedSpeech
 									}), liveSpeechText]
 								}),
 								stage === "recording" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: handleStopRecording,
 									className: "w-full min-h-[48px] px-4 py-3 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 font-display font-bold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-opacity",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Square, { className: "w-4 h-4 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Kaydı Bitir ve Seçenekleri Gör" })]
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Square, { className: "w-4 h-4 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.qvFinishAndChoose })]
 								})
 							]
 						})
@@ -32007,16 +33065,16 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 											className: "min-w-0",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 												className: "font-display font-bold text-sm text-stone-900 dark:text-stone-50",
-												children: "Sesi nasıl saklamak istersiniz?"
+												children: u.qvHowToSave
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 												className: "text-xs text-stone-600 dark:text-stone-300",
-												children: countdownPaused ? "Sayaç duraklatıldı. İstediğiniz seçeneğe dokunun." : `${secondsLeft} sn içinde karar vermezseniz varsayılan (${formatQuickSaveModeLabel(settings.quickSaveMode)}) olarak kaydedilir.`
+												children: countdownPaused ? u.qvTimerPaused : u.qvTimerHint(secondsLeft, formatQuickSaveModeLabel(settings.quickSaveMode))
 											})]
 										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										onClick: handleTogglePause,
-										title: countdownPaused ? "Sayacı Devam Ettir" : "Sayacı Duraklat",
+										title: countdownPaused ? u.qvResumeTimer : u.qvPauseTimer,
 										className: "min-h-[38px] min-w-[38px] rounded-xl bg-white/80 dark:bg-black/30 border border-amber-300/70 dark:border-amber-500/40 text-stone-800 dark:text-stone-100 flex items-center justify-center shrink-0",
 										children: countdownPaused ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pause, { className: "w-4 h-4" })
 									})]
@@ -32034,7 +33092,7 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 									className: "flex items-center justify-between text-xs text-stone-600 dark:text-stone-300",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "font-semibold",
-										children: "Kaydedilen Ses"
+										children: u.qvSavedAudioLabel
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "font-mono tabular-nums",
 										children: formatDuration(capturedClip.durationSec)
@@ -32056,11 +33114,11 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 											className: "flex items-center gap-2",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "font-display font-bold text-sm",
-												children: "Ses Olarak"
+												children: u.qvAsAudioLabel
 											})]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "text-[11px] opacity-80",
-											children: settings.quickSaveMode === "voice" ? "Varsayılan · Hemen sakla" : "Ses kaydı sakla"
+											children: settings.quickSaveMode === "voice" ? u.qvVoiceDefaultHint : u.qvVoiceSaveHint
 										})]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -32071,11 +33129,11 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 											className: "flex items-center gap-2",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "font-display font-bold text-sm",
-												children: "Yazılı Not"
+												children: u.qvTextTitle
 											})]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "text-[11px] opacity-80",
-											children: settings.quickSaveMode === "text" ? "Varsayılan · Metne çevir" : "Metne dönüştür"
+											children: settings.quickSaveMode === "text" ? u.qvTextDefaultHint : u.qvTextSaveHint
 										})]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -32084,13 +33142,17 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 										className: `min-h-[54px] p-3 rounded-xl border text-left transition-colors flex sm:flex-col items-center sm:items-start justify-between sm:justify-center gap-2 ${settings.quickSaveMode === "both" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-stone-900 dark:border-amber-400" : "bg-stone-50 dark:bg-stone-900/70 text-stone-900 dark:text-stone-100 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800"}`,
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "flex items-center gap-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 												className: "font-display font-bold text-sm",
-												children: "Ses + Metin"
+												children: [
+													t.voiceNote,
+													" + ",
+													t.textNote
+												]
 											})]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "text-[11px] opacity-80",
-											children: settings.quickSaveMode === "both" ? "Varsayılan · İkisi birden" : "İkisini de sakla"
+											children: settings.quickSaveMode === "both" ? u.qvBothDefaultHint : u.qvBothSaveHint
 										})]
 									})
 								]
@@ -32106,11 +33168,11 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "font-display font-bold text-base text-stone-900 dark:text-stone-100",
-								children: "Notunuz Kaydediliyor"
+								children: t.savingNoteTitle
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "text-xs text-stone-500 dark:text-stone-400",
-								children: savingStatus || "Lütfen bekleyin..."
+								children: savingStatus || t.pleaseWait
 							})
 						]
 					}),
@@ -32207,7 +33269,7 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 								className: "flex flex-wrap items-center justify-between gap-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "text-xs font-semibold text-stone-700 dark:text-stone-300",
-									children: "Kategori"
+									children: t.categoryLabel
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex flex-wrap gap-1",
 									children: [Array.from(/* @__PURE__ */ new Set([...availableCategories, ...(selectedCategory === null || selectedCategory === void 0 ? void 0 : selectedCategory.trim()) ? [selectedCategory.trim()] : []])).map((cat) => {
@@ -32215,13 +33277,13 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 											type: "button",
 											onClick: () => setSelectedCategory(cat),
 											className: `px-2.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${selectedCategory === cat ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700"}`,
-											children: cat
+											children: getLocalizedCategoryName(cat, settings.language)
 										}, cat);
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
 										onClick: () => setShowCustomCategoryInput((v) => !v),
 										className: "px-2.5 py-1 rounded-lg text-xs font-semibold border border-dashed border-stone-300 dark:border-stone-600 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1 whitespace-nowrap",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Özel" })]
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.customTag })]
 									})]
 								})]
 							}), showCustomCategoryInput && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -32243,7 +33305,7 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 											}
 										}
 									},
-									placeholder: "Özel kategori adı...",
+									placeholder: u.qvCustomCatPlaceholder,
 									className: "flex-1 px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs text-stone-900 dark:text-stone-100"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
@@ -32257,23 +33319,24 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 										setShowCustomCategoryInput(false);
 									},
 									className: "px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-semibold whitespace-nowrap",
-									children: "Ekle"
+									children: u.addBtn
 								})]
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center justify-between gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "text-xs font-semibold text-stone-700 dark:text-stone-300",
-								children: "Not Rengi"
+								children: u.noteColorLabel
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								className: "flex items-center gap-1.5 flex-wrap",
 								children: NOTE_COLORS.map((c) => {
 									const active = selectedColor === c.id;
+									const colorName = getLocalizedColorName(c.id, settings.language);
 									return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										onClick: () => setSelectedColor(c.id),
-										title: c.name,
-										"aria-label": `Renk: ${c.name}`,
+										title: colorName,
+										"aria-label": `${t.colorLabel}: ${colorName}`,
 										className: `w-6 h-6 rounded-full border-2 flex items-center justify-center transition-transform ${active ? "scale-110 border-stone-900 dark:border-white" : "border-black/15 dark:border-white/20"}`,
 										style: { backgroundColor: c.swatch },
 										children: active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-stone-950 stroke-[2.75]" })
@@ -32287,8 +33350,464 @@ var QuickVoiceModal = ({ open, settings, availableCategories, initialPreset = "n
 		})
 	});
 };
+// src/lib/settingsLabels.ts
+var LABELS = {
+	tr: {
+		navAppearance: "Görünüm & Dil",
+		navVoice: "Sesli Not & Widget",
+		navReminders: "Hatırlatıcı & Ses",
+		navSync: "Yedekleme & Google",
+		navUpdates: "Güncelleme & Hakkında",
+		editorTitle: "Düzenleyici Tercihleri",
+		editorDesc: "Not yazma ve kontrol listesi görünümünü özelleştirin.",
+		linedPaper: "Çizgili Kağıt",
+		linedPaperDesc: "Metin notlarının arkasında ince yatay çizgiler gösterir",
+		moveChecked: "Tamamlananları Alta Taşı",
+		moveCheckedDesc: "İşaretlenen liste maddelerini otomatik olarak en alta alır",
+		fontSize: "Yazı Boyutu",
+		fontSmall: "Küçük",
+		fontMedium: "Orta",
+		fontLarge: "Büyük",
+		voiceDefaultsTitle: "Hızlı Sesli Not Varsayılanları",
+		voiceDefaultsDesc: "Sayaç bittiğinde seçim yapmazsanız bu ayarlarla kaydedilir.",
+		defaultSaveMode: "Varsayılan Kayıt Şekli",
+		modeVoice: "Ses Notu",
+		modeVoiceDesc: "Sesi doğrudan saklar",
+		modeText: "Yazılı Not",
+		modeTextDesc: "Konuşmayı metne çevirir",
+		modeBoth: "Ses + Metin",
+		modeBothDesc: "İkisini birlikte saklar",
+		decisionTimer: "Karar Sayacı Süresi",
+		instantSec: "Anında (0sn)",
+		secSuffix: "sn",
+		defaultCategory: "Varsayılan Kategori",
+		defaultColor: "Varsayılan Hızlı Not Rengi",
+		windowsTitle: "Windows Masaüstü Ayarları",
+		windowsDesc: "Her zaman üstte kalan küçük pencere ve otomatik başlatma.",
+		windowsWidget: "Her Zaman Üstte Widget",
+		windowsWidgetDesc: "Tüm pencerelerin üzerinde durur; siz kapatana kadar açık kalır",
+		windowsAutoStart: "Windows Açılışında Başlat",
+		windowsAutoStartDesc: "Bilgisayar açıldığında RenkNot arka planda hazır olur",
+		androidGuideTitle: "Android Widget ve Kilit Ekranı Ses Kaydı",
+		androidGuideWidget: "Ana ekrana basılı tutup Widget’lar → RenkNot Hızlı Ses ekleyin. Arka Plan Kaydı düğmesi uygulamayı açmadan sesi kaydeder.",
+		androidGuideLock: "Bildirim paneline RenkNot · Ses Kaydet kutucuğunu ekleyin veya simgeye uzun basıp Arka Plan Ses kısayolunu kullanın.",
+		timesTitle: "Varsayılan Sabah / Akşam Saatleri",
+		timesDesc: "Widget üzerinden Sabah veya Akşam seçtiğinizde kullanılacak saatler.",
+		quickPersistTitle: "Hızlı Hatırlatıcılarda Kalıcı Alarm",
+		quickPersistDesc: "Bildirim geldiğinde siz iptal edene kadar uyarmaya devam eder",
+		alarmToneLabel: "Alarm Sesi",
+		toneChime: "Yumuşak Çan",
+		toneBell: "Klasik Zil",
+		tonePulse: "Dikkat Çekici",
+		googleTitle: "Google Hesabı ve Senkronizasyon",
+		googleDesc: "Hesabınızı bağladığınızda notlarınız Google Drive ile eşitlenir ve buluta yedeklenir.",
+		connectedAccount: "Bağlı Google Hesabı",
+		savedAccountPending: "Kayıtlı hesap (yeniden doğrulama bekleniyor)",
+		switchAccount: "Hesap Değiştir",
+		disconnect: "Bağlantıyı Kes",
+		autoSyncTitle: "Otomatik Google Senkronizasyonu",
+		autoSyncDesc: "Açılışta ve not değişikliklerinde otomatik eşitler",
+		syncNow: "Şimdi Eşitle",
+		syncing: "Eşitleniyor...",
+		lastSync: "Son",
+		createBackup: "Yeni Drive Yedeği Oluştur",
+		refreshList: "Listeyi Yenile",
+		driveBackupsTitle: "Google Drive Yedekleri",
+		driveFolderDesc: (f) => `Tüm yedekler ve ek dosyalar Drive’da “${f}” klasöründe toplanır.`,
+		driveBackupsEmpty: "Bu hesapta henüz bir RenkNot yedeği bulunamadı.",
+		merge: "Birleştir",
+		restore: "Geri Yükle",
+		overwrite: "Üzerine Yaz",
+		localBackupTitle: "Cihaz İçi Dosya Yedeği",
+		localBackupDesc: "İnternetsiz çalışır; JSON olarak dışa veya içe aktarabilirsiniz.",
+		exportJson: "JSON İndir",
+		importJson: "JSON Yükle",
+		currentInstall: "Mevcut Kurulum",
+		autoCheckTitle: "Açılışta Otomatik Denetle",
+		autoCheckDesc: "Yeni sürüm yayınlandığında üst kısımda bildirim gösterir",
+		webUpdateReady: "Web / PWA Yeni Sürüm Hazır",
+		webUpToDate: "Web / PWA Sürümü Güncel",
+		webAutoUpdate: "Web / PWA Otomatik Güncelleme",
+		webReadyDesc: "Yeni arayüz ve özellikler hazır. Uygulamak için dokunun.",
+		webUpToDateDesc: "Yeni sürüm yayınlandığında otomatik algılanır. Önbellekte kalırsa buradan yenileyin.",
+		updateAndReload: "Şimdi Güncelle ve Yenile",
+		updating: "Güncelleniyor...",
+		clearCacheReload: "Önbelleği Temizle ve Yenile",
+		installWebApp: "Web Uygulamasını Kur",
+		safeCacheHint: "Notlarınız, hatırlatıcılarınız ve dosyalarınız (200 MB’a kadar) korunur; yalnızca uygulama dosyaları yenilenir.",
+		mobileDesktopPackages: "Mobil ve Masaüstü Paketleri",
+		newVersionReady: "Yeni Sürüm Hazır",
+		appUpToDate: "Uygulamanız Güncel",
+		downloadInstallApk: "APK İndir ve Kur",
+		downloadInstallExe: "Windows EXE İndir ve Kur",
+		madeBy: "tarafından yapılmıştır."
+	},
+	en: {
+		navAppearance: "Appearance & Language",
+		navVoice: "Voice & Widget",
+		navReminders: "Reminders & Sound",
+		navSync: "Backup & Google",
+		navUpdates: "Updates & About",
+		editorTitle: "Editor Preferences",
+		editorDesc: "Customize how notes and checklists look and behave.",
+		linedPaper: "Lined Paper",
+		linedPaperDesc: "Shows subtle horizontal lines behind text notes",
+		moveChecked: "Move Completed to Bottom",
+		moveCheckedDesc: "Automatically pushes checked items to the bottom of the list",
+		fontSize: "Font Size",
+		fontSmall: "Small",
+		fontMedium: "Medium",
+		fontLarge: "Large",
+		voiceDefaultsTitle: "Quick Voice Defaults",
+		voiceDefaultsDesc: "Used automatically when the countdown ends without a manual choice.",
+		defaultSaveMode: "Default Save Mode",
+		modeVoice: "Voice Note",
+		modeVoiceDesc: "Saves raw audio only",
+		modeText: "Text Note",
+		modeTextDesc: "Transcribes speech to text",
+		modeBoth: "Voice + Text",
+		modeBothDesc: "Keeps both together",
+		decisionTimer: "Decision Countdown",
+		instantSec: "Instant (0s)",
+		secSuffix: "s",
+		defaultCategory: "Default Category",
+		defaultColor: "Default Quick Note Color",
+		windowsTitle: "Windows Desktop Settings",
+		windowsDesc: "Control the always-on-top mini window and launch on startup.",
+		windowsWidget: "Always-On-Top Widget",
+		windowsWidgetDesc: "Stays above all windows until you close it",
+		windowsAutoStart: "Start with Windows",
+		windowsAutoStartDesc: "Keeps RenkNot ready in the background after login",
+		androidGuideTitle: "Android Widget & Lock-Screen Recording",
+		androidGuideWidget: "Long-press your home screen and add Widgets → RenkNot Quick Voice. Background Record captures without opening the app.",
+		androidGuideLock: "Add the RenkNot · Record tile to Quick Settings or long-press the app icon for the Background Voice shortcut.",
+		timesTitle: "Default Morning / Evening Times",
+		timesDesc: "Used when selecting Morning or Evening from quick shortcuts.",
+		quickPersistTitle: "Persistent Alarm for Quick Reminders",
+		quickPersistDesc: "Keeps alerting you until you explicitly cancel it",
+		alarmToneLabel: "Alarm Tone",
+		toneChime: "Soft Chime",
+		toneBell: "Classic Bell",
+		tonePulse: "Pulse Alert",
+		googleTitle: "Google Account & Sync",
+		googleDesc: "Connect once to keep your notes backed up and synced with Google Drive.",
+		connectedAccount: "Connected Google Account",
+		savedAccountPending: "Saved account (re-authentication required)",
+		switchAccount: "Switch Account",
+		disconnect: "Disconnect",
+		autoSyncTitle: "Automatic Google Sync",
+		autoSyncDesc: "Syncs automatically on launch and after changes",
+		syncNow: "Sync Now",
+		syncing: "Syncing...",
+		lastSync: "Last",
+		createBackup: "Create Drive Backup",
+		refreshList: "Refresh List",
+		driveBackupsTitle: "Google Drive Backups",
+		driveFolderDesc: (f) => `All backups and attachments are grouped inside “${f}” on Drive.`,
+		driveBackupsEmpty: "No RenkNot backups found in this Google account yet.",
+		merge: "Merge",
+		restore: "Restore",
+		overwrite: "Overwrite",
+		localBackupTitle: "Offline File Backup",
+		localBackupDesc: "Works without internet; export or import your notes as JSON.",
+		exportJson: "Export JSON",
+		importJson: "Import JSON",
+		currentInstall: "Installed Version",
+		autoCheckTitle: "Check Automatically on Launch",
+		autoCheckDesc: "Shows a banner at the top when a new release is available",
+		webUpdateReady: "Web / PWA Update Ready",
+		webUpToDate: "Web / PWA is Up to Date",
+		webAutoUpdate: "Web / PWA Auto Update",
+		webReadyDesc: "New interface and features are ready to apply.",
+		webUpToDateDesc: "Updates are detected automatically. Use the button below if cached.",
+		updateAndReload: "Update & Reload",
+		updating: "Updating...",
+		clearCacheReload: "Clear Cache & Reload",
+		installWebApp: "Install Web App",
+		safeCacheHint: "Your notes, reminders, and files (up to 200 MB) are preserved; only app files are refreshed.",
+		mobileDesktopPackages: "Mobile & Desktop Packages",
+		newVersionReady: "New Version Available",
+		appUpToDate: "App is Up to Date",
+		downloadInstallApk: "Download & Install APK",
+		downloadInstallExe: "Download & Install Windows EXE",
+		madeBy: "crafted this app."
+	},
+	de: {
+		navAppearance: "Design & Sprache",
+		navVoice: "Sprache & Widget",
+		navReminders: "Erinnerungen & Ton",
+		navSync: "Backup & Google",
+		navUpdates: "Updates & Info",
+		editorTitle: "Editor-Einstellungen",
+		editorDesc: "Passen Sie Darstellung und Verhalten Ihrer Notizen an.",
+		linedPaper: "Linienpapier",
+		linedPaperDesc: "Zeigt dezente Linien im Hintergrund von Textnotizen",
+		moveChecked: "Erledigte nach unten",
+		moveCheckedDesc: "Verschiebt abgehakte Listenpunkte automatisch nach unten",
+		fontSize: "Schriftgröße",
+		fontSmall: "Klein",
+		fontMedium: "Mittel",
+		fontLarge: "Groß",
+		voiceDefaultsTitle: "Schnell-Sprachnotiz Standards",
+		voiceDefaultsDesc: "Wird genutzt, wenn der Countdown ohne Auswahl abläuft.",
+		defaultSaveMode: "Standard-Speichermodus",
+		modeVoice: "Sprachnotiz",
+		modeVoiceDesc: "Speichert nur Audio",
+		modeText: "Textnotiz",
+		modeTextDesc: "Wandelt Sprache in Text um",
+		modeBoth: "Audio + Text",
+		modeBothDesc: "Speichert beides zusammen",
+		decisionTimer: "Countdown-Dauer",
+		instantSec: "Sofort (0s)",
+		secSuffix: "s",
+		defaultCategory: "Standard-Kategorie",
+		defaultColor: "Standard-Farbe",
+		windowsTitle: "Windows-Desktop-Optionen",
+		windowsDesc: "Schwebendes Widget und Autostart beim Systemstart.",
+		windowsWidget: "Widget immer im Vordergrund",
+		windowsWidgetDesc: "Bleibt über allen Fenstern bis zum Schließen",
+		windowsAutoStart: "Mit Windows starten",
+		windowsAutoStartDesc: "Startet RenkNot automatisch im Hintergrund",
+		androidGuideTitle: "Android-Widget & Sperrbildschirm-Aufnahme",
+		androidGuideWidget: "Startbildschirm gedrückt halten → Widgets → RenkNot Schnell-Sprache hinzufügen.",
+		androidGuideLock: "Kachel „RenkNot · Aufnahme“ in den Schnelleinstellungen hinzufügen oder App-Symbol gedrückt halten.",
+		timesTitle: "Morgen- / Abendzeiten",
+		timesDesc: "Standardzeiten für Schnellauswahl Morgen oder Abend.",
+		quickPersistTitle: "Dauerhafter Alarm für Schnell-Erinnerungen",
+		quickPersistDesc: "Erinnert weiter, bis Sie den Alarm abbrechen",
+		alarmToneLabel: "Alarmton",
+		toneChime: "Sanfter Klang",
+		toneBell: "Klassische Glocke",
+		tonePulse: "Puls-Signal",
+		googleTitle: "Google-Konto & Synchronisierung",
+		googleDesc: "Einmal verbinden, um Notizen automatisch in Google Drive zu sichern.",
+		connectedAccount: "Verbundenes Google-Konto",
+		savedAccountPending: "Gespeichertes Konto (erneute Anmeldung nötig)",
+		switchAccount: "Konto wechseln",
+		disconnect: "Trennen",
+		autoSyncTitle: "Automatische Synchronisierung",
+		autoSyncDesc: "Synchronisiert beim Start und nach Änderungen",
+		syncNow: "Jetzt synchronisieren",
+		syncing: "Synchronisiere...",
+		lastSync: "Zuletzt",
+		createBackup: "Drive-Backup erstellen",
+		refreshList: "Aktualisieren",
+		driveBackupsTitle: "Google Drive Backups",
+		driveFolderDesc: (f) => `Alle Backups und Anhänge werden im Ordner „${f}“ auf Drive gesammelt.`,
+		driveBackupsEmpty: "Noch keine RenkNot-Backups gefunden.",
+		merge: "Zusammenführen",
+		restore: "Wiederherstellen",
+		overwrite: "Überschreiben",
+		localBackupTitle: "Lokales Datei-Backup",
+		localBackupDesc: "Funktioniert offline als JSON-Export/Import.",
+		exportJson: "JSON exportieren",
+		importJson: "JSON importieren",
+		currentInstall: "Installierte Version",
+		autoCheckTitle: "Beim Start automatisch prüfen",
+		autoCheckDesc: "Zeigt oben einen Hinweis bei neuen Versionen",
+		webUpdateReady: "Web / PWA Update bereit",
+		webUpToDate: "Web / PWA ist aktuell",
+		webAutoUpdate: "Web / PWA Auto-Update",
+		webReadyDesc: "Neue Funktionen sind bereit zur Aktivierung.",
+		webUpToDateDesc: "Updates werden automatisch erkannt. Bei Bedarf Cache leeren.",
+		updateAndReload: "Jetzt aktualisieren",
+		updating: "Aktualisiere...",
+		clearCacheReload: "Cache leeren & neu laden",
+		installWebApp: "Web-App installieren",
+		safeCacheHint: "Ihre Notizen und Dateien (bis 200 MB) bleiben vollständig erhalten.",
+		mobileDesktopPackages: "Mobil- & Desktop-Pakete",
+		newVersionReady: "Neue Version verfügbar",
+		appUpToDate: "App ist aktuell",
+		downloadInstallApk: "APK laden & installieren",
+		downloadInstallExe: "Windows EXE laden",
+		madeBy: "hat diese App erstellt."
+	},
+	fr: {
+		navAppearance: "Apparence & Langue",
+		navVoice: "Voix & Widget",
+		navReminders: "Rappels & Son",
+		navSync: "Sauvegarde & Google",
+		navUpdates: "Mises à jour & Info",
+		editorTitle: "Préférences de l’éditeur",
+		editorDesc: "Personnalisez l’affichage des notes et des listes.",
+		linedPaper: "Papier ligné",
+		linedPaperDesc: "Affiche de fines lignes sous les notes texte",
+		moveChecked: "Terminés en bas",
+		moveCheckedDesc: "Place automatiquement les éléments cochés en bas",
+		fontSize: "Taille du texte",
+		fontSmall: "Petit",
+		fontMedium: "Moyen",
+		fontLarge: "Grand",
+		voiceDefaultsTitle: "Valeurs par défaut dictée rapide",
+		voiceDefaultsDesc: "Utilisé automatiquement à la fin du compte à rebours.",
+		defaultSaveMode: "Mode d’enregistrement",
+		modeVoice: "Note vocale",
+		modeVoiceDesc: "Audio uniquement",
+		modeText: "Note texte",
+		modeTextDesc: "Transcrit en texte",
+		modeBoth: "Audio + Texte",
+		modeBothDesc: "Conserve les deux",
+		decisionTimer: "Compte à rebours",
+		instantSec: "Immédiat (0s)",
+		secSuffix: "s",
+		defaultCategory: "Catégorie par défaut",
+		defaultColor: "Couleur par défaut",
+		windowsTitle: "Options Windows",
+		windowsDesc: "Widget toujours au premier plan et démarrage auto.",
+		windowsWidget: "Widget au premier plan",
+		windowsWidgetDesc: "Reste visible au-dessus des autres fenêtres",
+		windowsAutoStart: "Lancer avec Windows",
+		windowsAutoStartDesc: "Prépare RenkNot en arrière-plan au démarrage",
+		androidGuideTitle: "Widget Android & écran verrouillé",
+		androidGuideWidget: "Appuyez longuement sur l’écran d’accueil → Widgets → RenkNot Voix Rapide.",
+		androidGuideLock: "Ajoutez la tuile RenkNot · Enregistrer aux paramètres rapides.",
+		timesTitle: "Heures Matin / Soir",
+		timesDesc: "Heures utilisées pour les raccourcis Matin et Soir.",
+		quickPersistTitle: "Alarme persistante rapide",
+		quickPersistDesc: "Continue d’alerter jusqu’à annulation manuelle",
+		alarmToneLabel: "Sonnerie",
+		toneChime: "Carillon doux",
+		toneBell: "Cloche classique",
+		tonePulse: "Alerte vive",
+		googleTitle: "Compte Google & Synchro",
+		googleDesc: "Connectez votre compte pour sauvegarder sur Google Drive.",
+		connectedAccount: "Compte Google connecté",
+		savedAccountPending: "Compte enregistré (reconnexion requise)",
+		switchAccount: "Changer de compte",
+		disconnect: "Déconnecter",
+		autoSyncTitle: "Synchronisation auto",
+		autoSyncDesc: "Synchronise au lancement et après chaque modification",
+		syncNow: "Synchroniser",
+		syncing: "Synchronisation...",
+		lastSync: "Dernière",
+		createBackup: "Nouvelle sauvegarde Drive",
+		refreshList: "Actualiser",
+		driveBackupsTitle: "Sauvegardes Google Drive",
+		driveFolderDesc: (f) => `Toutes les sauvegardes et pièces jointes sont regroupées dans « ${f} » sur Drive.`,
+		driveBackupsEmpty: "Aucune sauvegarde trouvée sur ce compte.",
+		merge: "Fusionner",
+		restore: "Restaurer",
+		overwrite: "Remplacer",
+		localBackupTitle: "Sauvegarde locale",
+		localBackupDesc: "Fonctionne hors ligne via fichier JSON.",
+		exportJson: "Exporter JSON",
+		importJson: "Importer JSON",
+		currentInstall: "Version installée",
+		autoCheckTitle: "Vérifier au démarrage",
+		autoCheckDesc: "Affiche un bandeau lorsqu’une mise à jour est disponible",
+		webUpdateReady: "Mise à jour Web / PWA prête",
+		webUpToDate: "Web / PWA à jour",
+		webAutoUpdate: "Mise à jour auto Web / PWA",
+		webReadyDesc: "Les nouveautés sont prêtes à être appliquées.",
+		webUpToDateDesc: "Détection automatique active. Rechargez si besoin.",
+		updateAndReload: "Mettre à jour",
+		updating: "Mise à jour...",
+		clearCacheReload: "Vider le cache et recharger",
+		installWebApp: "Installer l’app Web",
+		safeCacheHint: "Vos notes et fichiers (200 Mo max) restent intacts.",
+		mobileDesktopPackages: "Paquets Mobile & Bureau",
+		newVersionReady: "Nouvelle version disponible",
+		appUpToDate: "Application à jour",
+		downloadInstallApk: "Télécharger APK",
+		downloadInstallExe: "Télécharger EXE Windows",
+		madeBy: "a créé cette app."
+	},
+	es: {
+		navAppearance: "Apariencia e Idioma",
+		navVoice: "Voz y Widget",
+		navReminders: "Recordatorios y Sonido",
+		navSync: "Copia y Google",
+		navUpdates: "Actualizaciones e Info",
+		editorTitle: "Preferencias del editor",
+		editorDesc: "Personaliza cómo se ven las notas y listas.",
+		linedPaper: "Papel rayado",
+		linedPaperDesc: "Muestra líneas sutiles en notas de texto",
+		moveChecked: "Completados al final",
+		moveCheckedDesc: "Mueve automáticamente los elementos marcados abajo",
+		fontSize: "Tamaño de texto",
+		fontSmall: "Pequeño",
+		fontMedium: "Medio",
+		fontLarge: "Grande",
+		voiceDefaultsTitle: "Voz rápida por defecto",
+		voiceDefaultsDesc: "Se aplica cuando termina el contador sin elegir manualmente.",
+		defaultSaveMode: "Modo de guardado",
+		modeVoice: "Nota de voz",
+		modeVoiceDesc: "Solo audio",
+		modeText: "Nota de texto",
+		modeTextDesc: "Transcribe a texto",
+		modeBoth: "Audio + Texto",
+		modeBothDesc: "Guarda ambos",
+		decisionTimer: "Tiempo de decisión",
+		instantSec: "Instantáneo (0s)",
+		secSuffix: "s",
+		defaultCategory: "Categoría por defecto",
+		defaultColor: "Color por defecto",
+		windowsTitle: "Ajustes de Windows",
+		windowsDesc: "Widget siempre visible e inicio automático.",
+		windowsWidget: "Widget siempre encima",
+		windowsWidgetDesc: "Permanece sobre las ventanas hasta cerrarlo",
+		windowsAutoStart: "Iniciar con Windows",
+		windowsAutoStartDesc: "Prepara RenkNot en segundo plano al encender",
+		androidGuideTitle: "Widget Android y pantalla bloqueada",
+		androidGuideWidget: "Mantén pulsado el inicio → Widgets → RenkNot Voz Rápida.",
+		androidGuideLock: "Añade el icono RenkNot · Grabar en ajustes rápidos.",
+		timesTitle: "Horas de mañana / noche",
+		timesDesc: "Usadas al elegir Mañana o Noche desde accesos rápidos.",
+		quickPersistTitle: "Alarma persistente en rápidos",
+		quickPersistDesc: "Sigue avisando hasta que la canceles",
+		alarmToneLabel: "Tono de alarma",
+		toneChime: "Campanilla suave",
+		toneBell: "Campana clásica",
+		tonePulse: "Alerta intensa",
+		googleTitle: "Cuenta Google y sincronización",
+		googleDesc: "Conecta una vez para respaldar tus notas en Google Drive.",
+		connectedAccount: "Cuenta Google conectada",
+		savedAccountPending: "Cuenta guardada (requiere volver a iniciar sesión)",
+		switchAccount: "Cambiar cuenta",
+		disconnect: "Desconectar",
+		autoSyncTitle: "Sincronización automática",
+		autoSyncDesc: "Sincroniza al abrir y tras cada cambio",
+		syncNow: "Sincronizar ahora",
+		syncing: "Sincronizando...",
+		lastSync: "Última",
+		createBackup: "Crear copia en Drive",
+		refreshList: "Actualizar lista",
+		driveBackupsTitle: "Copias en Google Drive",
+		driveFolderDesc: (f) => `Todas las copias y adjuntos se agrupan en la carpeta «${f}» de Drive.`,
+		driveBackupsEmpty: "Aún no hay copias en esta cuenta.",
+		merge: "Combinar",
+		restore: "Restaurar",
+		overwrite: "Sobrescribir",
+		localBackupTitle: "Copia local sin conexión",
+		localBackupDesc: "Exporta o importa tus notas en JSON.",
+		exportJson: "Exportar JSON",
+		importJson: "Importar JSON",
+		currentInstall: "Versión instalada",
+		autoCheckTitle: "Comprobar al abrir",
+		autoCheckDesc: "Muestra un aviso arriba cuando haya nueva versión",
+		webUpdateReady: "Actualización Web / PWA lista",
+		webUpToDate: "Web / PWA al día",
+		webAutoUpdate: "Autoactualización Web / PWA",
+		webReadyDesc: "Las novedades están listas para aplicarse.",
+		webUpToDateDesc: "Detección automática activa. Limpia caché si es necesario.",
+		updateAndReload: "Actualizar ahora",
+		updating: "Actualizando...",
+		clearCacheReload: "Limpiar caché y recargar",
+		installWebApp: "Instalar app Web",
+		safeCacheHint: "Tus notas y archivos (hasta 200 MB) no se borran.",
+		mobileDesktopPackages: "Paquetes móvil y escritorio",
+		newVersionReady: "Nueva versión disponible",
+		appUpToDate: "Aplicación al día",
+		downloadInstallApk: "Descargar APK",
+		downloadInstallExe: "Descargar EXE Windows",
+		madeBy: "creó esta app."
+	}
+};
+function getSettingsLabels(lang) {
+	return LABELS[resolveLanguage(lang)];
+}
 // RELEASE_NOTES.md?raw
-var RELEASE_NOTES_default = "### v1.2.2 — Bütünleşik İkonlar, Tam Çoklu Dil ve Onaylı Hatırlatıcı Seçici\n\n- **Masaüstü ile Bütünleşik Mobil ve PWA İkonları:** RenkNot’un Windows masaüstü simgesindeki renkli not defteri tasarımı esas alınarak Android uygulama simgeleri (normal, yuvarlak ve uyarlanabilir ikonlar), zifiri siyah açılış ekranı (splash screen), Web/PWA simgeleri, iOS Ana Ekran simgesi ve üst çubuk logosu tek görsel kimlikte birleştirildi.\n- **Kapsamlı Çoklu Dil Revizyonu (Tam Çeviri):** **Türkçe, English, Deutsch, Français ve Español** dilleri baştan sona revize edildi. Menüler, klasörler, 9 not rengi, sıralama ve görünüm filtreleri, not kartları, hatırlatıcı merkezi, kalıcı alarm penceresi, takvim, çevrimdışı uyarısı, onay diyalogları, not düzenleyici kontrolleri ve Google bağlantı ekranı eksiksiz çevrilir.\n- **Onay Mekanizmalı Tarih, Saat ve Dakika Seçici:** Hatırlatıcılarda sabit saat/dakika yerine istediğiniz **tarihi, saati (00–23) ve dakikayı (00–59)** 1 dakikalık hassasiyetle seçebilirsiniz. Hem not düzenleyicide hem de hızlı sesli not ekranında yapılan değişiklikler taslak olarak bekler ve yalnızca **“Onayla”** düğmesine bastığınızda devreye girer.\n\n---\n\n### v1.2.1 — Esnek Saat Seçici, Çoklu Dil, OLED Karanlık Tema ve Windows İkonu\n\n- **Tam Tarih, Saat ve Dakika Seçici:** Hatırlatıcı ayarlarında sabit saat seçenekleri kaldırılarak artış/azalış okları, Bugün/Yarın kısayolları ve serbest saat/dakika girişi eklendi.\n- **Çoklu Dil Desteği:** Ayarlar → Genel bölümüne **Türkçe, English, Deutsch, Français ve Español** dil geçişi eklendi.\n- **Zifiri Karanlık (OLED Siyah) Tema:** Karanlık tema kömür grisi tonlardan gerçek **#000000 zifiri siyah** görünüme geçirildi; ana ekran, pencereler, Android sistem çubukları, Windows widget’ı ve not kartları yüksek kontrastlı OLED siyah tasarımına kavuştu.\n- **Windows Masaüstü Uygulama İkonu:** RenkNot için çok boyutlu `icon.ico` simgesi oluşturuldu ve masaüstü kurulum, görev çubuğu ve widget pencerelerine bağlandı.\n- **Windows Paketleme Düzeltmesi:** `icon.ico` dosyası paketlemeye her zaman dahil olan `public/icon.ico` konumuna taşındı.\n\n---\n\n### v1.2.0 — Masaüstü Widget, Arka Plan Sesli Not ve Tam Ekran Güncelleme Deneyimi\n\n- **Windows Masaüstü Widget’ı:** Her zaman diğer pencerelerin üstünde duran, yalnızca sizin kapattığınızda kapanan ve uygulama içinden açılıp kapatılabilen masaüstü widget’ı eklendi.\n- **Windows Otomatik Başlama:** Bilgisayar açıldığında RenkNot’un otomatik başlatılması seçeneği Ayarlar bölümüne eklendi.\n- **İlk Cümleden Otomatik Başlık:** Not başlığı boş bırakıldığında ilk cümleyi veya ilk liste maddesini otomatik başlık olarak atama özelliği eklendi.\n- **Kilit Ekranı & Arka Planda Sesli Not (Android):** Hızlı Ayarlar kutucuğu, kilit ekranı/ana ekran kısayolu ve widget üzerinden uygulamayı açmadan arka planda ses kaydı alıp metne çevirme ve kaydetme desteği getirildi.\n- **Tam Ekran Sürüm Notları Ekranı:** Güncelleme sonrası ilk açılışta sürüm yenilikleri tam ekran gösterilir; kapatıldıktan sonra Ayarlar → Güncelleme bölümünden tekrar incelenebilir.\n- **Ayarlar → Güncelleme Alanı Yenilendi:** Kurulum dosyaları ve indirme bağlantıları tek yerde toplandı; sürüm notları okuma alanı dikey olarak genişletildi.\n\n---\n\n### v1.1.4 — Web / PWA Otomatik Güncelleme İyileştirmesi\n\n- **Anında Sürüm Yenileme:** Web/PWA sürümünün eski önbellekte takılı kalmasını önlemek için Service Worker (`skipWaiting`, `clientsClaim`, eski önbellek temizliği) ve sunucu tarafı `no-cache` başlıkları güncellendi.\n- **Otomatik Bildirim ve Manuel Yenileme:** Yeni sürüm yayınlandığında arka planda algılanıp üstte bildirim gösterilir; Ayarlar → Güncelleme bölümüne notlarınızı ve ekli dosyalarınızı koruyarak sadece uygulama dosyalarını yenileyen güncelleme ve önbellek temizleme düğmeleri eklendi.\n\n---\n\n### v1.1.0 — Sadeleştirilmiş Arayüz ve Yeni Not Deneyimi\n\n- **Yenilenen UI ve UX Tasarımı:** Üstteki kalabalık çubuklar sadeleştirildi; renkler, klasörler (Aktif, Arşiv, Çöp), sıralama ve görünüm seçenekleri açılır filtre penceresine taşındı.\n- **Mobil Hamburger Menü:** Mobilde tüm gezinme ve filtre kontrolleri yan menü çekmecesinde toplandı.\n- **Tek “Yeni Not” Düğmesi:** Hem masaüstünde hem de mobilde sağ alt köşeye konumlanan tek düğmeden **Metin Notu, Kontrol Listesi, Sesli Not ve Hızlı Sesli Not** seçeneklerine erişim sağlandı.\n- **Temizlenen Not Düzenleyici:** Not yazma ekranı daha ferah bir düzene ve erişilebilir alt işlem çubuğuna kavuşturuldu.\n\n---\n\n### v1.0.0 — RenkNot İlk Sürüm\n\n- **Renkli Notlar ve Kontrol Listeleri:** 9 farklı renkte metin notları ve madde işaretli kontrol listeleri, kategori/etiket yönetimi, çizgili kağıt modu ve yazı boyutu ayarları.\n- **Düzen ve Güvenlik:** Not sabitleme, arşivleme, çöp kutusu, PIN ile not kilitleme ve anlık arama.\n- **Ses Kaydı ve Dosya Ekleri:** Notlara ses kaydı, fotoğraf ve dosya (200 MB’a kadar yerel depolama) ekleme ve çevrimdışı yerel ses-metin çevirisi.\n- **Kalıcı Hatırlatıcılar ve Takvim:** Tek seferlik, günlük, haftalık, aylık ve aralıklı hatırlatıcılar; iptal edene kadar tekrar eden kalıcı alarm modu, özel sesler ve dahili takvim.\n- **İsteğe Bağlı Bulut & Çevrimdışı Çalışma:** Google hesabı olmadan tamamen çevrimdışı kullanım; isteğe bağlı Google Drive yedekleme ve Google Takvim senkronizasyonu.\n";
+var RELEASE_NOTES_default = "### v1.2.2 — Bütünleşik İkonlar, Tam Çoklu Dil, Onaylı Hatırlatıcı, Tam Ekran Ayarlar ve Drive Klasörü\n\n- **Google Drive Yedekleri Tek Klasörde:** Tüm yeni yedekler, otomatik senkronizasyon dosyası ve ek dosyalar artık Google Drive’da otomatik oluşturulan **“RenkNot Yedekleri”** klasörüne kaydedilir. Daha önce ana dizinde kalmış mevcut RenkNot yedekleri ve ekleri bir sonraki senkronizasyonda veri kaybı olmadan otomatik olarak bu klasörün içine taşınır; yedek geri yükleme listesinde yalnızca gerçek yedek dosyaları gösterilir.\n- **Tam Ekran Ayarlar ve Belirgin Mobil Sekme Düğmeleri:** Ayarlar artık küçük açılır pencere yerine **tam ekran** olarak açılır. Mobilde üstteki **Genel, Google Yedekleme ve Güncelleme** düğmeleri kesilme olmadan geniş, yüksek kontrastlı ve kolay dokunulabilir 2 satırlı düzene taşındı; masaüstünde sol kenar çubuğuyla **5 düzenli bölüm** sunar.\n- **Kapsamlı Çoklu Dil Revizyonu (Tam Çeviri):** **Türkçe, English, Deutsch, Français ve Español** dilleri eksiksiz tamamlandı. Menüler, klasörler, **varsayılan kategoriler** (*Hızlı Ses, Genel, İş, Alışveriş, Fikir, Sağlık, Kişisel*), 9 not rengi, sıralama/görünüm filtreleri, not kartları, **Not Düzenleyici**, **Hızlı Sesli Not**, **Masaüstü Widget**, **Hatırlatıcı & Tarih/Saat Seçici**, **Takvim**, **Ayarlar** ve senkronizasyon/hata bildirimleri çevrimdışı çalışan yerleşik dil paketleriyle anında çevrilir.\n- **Masaüstü ile Bütünleşik Mobil ve PWA İkonları:** RenkNot’un Windows masaüstü simgesindeki renkli not defteri tasarımı esas alınarak Android uygulama simgeleri (normal, yuvarlak ve uyarlanabilir ikonlar), zifiri siyah açılış ekranı (splash screen), Web/PWA simgeleri, iOS Ana Ekran simgesi ve üst çubuk logosu tek görsel kimlikte birleştirildi.\n- **Onay Mekanizmalı Tarih, Saat ve Dakika Seçici:** Hatırlatıcılarda sabit saat/dakika yerine istediğiniz **tarihi, saati (00–23) ve dakikayı (00–59)** 1 dakikalık hassasiyetle seçebilirsiniz. Hem not düzenleyicide hem de hızlı sesli not ekranında yapılan değişiklikler taslak olarak bekler ve yalnızca **“Onayla”** düğmesine bastığınızda devreye girer.\n\n---\n\n### v1.2.1 — Esnek Saat Seçici, Çoklu Dil, OLED Karanlık Tema ve Windows İkonu\n\n- **Tam Tarih, Saat ve Dakika Seçici:** Hatırlatıcı ayarlarında sabit saat seçenekleri kaldırılarak artış/azalış okları, Bugün/Yarın kısayolları ve serbest saat/dakika girişi eklendi.\n- **Çoklu Dil Desteği:** Ayarlar → Genel bölümüne **Türkçe, English, Deutsch, Français ve Español** dil geçişi eklendi.\n- **Zifiri Karanlık (OLED Siyah) Tema:** Karanlık tema kömür grisi tonlardan gerçek **#000000 zifiri siyah** görünüme geçirildi; ana ekran, pencereler, Android sistem çubukları, Windows widget’ı ve not kartları yüksek kontrastlı OLED siyah tasarımına kavuştu.\n- **Windows Masaüstü Uygulama İkonu:** RenkNot için çok boyutlu `icon.ico` simgesi oluşturuldu ve masaüstü kurulum, görev çubuğu ve widget pencerelerine bağlandı.\n- **Windows Paketleme Düzeltmesi:** `icon.ico` dosyası paketlemeye her zaman dahil olan `public/icon.ico` konumuna taşındı.\n\n---\n\n### v1.2.0 — Masaüstü Widget, Arka Plan Sesli Not ve Tam Ekran Güncelleme Deneyimi\n\n- **Windows Masaüstü Widget’ı:** Her zaman diğer pencerelerin üstünde duran, yalnızca sizin kapattığınızda kapanan ve uygulama içinden açılıp kapatılabilen masaüstü widget’ı eklendi.\n- **Windows Otomatik Başlama:** Bilgisayar açıldığında RenkNot’un otomatik başlatılması seçeneği Ayarlar bölümüne eklendi.\n- **İlk Cümleden Otomatik Başlık:** Not başlığı boş bırakıldığında ilk cümleyi veya ilk liste maddesini otomatik başlık olarak atama özelliği eklendi.\n- **Kilit Ekranı & Arka Planda Sesli Not (Android):** Hızlı Ayarlar kutucuğu, kilit ekranı/ana ekran kısayolu ve widget üzerinden uygulamayı açmadan arka planda ses kaydı alıp metne çevirme ve kaydetme desteği getirildi.\n- **Tam Ekran Sürüm Notları Ekranı:** Güncelleme sonrası ilk açılışta sürüm yenilikleri tam ekran gösterilir; kapatıldıktan sonra Ayarlar → Güncelleme bölümünden tekrar incelenebilir.\n- **Ayarlar → Güncelleme Alanı Yenilendi:** Kurulum dosyaları ve indirme bağlantıları tek yerde toplandı; sürüm notları okuma alanı dikey olarak genişletildi.\n\n---\n\n### v1.1.4 — Web / PWA Otomatik Güncelleme İyileştirmesi\n\n- **Anında Sürüm Yenileme:** Web/PWA sürümünün eski önbellekte takılı kalmasını önlemek için Service Worker (`skipWaiting`, `clientsClaim`, eski önbellek temizliği) ve sunucu tarafı `no-cache` başlıkları güncellendi.\n- **Otomatik Bildirim ve Manuel Yenileme:** Yeni sürüm yayınlandığında arka planda algılanıp üstte bildirim gösterilir; Ayarlar → Güncelleme bölümüne notlarınızı ve ekli dosyalarınızı koruyarak sadece uygulama dosyalarını yenileyen güncelleme ve önbellek temizleme düğmeleri eklendi.\n\n---\n\n### v1.1.0 — Sadeleştirilmiş Arayüz ve Yeni Not Deneyimi\n\n- **Yenilenen UI ve UX Tasarımı:** Üstteki kalabalık çubuklar sadeleştirildi; renkler, klasörler (Aktif, Arşiv, Çöp), sıralama ve görünüm seçenekleri açılır filtre penceresine taşındı.\n- **Mobil Hamburger Menü:** Mobilde tüm gezinme ve filtre kontrolleri yan menü çekmecesinde toplandı.\n- **Tek “Yeni Not” Düğmesi:** Hem masaüstünde hem de mobilde sağ alt köşeye konumlanan tek düğmeden **Metin Notu, Kontrol Listesi, Sesli Not ve Hızlı Sesli Not** seçeneklerine erişim sağlandı.\n- **Temizlenen Not Düzenleyici:** Not yazma ekranı daha ferah bir düzene ve erişilebilir alt işlem çubuğuna kavuşturuldu.\n\n---\n\n### v1.0.0 — RenkNot İlk Sürüm\n\n- **Renkli Notlar ve Kontrol Listeleri:** 9 farklı renkte metin notları ve madde işaretli kontrol listeleri, kategori/etiket yönetimi, çizgili kağıt modu ve yazı boyutu ayarları.\n- **Düzen ve Güvenlik:** Not sabitleme, arşivleme, çöp kutusu, PIN ile not kilitleme ve anlık arama.\n- **Ses Kaydı ve Dosya Ekleri:** Notlara ses kaydı, fotoğraf ve dosya (200 MB’a kadar yerel depolama) ekleme ve çevrimdışı yerel ses-metin çevirisi.\n- **Kalıcı Hatırlatıcılar ve Takvim:** Tek seferlik, günlük, haftalık, aylık ve aralıklı hatırlatıcılar; iptal edene kadar tekrar eden kalıcı alarm modu, özel sesler ve dahili takvim.\n- **İsteğe Bağlı Bulut & Çevrimdışı Çalışma:** Google hesabı olmadan tamamen çevrimdışı kullanım; isteğe bağlı Google Drive yedekleme ve Google Takvim senkronizasyonu.\n";
 // src/lib/generalFeatures.ts
 var FEATURES_BY_LANG = {
 	tr: [
@@ -33167,8 +34686,62 @@ function useOnlineStatus() {
 	return isOnline;
 }
 // src/components/SettingsModal.tsx
+var SettingCard = ({ title, description, icon, children, className = "" }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	className: `rounded-2xl bg-white dark:bg-[#080808] border border-stone-200 dark:border-white/10 overflow-hidden ${className}`,
+	children: [(title || description) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "px-5 pt-4 pb-3 border-b border-stone-100 dark:border-white/5 flex items-start gap-3",
+		children: [icon && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "w-8 h-8 rounded-xl bg-amber-400/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5",
+			children: icon
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "min-w-0",
+			children: [title && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+				className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
+				children: title
+			}), description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "text-xs text-stone-500 dark:text-stone-400 mt-0.5 leading-relaxed",
+				children: description
+			})]
+		})]
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "p-5 space-y-4",
+		children
+	})]
+});
+var ToggleSwitch = ({ checked, onChange, disabled, accent = "amber", ariaLabel }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+	type: "button",
+	role: "switch",
+	"aria-checked": checked,
+	"aria-label": ariaLabel,
+	disabled,
+	onClick: onChange,
+	className: `relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors disabled:opacity-50 ${checked ? accent === "emerald" ? "bg-emerald-500" : "bg-amber-400" : "bg-stone-300 dark:bg-stone-700"}`,
+	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${checked ? "translate-x-5" : "translate-x-0.5"}` })
+});
+var SettingRow = ({ title, description, icon, right }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+	className: "flex items-center justify-between gap-4 py-1",
+	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "flex items-start gap-3 min-w-0",
+		children: [icon && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "mt-0.5 shrink-0 text-stone-500 dark:text-stone-400",
+			children: icon
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "min-w-0",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "text-[13px] font-semibold text-stone-900 dark:text-stone-100 leading-snug",
+				children: title
+			}), description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "text-xs text-stone-500 dark:text-stone-400 mt-0.5 leading-relaxed",
+				children: description
+			})]
+		})]
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "shrink-0",
+		children: right
+	})]
+});
 var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken, notes, isSigningIn, isSyncing, syncError, authNotice, installedVersionInfo, availableUpdate, checkingUpdate, updateError, updateProgress, webUpdateInfo, webUpdateChecked, isApplyingWebUpdate, onChange, onSignIn, onSwitchAccount, onLogout, onReAuthNeeded, onSyncNow, onRestoreNotes, onCheckUpdates, onApplyWebUpdate, onStartUpdate, onOpenFullScreenReleaseNotes, onClose }) => {
-	var _installedVersionInfo, _installedVersionInfo2;
+	var _installedVersionInfo, _navItems$find$label, _navItems$find;
 	const [activeTab, setActiveTab] = (0, import_react.useState)(initialTab);
 	const [backups, setBackups] = (0, import_react.useState)([]);
 	const [loadingBackups, setLoadingBackups] = (0, import_react.useState)(false);
@@ -33179,10 +34752,15 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 	const [desktopBusy, setDesktopBusy] = (0, import_react.useState)(false);
 	const [notesPanelTab, setNotesPanelTab] = (0, import_react.useState)("changelog");
 	const fileInputRef = (0, import_react.useRef)(null);
+	const scrollAreaRef = (0, import_react.useRef)(null);
 	const pwaInstall = usePWAInstall();
 	const isDesktop = isDesktopApp() || (installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) === "desktop";
 	const currentLang = resolveLanguage(settings.language);
+	const locale = getLocaleForLanguage(currentLang);
 	const t = getTranslations(currentLang);
+	const s = getSettingsLabels(currentLang);
+	const u = getUiStrings(currentLang);
+	const hasUpdateDot = Boolean((webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) || (installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) !== "web" && Boolean(installedVersionInfo) && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate));
 	(0, import_react.useEffect)(() => {
 		if (open) {
 			setActiveTab(initialTab);
@@ -33191,19 +34769,32 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 		}
 	}, [open, initialTab]);
 	(0, import_react.useEffect)(() => {
+		if (scrollAreaRef.current) scrollAreaRef.current.scrollTop = 0;
+	}, [activeTab]);
+	(0, import_react.useEffect)(() => {
 		if (!open) return;
-		const onAndroidBack = (ev) => {
-			if (pendingAction && !busy) {
-				ev.preventDefault();
-				setPendingAction(null);
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") {
+				if (pendingAction && !busy) setPendingAction(null);
+				else if (!pendingAction) onClose();
 			}
 		};
+		const onAndroidBack = (ev) => {
+			ev.preventDefault();
+			if (pendingAction && !busy) setPendingAction(null);
+			else if (!pendingAction) onClose();
+		};
+		window.addEventListener("keydown", onKeyDown);
 		window.addEventListener("renknot:android-back", onAndroidBack);
-		return () => window.removeEventListener("renknot:android-back", onAndroidBack);
+		return () => {
+			window.removeEventListener("keydown", onKeyDown);
+			window.removeEventListener("renknot:android-back", onAndroidBack);
+		};
 	}, [
 		open,
 		pendingAction,
-		busy
+		busy,
+		onClose
 	]);
 	const fetchBackups = (0, import_react.useCallback)(async () => {
 		if (!accessToken) {
@@ -33220,7 +34811,7 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 				onReAuthNeeded();
 				return;
 			}
-			setError(err instanceof Error ? err.message : "Google Drive yedekleri alınamadı.");
+			setError(err instanceof Error ? err.message : "Google Drive error.");
 		} finally {
 			setLoadingBackups(false);
 		}
@@ -33238,6 +34829,7 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 	]);
 	if (!open) return null;
 	const isConnected = Boolean(user && accessToken);
+	const currentVersion = (_installedVersionInfo = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo !== void 0 ? _installedVersionInfo : "1.2.2";
 	const buildPayload = () => {
 		var _user$email;
 		return {
@@ -33263,19 +34855,19 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 			if (pendingAction.type === "create") {
 				const created = await createDriveBackup(accessToken, buildPayload(), makeBackupFileName());
 				setBackups((prev) => [created, ...prev]);
-				setStatusMessage(`Yeni yedek Google Drive’a kaydedildi: ${created.name}`);
+				setStatusMessage(`${s.createBackup}: ${created.name}`);
 			} else if (pendingAction.type === "update") {
 				const updated = await updateDriveBackup(accessToken, pendingAction.file.id, buildPayload(), makeBackupFileName());
 				setBackups((prev) => prev.map((f) => f.id === updated.id ? updated : f));
-				setStatusMessage(`Yedek güncellendi: ${updated.name}`);
+				setStatusMessage(`${s.overwrite}: ${updated.name}`);
 			} else if (pendingAction.type === "restore") {
 				const payload = await downloadDriveBackup(accessToken, pendingAction.file.id);
 				onRestoreNotes(payload.notes, pendingAction.mode);
-				setStatusMessage(`${payload.notes.length} not "${pendingAction.file.name}" yedeğinden ${pendingAction.mode === "replace" ? "geri yüklendi" : "mevcut notlarla birleştirildi"}.`);
+				setStatusMessage(`${payload.notes.length} · ${pendingAction.file.name}`);
 			} else if (pendingAction.type === "delete") {
 				await deleteDriveBackup(accessToken, pendingAction.file.id);
 				setBackups((prev) => prev.filter((f) => f.id !== pendingAction.file.id));
-				setStatusMessage(`"${pendingAction.file.name}" Google Drive’dan silindi.`);
+				setStatusMessage(`${t.deleteLabel}: ${pendingAction.file.name}`);
 			}
 			setPendingAction(null);
 		} catch (err) {
@@ -33284,7 +34876,7 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 				onReAuthNeeded();
 				return;
 			}
-			setError(err instanceof Error ? err.message : "İşlem başarısız oldu.");
+			setError(err instanceof Error ? err.message : "Error");
 		} finally {
 			setBusy(false);
 		}
@@ -33297,7 +34889,7 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 		a.download = makeBackupFileName();
 		a.click();
 		URL.revokeObjectURL(url);
-		setStatusMessage("Yerel JSON yedek dosyası indirildi.");
+		setStatusMessage(s.exportJson);
 	};
 	const handleLocalImport = async (e) => {
 		var _e$target$files;
@@ -33306,11 +34898,11 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 		try {
 			const text = await file.text();
 			const parsed = JSON.parse(text);
-			if (!parsed || !Array.isArray(parsed.notes)) throw new Error("Geçersiz yedek dosyası.");
+			if (!parsed || !Array.isArray(parsed.notes)) throw new Error("Invalid backup file.");
 			onRestoreNotes(parsed.notes, "merge");
-			setStatusMessage(`${parsed.notes.length} not yerel dosyadan içe aktarıldı.`);
+			setStatusMessage(`${parsed.notes.length} · ${s.importJson}`);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Dosya okunamadı.");
+			setError(err instanceof Error ? err.message : "File read error.");
 		} finally {
 			e.target.value = "";
 		}
@@ -33327,115 +34919,264 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 			var _user$email2;
 			return {
 				open: true,
-				title: "Google Drive’a Yeni Yedek Kaydedilsin mi?",
-				description: `Seçili hesabınıza (${(_user$email2 = user === null || user === void 0 ? void 0 : user.email) !== null && _user$email2 !== void 0 ? _user$email2 : "Google"}) ait Google Drive alanına toplam ${notes.length} not ve hatırlatıcı ayarınız yeni bir yedek dosyası olarak kaydedilecektir.`,
-				confirmLabel: "Drive’a Yedekle",
+				title: `${s.createBackup}?`,
+				description: `${(_user$email2 = user === null || user === void 0 ? void 0 : user.email) !== null && _user$email2 !== void 0 ? _user$email2 : "Google"} · ${notes.length} ${t.notes.toLowerCase()}`,
+				confirmLabel: t.confirm,
 				variant: "primary"
 			};
 		}
 		if (pendingAction.type === "update") return {
 			open: true,
-			title: "Mevcut Drive Yedeği Güncellensin mi?",
-			description: `"${pendingAction.file.name}" dosyasının içeriği güncel ${notes.length} notunuz ile değiştirilecektir. Bu işlem önceki yedek verisinin üzerine yazar.`,
-			confirmLabel: "Üzerine Yaz",
+			title: `${s.overwrite}?`,
+			description: `"${pendingAction.file.name}" (${notes.length})`,
+			confirmLabel: s.overwrite,
 			variant: "primary"
 		};
 		if (pendingAction.type === "restore") return {
 			open: true,
-			title: pendingAction.mode === "replace" ? "Tüm Notlar Yedekten Geri Yüklensin mi?" : "Yedekteki Notlar Mevcutlarla Birleştirilsin mi?",
-			description: pendingAction.mode === "replace" ? `"${pendingAction.file.name}" yedeği indirilecek ve cihazdaki mevcut notlarınızın tamamı bu yedekle değiştirilecektir.` : `"${pendingAction.file.name}" yedeğindeki notlar indirilecek ve mevcut notlarınıza eklenecektir (aynı ID’ye sahip notlarda daha yeni olan korunur).`,
-			confirmLabel: pendingAction.mode === "replace" ? "Değiştir ve Yükle" : "Birleştir",
+			title: `${pendingAction.mode === "replace" ? s.restore : s.merge}?`,
+			description: `"${pendingAction.file.name}"`,
+			confirmLabel: pendingAction.mode === "replace" ? s.restore : s.merge,
 			variant: pendingAction.mode === "replace" ? "danger" : "primary"
 		};
 		return {
 			open: true,
-			title: "Google Drive Yedeği Silinsin mi?",
-			description: `"${pendingAction.file.name}" dosyası Google Drive hesabınızdan kalıcı olarak silinecektir.`,
-			confirmLabel: "Drive’dan Sil",
+			title: `${t.deleteLabel}?`,
+			description: `"${pendingAction.file.name}"`,
+			confirmLabel: t.deleteLabel,
 			variant: "danger"
 		};
 	};
 	const confirmProps = getConfirmProps();
-	const lastSyncFormatted = settings.lastGoogleSyncAt ? new Date(settings.lastGoogleSyncAt).toLocaleString("tr-TR", {
+	const lastSyncFormatted = settings.lastGoogleSyncAt ? new Date(settings.lastGoogleSyncAt).toLocaleString(locale, {
 		day: "2-digit",
 		month: "short",
 		hour: "2-digit",
 		minute: "2-digit"
 	}) : null;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-xs",
+	const navItems = [
+		{
+			id: "general",
+			label: s.navAppearance,
+			icon: Palette
+		},
+		{
+			id: "voice",
+			label: s.navVoice,
+			icon: Mic
+		},
+		{
+			id: "reminders",
+			label: s.navReminders,
+			icon: Bell
+		},
+		{
+			id: "sync",
+			label: s.navSync,
+			icon: Cloud,
+			badge: isConnected ? "emerald" : void 0
+		},
+		{
+			id: "updates",
+			label: s.navUpdates,
+			icon: CircleArrowUp,
+			badge: hasUpdateDot ? "amber" : void 0
+		}
+	];
+	const activeNavLabel = (_navItems$find$label = (_navItems$find = navItems.find((item) => item.id === activeTab)) === null || _navItems$find === void 0 ? void 0 : _navItems$find.label) !== null && _navItems$find$label !== void 0 ? _navItems$find$label : t.settings;
+	const mergedChangelog = availableUpdate ? mergeReleaseNotesWithHistory(availableUpdate.releaseNotes, RELEASE_NOTES_default) : RELEASE_NOTES_default;
+	const developerCredit = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+		className: "text-xs text-stone-500 dark:text-stone-400 flex items-center gap-1.5 flex-wrap",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+			href: "https://wa.me/BeceriksizPiyade",
+			target: "_blank",
+			rel: "noopener noreferrer",
+			onClick: (e) => {
+				e.preventDefault();
+				openExternalUrl("https://wa.me/BeceriksizPiyade");
+			},
+			title: "WhatsApp (https://wa.me/BeceriksizPiyade)",
+			className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 font-display font-bold transition-colors cursor-pointer",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "IbrahimE" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3 h-3 shrink-0" })]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: s.madeBy })]
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "fixed inset-0 z-50 flex flex-col bg-[#fafaf9] dark:bg-[#000000] text-stone-900 dark:text-stone-100",
 		role: "dialog",
 		"aria-modal": "true",
-		"aria-label": "RenkNot Ayarları",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "w-full max-w-2xl max-h-[92vh] rounded-2xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col overflow-hidden",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "px-6 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						className: "font-display font-bold text-base text-stone-900 dark:text-stone-100",
-						children: t.settings
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-xs text-stone-500 dark:text-stone-400",
-						children: t.settingsTitle
-					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+		"aria-label": t.settings,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+			className: "shrink-0 bg-white/95 dark:bg-[#060606]/95 backdrop-blur-sm border-b border-stone-200 dark:border-white/10 pt-[max(env(safe-area-inset-top),0px)]",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-3 min-w-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: onClose,
-						className: "min-h-[40px] min-w-[40px] rounded-xl text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center",
 						"aria-label": t.close,
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+						className: "w-10 h-10 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-[#0d0d0d] hover:bg-stone-100 dark:hover:bg-white/10 flex items-center justify-center text-stone-700 dark:text-stone-200 shrink-0 transition-colors",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { className: "w-5 h-5" })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "min-w-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+								className: "font-display font-bold text-lg sm:text-xl leading-tight truncate",
+								children: t.settings
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "hidden sm:inline-flex px-2 py-0.5 rounded-md bg-stone-100 dark:bg-white/10 text-[11px] font-mono font-semibold text-stone-600 dark:text-stone-300",
+								children: ["v", currentVersion]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs text-stone-500 dark:text-stone-400 truncate md:hidden",
+							children: activeNavLabel
+						})]
 					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "px-6 pt-3 pb-2 border-b border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-[#050505] flex items-center gap-2 overflow-x-auto",
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2 shrink-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onClose,
+						className: "hidden sm:inline-flex min-h-[38px] px-4 py-1.5 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-display font-bold hover:opacity-90 transition-opacity",
+						children: t.done
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onClose,
+						"aria-label": t.close,
+						className: "sm:hidden w-10 h-10 rounded-xl text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center justify-center",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-5 h-5" })
+					})]
+				})]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "md:hidden px-4 pb-3 space-y-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "grid grid-cols-3 gap-2",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						{
+							id: "general",
+							label: u.tabShortGeneral,
+							icon: Palette
+						},
+						{
+							id: "sync",
+							label: u.tabShortGoogle,
+							icon: Cloud,
+							badge: isConnected ? "emerald" : void 0
+						},
+						{
+							id: "updates",
+							label: u.tabShortUpdates,
+							icon: CircleArrowUp,
+							badge: hasUpdateDot ? "amber" : void 0
+						}
+					].map((item) => {
+						const Icon = item.icon;
+						const active = activeTab === item.id;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
-							onClick: () => setActiveTab("general"),
-							className: `min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors ${activeTab === "general" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800"}`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersVertical, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.tabGeneral })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => setActiveTab("sync"),
-							className: `min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors ${activeTab === "sync" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800"}`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cloud, { className: `w-3.5 h-3.5 ${activeTab !== "sync" && isConnected ? "text-emerald-600 dark:text-emerald-400" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.tabSync })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => setActiveTab("updates"),
-							className: `min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors ${activeTab === "updates" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800"}`,
+							onClick: () => setActiveTab(item.id),
+							className: `relative min-h-[60px] px-2 py-2.5 rounded-2xl border-2 flex flex-col items-center justify-center gap-1.5 text-center transition-all ${active ? "bg-amber-400 border-amber-400 text-stone-950 shadow-sm" : "bg-white dark:bg-[#101010] border-stone-300 dark:border-white/20 text-stone-800 dark:text-stone-100 hover:border-amber-400/70"}`,
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleArrowUp, { className: `w-3.5 h-3.5 ${activeTab !== "updates" && ((webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) || (installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) !== "web" && Boolean(installedVersionInfo) && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate)) ? "text-amber-500" : ""}` }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.tabUpdates }),
-								((webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) || (installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) !== "web" && Boolean(installedVersionInfo) && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate)) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2 h-2 rounded-full bg-amber-500 shrink-0" })
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: `w-4 h-4 shrink-0 ${active ? "text-stone-950 stroke-[2.5]" : item.badge === "emerald" ? "text-emerald-500" : item.badge === "amber" ? "text-amber-500" : "text-stone-600 dark:text-stone-300"}` }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-display font-bold text-[11px] leading-tight",
+									children: item.label
+								}),
+								item.badge && !active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `absolute top-2 right-2 w-2 h-2 rounded-full ${item.badge === "amber" ? "bg-amber-500" : "bg-emerald-500"}` })
 							]
-						})
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "flex-1 overflow-y-auto p-6 space-y-6",
-					children: activeTab === "general" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							className: "space-y-4 pb-5 border-b border-stone-200 dark:border-white/10",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-									className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100 flex items-center gap-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-4 h-4 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.languageTitle })]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs text-stone-500 dark:text-stone-400 mt-0.5",
-									children: t.languageDesc
-								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "grid grid-cols-2 sm:grid-cols-5 gap-1.5",
+						}, item.id);
+					})
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "grid grid-cols-2 gap-2",
+					children: [{
+						id: "voice",
+						label: u.tabShortVoice,
+						icon: Mic
+					}, {
+						id: "reminders",
+						label: u.tabShortReminders,
+						icon: Bell
+					}].map((item) => {
+						const Icon = item.icon;
+						const active = activeTab === item.id;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setActiveTab(item.id),
+							className: `min-h-[42px] px-3 py-2 rounded-xl border flex items-center justify-center gap-2 text-xs font-display font-bold transition-all ${active ? "bg-stone-900 dark:bg-amber-400 border-transparent text-white dark:text-stone-950 shadow-xs" : "bg-stone-100 dark:bg-[#0e0e0e] border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-200"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "truncate",
+								children: item.label
+							})]
+						}, item.id);
+					})
+				})]
+			})]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex-1 min-h-0 flex max-w-6xl w-full mx-auto",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
+				className: "hidden md:flex w-64 shrink-0 flex-col justify-between border-r border-stone-200 dark:border-white/10 p-4 overflow-y-auto",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+					className: "space-y-1",
+					children: navItems.map((item) => {
+						const Icon = item.icon;
+						const active = activeTab === item.id;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setActiveTab(item.id),
+							className: `w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-display font-semibold flex items-center justify-between gap-2 transition-colors ${active ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 shadow-sm" : "text-stone-600 dark:text-stone-300 hover:bg-stone-200/60 dark:hover:bg-white/10"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "flex items-center gap-2.5 min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "truncate",
+									children: item.label
+								})]
+							}), item.badge && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `w-2 h-2 rounded-full shrink-0 ${active ? "bg-white dark:bg-stone-950" : item.badge === "amber" ? "bg-amber-500" : "bg-emerald-500"}` })]
+						}, item.id);
+					})
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "pt-4 mt-4 border-t border-stone-200 dark:border-white/10 space-y-2 px-1",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+							src: "/renknot-icon.png",
+							alt: "RenkNot",
+							className: "w-6 h-6 rounded-lg object-cover shrink-0"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "text-xs font-display font-bold text-stone-700 dark:text-stone-200",
+							children: ["RenkNot v", currentVersion]
+						})]
+					}), developerCredit]
+				})]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+				ref: scrollAreaRef,
+				className: "flex-1 overflow-y-auto overflow-x-hidden px-4 sm:px-6 lg:px-10 py-6 pb-[max(env(safe-area-inset-bottom),2rem)]",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "max-w-3xl mx-auto space-y-5",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "hidden md:block pb-1",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+								className: "font-display font-bold text-xl text-stone-950 dark:text-stone-50",
+								children: activeNavLabel
+							})
+						}),
+						activeTab === "general" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingCard, {
+								title: t.languageTitle,
+								description: t.languageDesc,
+								icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-4 h-4" }),
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2",
 									children: LANGUAGE_OPTIONS.map((opt) => {
 										const active = currentLang === opt.code;
 										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											onClick: () => onChange({ language: opt.code }),
-											className: `min-h-[38px] px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${active ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent" : "bg-stone-50 dark:bg-[#050505] border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10"}`,
+											className: `min-h-[44px] px-3 py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all ${active ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent shadow-sm" : "bg-stone-50 dark:bg-[#0e0e0e] border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10"}`,
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												"aria-hidden": "true",
+												className: "text-base leading-none",
 												children: opt.flag
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "truncate",
@@ -33443,95 +35184,148 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 											})]
 										}, opt.code);
 									})
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-stone-50 dark:bg-[#050505] border border-stone-200 dark:border-white/15",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs font-semibold text-stone-900 dark:text-stone-100",
-									children: t.themeTitle
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] text-stone-500 dark:text-stone-400",
-									children: t.pitchBlackNote
-								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center rounded-lg border border-stone-200 dark:border-white/15 overflow-hidden text-xs",
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingCard, {
+								title: t.themeTitle,
+								description: t.pitchBlackNote,
+								icon: settings.theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-4 h-4" }),
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-2 gap-2.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
 										onClick: () => onChange({ theme: "light" }),
-										className: `px-3 py-1.5 font-semibold flex items-center gap-1.5 transition-colors ${settings.theme === "light" ? "bg-stone-900 text-white" : "text-stone-600 dark:text-stone-300"}`,
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.lightTheme })]
+										className: `min-h-[52px] px-4 py-3 rounded-xl border flex items-center justify-center gap-2.5 text-sm font-display font-semibold transition-all ${settings.theme === "light" ? "bg-stone-900 text-white border-stone-900 shadow-sm" : "bg-stone-50 dark:bg-[#0e0e0e] text-stone-700 dark:text-stone-300 border-stone-200 dark:border-white/10 hover:bg-stone-100 dark:hover:bg-white/10"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.lightTheme })]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
 										onClick: () => onChange({ theme: "dark" }),
-										className: `px-3 py-1.5 font-semibold flex items-center gap-1.5 transition-colors ${settings.theme === "dark" ? "bg-black text-amber-300" : "text-stone-600 dark:text-stone-300"}`,
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.darkTheme })]
+										className: `min-h-[52px] px-4 py-3 rounded-xl border flex items-center justify-center gap-2.5 text-sm font-display font-semibold transition-all ${settings.theme === "dark" ? "bg-black text-amber-300 border-amber-400/70 shadow-sm" : "bg-stone-50 dark:bg-[#0e0e0e] text-stone-700 dark:text-stone-300 border-stone-200 dark:border-white/10 hover:bg-stone-100 dark:hover:bg-white/10"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.darkTheme })]
 									})]
-								})]
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							className: "space-y-4",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-									className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
-									children: "Hızlı Sesli Not ve Widget Davranışı"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs text-stone-500 dark:text-stone-400 mt-0.5",
-									children: "Konuştuktan sonra seçim yapmazsanız sayaç bittiğinde aşağıdaki varsayılanlarla kaydedilir."
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "space-y-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "text-xs font-semibold text-stone-700 dark:text-stone-300 block",
-										children: "Varsayılan Kayıt Şekli"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "grid grid-cols-1 sm:grid-cols-3 gap-2",
-										children: [
-											{
-												id: "voice",
-												label: "Ses Notu",
-												desc: "Sesi doğrudan saklar",
-												icon: Mic
-											},
-											{
-												id: "text",
-												label: "Yazılı Not",
-												desc: "Konuşmayı metne çevirir",
-												icon: FileText
-											},
-											{
-												id: "both",
-												label: "Ses + Metin",
-												desc: "İkisini birlikte saklar",
-												icon: Layers
-											}
-										].map((opt) => {
-											const Icon = opt.icon;
-											const active = settings.quickSaveMode === opt.id;
-											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => onChange({ quickSaveMode: opt.id }),
-												className: `p-3 rounded-xl border text-left transition-colors ${active ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-stone-900 dark:border-amber-400" : "bg-stone-50 dark:bg-stone-900/60 text-stone-800 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800"}`,
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "flex items-center gap-1.5",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "font-display font-bold text-xs",
-														children: opt.label
-													})]
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "block text-[11px] opacity-80 mt-1",
-													children: opt.desc
-												})]
-											}, opt.id);
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingCard, {
+								title: s.editorTitle,
+								description: s.editorDesc,
+								icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Type, { className: "w-4 h-4" }),
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-4 divide-y divide-stone-100 dark:divide-white/5",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
+											title: s.linedPaper,
+											description: s.linedPaperDesc,
+											right: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleSwitch, {
+												checked: settings.linedPaper,
+												ariaLabel: s.linedPaper,
+												onChange: () => onChange({ linedPaper: !settings.linedPaper })
+											})
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "pt-4",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
+												title: s.moveChecked,
+												description: s.moveCheckedDesc,
+												right: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleSwitch, {
+													checked: settings.moveCheckedToBottom,
+													ariaLabel: s.moveChecked,
+													onChange: () => onChange({ moveCheckedToBottom: !settings.moveCheckedToBottom })
+												})
+											})
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "pt-4",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
+												title: t.autoTitleTitle,
+												description: t.autoTitleDesc,
+												right: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleSwitch, {
+													checked: settings.autoTitleFromContent !== false,
+													ariaLabel: t.autoTitleTitle,
+													onChange: () => onChange({ autoTitleFromContent: !(settings.autoTitleFromContent !== false) })
+												})
+											})
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "pt-4 flex flex-wrap items-center justify-between gap-3",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-[13px] font-semibold text-stone-900 dark:text-stone-100",
+												children: s.fontSize
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "inline-flex p-1 rounded-xl bg-stone-100 dark:bg-[#111111] border border-stone-200 dark:border-white/10",
+												children: [
+													"sm",
+													"base",
+													"lg"
+												].map((sz) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													onClick: () => onChange({ fontSize: sz }),
+													className: `px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${settings.fontSize === sz ? "bg-white dark:bg-amber-400 text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"}`,
+													children: sz === "sm" ? s.fontSmall : sz === "base" ? s.fontMedium : s.fontLarge
+												}, sz))
+											})]
 										})
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "space-y-1.5",
+									]
+								})
+							})
+						] }),
+						activeTab === "voice" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SettingCard, {
+								title: s.voiceDefaultsTitle,
+								description: s.voiceDefaultsDesc,
+								icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-4 h-4" }),
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "text-xs font-semibold text-stone-600 dark:text-stone-400 block",
+											children: s.defaultSaveMode
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
+											children: [
+												{
+													id: "voice",
+													label: s.modeVoice,
+													desc: s.modeVoiceDesc,
+													icon: Mic
+												},
+												{
+													id: "text",
+													label: s.modeText,
+													desc: s.modeTextDesc,
+													icon: FileText
+												},
+												{
+													id: "both",
+													label: s.modeBoth,
+													desc: s.modeBothDesc,
+													icon: Layers
+												}
+											].map((opt) => {
+												const Icon = opt.icon;
+												const active = settings.quickSaveMode === opt.id;
+												return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													onClick: () => onChange({ quickSaveMode: opt.id }),
+													className: `p-3.5 rounded-xl border text-left transition-all ${active ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent shadow-sm" : "bg-stone-50 dark:bg-[#0e0e0e] text-stone-800 dark:text-stone-200 border-stone-200 dark:border-white/10 hover:bg-stone-100 dark:hover:bg-white/10"}`,
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "flex items-center gap-2",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "font-display font-bold text-xs",
+															children: opt.label
+														})]
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "block text-[11px] opacity-80 mt-1",
+														children: opt.desc
+													})]
+												}, opt.id);
+											})
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "pt-3 border-t border-stone-100 dark:border-white/5 space-y-2",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-											className: "text-xs font-semibold text-stone-700 dark:text-stone-300 flex items-center gap-1.5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, { className: "w-3.5 h-3.5 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Karar Sayacı Süresi" })]
+											className: "text-xs font-semibold text-stone-600 dark:text-stone-400 flex items-center gap-1.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, { className: "w-3.5 h-3.5 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: s.decisionTimer })]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "flex flex-wrap gap-1.5",
 											children: [
@@ -33545,339 +35339,226 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 												return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 													type: "button",
 													onClick: () => onChange({ quickDecisionSeconds: sec }),
-													className: `min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold font-mono tabular-nums transition-colors ${active ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700"}`,
-													children: sec === 0 ? "Anında (0sn)" : `${sec} sn`
+													className: `min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold font-mono tabular-nums transition-colors ${active ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "bg-stone-100 dark:bg-[#141414] text-stone-700 dark:text-stone-300 border border-stone-200/60 dark:border-white/10 hover:bg-stone-200 dark:hover:bg-white/15"}`,
+													children: sec === 0 ? s.instantSec : `${sec} ${s.secSuffix}`
 												}, sec);
 											})
 										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "space-y-1.5",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-												htmlFor: "default-cat-input",
-												className: "text-xs font-semibold text-stone-700 dark:text-stone-300 block",
-												children: "Varsayılan Kategori"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												id: "default-cat-input",
-												type: "text",
-												value: settings.quickDefaultCategory,
-												onChange: (e) => onChange({ quickDefaultCategory: e.target.value }),
-												placeholder: "Örn: Hızlı Ses",
-												className: "w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "flex flex-wrap gap-1 pt-0.5",
-												children: PRESET_CATEGORIES.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													type: "button",
-													onClick: () => onChange({ quickDefaultCategory: cat }),
-													className: `px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${settings.quickDefaultCategory === cat ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300"}`,
-													children: cat
-												}, cat))
-											})
-										]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "space-y-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "text-xs font-semibold text-stone-700 dark:text-stone-300 block",
-										children: "Varsayılan Hızlı Not Rengi"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "pt-3 border-t border-stone-100 dark:border-white/5 grid grid-cols-1 sm:grid-cols-2 gap-5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "space-y-2",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+													htmlFor: "default-cat-input",
+													className: "text-xs font-semibold text-stone-600 dark:text-stone-400 block",
+													children: s.defaultCategory
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													id: "default-cat-input",
+													type: "text",
+													value: getLocalizedCategoryName(settings.quickDefaultCategory, settings.language),
+													onChange: (e) => {
+														const typed = e.target.value;
+														const canonical = resolveCanonicalPresetCategory(typed);
+														onChange({ quickDefaultCategory: canonical !== null && canonical !== void 0 ? canonical : typed });
+													},
+													className: "w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-[#0e0e0e] border border-stone-200 dark:border-white/15 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "flex flex-wrap gap-1.5",
+													children: PRESET_CATEGORIES.map((cat) => {
+														const activeCat = resolveCanonicalPresetCategory(settings.quickDefaultCategory) === cat || settings.quickDefaultCategory === cat;
+														return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+															type: "button",
+															onClick: () => onChange({ quickDefaultCategory: cat }),
+															className: `px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${activeCat ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "bg-stone-100 dark:bg-[#141414] text-stone-600 dark:text-stone-300"}`,
+															children: getLocalizedCategoryName(cat, settings.language)
+														}, cat);
+													})
+												})
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "space-y-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "text-xs font-semibold text-stone-600 dark:text-stone-400 block",
+												children: s.defaultColor
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "flex items-center gap-2.5 flex-wrap pt-1",
+												children: NOTE_COLORS.map((c) => {
+													const active = settings.quickDefaultColor === c.id;
+													return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														onClick: () => onChange({ quickDefaultColor: c.id }),
+														title: getLocalizedColorName(c.id, currentLang),
+														className: `w-8 h-8 rounded-full border-2 flex items-center justify-center transition-transform ${active ? "scale-110 border-stone-900 dark:border-white" : "border-black/15 dark:border-white/20 hover:scale-105"}`,
+														style: { backgroundColor: c.swatch },
+														children: active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-stone-950 stroke-[2.75]" })
+													}, c.id);
+												})
+											})]
+										})]
+									})
+								]
+							}),
+							isDesktop && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingCard, {
+								title: s.windowsTitle,
+								description: s.windowsDesc,
+								icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Monitor, { className: "w-4 h-4" }),
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-4 divide-y divide-stone-100 dark:divide-white/5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
+										icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pin, { className: "w-4 h-4 text-amber-500" }),
+										title: s.windowsWidget,
+										description: s.windowsWidgetDesc,
+										right: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleSwitch, {
+											checked: Boolean(settings.desktopWidgetEnabled),
+											disabled: desktopBusy,
+											ariaLabel: s.windowsWidget,
+											onChange: async () => {
+												const next = !settings.desktopWidgetEnabled;
+												setDesktopBusy(true);
+												try {
+													const updated = await setDesktopWidgetEnabled(next);
+													onChange({ desktopWidgetEnabled: updated ? updated.widgetEnabled : next });
+												} finally {
+													setDesktopBusy(false);
+												}
+											}
+										})
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "flex items-center gap-2 flex-wrap",
-										children: NOTE_COLORS.map((c) => {
-											const active = settings.quickDefaultColor === c.id;
-											return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => onChange({ quickDefaultColor: c.id }),
-												title: c.name,
-												className: `w-7 h-7 rounded-full border-2 flex items-center justify-center transition-transform ${active ? "scale-110 border-stone-900 dark:border-white" : "border-black/15 dark:border-white/20"}`,
-												style: { backgroundColor: c.swatch },
-												children: active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-stone-950 stroke-[2.75]" })
-											}, c.id);
+										className: "pt-4",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
+											icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Power, { className: "w-4 h-4 text-emerald-500" }),
+											title: s.windowsAutoStart,
+											description: s.windowsAutoStartDesc,
+											right: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleSwitch, {
+												checked: Boolean(settings.desktopAutoStart),
+												disabled: desktopBusy,
+												accent: "emerald",
+												ariaLabel: s.windowsAutoStart,
+												onChange: async () => {
+													const next = !settings.desktopAutoStart;
+													setDesktopBusy(true);
+													try {
+														const updated = await setDesktopAutoStart(next);
+														onChange({ desktopAutoStart: updated ? updated.autoStart : next });
+													} finally {
+														setDesktopBusy(false);
+													}
+												}
+											})
 										})
 									})]
 								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							className: "pt-5 border-t border-stone-200 dark:border-stone-800 space-y-4",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-									className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100 flex items-center gap-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-4 h-4 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Sabah / Akşam Saatleri ve Hatırlatıcı" })]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs text-stone-500 dark:text-stone-400 mt-0.5",
-									children: "Widget üzerinden \"Sabah\" veya \"Akşam\" seçtiğinizde kullanılacak saatleri belirleyin."
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingCard, {
+								title: s.androidGuideTitle,
+								icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-4 h-4" }),
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-2 text-xs text-stone-600 dark:text-stone-400 leading-relaxed",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: s.androidGuideWidget }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: s.androidGuideLock })]
+								})
+							})
+						] }),
+						activeTab === "reminders" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingCard, {
+							title: s.timesTitle,
+							description: s.timesDesc,
+							icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, { className: "w-4 h-4" }),
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										htmlFor: "morning-time-input",
-										className: "text-xs font-semibold text-stone-700 dark:text-stone-300 block mb-1",
-										children: "Sabah Saati"
+										className: "text-xs font-semibold text-stone-600 dark:text-stone-400 block",
+										children: t.morningTime
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										id: "morning-time-input",
 										type: "time",
 										value: settings.morningTime,
 										onChange: (e) => onChange({ morningTime: e.target.value || "09:00" }),
-										className: "w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-sm font-mono tabular-nums text-stone-900 dark:text-stone-100"
-									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-[#0e0e0e] border border-stone-200 dark:border-white/15 text-base font-mono tabular-nums text-stone-900 dark:text-stone-100"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										htmlFor: "evening-time-input",
-										className: "text-xs font-semibold text-stone-700 dark:text-stone-300 block mb-1",
-										children: "Akşam Saati"
+										className: "text-xs font-semibold text-stone-600 dark:text-stone-400 block",
+										children: t.eveningTime
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										id: "evening-time-input",
 										type: "time",
 										value: settings.eveningTime,
 										onChange: (e) => onChange({ eveningTime: e.target.value || "20:00" }),
-										className: "w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-sm font-mono tabular-nums text-stone-900 dark:text-stone-100"
-									})] })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs font-semibold text-stone-900 dark:text-stone-100",
-										children: "Hızlı Hatırlatıcılarda Kalıcı Alarm"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-[11px] text-stone-500 dark:text-stone-400",
-										children: "Bildirim geldiğinde siz iptal edene kadar hatırlatmaya devam eder"
-									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => onChange({ quickPersistAlarm: !settings.quickPersistAlarm }),
-										className: `min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${settings.quickPersistAlarm ? "bg-amber-400 text-stone-950" : "bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200"}`,
-										children: settings.quickPersistAlarm ? "Açık" : "Kapalı"
+										className: "w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-[#0e0e0e] border border-stone-200 dark:border-white/15 text-base font-mono tabular-nums text-stone-900 dark:text-stone-100"
 									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center justify-between gap-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-2",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Volume2, { className: "w-4 h-4 text-stone-500" }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-xs font-semibold text-stone-700 dark:text-stone-300",
-												children: "Alarm Sesi:"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-												value: settings.alarmTone,
-												onChange: (e) => onChange({ alarmTone: e.target.value }),
-												className: "px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-xs font-medium text-stone-800 dark:text-stone-100",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-														value: "chime",
-														children: "Yumuşak Çan"
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-														value: "bell",
-														children: "Klasik Zil"
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-														value: "pulse",
-														children: "Dikkat Çekici"
-													})
-												]
-											})
-										]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => playAlarmTone(settings.alarmTone),
-										className: "px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800",
-										children: "Sesi Test Et"
-									})]
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							className: "pt-5 border-t border-stone-200 dark:border-stone-800 space-y-3",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-									className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
-									children: "Görünüm ve Düzenleyici"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-3",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => onChange({ linedPaper: !settings.linedPaper }),
-											className: `px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${settings.linedPaper ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent" : "border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300"}`,
-											children: ["Çizgili Kağıt: ", settings.linedPaper ? "Açık" : "Kapalı"]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => onChange({ moveCheckedToBottom: !settings.moveCheckedToBottom }),
-											className: `px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${settings.moveCheckedToBottom ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent" : "border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300"}`,
-											children: "Tamamlanan Maddeleri Alta Taşı"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "flex items-center rounded-lg border border-stone-200 dark:border-stone-700 overflow-hidden text-xs",
-											children: [
-												"sm",
-												"base",
-												"lg"
-											].map((sz) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => onChange({ fontSize: sz }),
-												className: `px-2.5 py-1.5 font-semibold ${settings.fontSize === sz ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "text-stone-600 dark:text-stone-300"}`,
-												children: sz === "sm" ? "Küçük" : sz === "base" ? "Orta" : "Büyük"
-											}, sz))
-										})
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs font-semibold text-stone-900 dark:text-stone-100",
-										children: "İlk Cümleyi Otomatik Başlık Yap"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-[11px] text-stone-500 dark:text-stone-400",
-										children: "Not başlığı boş bırakıldığında ilk cümleyi veya ilk liste maddesini başlık olarak kullanır"
-									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => onChange({ autoTitleFromContent: !(settings.autoTitleFromContent !== false) }),
-										className: `min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${settings.autoTitleFromContent !== false ? "bg-amber-400 text-stone-950" : "bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200"}`,
-										children: settings.autoTitleFromContent !== false ? "Açık" : "Kapalı"
-									})]
-								})
-							]
-						}),
-						isDesktop && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							className: "pt-5 border-t border-stone-200 dark:border-stone-800 space-y-3",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-									className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100 flex items-center gap-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Monitor, { className: "w-4 h-4 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Windows Masaüstü Widget ve Otomatik Başlama" })]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs text-stone-500 dark:text-stone-400 mt-0.5",
-									children: "Masaüstünde her zaman üstte kalan küçük not penceresini ve bilgisayar açılışında otomatik başlamayı yönetin."
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-start gap-2.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pin, { className: "w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-xs font-semibold text-stone-900 dark:text-stone-100",
-											children: "Her Zaman Üstte Widget"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-[11px] text-stone-500 dark:text-stone-400",
-											children: "Tüm pencerelerin üzerinde kalır; siz kapatana veya buradan kapatana kadar açık durur"
-										})] })]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										disabled: desktopBusy,
-										onClick: async () => {
-											const next = !settings.desktopWidgetEnabled;
-											setDesktopBusy(true);
-											try {
-												const updated = await setDesktopWidgetEnabled(next);
-												onChange({ desktopWidgetEnabled: updated ? updated.widgetEnabled : next });
-											} finally {
-												setDesktopBusy(false);
-											}
-										},
-										className: `min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-60 ${settings.desktopWidgetEnabled ? "bg-amber-400 text-stone-950" : "bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200"}`,
-										children: settings.desktopWidgetEnabled ? "Açık" : "Kapalı"
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-start gap-2.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Power, { className: "w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-xs font-semibold text-stone-900 dark:text-stone-100",
-											children: "Windows Açılışında Otomatik Başlat"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-[11px] text-stone-500 dark:text-stone-400",
-											children: "Bilgisayarınız açıldığında RenkNot (ve açıksa masaüstü widget’ı) arka planda hazır olur"
-										})] })]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										disabled: desktopBusy,
-										onClick: async () => {
-											const next = !settings.desktopAutoStart;
-											setDesktopBusy(true);
-											try {
-												const updated = await setDesktopAutoStart(next);
-												onChange({ desktopAutoStart: updated ? updated.autoStart : next });
-											} finally {
-												setDesktopBusy(false);
-											}
-										},
-										className: `min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-60 ${settings.desktopAutoStart ? "bg-emerald-600 text-white" : "bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200"}`,
-										children: settings.desktopAutoStart ? "Açık" : "Kapalı"
-									})]
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-							className: "pt-5 border-t border-stone-200 dark:border-stone-800",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 flex items-start gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-5 h-5" })
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "space-y-1.5",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "font-display font-bold text-xs text-stone-900 dark:text-stone-100",
-											children: "Android Widget, Kilit Ekranı ve Arka Planda Ses Kaydı"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-											className: "text-xs text-stone-600 dark:text-stone-400 leading-relaxed",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Ana Ekran Widget’ı:" }),
-												" Boş alana basılı tutup",
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Widget’lar → RenkNot Hızlı Ses" }),
-												" ekleyin.",
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Arka Plan Kaydı" }),
-												" düğmesi uygulamayı açmadan sesi kaydeder."
-											]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-											className: "text-xs text-stone-600 dark:text-stone-400 leading-relaxed",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Kilit Ekranı / Hızlı Ayarlar:" }),
-												" Bildirim panelini düzenleyip",
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "RenkNot · Ses Kaydet" }),
-												" kutucuğunu ekleyin veya uygulama simgesine uzun basarak ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Arka Plan Ses" }),
-												" kısayolunu kullanın. Kayıtlar uygulama açıldığında otomatik olarak yazıya çevrilip başlıkla kaydedilir."
-											]
-										})
-									]
 								})]
 							})
-						})
-					] }) : activeTab === "sync" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-6",
-						children: [
-							!isConnected ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4",
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingCard, {
+							title: t.reminderTitle,
+							icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-4 h-4" }),
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-4 divide-y divide-stone-100 dark:divide-white/5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
+									title: s.quickPersistTitle,
+									description: s.quickPersistDesc,
+									right: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleSwitch, {
+										checked: settings.quickPersistAlarm,
+										ariaLabel: s.quickPersistTitle,
+										onChange: () => onChange({ quickPersistAlarm: !settings.quickPersistAlarm })
+									})
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "pt-4 flex flex-wrap items-center justify-between gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Volume2, { className: "w-4 h-4 text-stone-500 dark:text-stone-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[13px] font-semibold text-stone-900 dark:text-stone-100",
+											children: s.alarmToneLabel
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+											value: settings.alarmTone,
+											onChange: (e) => onChange({ alarmTone: e.target.value }),
+											className: "min-h-[38px] px-3 py-1.5 rounded-xl bg-stone-50 dark:bg-[#111111] border border-stone-200 dark:border-white/15 text-xs font-semibold text-stone-800 dark:text-stone-100",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: "chime",
+													children: s.toneChime
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: "bell",
+													children: s.toneBell
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: "pulse",
+													children: s.tonePulse
+												})
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => playAlarmTone(settings.alarmTone),
+											className: "min-h-[38px] px-3.5 py-1.5 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-semibold hover:opacity-90 transition-opacity",
+											children: t.testAlarmSound
+										})]
+									})]
+								})]
+							})
+						})] }),
+						activeTab === "sync" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							!isConnected ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SettingCard, {
+								title: s.googleTitle,
+								description: s.googleDesc,
+								icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cloud, { className: "w-4 h-4" }),
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "space-y-1.5",
+									(user === null || user === void 0 ? void 0 : user.email) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "text-xs font-medium text-amber-700 dark:text-amber-300",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-												className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
-												children: "Google Hesabı ve Otomatik Senkronizasyon"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-xs text-stone-600 dark:text-stone-400 leading-relaxed",
-												children: "Google hesabınızı bir kez bağladığınızda, uygulama her açıldığında notlarınız otomatik olarak Google Drive ile eşitlenir ve yaptığınız değişiklikler buluta kaydedilir."
-											}),
-											(user === null || user === void 0 ? void 0 : user.email) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-												className: "text-xs font-medium text-amber-700 dark:text-amber-300",
-												children: [
-													"Kayıtlı hesap: ",
-													user.email,
-													" (yeniden doğrulama bekleniyor)"
-												]
-											})
+											s.savedAccountPending,
+											": ",
+											user.email
 										]
 									}),
 									authNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -33892,154 +35573,133 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 										className: "gsi-material-button w-full!",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "gsi-material-button-state" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "gsi-material-button-content-wrapper",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "gsi-material-button-icon",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-														version: "1.1",
-														xmlns: "http://www.w3.org/2000/svg",
-														viewBox: "0 0 48 48",
-														style: { display: "block" },
-														children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-																fill: "#EA4335",
-																d: "M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-															}),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-																fill: "#4285F4",
-																d: "M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-															}),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-																fill: "#FBBC05",
-																d: "M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-															}),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-																fill: "#34A853",
-																d: "M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-															}),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-																fill: "none",
-																d: "M0 0h48v48H0z"
-															})
-														]
-													})
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "gsi-material-button-contents",
-													children: isSigningIn ? "Google Hesabı Açılıyor..." : "Sign in with Google"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													style: { display: "none" },
-													children: "Sign in with Google"
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "gsi-material-button-icon",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+													version: "1.1",
+													xmlns: "http://www.w3.org/2000/svg",
+													viewBox: "0 0 48 48",
+													style: { display: "block" },
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+															fill: "#EA4335",
+															d: "M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+															fill: "#4285F4",
+															d: "M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+															fill: "#FBBC05",
+															d: "M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+															fill: "#34A853",
+															d: "M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+															fill: "none",
+															d: "M0 0h48v48H0z"
+														})
+													]
 												})
-											]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "gsi-material-button-contents",
+												children: isSigningIn ? t.signingInLabel : "Sign in with Google"
+											})]
 										})]
 									})
 								]
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4",
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SettingCard, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-between gap-3",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center justify-between gap-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-3 min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserCheck, { className: "w-5 h-5" })
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "min-w-0",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-xs text-stone-500 dark:text-stone-400",
-												children: "Bağlı Google Hesabı"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "font-display font-semibold text-sm text-stone-900 dark:text-stone-100 truncate",
-												children: (user === null || user === void 0 ? void 0 : user.email) || (user === null || user === void 0 ? void 0 : user.displayName) || "Google Hesabı"
-											})]
-										})]
+									className: "flex items-center gap-3 min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserCheck, { className: "w-5 h-5" })
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-2 shrink-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: onSwitchAccount,
-											className: "min-h-[36px] px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors",
-											children: "E-posta Değiştir"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: onLogout,
-											title: "Google Bağlantısını Kes",
-											className: "min-h-[36px] px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold flex items-center gap-1 transition-colors",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Bağlantıyı Kes" })]
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-[11px] text-stone-500 dark:text-stone-400",
+											children: s.connectedAccount
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "font-display font-semibold text-sm text-stone-900 dark:text-stone-100 truncate",
+											children: (user === null || user === void 0 ? void 0 : user.email) || (user === null || user === void 0 ? void 0 : user.displayName)
 										})]
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "pt-3 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs font-semibold text-stone-900 dark:text-stone-100",
-										children: "Otomatik Google Senkronizasyonu"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "text-[11px] text-stone-500 dark:text-stone-400",
-										children: ["Uygulama açılışında ve not değişikliklerinde otomatik eşitler", lastSyncFormatted ? ` · Son: ${lastSyncFormatted}` : ""]
-									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => void onSyncNow(),
-											disabled: isSyncing,
-											className: "min-h-[36px] px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-xs font-semibold text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-700 flex items-center gap-1.5 transition-colors",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isSyncing ? "Eşitleniyor..." : "Şimdi Eşitle" })]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => onChange({ autoGoogleSync: !settings.autoGoogleSync }),
-											className: `min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${settings.autoGoogleSync ? "bg-emerald-600 text-white" : "bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200"}`,
-											children: settings.autoGoogleSync ? "Açık" : "Kapalı"
-										})]
+									className: "flex items-center gap-2 shrink-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: onSwitchAccount,
+										className: "min-h-[36px] px-3 py-1.5 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-[#111111] text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 transition-colors",
+										children: s.switchAccount
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: onLogout,
+										className: "min-h-[36px] px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold flex items-center gap-1.5 transition-colors",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: s.disconnect })]
 									})]
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center justify-between gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => setPendingAction({ type: "create" }),
-									className: "min-h-[40px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs sm:text-sm font-semibold flex items-center gap-2 hover:opacity-90 transition-opacity",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudUpload, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-										"Yeni Drive Yedeği Oluştur (",
-										notes.length,
-										" not)"
-									] })]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: fetchBackups,
-									disabled: loadingBackups,
-									className: "min-h-[38px] px-3.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1.5 transition-colors",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${loadingBackups ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Listeyi Yenile" })]
+								className: "pt-4 border-t border-stone-100 dark:border-white/5 flex flex-wrap items-center justify-between gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[13px] font-semibold text-stone-900 dark:text-stone-100",
+										children: s.autoSyncTitle
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "text-xs text-stone-500 dark:text-stone-400 mt-0.5",
+										children: [s.autoSyncDesc, lastSyncFormatted ? ` · ${s.lastSync}: ${lastSyncFormatted}` : ""]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => void onSyncNow(),
+										disabled: isSyncing,
+										className: "min-h-[36px] px-3 py-1.5 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-[#111111] text-xs font-semibold text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center gap-1.5 transition-colors",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isSyncing ? s.syncing : s.syncNow })]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleSwitch, {
+										checked: settings.autoGoogleSync,
+										accent: "emerald",
+										ariaLabel: s.autoSyncTitle,
+										onChange: () => onChange({ autoGoogleSync: !settings.autoGoogleSync })
+									})]
 								})]
-							})] }),
-							syncError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-800 dark:text-rose-200",
-								children: ["Otomatik eşitleme uyarısı: ", syncError]
-							}),
-							statusMessage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-xs text-emerald-800 dark:text-emerald-200",
-								children: statusMessage
-							}),
-							error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-800 dark:text-rose-200",
-								children: error
-							}),
-							isConnected && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-2.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-									className: "font-display font-semibold text-sm text-stone-800 dark:text-stone-200",
-									children: "Google Drive’daki Yedekleriniz"
+							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SettingCard, {
+								title: s.driveBackupsTitle,
+								description: s.driveFolderDesc("RenkNot Yedekleri"),
+								icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudUpload, { className: "w-4 h-4" }),
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-2.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setPendingAction({ type: "create" }),
+										className: "min-h-[40px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-display font-bold flex items-center gap-2 hover:opacity-90 transition-opacity",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudUpload, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+											s.createBackup,
+											" (",
+											notes.length,
+											")"
+										] })]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: fetchBackups,
+										disabled: loadingBackups,
+										className: "min-h-[38px] px-3.5 py-1.5 rounded-xl border border-stone-200 dark:border-white/15 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center gap-1.5 transition-colors",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${loadingBackups ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: s.refreshList })]
+									})]
 								}), loadingBackups ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "space-y-2",
-									children: [1, 2].map((i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-16 rounded-xl bg-stone-100 dark:bg-stone-800/60 animate-pulse" }, i))
+									children: [1, 2].map((i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-14 rounded-xl bg-stone-100 dark:bg-white/5 animate-pulse" }, i))
 								}) : backups.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "p-6 rounded-xl border border-dashed border-stone-300 dark:border-stone-700 text-center text-sm text-stone-500 dark:text-stone-400",
-									children: "Bu Google hesabında henüz oluşturulmuş bir RenkNot yedeği bulunamadı."
+									className: "p-6 rounded-xl border border-dashed border-stone-300 dark:border-white/15 text-center text-xs text-stone-500 dark:text-stone-400",
+									children: s.driveBackupsEmpty
 								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "divide-y divide-stone-200 dark:divide-stone-800 rounded-xl border border-stone-200 dark:border-stone-800 overflow-hidden",
+									className: "divide-y divide-stone-100 dark:divide-white/5 rounded-xl border border-stone-200 dark:border-white/10 overflow-hidden",
 									children: backups.map((file) => {
-										const modDate = new Date(file.modifiedTime).toLocaleString("tr-TR", {
+										const modDate = new Date(file.modifiedTime).toLocaleString(locale, {
 											day: "2-digit",
 											month: "short",
 											year: "numeric",
@@ -34048,7 +35708,7 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 										});
 										const sizeKb = file.size ? `${Math.max(1, Math.round(Number(file.size) / 1024))} KB` : "";
 										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "p-3.5 bg-white dark:bg-[#090909] flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+											className: "p-3.5 bg-stone-50/50 dark:bg-[#0d0d0d] flex flex-col sm:flex-row sm:items-center justify-between gap-3",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "min-w-0",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -34068,9 +35728,8 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 															file,
 															mode: "merge"
 														}),
-														className: "px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-semibold text-stone-800 dark:text-stone-200 flex items-center gap-1",
-														title: "Mevcut notlara ekle",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Birleştir" })]
+														className: "px-2.5 py-1.5 rounded-lg bg-white dark:bg-white/10 border border-stone-200 dark:border-white/10 text-xs font-semibold text-stone-800 dark:text-stone-200 flex items-center gap-1",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: s.merge })]
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 														type: "button",
@@ -34079,9 +35738,8 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 															file,
 															mode: "replace"
 														}),
-														className: "px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-xs font-semibold text-sky-700 dark:text-sky-300 flex items-center gap-1",
-														title: "Cihazdaki tüm notları bu yedekle değiştir",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Geri Yükle" })]
+														className: "px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-xs font-semibold text-sky-700 dark:text-sky-300 flex items-center gap-1",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: s.restore })]
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 														type: "button",
@@ -34089,9 +35747,8 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 															type: "update",
 															file
 														}),
-														className: "px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-300",
-														title: "Bu yedek dosyasını güncel notlarla güncelle",
-														children: "Güncelle"
+														className: "px-2.5 py-1.5 rounded-lg bg-white dark:bg-white/10 border border-stone-200 dark:border-white/10 text-xs font-semibold text-stone-700 dark:text-stone-300",
+														children: s.overwrite
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 														type: "button",
@@ -34100,7 +35757,7 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 															file
 														}),
 														className: "p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40",
-														title: "Drive’dan Sil",
+														"aria-label": t.deleteLabel,
 														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4" })
 													})
 												]
@@ -34108,20 +35765,31 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 										}, file.id);
 									})
 								})]
+							})] }),
+							syncError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200",
+								children: syncError
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "pt-4 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileJson, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cihaz İçi Dosya Yedeği (İnternetsiz Çalışır)" })]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-2",
+							statusMessage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs text-emerald-800 dark:text-emerald-200",
+								children: statusMessage
+							}),
+							error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200",
+								children: error
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingCard, {
+								title: s.localBackupTitle,
+								description: s.localBackupDesc,
+								icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileJson, { className: "w-4 h-4" }),
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center gap-2.5",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											onClick: handleLocalExport,
-											className: "px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1.5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "JSON İndir" })]
+											className: "min-h-[40px] px-4 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-[#111111] text-xs font-semibold text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center gap-2 transition-colors",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: s.exportJson })]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
@@ -34129,8 +35797,8 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 												var _fileInputRef$current;
 												return (_fileInputRef$current = fileInputRef.current) === null || _fileInputRef$current === void 0 ? void 0 : _fileInputRef$current.click();
 											},
-											className: "px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1.5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "JSON Yükle" })]
+											className: "min-h-[40px] px-4 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-[#111111] text-xs font-semibold text-stone-800 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center gap-2 transition-colors",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: s.importJson })]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 											ref: fileInputRef,
@@ -34140,45 +35808,68 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 											className: "hidden"
 										})
 									]
-								})]
+								})
 							})
-						]
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-5",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] uppercase tracking-wider font-semibold text-stone-500 dark:text-stone-400",
-									children: "Mevcut Kurulum"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100 mt-0.5",
-									children: [
-										"RenkNot v",
-										(_installedVersionInfo = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo !== void 0 ? _installedVersionInfo : "1.2.0",
-										" ·",
-										" ",
-										(installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) === "android" ? "Android (.apk)" : (installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) === "desktop" ? installedVersionInfo.isPortable ? "Windows Masaüstü (Taşınabilir .exe)" : "Windows Masaüstü (Kurulum .exe)" : "Web / PWA"
-									]
-								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						] }),
+						activeTab === "updates" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SettingCard, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-between gap-4",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+										src: "/renknot-icon.png",
+										alt: "RenkNot",
+										className: "w-11 h-11 rounded-2xl object-cover shrink-0 border border-stone-200 dark:border-white/15"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[11px] uppercase tracking-wider font-semibold text-stone-500 dark:text-stone-400",
+										children: s.currentInstall
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "font-display font-bold text-base text-stone-900 dark:text-stone-100",
+										children: [
+											"RenkNot v",
+											currentVersion,
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "text-xs font-normal text-stone-500 dark:text-stone-400",
+												children: [
+													"·",
+													" ",
+													(installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) === "android" ? "Android" : (installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) === "desktop" ? installedVersionInfo.isPortable ? "Windows Portable" : "Windows" : "Web / PWA"
+												]
+											})
+										]
+									})] })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => void onCheckUpdates(),
 									disabled: checkingUpdate,
-									className: "min-h-[38px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-semibold flex items-center gap-2 hover:opacity-90 disabled:opacity-60 transition-opacity",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${checkingUpdate ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: checkingUpdate ? "Kontrol Ediliyor..." : "Güncellemeleri Denetle" })]
+									className: "min-h-[40px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-display font-bold flex items-center gap-2 hover:opacity-90 disabled:opacity-60 transition-opacity",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${checkingUpdate ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: checkingUpdate ? t.checkingUpdates : t.checkUpdates })]
 								})]
-							}),
-							((installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) === "web" || !installedVersionInfo) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: `p-4 rounded-xl border space-y-3 ${(webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? "bg-amber-50/80 dark:bg-amber-950/25 border-amber-300 dark:border-amber-700/60" : "bg-stone-50 dark:bg-stone-900/60 border-stone-200 dark:border-stone-800"}`,
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "pt-4 border-t border-stone-100 dark:border-white/5",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
+									title: s.autoCheckTitle,
+									description: s.autoCheckDesc,
+									right: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleSwitch, {
+										checked: settings.autoCheckUpdates !== false,
+										accent: "emerald",
+										ariaLabel: s.autoCheckTitle,
+										onChange: () => onChange({ autoCheckUpdates: !(settings.autoCheckUpdates !== false) })
+									})
+								})
+							})] }),
+							((installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) === "web" || !installedVersionInfo) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SettingCard, {
+								className: (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? "border-amber-400/70 dark:border-amber-500/50 bg-amber-50/70 dark:bg-amber-950/20" : "",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-start gap-2.5",
+										className: "flex items-start gap-3",
 										children: [(webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleArrowUp, { className: "w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: `w-5 h-5 shrink-0 mt-0.5 ${webUpdateChecked ? "text-emerald-600 dark:text-emerald-400" : "text-stone-400 dark:text-stone-500"}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 											className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
-											children: (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? `Web / PWA Yeni Sürüm Hazır: v${webUpdateInfo.latestVersion}` : webUpdateChecked ? "Web / PWA Sürümü Güncel" : "Web / PWA Otomatik Güncelleme"
+											children: (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? `${s.webUpdateReady}: v${webUpdateInfo.latestVersion}` : webUpdateChecked ? s.webUpToDate : s.webAutoUpdate
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-[11px] text-stone-600 dark:text-stone-400 mt-0.5",
-											children: (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? "Yeni arayüz ve özellikler hazır. Uygulamak için aşağıdaki butona dokunun." : "Yeni bir sürüm yayınlandığında arka planda algılanır ve yenilenir. Eski önbellekte kalırsa buradan güvenle yenileyebilirsiniz."
+											className: "text-xs text-stone-600 dark:text-stone-400 mt-0.5 leading-relaxed",
+											children: (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? s.webReadyDesc : s.webUpToDateDesc
 										})] })]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -34189,49 +35880,34 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 												onClick: () => void onApplyWebUpdate(),
 												disabled: isApplyingWebUpdate,
 												className: "min-h-[40px] px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-stone-950 font-display font-bold text-xs flex items-center gap-2 transition-colors",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${isApplyingWebUpdate ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isApplyingWebUpdate ? "Güncelleniyor..." : "Şimdi Güncelle ve Yenile" })]
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${isApplyingWebUpdate ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isApplyingWebUpdate ? s.updating : s.updateAndReload })]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 												type: "button",
 												onClick: () => void onApplyWebUpdate(),
 												disabled: isApplyingWebUpdate,
-												className: "min-h-[38px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 disabled:opacity-60 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-1.5 transition-colors",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: `w-3.5 h-3.5 ${isApplyingWebUpdate ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Önbelleği Temizle ve Yeniden Yükle" })]
+												className: "min-h-[38px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-[#111111] hover:bg-stone-100 dark:hover:bg-white/10 disabled:opacity-60 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-1.5 transition-colors",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: `w-3.5 h-3.5 ${isApplyingWebUpdate ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: s.clearCacheReload })]
 											}),
 											pwaInstall.isInstallable && !pwaInstall.isInstalled && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 												type: "button",
 												onClick: () => void pwaInstall.install(),
-												className: "min-h-[38px] px-3.5 py-2 rounded-xl border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-center gap-1.5 transition-colors",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Web Uygulamasını Kur" })]
+												className: "min-h-[38px] px-3.5 py-2 rounded-xl border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/30 text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-center gap-1.5",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: s.installWebApp })]
 											})
 										]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 										className: "text-[11px] text-stone-500 dark:text-stone-400",
-										children: "Notlarınız, hatırlatıcılarınız ve eklediğiniz dosyalar (200 MB’a kadar) silinmez; yalnızca uygulama dosyaları yenilenir."
+										children: s.safeCacheHint
 									})
 								]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-4 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs font-semibold text-stone-900 dark:text-stone-100",
-									children: "Açılışta Otomatik Güncelleme Denetle"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] text-stone-500 dark:text-stone-400",
-									children: "Yeni sürüm yayınlandığında üst kısımda bildirim gösterir"
-								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => onChange({ autoCheckUpdates: !(settings.autoCheckUpdates !== false) }),
-									className: `min-h-[34px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${settings.autoCheckUpdates !== false ? "bg-emerald-600 text-white" : "bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200"}`,
-									children: settings.autoCheckUpdates !== false ? "Açık" : "Kapalı"
-								})]
-							}),
 							updateProgress.status !== "idle" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: `p-4 rounded-xl border space-y-2.5 ${updateProgress.status === "error" ? "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-200" : updateProgress.status === "permission_required" ? "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200" : "bg-sky-50 dark:bg-sky-950/30 border-sky-200 dark:border-sky-800/60 text-sky-900 dark:text-sky-100"}`,
+								className: `p-4 rounded-2xl border space-y-2.5 ${updateProgress.status === "error" ? "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-200" : "bg-sky-50 dark:bg-sky-950/30 border-sky-200 dark:border-sky-800/60 text-sky-900 dark:text-sky-100"}`,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-center justify-between gap-2 text-xs font-semibold",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: updateProgress.message || (updateProgress.status === "downloading" ? "Güncelleme indiriliyor..." : updateProgress.status === "installing" ? "Kurulum başlatılıyor..." : "İşlem durumu") }), updateProgress.totalBytes > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: updateProgress.message || t.processing }), updateProgress.totalBytes > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 										className: "font-mono tabular-nums",
 										children: [
 											updateProgress.percent,
@@ -34246,220 +35922,119 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 								}), (updateProgress.status === "downloading" || updateProgress.status === "installing") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "h-full rounded-full bg-sky-600 dark:bg-amber-400 transition-all duration-200",
+										className: "h-full rounded-full bg-amber-400 transition-all duration-200",
 										style: { width: `${Math.min(100, Math.max(4, updateProgress.percent))}%` }
 									})
 								})]
 							}),
 							updateError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2",
+								className: "p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "w-4 h-4 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: updateError })]
 							}),
-							availableUpdate && (() => {
-								const isWebMode = (installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) === "web" || !installedVersionInfo;
-								const showAmberAlert = !isWebMode && availableUpdate.hasUpdate;
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: `p-4 rounded-xl border space-y-3 ${showAmberAlert ? "bg-amber-50/80 dark:bg-amber-950/25 border-amber-300 dark:border-amber-700/60" : isWebMode ? "bg-stone-50 dark:bg-stone-900/60 border-stone-200 dark:border-stone-800" : "bg-emerald-50/80 dark:bg-emerald-950/25 border-emerald-200 dark:border-emerald-800/60"}`,
+							availableUpdate && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SettingCard, {
+								title: (installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) === "web" || !installedVersionInfo ? `${s.mobileDesktopPackages} (v${availableUpdate.latestVersion})` : availableUpdate.hasUpdate ? `${s.newVersionReady}: v${availableUpdate.latestVersion}` : `${s.appUpToDate} (v${availableUpdate.latestVersion})`,
+								description: [availableUpdate.releaseName, availableUpdate.publishedAt ? new Date(availableUpdate.publishedAt).toLocaleDateString(locale) : ""].filter(Boolean).join(" · "),
+								icon: availableUpdate.hasUpdate ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleArrowUp, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-4 h-4" }),
+								children: [availableUpdate.recommendedAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => void onStartUpdate(availableUpdate.recommendedAsset),
+									disabled: updateProgress.status === "downloading" || updateProgress.status === "installing",
+									className: "w-full min-h-[42px] px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-stone-950 font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+										availableUpdate.platform === "android" ? s.downloadInstallApk : s.downloadInstallExe,
+										" ",
+										"(",
+										formatFileSize(availableUpdate.recommendedAsset.size),
+										")"
+									] })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center gap-2",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "flex items-start justify-between gap-3",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex items-start gap-2.5",
-												children: [showAmberAlert ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleArrowUp, { className: "w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" }) : isWebMode ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-5 h-5 text-stone-600 dark:text-stone-400 shrink-0 mt-0.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
-													children: isWebMode ? `Mobil ve Masaüstü Paketleri (Son Sürüm: v${availableUpdate.latestVersion})` : availableUpdate.hasUpdate ? `Yeni Sürüm Hazır: v${availableUpdate.latestVersion}` : `Uygulamanız Güncel (v${availableUpdate.latestVersion})`
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-													className: "text-xs text-stone-600 dark:text-stone-400 mt-0.5",
-													children: [availableUpdate.releaseName, availableUpdate.publishedAt ? ` · ${new Date(availableUpdate.publishedAt).toLocaleDateString("tr-TR")}` : ""]
-												})] })]
-											})
-										}),
-										availableUpdate.recommendedAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										availableUpdate.apkAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
-											onClick: () => void onStartUpdate(availableUpdate.recommendedAsset),
-											disabled: updateProgress.status === "downloading" || updateProgress.status === "installing",
-											className: "w-full min-h-[42px] px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-stone-950 font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-colors",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: availableUpdate.platform === "android" ? `APK İndir ve Kur (${formatFileSize(availableUpdate.recommendedAsset.size)})` : `Windows EXE İndir ve Kur (${formatFileSize(availableUpdate.recommendedAsset.size)})` })]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex flex-wrap items-center gap-2 pt-1",
-											children: [
-												availableUpdate.apkAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-													type: "button",
-													onClick: () => void onStartUpdate(availableUpdate.apkAsset),
-													className: "px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 flex items-center gap-1.5",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-														"Android APK (",
-														formatFileSize(availableUpdate.apkAsset.size),
-														")"
-													] })]
-												}),
-												availableUpdate.exeSetupAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-													type: "button",
-													onClick: () => void onStartUpdate(availableUpdate.exeSetupAsset),
-													className: "px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 flex items-center gap-1.5",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-														"Windows Kurulum EXE (",
-														formatFileSize(availableUpdate.exeSetupAsset.size),
-														")"
-													] })]
-												}),
-												availableUpdate.exePortableAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-													type: "button",
-													onClick: () => void onStartUpdate(availableUpdate.exePortableAsset),
-													className: "px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 flex items-center gap-1.5",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-														"Taşınabilir EXE (",
-														formatFileSize(availableUpdate.exePortableAsset.size),
-														")"
-													] })]
-												})
-											]
-										}),
-										(() => {
-											const notesToShow = mergeReleaseNotesWithHistory(availableUpdate.releaseNotes, "### v1.2.2 — Bütünleşik İkonlar, Tam Çoklu Dil ve Onaylı Hatırlatıcı Seçici\n\n- **Masaüstü ile Bütünleşik Mobil ve PWA İkonları:** RenkNot’un Windows masaüstü simgesindeki renkli not defteri tasarımı esas alınarak Android uygulama simgeleri (normal, yuvarlak ve uyarlanabilir ikonlar), zifiri siyah açılış ekranı (splash screen), Web/PWA simgeleri, iOS Ana Ekran simgesi ve üst çubuk logosu tek görsel kimlikte birleştirildi.\n- **Kapsamlı Çoklu Dil Revizyonu (Tam Çeviri):** **Türkçe, English, Deutsch, Français ve Español** dilleri baştan sona revize edildi. Menüler, klasörler, 9 not rengi, sıralama ve görünüm filtreleri, not kartları, hatırlatıcı merkezi, kalıcı alarm penceresi, takvim, çevrimdışı uyarısı, onay diyalogları, not düzenleyici kontrolleri ve Google bağlantı ekranı eksiksiz çevrilir.\n- **Onay Mekanizmalı Tarih, Saat ve Dakika Seçici:** Hatırlatıcılarda sabit saat/dakika yerine istediğiniz **tarihi, saati (00–23) ve dakikayı (00–59)** 1 dakikalık hassasiyetle seçebilirsiniz. Hem not düzenleyicide hem de hızlı sesli not ekranında yapılan değişiklikler taslak olarak bekler ve yalnızca **“Onayla”** düğmesine bastığınızda devreye girer.\n\n---\n\n### v1.2.1 — Esnek Saat Seçici, Çoklu Dil, OLED Karanlık Tema ve Windows İkonu\n\n- **Tam Tarih, Saat ve Dakika Seçici:** Hatırlatıcı ayarlarında sabit saat seçenekleri kaldırılarak artış/azalış okları, Bugün/Yarın kısayolları ve serbest saat/dakika girişi eklendi.\n- **Çoklu Dil Desteği:** Ayarlar → Genel bölümüne **Türkçe, English, Deutsch, Français ve Español** dil geçişi eklendi.\n- **Zifiri Karanlık (OLED Siyah) Tema:** Karanlık tema kömür grisi tonlardan gerçek **#000000 zifiri siyah** görünüme geçirildi; ana ekran, pencereler, Android sistem çubukları, Windows widget’ı ve not kartları yüksek kontrastlı OLED siyah tasarımına kavuştu.\n- **Windows Masaüstü Uygulama İkonu:** RenkNot için çok boyutlu `icon.ico` simgesi oluşturuldu ve masaüstü kurulum, görev çubuğu ve widget pencerelerine bağlandı.\n- **Windows Paketleme Düzeltmesi:** `icon.ico` dosyası paketlemeye her zaman dahil olan `public/icon.ico` konumuna taşındı.\n\n---\n\n### v1.2.0 — Masaüstü Widget, Arka Plan Sesli Not ve Tam Ekran Güncelleme Deneyimi\n\n- **Windows Masaüstü Widget’ı:** Her zaman diğer pencerelerin üstünde duran, yalnızca sizin kapattığınızda kapanan ve uygulama içinden açılıp kapatılabilen masaüstü widget’ı eklendi.\n- **Windows Otomatik Başlama:** Bilgisayar açıldığında RenkNot’un otomatik başlatılması seçeneği Ayarlar bölümüne eklendi.\n- **İlk Cümleden Otomatik Başlık:** Not başlığı boş bırakıldığında ilk cümleyi veya ilk liste maddesini otomatik başlık olarak atama özelliği eklendi.\n- **Kilit Ekranı & Arka Planda Sesli Not (Android):** Hızlı Ayarlar kutucuğu, kilit ekranı/ana ekran kısayolu ve widget üzerinden uygulamayı açmadan arka planda ses kaydı alıp metne çevirme ve kaydetme desteği getirildi.\n- **Tam Ekran Sürüm Notları Ekranı:** Güncelleme sonrası ilk açılışta sürüm yenilikleri tam ekran gösterilir; kapatıldıktan sonra Ayarlar → Güncelleme bölümünden tekrar incelenebilir.\n- **Ayarlar → Güncelleme Alanı Yenilendi:** Kurulum dosyaları ve indirme bağlantıları tek yerde toplandı; sürüm notları okuma alanı dikey olarak genişletildi.\n\n---\n\n### v1.1.4 — Web / PWA Otomatik Güncelleme İyileştirmesi\n\n- **Anında Sürüm Yenileme:** Web/PWA sürümünün eski önbellekte takılı kalmasını önlemek için Service Worker (`skipWaiting`, `clientsClaim`, eski önbellek temizliği) ve sunucu tarafı `no-cache` başlıkları güncellendi.\n- **Otomatik Bildirim ve Manuel Yenileme:** Yeni sürüm yayınlandığında arka planda algılanıp üstte bildirim gösterilir; Ayarlar → Güncelleme bölümüne notlarınızı ve ekli dosyalarınızı koruyarak sadece uygulama dosyalarını yenileyen güncelleme ve önbellek temizleme düğmeleri eklendi.\n\n---\n\n### v1.1.0 — Sadeleştirilmiş Arayüz ve Yeni Not Deneyimi\n\n- **Yenilenen UI ve UX Tasarımı:** Üstteki kalabalık çubuklar sadeleştirildi; renkler, klasörler (Aktif, Arşiv, Çöp), sıralama ve görünüm seçenekleri açılır filtre penceresine taşındı.\n- **Mobil Hamburger Menü:** Mobilde tüm gezinme ve filtre kontrolleri yan menü çekmecesinde toplandı.\n- **Tek “Yeni Not” Düğmesi:** Hem masaüstünde hem de mobilde sağ alt köşeye konumlanan tek düğmeden **Metin Notu, Kontrol Listesi, Sesli Not ve Hızlı Sesli Not** seçeneklerine erişim sağlandı.\n- **Temizlenen Not Düzenleyici:** Not yazma ekranı daha ferah bir düzene ve erişilebilir alt işlem çubuğuna kavuşturuldu.\n\n---\n\n### v1.0.0 — RenkNot İlk Sürüm\n\n- **Renkli Notlar ve Kontrol Listeleri:** 9 farklı renkte metin notları ve madde işaretli kontrol listeleri, kategori/etiket yönetimi, çizgili kağıt modu ve yazı boyutu ayarları.\n- **Düzen ve Güvenlik:** Not sabitleme, arşivleme, çöp kutusu, PIN ile not kilitleme ve anlık arama.\n- **Ses Kaydı ve Dosya Ekleri:** Notlara ses kaydı, fotoğraf ve dosya (200 MB’a kadar yerel depolama) ekleme ve çevrimdışı yerel ses-metin çevirisi.\n- **Kalıcı Hatırlatıcılar ve Takvim:** Tek seferlik, günlük, haftalık, aylık ve aralıklı hatırlatıcılar; iptal edene kadar tekrar eden kalıcı alarm modu, özel sesler ve dahili takvim.\n- **İsteğe Bağlı Bulut & Çevrimdışı Çalışma:** Google hesabı olmadan tamamen çevrimdışı kullanım; isteğe bağlı Google Drive yedekleme ve Google Takvim senkronizasyonu.\n");
-											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "pt-3 border-t border-black/10 dark:border-white/10 min-w-0 space-y-3",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "flex flex-wrap items-center justify-between gap-2",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-															className: "text-sm font-display font-bold text-stone-900 dark:text-stone-100",
-															children: t.releaseNotesTitle
-														}), onOpenFullScreenReleaseNotes && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															type: "button",
-															onClick: () => onOpenFullScreenReleaseNotes(notesToShow),
-															className: "px-2.5 py-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 text-[11px] font-semibold text-stone-700 dark:text-stone-200 flex items-center gap-1.5 transition-colors shrink-0",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Maximize2, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.fullScreen })]
-														})]
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														role: "tablist",
-														className: "inline-flex w-full sm:w-auto p-1 rounded-xl bg-white/80 dark:bg-black/60 border border-stone-200 dark:border-white/10",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															type: "button",
-															role: "tab",
-															"aria-selected": notesPanelTab === "changelog",
-															onClick: () => setNotesPanelTab("changelog"),
-															className: `flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${notesPanelTab === "changelog" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"}`,
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(History, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.tabChangelog })]
-														}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															type: "button",
-															role: "tab",
-															"aria-selected": notesPanelTab === "features",
-															onClick: () => setNotesPanelTab("features"),
-															className: `flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${notesPanelTab === "features" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"}`,
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.tabGeneralFeatures })]
-														})]
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "max-h-[62vh] min-h-[320px] overflow-y-auto overflow-x-hidden pr-2 rounded-lg",
-														children: notesPanelTab === "changelog" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReleaseNotesContent, {
-															markdown: notesToShow,
-															size: "compact",
-															language: currentLang
-														}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GeneralFeaturesContent, {
-															language: currentLang,
-															size: "compact"
-														})
-													})
-												]
-											});
-										})()
-									]
-								});
-							})(),
-							!availableUpdate && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-4 sm:p-5 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 min-w-0 space-y-3",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center justify-between gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-											className: "text-sm font-display font-bold text-stone-900 dark:text-stone-100",
-											children: [
-												t.releaseNotesTitle,
-												" (v",
-												(_installedVersionInfo2 = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo2 !== void 0 ? _installedVersionInfo2 : "1.2.2",
+											onClick: () => void onStartUpdate(availableUpdate.apkAsset),
+											className: "px-3 py-1.5 rounded-xl bg-stone-50 dark:bg-[#111111] border border-stone-200 dark:border-white/15 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center gap-1.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+												"Android APK (",
+												formatFileSize(availableUpdate.apkAsset.size),
 												")"
-											]
-										}), onOpenFullScreenReleaseNotes && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											] })]
+										}),
+										availableUpdate.exeSetupAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
-											onClick: () => onOpenFullScreenReleaseNotes("### v1.2.2 — Bütünleşik İkonlar, Tam Çoklu Dil ve Onaylı Hatırlatıcı Seçici\n\n- **Masaüstü ile Bütünleşik Mobil ve PWA İkonları:** RenkNot’un Windows masaüstü simgesindeki renkli not defteri tasarımı esas alınarak Android uygulama simgeleri (normal, yuvarlak ve uyarlanabilir ikonlar), zifiri siyah açılış ekranı (splash screen), Web/PWA simgeleri, iOS Ana Ekran simgesi ve üst çubuk logosu tek görsel kimlikte birleştirildi.\n- **Kapsamlı Çoklu Dil Revizyonu (Tam Çeviri):** **Türkçe, English, Deutsch, Français ve Español** dilleri baştan sona revize edildi. Menüler, klasörler, 9 not rengi, sıralama ve görünüm filtreleri, not kartları, hatırlatıcı merkezi, kalıcı alarm penceresi, takvim, çevrimdışı uyarısı, onay diyalogları, not düzenleyici kontrolleri ve Google bağlantı ekranı eksiksiz çevrilir.\n- **Onay Mekanizmalı Tarih, Saat ve Dakika Seçici:** Hatırlatıcılarda sabit saat/dakika yerine istediğiniz **tarihi, saati (00–23) ve dakikayı (00–59)** 1 dakikalık hassasiyetle seçebilirsiniz. Hem not düzenleyicide hem de hızlı sesli not ekranında yapılan değişiklikler taslak olarak bekler ve yalnızca **“Onayla”** düğmesine bastığınızda devreye girer.\n\n---\n\n### v1.2.1 — Esnek Saat Seçici, Çoklu Dil, OLED Karanlık Tema ve Windows İkonu\n\n- **Tam Tarih, Saat ve Dakika Seçici:** Hatırlatıcı ayarlarında sabit saat seçenekleri kaldırılarak artış/azalış okları, Bugün/Yarın kısayolları ve serbest saat/dakika girişi eklendi.\n- **Çoklu Dil Desteği:** Ayarlar → Genel bölümüne **Türkçe, English, Deutsch, Français ve Español** dil geçişi eklendi.\n- **Zifiri Karanlık (OLED Siyah) Tema:** Karanlık tema kömür grisi tonlardan gerçek **#000000 zifiri siyah** görünüme geçirildi; ana ekran, pencereler, Android sistem çubukları, Windows widget’ı ve not kartları yüksek kontrastlı OLED siyah tasarımına kavuştu.\n- **Windows Masaüstü Uygulama İkonu:** RenkNot için çok boyutlu `icon.ico` simgesi oluşturuldu ve masaüstü kurulum, görev çubuğu ve widget pencerelerine bağlandı.\n- **Windows Paketleme Düzeltmesi:** `icon.ico` dosyası paketlemeye her zaman dahil olan `public/icon.ico` konumuna taşındı.\n\n---\n\n### v1.2.0 — Masaüstü Widget, Arka Plan Sesli Not ve Tam Ekran Güncelleme Deneyimi\n\n- **Windows Masaüstü Widget’ı:** Her zaman diğer pencerelerin üstünde duran, yalnızca sizin kapattığınızda kapanan ve uygulama içinden açılıp kapatılabilen masaüstü widget’ı eklendi.\n- **Windows Otomatik Başlama:** Bilgisayar açıldığında RenkNot’un otomatik başlatılması seçeneği Ayarlar bölümüne eklendi.\n- **İlk Cümleden Otomatik Başlık:** Not başlığı boş bırakıldığında ilk cümleyi veya ilk liste maddesini otomatik başlık olarak atama özelliği eklendi.\n- **Kilit Ekranı & Arka Planda Sesli Not (Android):** Hızlı Ayarlar kutucuğu, kilit ekranı/ana ekran kısayolu ve widget üzerinden uygulamayı açmadan arka planda ses kaydı alıp metne çevirme ve kaydetme desteği getirildi.\n- **Tam Ekran Sürüm Notları Ekranı:** Güncelleme sonrası ilk açılışta sürüm yenilikleri tam ekran gösterilir; kapatıldıktan sonra Ayarlar → Güncelleme bölümünden tekrar incelenebilir.\n- **Ayarlar → Güncelleme Alanı Yenilendi:** Kurulum dosyaları ve indirme bağlantıları tek yerde toplandı; sürüm notları okuma alanı dikey olarak genişletildi.\n\n---\n\n### v1.1.4 — Web / PWA Otomatik Güncelleme İyileştirmesi\n\n- **Anında Sürüm Yenileme:** Web/PWA sürümünün eski önbellekte takılı kalmasını önlemek için Service Worker (`skipWaiting`, `clientsClaim`, eski önbellek temizliği) ve sunucu tarafı `no-cache` başlıkları güncellendi.\n- **Otomatik Bildirim ve Manuel Yenileme:** Yeni sürüm yayınlandığında arka planda algılanıp üstte bildirim gösterilir; Ayarlar → Güncelleme bölümüne notlarınızı ve ekli dosyalarınızı koruyarak sadece uygulama dosyalarını yenileyen güncelleme ve önbellek temizleme düğmeleri eklendi.\n\n---\n\n### v1.1.0 — Sadeleştirilmiş Arayüz ve Yeni Not Deneyimi\n\n- **Yenilenen UI ve UX Tasarımı:** Üstteki kalabalık çubuklar sadeleştirildi; renkler, klasörler (Aktif, Arşiv, Çöp), sıralama ve görünüm seçenekleri açılır filtre penceresine taşındı.\n- **Mobil Hamburger Menü:** Mobilde tüm gezinme ve filtre kontrolleri yan menü çekmecesinde toplandı.\n- **Tek “Yeni Not” Düğmesi:** Hem masaüstünde hem de mobilde sağ alt köşeye konumlanan tek düğmeden **Metin Notu, Kontrol Listesi, Sesli Not ve Hızlı Sesli Not** seçeneklerine erişim sağlandı.\n- **Temizlenen Not Düzenleyici:** Not yazma ekranı daha ferah bir düzene ve erişilebilir alt işlem çubuğuna kavuşturuldu.\n\n---\n\n### v1.0.0 — RenkNot İlk Sürüm\n\n- **Renkli Notlar ve Kontrol Listeleri:** 9 farklı renkte metin notları ve madde işaretli kontrol listeleri, kategori/etiket yönetimi, çizgili kağıt modu ve yazı boyutu ayarları.\n- **Düzen ve Güvenlik:** Not sabitleme, arşivleme, çöp kutusu, PIN ile not kilitleme ve anlık arama.\n- **Ses Kaydı ve Dosya Ekleri:** Notlara ses kaydı, fotoğraf ve dosya (200 MB’a kadar yerel depolama) ekleme ve çevrimdışı yerel ses-metin çevirisi.\n- **Kalıcı Hatırlatıcılar ve Takvim:** Tek seferlik, günlük, haftalık, aylık ve aralıklı hatırlatıcılar; iptal edene kadar tekrar eden kalıcı alarm modu, özel sesler ve dahili takvim.\n- **İsteğe Bağlı Bulut & Çevrimdışı Çalışma:** Google hesabı olmadan tamamen çevrimdışı kullanım; isteğe bağlı Google Drive yedekleme ve Google Takvim senkronizasyonu.\n"),
-											className: "px-2.5 py-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 text-[11px] font-semibold text-stone-700 dark:text-stone-200 flex items-center gap-1.5 transition-colors shrink-0",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Maximize2, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.fullScreen })]
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										role: "tablist",
-										className: "inline-flex w-full sm:w-auto p-1 rounded-xl bg-stone-200/70 dark:bg-black/60 border border-stone-200 dark:border-white/10",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											onClick: () => void onStartUpdate(availableUpdate.exeSetupAsset),
+											className: "px-3 py-1.5 rounded-xl bg-stone-50 dark:bg-[#111111] border border-stone-200 dark:border-white/15 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center gap-1.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+												"Windows EXE (",
+												formatFileSize(availableUpdate.exeSetupAsset.size),
+												")"
+											] })]
+										}),
+										availableUpdate.exePortableAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
-											role: "tab",
-											"aria-selected": notesPanelTab === "changelog",
-											onClick: () => setNotesPanelTab("changelog"),
-											className: `flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${notesPanelTab === "changelog" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"}`,
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(History, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.tabChangelog })]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											role: "tab",
-											"aria-selected": notesPanelTab === "features",
-											onClick: () => setNotesPanelTab("features"),
-											className: `flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${notesPanelTab === "features" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"}`,
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.tabGeneralFeatures })]
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "max-h-[62vh] min-h-[340px] overflow-y-auto overflow-x-hidden pr-2",
-										children: notesPanelTab === "changelog" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReleaseNotesContent, {
-											markdown: "### v1.2.2 — Bütünleşik İkonlar, Tam Çoklu Dil ve Onaylı Hatırlatıcı Seçici\n\n- **Masaüstü ile Bütünleşik Mobil ve PWA İkonları:** RenkNot’un Windows masaüstü simgesindeki renkli not defteri tasarımı esas alınarak Android uygulama simgeleri (normal, yuvarlak ve uyarlanabilir ikonlar), zifiri siyah açılış ekranı (splash screen), Web/PWA simgeleri, iOS Ana Ekran simgesi ve üst çubuk logosu tek görsel kimlikte birleştirildi.\n- **Kapsamlı Çoklu Dil Revizyonu (Tam Çeviri):** **Türkçe, English, Deutsch, Français ve Español** dilleri baştan sona revize edildi. Menüler, klasörler, 9 not rengi, sıralama ve görünüm filtreleri, not kartları, hatırlatıcı merkezi, kalıcı alarm penceresi, takvim, çevrimdışı uyarısı, onay diyalogları, not düzenleyici kontrolleri ve Google bağlantı ekranı eksiksiz çevrilir.\n- **Onay Mekanizmalı Tarih, Saat ve Dakika Seçici:** Hatırlatıcılarda sabit saat/dakika yerine istediğiniz **tarihi, saati (00–23) ve dakikayı (00–59)** 1 dakikalık hassasiyetle seçebilirsiniz. Hem not düzenleyicide hem de hızlı sesli not ekranında yapılan değişiklikler taslak olarak bekler ve yalnızca **“Onayla”** düğmesine bastığınızda devreye girer.\n\n---\n\n### v1.2.1 — Esnek Saat Seçici, Çoklu Dil, OLED Karanlık Tema ve Windows İkonu\n\n- **Tam Tarih, Saat ve Dakika Seçici:** Hatırlatıcı ayarlarında sabit saat seçenekleri kaldırılarak artış/azalış okları, Bugün/Yarın kısayolları ve serbest saat/dakika girişi eklendi.\n- **Çoklu Dil Desteği:** Ayarlar → Genel bölümüne **Türkçe, English, Deutsch, Français ve Español** dil geçişi eklendi.\n- **Zifiri Karanlık (OLED Siyah) Tema:** Karanlık tema kömür grisi tonlardan gerçek **#000000 zifiri siyah** görünüme geçirildi; ana ekran, pencereler, Android sistem çubukları, Windows widget’ı ve not kartları yüksek kontrastlı OLED siyah tasarımına kavuştu.\n- **Windows Masaüstü Uygulama İkonu:** RenkNot için çok boyutlu `icon.ico` simgesi oluşturuldu ve masaüstü kurulum, görev çubuğu ve widget pencerelerine bağlandı.\n- **Windows Paketleme Düzeltmesi:** `icon.ico` dosyası paketlemeye her zaman dahil olan `public/icon.ico` konumuna taşındı.\n\n---\n\n### v1.2.0 — Masaüstü Widget, Arka Plan Sesli Not ve Tam Ekran Güncelleme Deneyimi\n\n- **Windows Masaüstü Widget’ı:** Her zaman diğer pencerelerin üstünde duran, yalnızca sizin kapattığınızda kapanan ve uygulama içinden açılıp kapatılabilen masaüstü widget’ı eklendi.\n- **Windows Otomatik Başlama:** Bilgisayar açıldığında RenkNot’un otomatik başlatılması seçeneği Ayarlar bölümüne eklendi.\n- **İlk Cümleden Otomatik Başlık:** Not başlığı boş bırakıldığında ilk cümleyi veya ilk liste maddesini otomatik başlık olarak atama özelliği eklendi.\n- **Kilit Ekranı & Arka Planda Sesli Not (Android):** Hızlı Ayarlar kutucuğu, kilit ekranı/ana ekran kısayolu ve widget üzerinden uygulamayı açmadan arka planda ses kaydı alıp metne çevirme ve kaydetme desteği getirildi.\n- **Tam Ekran Sürüm Notları Ekranı:** Güncelleme sonrası ilk açılışta sürüm yenilikleri tam ekran gösterilir; kapatıldıktan sonra Ayarlar → Güncelleme bölümünden tekrar incelenebilir.\n- **Ayarlar → Güncelleme Alanı Yenilendi:** Kurulum dosyaları ve indirme bağlantıları tek yerde toplandı; sürüm notları okuma alanı dikey olarak genişletildi.\n\n---\n\n### v1.1.4 — Web / PWA Otomatik Güncelleme İyileştirmesi\n\n- **Anında Sürüm Yenileme:** Web/PWA sürümünün eski önbellekte takılı kalmasını önlemek için Service Worker (`skipWaiting`, `clientsClaim`, eski önbellek temizliği) ve sunucu tarafı `no-cache` başlıkları güncellendi.\n- **Otomatik Bildirim ve Manuel Yenileme:** Yeni sürüm yayınlandığında arka planda algılanıp üstte bildirim gösterilir; Ayarlar → Güncelleme bölümüne notlarınızı ve ekli dosyalarınızı koruyarak sadece uygulama dosyalarını yenileyen güncelleme ve önbellek temizleme düğmeleri eklendi.\n\n---\n\n### v1.1.0 — Sadeleştirilmiş Arayüz ve Yeni Not Deneyimi\n\n- **Yenilenen UI ve UX Tasarımı:** Üstteki kalabalık çubuklar sadeleştirildi; renkler, klasörler (Aktif, Arşiv, Çöp), sıralama ve görünüm seçenekleri açılır filtre penceresine taşındı.\n- **Mobil Hamburger Menü:** Mobilde tüm gezinme ve filtre kontrolleri yan menü çekmecesinde toplandı.\n- **Tek “Yeni Not” Düğmesi:** Hem masaüstünde hem de mobilde sağ alt köşeye konumlanan tek düğmeden **Metin Notu, Kontrol Listesi, Sesli Not ve Hızlı Sesli Not** seçeneklerine erişim sağlandı.\n- **Temizlenen Not Düzenleyici:** Not yazma ekranı daha ferah bir düzene ve erişilebilir alt işlem çubuğuna kavuşturuldu.\n\n---\n\n### v1.0.0 — RenkNot İlk Sürüm\n\n- **Renkli Notlar ve Kontrol Listeleri:** 9 farklı renkte metin notları ve madde işaretli kontrol listeleri, kategori/etiket yönetimi, çizgili kağıt modu ve yazı boyutu ayarları.\n- **Düzen ve Güvenlik:** Not sabitleme, arşivleme, çöp kutusu, PIN ile not kilitleme ve anlık arama.\n- **Ses Kaydı ve Dosya Ekleri:** Notlara ses kaydı, fotoğraf ve dosya (200 MB’a kadar yerel depolama) ekleme ve çevrimdışı yerel ses-metin çevirisi.\n- **Kalıcı Hatırlatıcılar ve Takvim:** Tek seferlik, günlük, haftalık, aylık ve aralıklı hatırlatıcılar; iptal edene kadar tekrar eden kalıcı alarm modu, özel sesler ve dahili takvim.\n- **İsteğe Bağlı Bulut & Çevrimdışı Çalışma:** Google hesabı olmadan tamamen çevrimdışı kullanım; isteğe bağlı Google Drive yedekleme ve Google Takvim senkronizasyonu.\n",
-											size: "compact",
-											language: currentLang
-										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GeneralFeaturesContent, {
-											language: currentLang,
-											size: "compact"
+											onClick: () => void onStartUpdate(availableUpdate.exePortableAsset),
+											className: "px-3 py-1.5 rounded-xl bg-stone-50 dark:bg-[#111111] border border-stone-200 dark:border-white/15 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center gap-1.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+												"Portable EXE (",
+												formatFileSize(availableUpdate.exePortableAsset.size),
+												")"
+											] })]
 										})
-									})
-								]
+									]
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SettingCard, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-between gap-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									role: "tablist",
+									className: "inline-flex w-full sm:w-auto p-1 rounded-xl bg-stone-100 dark:bg-[#141414] border border-stone-200 dark:border-white/10",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										role: "tab",
+										"aria-selected": notesPanelTab === "changelog",
+										onClick: () => setNotesPanelTab("changelog"),
+										className: `flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-display font-semibold flex items-center justify-center gap-1.5 transition-colors ${notesPanelTab === "changelog" ? "bg-white dark:bg-amber-400 text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(History, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.tabChangelog })]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										role: "tab",
+										"aria-selected": notesPanelTab === "features",
+										onClick: () => setNotesPanelTab("features"),
+										className: `flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-display font-semibold flex items-center justify-center gap-1.5 transition-colors ${notesPanelTab === "features" ? "bg-white dark:bg-amber-400 text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.tabGeneralFeatures })]
+									})]
+								}), onOpenFullScreenReleaseNotes && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => onOpenFullScreenReleaseNotes(mergedChangelog),
+									className: "min-h-[34px] px-3 py-1.5 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-[#111111] hover:bg-stone-100 dark:hover:bg-white/10 text-xs font-semibold text-stone-700 dark:text-stone-200 flex items-center gap-1.5 transition-colors shrink-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Maximize2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.fullScreen })]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "pt-1",
+								children: notesPanelTab === "changelog" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReleaseNotesContent, {
+									markdown: mergedChangelog,
+									size: "compact",
+									language: currentLang
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GeneralFeaturesContent, {
+									language: currentLang,
+									size: "compact"
+								})
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "md:hidden pt-2 flex justify-center",
+								children: developerCredit
 							})
-						]
-					})
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-[#090909]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "px-6 py-3 flex justify-end",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: onClose,
-							className: "min-h-[40px] px-5 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-sm font-semibold hover:opacity-90 transition-opacity",
-							children: "Tamam"
-						})
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "px-6 py-3 bg-stone-50 dark:bg-[#050505] border-t border-stone-200/80 dark:border-stone-800/80 flex items-center justify-center",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "text-xs text-stone-600 dark:text-stone-400 flex items-center gap-1.5 flex-wrap justify-center",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-								href: "https://wa.me/BeceriksizPiyade",
-								target: "_blank",
-								rel: "noopener noreferrer",
-								onClick: (e) => {
-									e.preventDefault();
-									openExternalUrl("https://wa.me/BeceriksizPiyade");
-								},
-								title: "WhatsApp üzerinden iletişime geç (https://wa.me/BeceriksizPiyade)",
-								className: "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 font-display font-bold underline decoration-2 decoration-emerald-500/80 underline-offset-2 transition-colors cursor-pointer",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "IbrahimE" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3 h-3 shrink-0" })]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "tarafından yapılmıştır." })]
-						})
-					})]
+						] })
+					]
 				})
-			]
-		})
+			})]
+		})]
 	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
 		open: confirmProps.open,
 		title: confirmProps.title,
 		description: confirmProps.description,
 		confirmLabel: confirmProps.confirmLabel,
+		language: currentLang,
 		variant: confirmProps.variant,
 		busy,
 		onConfirm: executePendingAction,
@@ -34625,7 +36200,7 @@ var FilterControls = ({ folderFilter, folderCounts, selectedColorFilter, colorCo
 							children: t.allCategories
 						}), availableCategories.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 							value: cat,
-							children: cat
+							children: getLocalizedCategoryName(cat, language)
 						}, cat))]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
@@ -34706,7 +36281,7 @@ var FilterControls = ({ folderFilter, folderCounts, selectedColorFilter, colorCo
 };
 // src/App.tsx
 function App() {
-	var _NOTE_COLORS$find, _availableUpdate$curr, _installedVersionInfo;
+	var _NOTE_COLORS$find, _availableUpdate$late, _availableUpdate$curr, _installedVersionInfo;
 	const [settings, setSettings] = (0, import_react.useState)(loadSettings);
 	const [user, setUser] = (0, import_react.useState)(null);
 	const [accessToken, setAccessToken] = (0, import_react.useState)(null);
@@ -34834,7 +36409,10 @@ function App() {
 			const pending = consumePendingBackgroundVoices();
 			if (pending.length === 0) return;
 			bgVoiceIngestBusyRef.current = true;
-			setQuickNotice(pending.length === 1 ? "Arka plan ses kaydı alınıyor ve yazıya çevriliyor..." : `${pending.length} arka plan ses kaydı yazıya çevriliyor...`);
+			const curLang = settingsRef.current.language;
+			const curU = getUiStrings(curLang);
+			const curLocale = getLocaleForLanguage(curLang);
+			setQuickNotice(pending.length === 1 ? curU.bgVoiceProcessingOne : curU.bgVoiceProcessingMany(pending.length));
 			let savedCount = 0;
 			let transcribedCount = 0;
 			for (const item of pending) {
@@ -34847,20 +36425,20 @@ function App() {
 				}
 				const createdAt = item.createdAt || Date.now();
 				const dateObj = new Date(createdAt);
-				const dateLabel = dateObj.toLocaleDateString("tr-TR", {
+				const dateLabel = dateObj.toLocaleDateString(curLocale, {
 					day: "2-digit",
 					month: "short"
 				});
-				const timeLabel = dateObj.toLocaleTimeString("tr-TR", {
+				const timeLabel = dateObj.toLocaleTimeString(curLocale, {
 					hour: "2-digit",
 					minute: "2-digit"
 				});
-				const title = extractFirstSentenceTitle(transcript) || `Arka Plan Ses Notu · ${dateLabel} ${timeLabel}`;
+				const title = extractFirstSentenceTitle(transcript) || `${curU.bgVoiceTitlePrefix} · ${dateLabel} ${timeLabel}`;
 				const newNote = {
 					id: `note_bg_${createdAt}_${Math.random().toString(36).slice(2, 6)}`,
 					type: "text",
 					title,
-					content: transcript || "Ses kaydı arka planda kaydedildi. İnternet bağlantısıyla tekrar metne çevirebilirsiniz.",
+					content: transcript || curU.bgVoiceSavedContent,
 					items: [],
 					voiceClips: [{
 						id: item.id,
@@ -34870,7 +36448,7 @@ function App() {
 						createdAt,
 						transcript: transcript || void 0
 					}],
-					category: settings.quickDefaultCategory || "Hızlı Ses",
+					category: settings.quickDefaultCategory || curU.qvDefaultCategory,
 					color: settings.quickDefaultColor || "purple",
 					pinned: false,
 					archived: false,
@@ -34885,7 +36463,7 @@ function App() {
 			}
 			if (savedCount > 0) {
 				setFolderFilter("notes");
-				setQuickNotice(transcribedCount > 0 ? `${savedCount} ses kaydı yazıya çevrilip kaydedildi.` : `${savedCount} arka plan ses kaydı not olarak kaydedildi.`);
+				setQuickNotice(transcribedCount > 0 ? curU.bgVoiceSavedTranscribed(savedCount) : curU.bgVoiceSavedAudioOnly(savedCount));
 			}
 			bgVoiceIngestBusyRef.current = false;
 		};
@@ -35019,7 +36597,7 @@ function App() {
 				setAvailableUpdate(result);
 			}
 		} catch (err) {
-			setUpdateError(err instanceof Error ? err.message : "Güncelleme kontrolü başarısız.");
+			setUpdateError(err instanceof Error ? err.message : getUiStrings(settingsRef.current.language).updateCheckFailed);
 		} finally {
 			setCheckingUpdate(false);
 		}
@@ -35031,7 +36609,7 @@ function App() {
 			await applyWebPwaUpdateNow();
 		} catch (err) {
 			setIsApplyingWebUpdate(false);
-			setUpdateError(err instanceof Error ? err.message : "Web güncellemesi uygulanamadı.");
+			setUpdateError(err instanceof Error ? err.message : getUiStrings(settingsRef.current.language).webUpdateApplyFailed);
 		}
 	}, []);
 	const handleStartUpdate = (0, import_react.useCallback)(async (asset) => {
@@ -35039,7 +36617,7 @@ function App() {
 		try {
 			await startUpdateDownloadAndInstall(asset);
 		} catch (err) {
-			setUpdateError(err instanceof Error ? err.message : "Güncelleme indirilemedi.");
+			setUpdateError(err instanceof Error ? err.message : getUiStrings(settingsRef.current.language).updateDownloadFailed);
 		}
 	}, []);
 	(0, import_react.useEffect)(() => {
@@ -35094,7 +36672,7 @@ function App() {
 	const handleReAuthNeeded = (0, import_react.useCallback)(() => {
 		clearAccessToken();
 		setAccessToken(null);
-		setAuthNotice("Google Drive oturumunuzun süresi doldu. Lütfen tekrar hesabınızı seçin.");
+		setAuthNotice(getUiStrings(settingsRef.current.language).driveSessionExpired);
 	}, []);
 	const runTwoWaySync = (0, import_react.useCallback)(async (notifySuccess = false, forceDownload = false) => {
 		const currentToken = accessTokenRef.current;
@@ -35126,7 +36704,7 @@ function App() {
 				...s,
 				lastGoogleSyncAt: result.syncedAt
 			}));
-			if (notifySuccess) setQuickNotice("Google Drive ile eşitleme tamamlandı.");
+			if (notifySuccess) setQuickNotice(getUiStrings(settingsRef.current.language).syncDoneNotice);
 		};
 		try {
 			await attempt(currentToken);
@@ -35140,14 +36718,14 @@ function App() {
 						await attempt(refreshed.accessToken);
 						return;
 					} catch (retryErr) {
-						setSyncError(retryErr instanceof Error ? retryErr.message : "Eşitleme başarısız oldu.");
+						setSyncError(retryErr instanceof Error ? retryErr.message : getUiStrings(settingsRef.current.language).syncFailed);
 						return;
 					}
 				}
 				handleReAuthNeeded();
 				return;
 			}
-			setSyncError(err instanceof Error ? err.message : "Google Drive eşitlemesi başarısız.");
+			setSyncError(err instanceof Error ? err.message : getUiStrings(settingsRef.current.language).syncFailed);
 		} finally {
 			syncInFlightRef.current = false;
 			setIsSyncing(false);
@@ -35187,7 +36765,7 @@ function App() {
 				handleReAuthNeeded();
 				return;
 			}
-			setSyncError(err instanceof Error ? err.message : "Otomatik eşitleme hatası.");
+			setSyncError(err instanceof Error ? err.message : getUiStrings(settingsRef.current.language).autoSyncError);
 		} finally {
 			syncInFlightRef.current = false;
 			setIsSyncing(false);
@@ -35365,7 +36943,8 @@ function App() {
 			setNotes(loadNotes(result.user.email));
 		} catch (err) {
 			const rawMessage = err instanceof Error ? err.message : "";
-			const message = rawMessage.includes("popup") || rawMessage.includes("Açılır pencere") ? "Açılır pencere engellendi veya kapatıldı. Lütfen açılır pencereye izin verip tekrar deneyin." : rawMessage || "Google hesabı bağlanamadı. İnternet veya tarayıcı ayarlarınızı kontrol edin; Google olmadan da tüm notları kullanabilirsiniz.";
+			const curU = getUiStrings(settingsRef.current.language);
+			const message = rawMessage.includes("popup") || rawMessage.includes("Açılır pencere") ? curU.popupBlockedNotice : rawMessage || curU.googleConnectFailed;
 			setAuthNotice(message);
 			openSettings("sync");
 		} finally {
@@ -35385,7 +36964,7 @@ function App() {
 			skipNextAutoPushRef.current = true;
 			setNotes(loadNotes(result.user.email));
 		} catch (err) {
-			setAuthNotice(err instanceof Error && err.message ? err.message : "Hesap değiştirme işlemi iptal edildi.");
+			setAuthNotice(err instanceof Error && err.message ? err.message : getUiStrings(settingsRef.current.language).accountSwitchCanceled);
 		} finally {
 			setIsSigningIn(false);
 		}
@@ -35682,14 +37261,14 @@ function App() {
 				return ((_v$transcript = v.transcript) !== null && _v$transcript !== void 0 ? _v$transcript : "").toLowerCase().includes(q);
 			});
 			const inAtt = ((_n$attachments2 = n.attachments) !== null && _n$attachments2 !== void 0 ? _n$attachments2 : []).some((a) => a.name.toLowerCase().includes(q));
-			const inCat = ((_n$category2 = n.category) !== null && _n$category2 !== void 0 ? _n$category2 : "").toLowerCase().includes(q);
+			const inCat = ((_n$category2 = n.category) !== null && _n$category2 !== void 0 ? _n$category2 : "").toLowerCase().includes(q) || getLocalizedCategoryName(n.category, settings.language).toLowerCase().includes(q);
 			const inColor = getNoteColorTheme(n.color).name.toLowerCase().includes(q);
 			return inTitle || inBody || inItems || inVoice || inAtt || inCat || inColor;
 		}).sort((a, b) => {
 			if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
 			switch (settings.sortBy) {
 				case "created": return b.createdAt - a.createdAt;
-				case "title": return (a.title || "Başlıksız").localeCompare(b.title || "Başlıksız", "tr");
+				case "title": return (a.title || t.untitledNote).localeCompare(b.title || t.untitledNote, getLocaleForLanguage(settings.language));
 				case "color": return colorOrder.indexOf(a.color) - colorOrder.indexOf(b.color);
 				case "reminder": {
 					var _a$reminder, _b$reminder;
@@ -35728,17 +37307,19 @@ function App() {
 	}, [notes, editingNoteId]);
 	const isBoardView = settings.viewMode === "grid" || settings.viewMode === "list" || settings.viewMode === "color-groups";
 	const activeColorMeta = selectedColorFilter !== "all" ? (_NOTE_COLORS$find = NOTE_COLORS.find((c) => c.id === selectedColorFilter)) !== null && _NOTE_COLORS$find !== void 0 ? _NOTE_COLORS$find : null : null;
-	const folderLabel = folderFilter === "archive" ? "Arşiv" : folderFilter === "trash" ? "Çöp Kutusu" : "Aktif";
+	const _tNav = getTranslations(settings.language);
+	const _uNav = getUiStrings(settings.language);
+	const folderLabel = folderFilter === "archive" ? _tNav.folderArchiveShort : folderFilter === "trash" ? _tNav.folderTrashShort : _uNav.activeFolder;
 	const navItems = [
 		{
 			id: settings.viewMode === "list" ? "list" : "grid",
-			label: getTranslations(settings.language).notes,
+			label: _tNav.notes,
 			icon: LayoutGrid,
 			isActive: settings.viewMode === "grid" || settings.viewMode === "list"
 		},
 		{
 			id: "color-groups",
-			label: "Renk Grupları",
+			label: _uNav.colorGroups,
 			icon: Palette,
 			isActive: settings.viewMode === "color-groups"
 		},
@@ -35946,7 +37527,7 @@ function App() {
 									type: "button",
 									onClick: toggleTheme,
 									className: "min-h-[42px] px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center justify-center gap-1.5",
-									children: settings.theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-4 h-4 text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Açık" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Karanlık" })] })
+									children: settings.theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-4 h-4 text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.lightTheme })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.darkTheme })] })
 								})]
 							})]
 						})
@@ -35967,10 +37548,10 @@ function App() {
 								className: "min-w-0",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 									className: "font-display font-bold text-xs sm:text-sm text-stone-900 dark:text-stone-100",
-									children: updateProgress.status === "downloading" ? `Güncelleme İndiriliyor (%${updateProgress.percent})...` : updateProgress.status === "installing" ? "Kurulum Başlatılıyor..." : updateProgress.status === "permission_required" ? "Yükleme İzni Bekleniyor" : (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? `Yeni Web Sürümü Hazır: v${webUpdateInfo.latestVersion}` : `Yeni RenkNot Sürümü Hazır: v${availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.latestVersion}`
+									children: updateProgress.status === "downloading" ? _uNav.updateDownloading(updateProgress.percent) : updateProgress.status === "installing" ? _uNav.updateInstalling : updateProgress.status === "permission_required" ? _uNav.updatePermWaiting : (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? _uNav.newWebVersionReady(webUpdateInfo.latestVersion) : _uNav.newAppVersionReady((_availableUpdate$late = availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.latestVersion) !== null && _availableUpdate$late !== void 0 ? _availableUpdate$late : "")
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 									className: "text-[11px] sm:text-xs text-stone-700 dark:text-stone-300 truncate",
-									children: updateProgress.status !== "idle" && updateProgress.message ? updateProgress.message : (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? "Notlarınız ve dosyalarınız korunarak sayfa yenilenecektir" : (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.recommendedAsset) ? `${availableUpdate.recommendedAsset.name} · ${formatFileSize(availableUpdate.recommendedAsset.size)}` : `Mevcut: v${(_availableUpdate$curr = availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.currentVersion) !== null && _availableUpdate$curr !== void 0 ? _availableUpdate$curr : "1.1.0"}`
+									children: updateProgress.status !== "idle" && updateProgress.message ? updateProgress.message : (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? _uNav.safeRefreshHint : (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.recommendedAsset) ? `${availableUpdate.recommendedAsset.name} · ${formatFileSize(availableUpdate.recommendedAsset.size)}` : `v${(_availableUpdate$curr = availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.currentVersion) !== null && _availableUpdate$curr !== void 0 ? _availableUpdate$curr : "1.2.2"}`
 								})]
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -35981,26 +37562,26 @@ function App() {
 									disabled: isApplyingWebUpdate,
 									onClick: () => void handleApplyWebUpdate(),
 									className: "min-h-[36px] px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-stone-950 text-xs font-display font-bold flex items-center gap-1.5 transition-colors",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${isApplyingWebUpdate ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isApplyingWebUpdate ? "Güncelleniyor..." : "Şimdi Güncelle ve Yenile" })]
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${isApplyingWebUpdate ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isApplyingWebUpdate ? _uNav.updatingShort : _uNav.updateAndReloadShort })]
 								}) : (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.recommendedAsset) && updateProgress.status !== "downloading" && updateProgress.status !== "installing" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => void handleStartUpdate(availableUpdate.recommendedAsset),
 									className: "min-h-[36px] px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-display font-bold flex items-center gap-1.5 transition-colors",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Şimdi Güncelle" })]
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: _uNav.updateNow })]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => openSettings("updates"),
 									className: "min-h-[36px] px-3 py-1.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-white/80 dark:bg-stone-900/70 text-xs font-semibold text-stone-800 dark:text-stone-100 hover:bg-white dark:hover:bg-stone-800 transition-colors",
-									children: "Detaylar"
+									children: t.tabUpdates
 								}),
 								((webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) || !isWebPwaRuntime() && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate)) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => {
-										var _availableUpdate$late;
-										return setDismissedUpdateTag((webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? `web:${webUpdateInfo.latestBuildId}` : (_availableUpdate$late = availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.latestVersion) !== null && _availableUpdate$late !== void 0 ? _availableUpdate$late : null);
+										var _availableUpdate$late2;
+										return setDismissedUpdateTag((webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? `web:${webUpdateInfo.latestBuildId}` : (_availableUpdate$late2 = availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.latestVersion) !== null && _availableUpdate$late2 !== void 0 ? _availableUpdate$late2 : null);
 									},
-									"aria-label": "Güncelleme uyarısını kapat",
+									"aria-label": _uNav.closeNotice,
 									className: "p-1.5 rounded-lg text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
 								})
@@ -36025,7 +37606,7 @@ function App() {
 										type: "button",
 										onClick: () => setSearchQuery(""),
 										className: "absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200",
-										"aria-label": "Aramayı temizle",
+										"aria-label": _uNav.clearSearch,
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
 									})
 								]
@@ -36038,7 +37619,11 @@ function App() {
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, { className: "w-4 h-4" }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 										className: "hidden sm:inline",
-										children: [ringingNotes.length, " Aktif Alarm"]
+										children: [
+											ringingNotes.length,
+											" · ",
+											t.activeAlarmLabel
+										]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "sm:hidden font-mono tabular-nums",
@@ -36052,7 +37637,7 @@ function App() {
 									type: "button",
 									onClick: () => setShowFilterMenu((v) => !v),
 									"aria-expanded": showFilterMenu,
-									"aria-label": "Filtreler ve klasörler",
+									"aria-label": t.filters,
 									className: `min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 whitespace-nowrap transition-colors ${activeFilterCount > 0 || showFilterMenu ? "border-stone-900 dark:border-amber-400 bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "border-stone-200 dark:border-stone-800 bg-white dark:bg-[#090909] text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800"}`,
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersHorizontal, { className: "w-4 h-4 shrink-0" }),
@@ -36232,12 +37817,12 @@ function App() {
 								type: "button",
 								onClick: () => setConfirmEmptyTrash(true),
 								className: "text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline whitespace-nowrap",
-								children: "Çöpü Boşalt"
+								children: t.emptyTrash
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: resetAllFilters,
 								className: "text-xs font-semibold text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white hover:underline whitespace-nowrap",
-								children: "Filtreyi Temizle"
+								children: t.clearFilters
 							})]
 						})]
 					}),
@@ -36543,6 +38128,7 @@ var DesktopWidgetView = () => {
 	const [theme, setTheme] = (0, import_react.useState)(() => loadSettings().theme);
 	const [language, setLanguage] = (0, import_react.useState)(() => loadSettings().language);
 	const t = getTranslations(language);
+	const u = getUiStrings(language);
 	(0, import_react.useEffect)(() => {
 		const refresh = () => {
 			setNotes(loadNotes());
@@ -36625,8 +38211,8 @@ var DesktopWidgetView = () => {
 					children: t.widgetEmpty
 				}) : activeNotes.map((note) => {
 					const color = getNoteColorTheme(note.color);
-					const displayTitle = note.lockedPin ? "Kilitli Not" : getAutoTitleForNote(note) || "Başlıksız Not";
-					const snippet = note.lockedPin ? "Görüntülemek için tıklayın" : note.type === "checklist" ? `${note.items.filter((i) => i.checked).length}/${note.items.length} tamamlandı` : note.content.replace(/\s+/g, " ").trim();
+					const displayTitle = note.lockedPin ? t.lockedNote : getAutoTitleForNote(note) || t.untitledNote;
+					const snippet = note.lockedPin ? u.widgetLockedHint : note.type === "checklist" ? u.widgetCompletedCount(note.items.filter((i) => i.checked).length, note.items.length) : note.content.replace(/\s+/g, " ").trim();
 					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						onClick: () => void sendDesktopWidgetAction({

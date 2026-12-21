@@ -108,7 +108,13 @@ import {
   markReleaseNotesSeen,
   ReleaseNotesModal,
 } from './components/ReleaseNotesModal';
-import { getTranslations, resolveLanguage } from './lib/i18n';
+import {
+  getLocaleForLanguage,
+  getLocalizedCategoryName,
+  getTranslations,
+  resolveLanguage,
+} from './lib/i18n';
+import { getUiStrings } from './lib/uiStrings';
 import releaseNotesText from '../RELEASE_NOTES.md?raw';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { PWAInstallButton } from './components/PWAInstallButton';
@@ -275,10 +281,13 @@ export default function App() {
       if (pending.length === 0) return;
 
       bgVoiceIngestBusyRef.current = true;
+      const curLang = settingsRef.current.language;
+      const curU = getUiStrings(curLang);
+      const curLocale = getLocaleForLanguage(curLang);
       setQuickNotice(
         pending.length === 1
-          ? 'Arka plan ses kaydı alınıyor ve yazıya çevriliyor...'
-          : `${pending.length} arka plan ses kaydı yazıya çevriliyor...`
+          ? curU.bgVoiceProcessingOne
+          : curU.bgVoiceProcessingMany(pending.length)
       );
 
       let savedCount = 0;
@@ -297,26 +306,24 @@ export default function App() {
 
         const createdAt = item.createdAt || Date.now();
         const dateObj = new Date(createdAt);
-        const dateLabel = dateObj.toLocaleDateString('tr-TR', {
+        const dateLabel = dateObj.toLocaleDateString(curLocale, {
           day: '2-digit',
           month: 'short',
         });
-        const timeLabel = dateObj.toLocaleTimeString('tr-TR', {
+        const timeLabel = dateObj.toLocaleTimeString(curLocale, {
           hour: '2-digit',
           minute: '2-digit',
         });
 
         const title =
           extractFirstSentenceTitle(transcript) ||
-          `Arka Plan Ses Notu · ${dateLabel} ${timeLabel}`;
+          `${curU.bgVoiceTitlePrefix} · ${dateLabel} ${timeLabel}`;
 
         const newNote: Note = {
           id: `note_bg_${createdAt}_${Math.random().toString(36).slice(2, 6)}`,
           type: 'text',
           title,
-          content:
-            transcript ||
-            'Ses kaydı arka planda kaydedildi. İnternet bağlantısıyla tekrar metne çevirebilirsiniz.',
+          content: transcript || curU.bgVoiceSavedContent,
           items: [],
           voiceClips: [
             {
@@ -328,7 +335,7 @@ export default function App() {
               transcript: transcript || undefined,
             },
           ],
-          category: settings.quickDefaultCategory || 'Hızlı Ses',
+          category: settings.quickDefaultCategory || curU.qvDefaultCategory,
           color: settings.quickDefaultColor || 'purple',
           pinned: false,
           archived: false,
@@ -347,8 +354,8 @@ export default function App() {
         setFolderFilter('notes');
         setQuickNotice(
           transcribedCount > 0
-            ? `${savedCount} ses kaydı yazıya çevrilip kaydedildi.`
-            : `${savedCount} arka plan ses kaydı not olarak kaydedildi.`
+            ? curU.bgVoiceSavedTranscribed(savedCount)
+            : curU.bgVoiceSavedAudioOnly(savedCount)
         );
       }
 
@@ -519,7 +526,9 @@ export default function App() {
         setAvailableUpdate(result);
       }
     } catch (err) {
-      setUpdateError(err instanceof Error ? err.message : 'Güncelleme kontrolü başarısız.');
+      setUpdateError(
+        err instanceof Error ? err.message : getUiStrings(settingsRef.current.language).updateCheckFailed
+      );
     } finally {
       setCheckingUpdate(false);
     }
@@ -532,7 +541,11 @@ export default function App() {
       await applyWebPwaUpdateNow();
     } catch (err) {
       setIsApplyingWebUpdate(false);
-      setUpdateError(err instanceof Error ? err.message : 'Web güncellemesi uygulanamadı.');
+      setUpdateError(
+        err instanceof Error
+          ? err.message
+          : getUiStrings(settingsRef.current.language).webUpdateApplyFailed
+      );
     }
   }, []);
 
@@ -541,7 +554,11 @@ export default function App() {
     try {
       await startUpdateDownloadAndInstall(asset);
     } catch (err) {
-      setUpdateError(err instanceof Error ? err.message : 'Güncelleme indirilemedi.');
+      setUpdateError(
+        err instanceof Error
+          ? err.message
+          : getUiStrings(settingsRef.current.language).updateDownloadFailed
+      );
     }
   }, []);
 
@@ -615,7 +632,7 @@ export default function App() {
   const handleReAuthNeeded = useCallback(() => {
     clearAccessToken();
     setAccessToken(null);
-    setAuthNotice('Google Drive oturumunuzun süresi doldu. Lütfen tekrar hesabınızı seçin.');
+    setAuthNotice(getUiStrings(settingsRef.current.language).driveSessionExpired);
   }, []);
 
   const runTwoWaySync = useCallback(
@@ -656,7 +673,7 @@ export default function App() {
         }
         setSettings((s) => ({ ...s, lastGoogleSyncAt: result.syncedAt }));
         if (notifySuccess) {
-          setQuickNotice('Google Drive ile eşitleme tamamlandı.');
+          setQuickNotice(getUiStrings(settingsRef.current.language).syncDoneNotice);
         }
       };
 
@@ -673,7 +690,9 @@ export default function App() {
               return;
             } catch (retryErr) {
               setSyncError(
-                retryErr instanceof Error ? retryErr.message : 'Eşitleme başarısız oldu.'
+                retryErr instanceof Error
+                  ? retryErr.message
+                  : getUiStrings(settingsRef.current.language).syncFailed
               );
               return;
             }
@@ -681,7 +700,11 @@ export default function App() {
           handleReAuthNeeded();
           return;
         }
-        setSyncError(err instanceof Error ? err.message : 'Google Drive eşitlemesi başarısız.');
+        setSyncError(
+          err instanceof Error
+            ? err.message
+            : getUiStrings(settingsRef.current.language).syncFailed
+        );
       } finally {
         syncInFlightRef.current = false;
         setIsSyncing(false);
@@ -735,7 +758,11 @@ export default function App() {
         handleReAuthNeeded();
         return;
       }
-      setSyncError(err instanceof Error ? err.message : 'Otomatik eşitleme hatası.');
+      setSyncError(
+        err instanceof Error
+          ? err.message
+          : getUiStrings(settingsRef.current.language).autoSyncError
+      );
     } finally {
       syncInFlightRef.current = false;
       setIsSyncing(false);
@@ -927,11 +954,11 @@ export default function App() {
       setNotes(loadNotes(result.user.email));
     } catch (err) {
       const rawMessage = err instanceof Error ? err.message : '';
+      const curU = getUiStrings(settingsRef.current.language);
       const message =
         rawMessage.includes('popup') || rawMessage.includes('Açılır pencere')
-          ? 'Açılır pencere engellendi veya kapatıldı. Lütfen açılır pencereye izin verip tekrar deneyin.'
-          : rawMessage ||
-            'Google hesabı bağlanamadı. İnternet veya tarayıcı ayarlarınızı kontrol edin; Google olmadan da tüm notları kullanabilirsiniz.';
+          ? curU.popupBlockedNotice
+          : rawMessage || curU.googleConnectFailed;
       setAuthNotice(message);
       openSettings('sync');
     } finally {
@@ -955,7 +982,7 @@ export default function App() {
       setAuthNotice(
         err instanceof Error && err.message
           ? err.message
-          : 'Hesap değiştirme işlemi iptal edildi.'
+          : getUiStrings(settingsRef.current.language).accountSwitchCanceled
       );
     } finally {
       setIsSigningIn(false);
@@ -1320,7 +1347,11 @@ export default function App() {
         const inAtt = (n.attachments ?? []).some((a) =>
           a.name.toLowerCase().includes(q)
         );
-        const inCat = (n.category ?? '').toLowerCase().includes(q);
+        const inCat =
+          (n.category ?? '').toLowerCase().includes(q) ||
+          getLocalizedCategoryName(n.category, settings.language)
+            .toLowerCase()
+            .includes(q);
         const inColor = getNoteColorTheme(n.color).name.toLowerCase().includes(q);
         return inTitle || inBody || inItems || inVoice || inAtt || inCat || inColor;
       })
@@ -1330,7 +1361,10 @@ export default function App() {
           case 'created':
             return b.createdAt - a.createdAt;
           case 'title':
-            return (a.title || 'Başlıksız').localeCompare(b.title || 'Başlıksız', 'tr');
+            return (a.title || t.untitledNote).localeCompare(
+              b.title || t.untitledNote,
+              getLocaleForLanguage(settings.language)
+            );
           case 'color':
             return colorOrder.indexOf(a.color) - colorOrder.indexOf(b.color);
           case 'reminder': {
@@ -1378,8 +1412,14 @@ export default function App() {
       ? NOTE_COLORS.find((c) => c.id === selectedColorFilter) ?? null
       : null;
 
+  const _tNav = getTranslations(settings.language);
+  const _uNav = getUiStrings(settings.language);
   const folderLabel =
-    folderFilter === 'archive' ? 'Arşiv' : folderFilter === 'trash' ? 'Çöp Kutusu' : 'Aktif';
+    folderFilter === 'archive'
+      ? _tNav.folderArchiveShort
+      : folderFilter === 'trash'
+      ? _tNav.folderTrashShort
+      : _uNav.activeFolder;
 
   const navItems: Array<{
     id: ViewMode;
@@ -1390,13 +1430,13 @@ export default function App() {
   }> = [
     {
       id: settings.viewMode === 'list' ? 'list' : 'grid',
-      label: getTranslations(settings.language).notes,
+      label: _tNav.notes,
       icon: LayoutGrid,
       isActive: settings.viewMode === 'grid' || settings.viewMode === 'list',
     },
     {
       id: 'color-groups',
-      label: 'Renk Grupları',
+      label: _uNav.colorGroups,
       icon: Palette,
       isActive: settings.viewMode === 'color-groups',
     },
@@ -1644,12 +1684,12 @@ export default function App() {
                   {settings.theme === 'dark' ? (
                     <>
                       <Sun className="w-4 h-4 text-amber-400" />
-                      <span>Açık</span>
+                      <span>{t.lightTheme}</span>
                     </>
                   ) : (
                     <>
                       <Moon className="w-4 h-4" />
-                      <span>Karanlık</span>
+                      <span>{t.darkTheme}</span>
                     </>
                   )}
                 </button>
@@ -1678,25 +1718,25 @@ export default function App() {
               <div className="min-w-0">
                 <p className="font-display font-bold text-xs sm:text-sm text-stone-900 dark:text-stone-100">
                   {updateProgress.status === 'downloading'
-                    ? `Güncelleme İndiriliyor (%${updateProgress.percent})...`
+                    ? _uNav.updateDownloading(updateProgress.percent)
                     : updateProgress.status === 'installing'
-                    ? 'Kurulum Başlatılıyor...'
+                    ? _uNav.updateInstalling
                     : updateProgress.status === 'permission_required'
-                    ? 'Yükleme İzni Bekleniyor'
+                    ? _uNav.updatePermWaiting
                     : webUpdateInfo?.hasUpdate
-                    ? `Yeni Web Sürümü Hazır: v${webUpdateInfo.latestVersion}`
-                    : `Yeni RenkNot Sürümü Hazır: v${availableUpdate?.latestVersion}`}
+                    ? _uNav.newWebVersionReady(webUpdateInfo.latestVersion)
+                    : _uNav.newAppVersionReady(availableUpdate?.latestVersion ?? '')}
                 </p>
                 <p className="text-[11px] sm:text-xs text-stone-700 dark:text-stone-300 truncate">
                   {updateProgress.status !== 'idle' && updateProgress.message
                     ? updateProgress.message
                     : webUpdateInfo?.hasUpdate
-                    ? 'Notlarınız ve dosyalarınız korunarak sayfa yenilenecektir'
+                    ? _uNav.safeRefreshHint
                     : availableUpdate?.recommendedAsset
                     ? `${availableUpdate.recommendedAsset.name} · ${formatFileSize(
                         availableUpdate.recommendedAsset.size
                       )}`
-                    : `Mevcut: v${availableUpdate?.currentVersion ?? '1.1.0'}`}
+                    : `v${availableUpdate?.currentVersion ?? '1.2.2'}`}
                 </p>
               </div>
             </div>
@@ -1710,7 +1750,7 @@ export default function App() {
                   className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-stone-950 text-xs font-display font-bold flex items-center gap-1.5 transition-colors"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isApplyingWebUpdate ? 'animate-spin' : ''}`} />
-                  <span>{isApplyingWebUpdate ? 'Güncelleniyor...' : 'Şimdi Güncelle ve Yenile'}</span>
+                  <span>{isApplyingWebUpdate ? _uNav.updatingShort : _uNav.updateAndReloadShort}</span>
                 </button>
               ) : (
                 availableUpdate?.recommendedAsset &&
@@ -1722,7 +1762,7 @@ export default function App() {
                     className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-display font-bold flex items-center gap-1.5 transition-colors"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>Şimdi Güncelle</span>
+                    <span>{_uNav.updateNow}</span>
                   </button>
                 )
               )}
@@ -1731,7 +1771,7 @@ export default function App() {
                 onClick={() => openSettings('updates')}
                 className="min-h-[36px] px-3 py-1.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-white/80 dark:bg-stone-900/70 text-xs font-semibold text-stone-800 dark:text-stone-100 hover:bg-white dark:hover:bg-stone-800 transition-colors"
               >
-                Detaylar
+                {t.tabUpdates}
               </button>
               {(webUpdateInfo?.hasUpdate || (!isWebPwaRuntime() && availableUpdate?.hasUpdate)) && (
                 <button
@@ -1743,7 +1783,7 @@ export default function App() {
                         : availableUpdate?.latestVersion ?? null
                     )
                   }
-                  aria-label="Güncelleme uyarısını kapat"
+                  aria-label={_uNav.closeNotice}
                   className="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
                 >
                   <X className="w-4 h-4" />
@@ -1769,7 +1809,7 @@ export default function App() {
                 type="button"
                 onClick={() => setSearchQuery('')}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
-                aria-label="Aramayı temizle"
+                aria-label={_uNav.clearSearch}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1783,7 +1823,7 @@ export default function App() {
               className="min-h-[42px] px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <BellRing className="w-4 h-4" />
-              <span className="hidden sm:inline">{ringingNotes.length} Aktif Alarm</span>
+              <span className="hidden sm:inline">{ringingNotes.length} · {t.activeAlarmLabel}</span>
               <span className="sm:hidden font-mono tabular-nums">{ringingNotes.length}</span>
             </button>
           )}
@@ -1794,7 +1834,7 @@ export default function App() {
                 type="button"
                 onClick={() => setShowFilterMenu((v) => !v)}
                 aria-expanded={showFilterMenu}
-                aria-label="Filtreler ve klasörler"
+                aria-label={t.filters}
                 className={`min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 whitespace-nowrap transition-colors ${
                   activeFilterCount > 0 || showFilterMenu
                     ? 'border-stone-900 dark:border-amber-400 bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950'
@@ -1955,7 +1995,7 @@ export default function App() {
                   onClick={() => setConfirmEmptyTrash(true)}
                   className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline whitespace-nowrap"
                 >
-                  Çöpü Boşalt
+                  {t.emptyTrash}
                 </button>
               )}
               <button
@@ -1963,7 +2003,7 @@ export default function App() {
                 onClick={resetAllFilters}
                 className="text-xs font-semibold text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white hover:underline whitespace-nowrap"
               >
-                Filtreyi Temizle
+                {t.clearFilters}
               </button>
             </div>
           </div>

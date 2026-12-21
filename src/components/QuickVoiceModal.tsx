@@ -39,7 +39,13 @@ import {
   requestAndroidNotificationPermissionIfNeeded,
 } from '../lib/quickVoice';
 import { extractFirstSentenceTitle } from '../lib/noteTitle';
-import { getTranslations } from '../lib/i18n';
+import {
+  getLocaleForLanguage,
+  getLocalizedCategoryName,
+  getLocalizedColorName,
+  getTranslations,
+} from '../lib/i18n';
+import { getUiStrings } from '../lib/uiStrings';
 import {
   formatDateYYYYMMDD,
   formatTimeHHMM,
@@ -82,6 +88,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
   const [capturedSpeech, setCapturedSpeech] = useState('');
 
   const t = getTranslations(settings.language);
+  const u = getUiStrings(settings.language);
   const [selectedPreset, setSelectedPreset] = useState<QuickReminderPreset>(initialPreset);
   const [useCustomDateTime, setUseCustomDateTime] = useState(false);
   const [showCustomPicker, setShowCustomPicker] = useState(false);
@@ -94,7 +101,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
     formatTimeHHMM(new Date(Date.now() + 30 * 60_000))
   );
   const [selectedCategory, setSelectedCategory] = useState<string>(
-    settings.quickDefaultCategory || 'Hızlı Ses'
+    settings.quickDefaultCategory || u.qvDefaultCategory
   );
   const [showCustomCategoryInput, setShowCustomCategoryInput] = useState(false);
   const [customCategoryInput, setCustomCategoryInput] = useState('');
@@ -158,7 +165,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
       const needsTranscript = chosenMode === 'text' || chosenMode === 'both';
 
       if (needsTranscript) {
-        setSavingStatus('Konuşmanız metne dönüştürülüyor...');
+        setSavingStatus(u.qvTranscribing);
         try {
           const decodedText = await transcribeAudioClip(
             capturedClip.dataUrl,
@@ -178,11 +185,12 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
 
       const now = Date.now();
       const dateObj = new Date(now);
-      const timeLabel = dateObj.toLocaleTimeString('tr-TR', {
+      const locale = getLocaleForLanguage(settings.language);
+      const timeLabel = dateObj.toLocaleTimeString(locale, {
         hour: '2-digit',
         minute: '2-digit',
       });
-      const dateLabel = dateObj.toLocaleDateString('tr-TR', {
+      const dateLabel = dateObj.toLocaleDateString(locale, {
         day: '2-digit',
         month: 'short',
       });
@@ -224,12 +232,11 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
 
       const noteTitle =
         extractFirstSentenceTitle(transcript) ||
-        `Sesli Not · ${dateLabel} ${timeLabel}`;
+        `${t.voiceNote} · ${dateLabel} ${timeLabel}`;
 
       const noteContent =
         chosenMode === 'text' || chosenMode === 'both'
-          ? transcript ||
-            'Ses kaydı metne çevrilemediği için ses kaydı olarak güvenle saklandı.'
+          ? transcript || u.qvFallbackVoiceOnly
           : transcript
           ? transcript
           : '';
@@ -241,7 +248,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
         content: noteContent,
         items: [],
         voiceClips: keepAudio ? [clipWithTranscript] : [],
-        category: selectedCategory.trim() || 'Hızlı Ses',
+        category: selectedCategory.trim() || u.qvDefaultCategory,
         color: selectedColor,
         pinned: false,
         archived: false,
@@ -257,11 +264,11 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
         : formatQuickPresetSummary(selectedPreset, settings, dateObj);
       const modeName =
         chosenMode === 'text' && !transcript
-          ? 'Ses Notu (koruma amaçlı)'
+          ? u.qvAudioBackupMode
           : formatQuickSaveModeLabel(chosenMode);
       const notice = reminderSummary
-        ? `${modeName} kaydedildi · Hatırlatıcı: ${reminderSummary}`
-        : `${modeName} kaydedildi.`;
+        ? u.qvSavedWithReminder(modeName, reminderSummary)
+        : `${modeName} · ${t.save}`;
 
       onSaveNewNote(newNote, notice);
       onClose();
@@ -307,7 +314,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
     deadlineMsRef.current = null;
 
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      setErrorMsg('Bu cihazda veya tarayıcıda mikrofon kaydı desteklenmiyor.');
+      setErrorMsg(u.qvNoMicSupport);
       setStage('ready');
       return;
     }
@@ -383,7 +390,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
         stopRecordingHardware();
 
         if (blob.size === 0) {
-          setErrorMsg('Ses verisi alınamadı. Lütfen mikrofona tekrar konuşun.');
+          setErrorMsg(u.qvNoAudioData);
           setStage('ready');
           return;
         }
@@ -413,7 +420,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
             setStage('decision');
           }
         } catch {
-          setErrorMsg('Ses kaydı işlenemedi.');
+          setErrorMsg(u.qvProcessFailed);
           setStage('ready');
         }
       };
@@ -427,10 +434,10 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
       }, 1000);
     } catch {
       stopRecordingHardware();
-      setErrorMsg('Mikrofon izni verilmedi veya mikrofon bulunamadı.');
+      setErrorMsg(u.qvMicDenied);
       setStage('ready');
     }
-  }, [settings.quickDecisionSeconds, settings.quickSaveMode, stopRecordingHardware]);
+  }, [settings.quickDecisionSeconds, settings.quickSaveMode, stopRecordingHardware, u]);
 
   // Reset state whenever modal opens/closes
   useEffect(() => {
@@ -445,7 +452,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
     }
 
     setSelectedPreset(initialPreset);
-    setSelectedCategory(settings.quickDefaultCategory || 'Hızlı Ses');
+    setSelectedCategory(settings.quickDefaultCategory || u.qvDefaultCategory);
     setSelectedColor(settings.quickDefaultColor || 'purple');
     setSecondsLeft(settings.quickDecisionSeconds);
     setCountdownPaused(false);
@@ -559,7 +566,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      aria-label="Hızlı Sesli Not Widget'ı"
+      aria-label={u.qvTitle}
     >
       <div className="w-full sm:max-w-lg max-h-[94vh] rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#090909] border border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col overflow-hidden">
         {/* Top Bar */}
@@ -570,10 +577,10 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
             </div>
             <div className="min-w-0">
               <h2 className="font-display font-bold text-base text-stone-900 dark:text-stone-50 truncate">
-                Hızlı Sesli Not
+                {u.qvTitle}
               </h2>
               <p className="text-xs text-stone-500 dark:text-stone-400 truncate">
-                Konuşun, hatırlatıcı seçin veya cebinize koyun
+                {u.qvSubtitle}
               </p>
             </div>
           </div>
@@ -585,7 +592,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
                 handleCancelAndClose();
                 onOpenSettings();
               }}
-              title="Hızlı Not Ayarları"
+              title={u.qvSettingsTooltip}
               className="min-h-[40px] min-w-[40px] rounded-xl text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center"
             >
               <Settings2 className="w-4 h-4" />
@@ -593,7 +600,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
             <button
               type="button"
               onClick={handleCancelAndClose}
-              title="Kapat"
+              title={t.close}
               className="min-h-[40px] min-w-[40px] rounded-xl text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center"
             >
               <X className="w-4 h-4" />
@@ -622,7 +629,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
                         ? 'bg-rose-600 text-white'
                         : 'bg-amber-400 text-stone-950 hover:bg-amber-300'
                     }`}
-                    aria-label={stage === 'recording' ? 'Kaydı Durdur' : 'Kaydı Başlat'}
+                    aria-label={stage === 'recording' ? u.qvStopRec : u.qvStartRec}
                   >
                     {stage === 'recording' ? (
                       <Square className="w-8 h-8 fill-current" />
@@ -636,9 +643,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
                       {formatDuration(recordSeconds)}
                     </p>
                     <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
-                      {stage === 'recording'
-                        ? 'Dinleniyor... Bitirdiğinizde aşağıdaki düğmeye basın'
-                        : 'Başlamak için mikrofona dokunun'}
+                      {stage === 'recording' ? u.qvListeningHint : u.qvTapToStart}
                     </p>
                   </div>
                 </div>
@@ -646,7 +651,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
                 {liveSpeechText && (
                   <div className="p-3 rounded-xl bg-white dark:bg-stone-950/60 border border-stone-200 dark:border-stone-800 text-left text-xs text-stone-700 dark:text-stone-200">
                     <span className="font-semibold text-stone-500 dark:text-stone-400 block mb-0.5">
-                      Algılanan konuşma:
+                      {u.qvDetectedSpeech}
                     </span>
                     {liveSpeechText}
                   </div>
@@ -659,7 +664,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
                     className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 font-display font-bold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
                   >
                     <Square className="w-4 h-4 fill-current" />
-                    <span>Kaydı Bitir ve Seçenekleri Gör</span>
+                    <span>{u.qvFinishAndChoose}</span>
                   </button>
                 )}
               </div>
@@ -678,14 +683,15 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
                     </div>
                     <div className="min-w-0">
                       <p className="font-display font-bold text-sm text-stone-900 dark:text-stone-50">
-                        Sesi nasıl saklamak istersiniz?
+                        {u.qvHowToSave}
                       </p>
                       <p className="text-xs text-stone-600 dark:text-stone-300">
                         {countdownPaused
-                          ? 'Sayaç duraklatıldı. İstediğiniz seçeneğe dokunun.'
-                          : `${secondsLeft} sn içinde karar vermezseniz varsayılan (${formatQuickSaveModeLabel(
-                              settings.quickSaveMode
-                            )}) olarak kaydedilir.`}
+                          ? u.qvTimerPaused
+                          : u.qvTimerHint(
+                              secondsLeft,
+                              formatQuickSaveModeLabel(settings.quickSaveMode)
+                            )}
                       </p>
                     </div>
                   </div>
@@ -693,7 +699,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
                   <button
                     type="button"
                     onClick={handleTogglePause}
-                    title={countdownPaused ? 'Sayacı Devam Ettir' : 'Sayacı Duraklat'}
+                    title={countdownPaused ? u.qvResumeTimer : u.qvPauseTimer}
                     className="min-h-[38px] min-w-[38px] rounded-xl bg-white/80 dark:bg-black/30 border border-amber-300/70 dark:border-amber-500/40 text-stone-800 dark:text-stone-100 flex items-center justify-center shrink-0"
                   >
                     {countdownPaused ? (
@@ -716,7 +722,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
               {/* Audio Preview */}
               <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-2">
                 <div className="flex items-center justify-between text-xs text-stone-600 dark:text-stone-300">
-                  <span className="font-semibold">Kaydedilen Ses</span>
+                  <span className="font-semibold">{u.qvSavedAudioLabel}</span>
                   <span className="font-mono tabular-nums">
                     {formatDuration(capturedClip.durationSec)}
                   </span>
@@ -737,10 +743,10 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
                 >
                   <div className="flex items-center gap-2">
                     <Mic className="w-4 h-4 shrink-0" />
-                    <span className="font-display font-bold text-sm">Ses Olarak</span>
+                    <span className="font-display font-bold text-sm">{u.qvAsAudioLabel}</span>
                   </div>
                   <span className="text-[11px] opacity-80">
-                    {settings.quickSaveMode === 'voice' ? 'Varsayılan · Hemen sakla' : 'Ses kaydı sakla'}
+                    {settings.quickSaveMode === 'voice' ? u.qvVoiceDefaultHint : u.qvVoiceSaveHint}
                   </span>
                 </button>
 
@@ -755,10 +761,10 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
                 >
                   <div className="flex items-center gap-2">
                     <FileText className="w-4 h-4 shrink-0" />
-                    <span className="font-display font-bold text-sm">Yazılı Not</span>
+                    <span className="font-display font-bold text-sm">{u.qvTextTitle}</span>
                   </div>
                   <span className="text-[11px] opacity-80">
-                    {settings.quickSaveMode === 'text' ? 'Varsayılan · Metne çevir' : 'Metne dönüştür'}
+                    {settings.quickSaveMode === 'text' ? u.qvTextDefaultHint : u.qvTextSaveHint}
                   </span>
                 </button>
 
@@ -773,10 +779,10 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
                 >
                   <div className="flex items-center gap-2">
                     <Layers className="w-4 h-4 shrink-0" />
-                    <span className="font-display font-bold text-sm">Ses + Metin</span>
+                    <span className="font-display font-bold text-sm">{t.voiceNote} + {t.textNote}</span>
                   </div>
                   <span className="text-[11px] opacity-80">
-                    {settings.quickSaveMode === 'both' ? 'Varsayılan · İkisi birden' : 'İkisini de sakla'}
+                    {settings.quickSaveMode === 'both' ? u.qvBothDefaultHint : u.qvBothSaveHint}
                   </span>
                 </button>
               </div>
@@ -790,10 +796,10 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
                 <Clock className="w-6 h-6 animate-spin" />
               </div>
               <p className="font-display font-bold text-base text-stone-900 dark:text-stone-100">
-                Notunuz Kaydediliyor
+                {t.savingNoteTitle}
               </p>
               <p className="text-xs text-stone-500 dark:text-stone-400">
-                {savingStatus || 'Lütfen bekleyin...'}
+                {savingStatus || t.pleaseWait}
               </p>
             </div>
           )}
@@ -912,7 +918,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-stone-700 dark:text-stone-300">
-                    Kategori
+                    {t.categoryLabel}
                   </span>
                   <div className="flex flex-wrap gap-1">
                     {Array.from(
@@ -933,7 +939,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
                               : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700'
                           }`}
                         >
-                          {cat}
+                          {getLocalizedCategoryName(cat, settings.language)}
                         </button>
                       );
                     })}
@@ -943,7 +949,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
                       className="px-2.5 py-1 rounded-lg text-xs font-semibold border border-dashed border-stone-300 dark:border-stone-600 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1 whitespace-nowrap"
                     >
                       <Plus className="w-3 h-3" />
-                      <span>Özel</span>
+                      <span>{t.customTag}</span>
                     </button>
                   </div>
                 </div>
@@ -967,7 +973,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
                           }
                         }
                       }}
-                      placeholder="Özel kategori adı..."
+                      placeholder={u.qvCustomCatPlaceholder}
                       className="flex-1 px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs text-stone-900 dark:text-stone-100"
                     />
                     <button
@@ -983,7 +989,7 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
                       }}
                       className="px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-semibold whitespace-nowrap"
                     >
-                      Ekle
+                      {u.addBtn}
                     </button>
                   </div>
                 )}
@@ -991,18 +997,19 @@ export const QuickVoiceModal: React.FC<QuickVoiceModalProps> = ({
 
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-stone-700 dark:text-stone-300">
-                  Not Rengi
+                  {u.noteColorLabel}
                 </span>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {NOTE_COLORS.map((c) => {
                     const active = selectedColor === c.id;
+                    const colorName = getLocalizedColorName(c.id, settings.language);
                     return (
                       <button
                         key={c.id}
                         type="button"
                         onClick={() => setSelectedColor(c.id)}
-                        title={c.name}
-                        aria-label={`Renk: ${c.name}`}
+                        title={colorName}
+                        aria-label={`${t.colorLabel}: ${colorName}`}
                         className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-transform ${
                           active
                             ? 'scale-110 border-stone-900 dark:border-white'
