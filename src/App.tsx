@@ -954,9 +954,12 @@ export default function App() {
       setNotes(loadNotes(result.user.email));
     } catch (err) {
       const rawMessage = err instanceof Error ? err.message : '';
+      const lower = rawMessage.toLowerCase();
       const curU = getUiStrings(settingsRef.current.language);
       const message =
-        rawMessage.includes('popup') || rawMessage.includes('Açılır pencere')
+        lower.includes('access_denied') || lower.includes('403')
+          ? curU.googleAccessDeniedNotice
+          : rawMessage.includes('popup') || rawMessage.includes('Açılır pencere')
           ? curU.popupBlockedNotice
           : rawMessage || curU.googleConnectFailed;
       setAuthNotice(message);
@@ -979,10 +982,13 @@ export default function App() {
       skipNextAutoPushRef.current = true;
       setNotes(loadNotes(result.user.email));
     } catch (err) {
+      const rawMessage = err instanceof Error ? err.message : '';
+      const lower = rawMessage.toLowerCase();
+      const curU = getUiStrings(settingsRef.current.language);
       setAuthNotice(
-        err instanceof Error && err.message
-          ? err.message
-          : getUiStrings(settingsRef.current.language).accountSwitchCanceled
+        lower.includes('access_denied') || lower.includes('403')
+          ? curU.googleAccessDeniedNotice
+          : rawMessage || curU.accountSwitchCanceled
       );
     } finally {
       setIsSigningIn(false);

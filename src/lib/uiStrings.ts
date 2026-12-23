@@ -31,6 +31,7 @@ export interface UiStrings {
   autoSyncError: string;
   popupBlockedNotice: string;
   googleConnectFailed: string;
+  googleAccessDeniedNotice: string;
   accountSwitchCanceled: string;
   // Short prominent Settings mobile tab labels
   tabShortGeneral: string;
@@ -216,6 +217,7 @@ const STRINGS: Record<AppLanguage, UiStrings> = {
     autoSyncError: 'Otomatik eşitleme hatası.',
     popupBlockedNotice: 'Açılır pencere engellendi veya kapatıldı. Lütfen açılır pencereye izin verip tekrar deneyin.',
     googleConnectFailed: 'Google hesabı bağlanamadı. İnternet veya tarayıcı ayarlarınızı kontrol edin; Google olmadan da tüm notları kullanabilirsiniz.',
+    googleAccessDeniedNotice: 'Bu Google hesabı henüz erişim listesinde değil (Hata 403). Google Cloud Console → OAuth onay ekranında uygulamayı “Üretime Al / Publish App” durumuna getirmeniz veya bu e-postayı Test Kullanıcıları listesine eklemeniz gerekir.',
     accountSwitchCanceled: 'Hesap değiştirme işlemi iptal edildi.',
     tabShortGeneral: 'Genel',
     tabShortGoogle: 'Google Yedekleme',
@@ -394,6 +396,7 @@ const STRINGS: Record<AppLanguage, UiStrings> = {
     autoSyncError: 'Automatic sync error.',
     popupBlockedNotice: 'The popup was blocked or closed. Please allow popups and try again.',
     googleConnectFailed: 'Could not connect Google account. Check your connection; you can still use all notes offline.',
+    googleAccessDeniedNotice: 'This Google account does not have access yet (Error 403). In Google Cloud Console → OAuth consent screen, publish the app to Production or add this email under Test users.',
     accountSwitchCanceled: 'Account switch was canceled.',
     tabShortGeneral: 'General',
     tabShortGoogle: 'Google Backup',
@@ -572,6 +575,7 @@ const STRINGS: Record<AppLanguage, UiStrings> = {
     autoSyncError: 'Fehler bei der automatischen Synchronisierung.',
     popupBlockedNotice: 'Popup wurde blockiert oder geschlossen. Bitte zulassen und erneut versuchen.',
     googleConnectFailed: 'Google-Konto konnte nicht verbunden werden. Alle Notizen funktionieren auch offline.',
+    googleAccessDeniedNotice: 'Dieses Google-Konto hat noch keinen Zugriff (Fehler 403). Bitte veröffentlichen Sie die App in der Google Cloud Console oder fügen Sie diese E-Mail als Testnutzer hinzu.',
     accountSwitchCanceled: 'Kontowechsel abgebrochen.',
     tabShortGeneral: 'Allgemein',
     tabShortGoogle: 'Google-Backup',
@@ -750,6 +754,7 @@ const STRINGS: Record<AppLanguage, UiStrings> = {
     autoSyncError: 'Erreur de synchronisation automatique.',
     popupBlockedNotice: 'La fenêtre popup a été bloquée ou fermée. Autorisez les popups et réessayez.',
     googleConnectFailed: 'Impossible de connecter le compte Google. Toutes les notes fonctionnent hors ligne.',
+    googleAccessDeniedNotice: 'Ce compte Google n’a pas encore accès (Erreur 403). Dans Google Cloud Console, publiez l’application ou ajoutez cet e-mail aux utilisateurs de test.',
     accountSwitchCanceled: 'Changement de compte annulé.',
     tabShortGeneral: 'Général',
     tabShortGoogle: 'Sauvegarde Google',
@@ -928,6 +933,7 @@ const STRINGS: Record<AppLanguage, UiStrings> = {
     autoSyncError: 'Error de sincronización automática.',
     popupBlockedNotice: 'La ventana emergente fue bloqueada o cerrada. Permítela e inténtalo de nuevo.',
     googleConnectFailed: 'No se pudo conectar Google. Todas las notas siguen disponibles sin conexión.',
+    googleAccessDeniedNotice: 'Esta cuenta de Google aún no tiene acceso (Error 403). En Google Cloud Console, publica la app o añade este correo a los usuarios de prueba.',
     accountSwitchCanceled: 'Cambio de cuenta cancelado.',
     tabShortGeneral: 'General',
     tabShortGoogle: 'Copia Google',
