@@ -11586,6 +11586,19 @@ var ArrowLeft = createLucideIcon("arrow-left", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ArrowRight = createLucideIcon("arrow-right", [["path", {
+	d: "M5 12h14",
+	key: "1ays0h"
+}], ["path", {
+	d: "m12 5 7 7-7 7",
+	key: "xquz4c"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var ArrowUp = createLucideIcon("arrow-up", [["path", {
 	d: "m5 12 7-7 7 7",
 	key: "hav0vg"
@@ -11855,6 +11868,28 @@ var CirclePause = createLucideIcon("circle-pause", [
 		y1: "15",
 		y2: "9",
 		key: "h65svq"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var CircleQuestionMark = createLucideIcon("circle-question-mark", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "10",
+		key: "1mglay"
+	}],
+	["path", {
+		d: "M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3",
+		key: "1u773s"
+	}],
+	["path", {
+		d: "M12 17h.01",
+		key: "p32p05"
 	}]
 ]);
 /**
@@ -12200,10 +12235,65 @@ var Film = createLucideIcon("film", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var FolderKanban = createLucideIcon("folder-kanban", [
+	["path", {
+		d: "M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z",
+		key: "1fr9dc"
+	}],
+	["path", {
+		d: "M8 10v4",
+		key: "tgpxqk"
+	}],
+	["path", {
+		d: "M12 10v2",
+		key: "hh53o1"
+	}],
+	["path", {
+		d: "M16 10v6",
+		key: "1d6xys"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var FolderOpen = createLucideIcon("folder-open", [["path", {
 	d: "m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2",
 	key: "usdka0"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var GitBranch = createLucideIcon("git-branch", [
+	["line", {
+		x1: "6",
+		x2: "6",
+		y1: "3",
+		y2: "15",
+		key: "17qcm7"
+	}],
+	["circle", {
+		cx: "18",
+		cy: "6",
+		r: "3",
+		key: "1h7g24"
+	}],
+	["circle", {
+		cx: "6",
+		cy: "18",
+		r: "3",
+		key: "fqmcym"
+	}],
+	["path", {
+		d: "M18 9a9 9 0 0 1-9 9",
+		key: "n2h4wq"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12224,6 +12314,50 @@ var Globe = createLucideIcon("globe", [
 	["path", {
 		d: "M2 12h20",
 		key: "9i4pu4"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var GripVertical = createLucideIcon("grip-vertical", [
+	["circle", {
+		cx: "9",
+		cy: "12",
+		r: "1",
+		key: "1vctgf"
+	}],
+	["circle", {
+		cx: "9",
+		cy: "5",
+		r: "1",
+		key: "hp0tcf"
+	}],
+	["circle", {
+		cx: "9",
+		cy: "19",
+		r: "1",
+		key: "fkjjf6"
+	}],
+	["circle", {
+		cx: "15",
+		cy: "12",
+		r: "1",
+		key: "1tmaij"
+	}],
+	["circle", {
+		cx: "15",
+		cy: "5",
+		r: "1",
+		key: "19l28e"
+	}],
+	["circle", {
+		cx: "15",
+		cy: "19",
+		r: "1",
+		key: "f4zoj3"
 	}]
 ]);
 /**
@@ -12339,6 +12473,29 @@ var LayoutGrid = createLucideIcon("layout-grid", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Link2 = createLucideIcon("link-2", [
+	["path", {
+		d: "M9 17H7A5 5 0 0 1 7 7h2",
+		key: "8i5ue5"
+	}],
+	["path", {
+		d: "M15 7h2a5 5 0 1 1 0 10h-2",
+		key: "1b9ql8"
+	}],
+	["line", {
+		x1: "8",
+		x2: "16",
+		y1: "12",
+		y2: "12",
+		key: "1jonct"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var List = createLucideIcon("list", [
 	["path", {
 		d: "M3 5h.01",
@@ -12421,6 +12578,21 @@ var LogOut = createLucideIcon("log-out", [
 		key: "1uf3rs"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var MapPin = createLucideIcon("map-pin", [["path", {
+	d: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0",
+	key: "1r0f0z"
+}], ["circle", {
+	cx: "12",
+	cy: "10",
+	r: "3",
+	key: "ilqhr7"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12661,6 +12833,19 @@ var Pause = createLucideIcon("pause", [["rect", {
 	height: "18",
 	rx: "1",
 	key: "1wsw3u"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var PenLine = createLucideIcon("pen-line", [["path", {
+	d: "M13 21h8",
+	key: "1jsn5i"
+}], ["path", {
+	d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+	key: "1a8usu"
 }]]);
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -13228,6 +13413,69 @@ var X = createLucideIcon("x", [["path", {
 	d: "m6 6 12 12",
 	key: "d8bk6v"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ZoomIn = createLucideIcon("zoom-in", [
+	["circle", {
+		cx: "11",
+		cy: "11",
+		r: "8",
+		key: "4ej97u"
+	}],
+	["line", {
+		x1: "21",
+		x2: "16.65",
+		y1: "21",
+		y2: "16.65",
+		key: "13gj7c"
+	}],
+	["line", {
+		x1: "11",
+		x2: "11",
+		y1: "8",
+		y2: "14",
+		key: "1vmskp"
+	}],
+	["line", {
+		x1: "8",
+		x2: "14",
+		y1: "11",
+		y2: "11",
+		key: "durymu"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ZoomOut = createLucideIcon("zoom-out", [
+	["circle", {
+		cx: "11",
+		cy: "11",
+		r: "8",
+		key: "4ej97u"
+	}],
+	["line", {
+		x1: "21",
+		x2: "16.65",
+		y1: "21",
+		y2: "16.65",
+		key: "13gj7c"
+	}],
+	["line", {
+		x1: "8",
+		x2: "14",
+		y1: "11",
+		y2: "11",
+		key: "durymu"
+	}]
+]);
 // src/lib/colors.ts
 var import_client = require_client();
 var NOTE_COLORS = [
@@ -24487,8 +24735,39 @@ function mergeNotesByUpdatedAt(localNotes, remoteNotes, localDeletedIds = {}, re
 		remoteChanged
 	};
 }
+function mergeByUpdatedAt(localItems, remoteItems) {
+	const localMap = /* @__PURE__ */ new Map();
+	for (const item of localItems) localMap.set(item.id, item);
+	const remoteMap = /* @__PURE__ */ new Map();
+	for (const item of remoteItems) remoteMap.set(item.id, item);
+	const merged = [];
+	let localChanged = false;
+	let remoteChanged = false;
+	for (const localItem of localItems) {
+		const remoteItem = remoteMap.get(localItem.id);
+		if (!remoteItem) {
+			merged.push(localItem);
+			remoteChanged = true;
+		} else if (remoteItem.updatedAt > localItem.updatedAt) {
+			merged.push(remoteItem);
+			localChanged = true;
+		} else {
+			merged.push(localItem);
+			if (localItem.updatedAt > remoteItem.updatedAt) remoteChanged = true;
+		}
+	}
+	for (const remoteItem of remoteItems) if (!localMap.has(remoteItem.id)) {
+		merged.push(remoteItem);
+		localChanged = true;
+	}
+	return {
+		merged,
+		localChanged,
+		remoteChanged
+	};
+}
 async function syncNotesWithDrive(accessToken, localNotes, settings, accountEmail, options = {}) {
-	const { knownRemoteModifiedTime = null, hasPendingLocalChanges = false, forceDownload = false, localDeletedIds = {} } = options;
+	const { knownRemoteModifiedTime = null, hasPendingLocalChanges = false, forceDownload = false, localDeletedIds = {}, localProjects = [], localDiagrams = [] } = options;
 	const folderId = await ensureBackupFolder(accessToken);
 	const files = (await organizeFilesInBackupFolder(accessToken, await listAllAppDriveFiles(accessToken), folderId)).filter((f) => {
 		var _f$appProperties5;
@@ -24500,6 +24779,8 @@ async function syncNotesWithDrive(accessToken, localNotes, settings, accountEmai
 	}) || files.find((f) => f.name === "RenkNot_Otomatik_Senkron.json") || null;
 	if (primaryFile && !forceDownload && !hasPendingLocalChanges && knownRemoteModifiedTime && primaryFile.modifiedTime === knownRemoteModifiedTime) return {
 		mergedNotes: localNotes,
+		mergedProjects: localProjects,
+		mergedDiagrams: localDiagrams,
 		mergedDeletedIds: localDeletedIds,
 		localChanged: false,
 		remoteChanged: false,
@@ -24509,20 +24790,26 @@ async function syncNotesWithDrive(accessToken, localNotes, settings, accountEmai
 	};
 	const sourceToPull = primaryFile || files[0] || null;
 	let remoteNotes = [];
+	let remoteProjects = [];
+	let remoteDiagrams = [];
 	let remoteDeletedIds = {};
 	if (sourceToPull) try {
 		const payload = await downloadDriveBackup(accessToken, sourceToPull.id);
 		remoteNotes = Array.isArray(payload.notes) ? payload.notes : [];
+		remoteProjects = Array.isArray(payload.projects) ? payload.projects : [];
+		remoteDiagrams = Array.isArray(payload.diagrams) ? payload.diagrams : [];
 		if (payload.deletedNoteIds && typeof payload.deletedNoteIds === "object") remoteDeletedIds = payload.deletedNoteIds;
 	} catch (err) {
 		if (err instanceof DriveAuthExpiredError) throw err;
 		remoteNotes = [];
 	}
 	const { merged, mergedDeletedIds, localChanged, remoteChanged } = mergeNotesByUpdatedAt(localNotes, remoteNotes, localDeletedIds, remoteDeletedIds);
+	const projMerge = mergeByUpdatedAt(localProjects, remoteProjects);
+	const diagMerge = mergeByUpdatedAt(localDiagrams, remoteDiagrams);
 	const attSync = await ensureLargeAttachmentsBackedUp(accessToken, merged, folderId);
 	const finalMerged = attSync.notes;
-	const finalLocalChanged = localChanged || attSync.changed;
-	const finalRemoteChanged = remoteChanged || attSync.changed;
+	const finalLocalChanged = localChanged || attSync.changed || projMerge.localChanged || diagMerge.localChanged;
+	const finalRemoteChanged = remoteChanged || attSync.changed || projMerge.remoteChanged || diagMerge.remoteChanged;
 	const now = Date.now();
 	const payloadToUpload = {
 		version: 1,
@@ -24530,6 +24817,8 @@ async function syncNotesWithDrive(accessToken, localNotes, settings, accountEmai
 		exportedAt: now,
 		accountEmail: accountEmail !== null && accountEmail !== void 0 ? accountEmail : null,
 		notes: finalMerged,
+		projects: projMerge.merged,
+		diagrams: diagMerge.merged,
 		deletedNoteIds: mergedDeletedIds,
 		settings
 	};
@@ -24542,6 +24831,8 @@ async function syncNotesWithDrive(accessToken, localNotes, settings, accountEmai
 	else syncFile = primaryFile;
 	return {
 		mergedNotes: finalMerged,
+		mergedProjects: projMerge.merged,
+		mergedDiagrams: diagMerge.merged,
 		mergedDeletedIds,
 		localChanged: finalLocalChanged,
 		remoteChanged: finalRemoteChanged || !primaryFile,
@@ -24549,7 +24840,7 @@ async function syncNotesWithDrive(accessToken, localNotes, settings, accountEmai
 		syncFile
 	};
 }
-async function pushAutoSyncToDrive(accessToken, localNotes, settings, accountEmail, knownPrimaryFileId, deletedNoteIds = {}) {
+async function pushAutoSyncToDrive(accessToken, localNotes, settings, accountEmail, knownPrimaryFileId, deletedNoteIds = {}, localProjects = [], localDiagrams = []) {
 	const folderId = await ensureBackupFolder(accessToken);
 	let targetFileId = knownPrimaryFileId || null;
 	const allFiles = await organizeFilesInBackupFolder(accessToken, await listAllAppDriveFiles(accessToken), folderId);
@@ -24573,6 +24864,8 @@ async function pushAutoSyncToDrive(accessToken, localNotes, settings, accountEma
 		exportedAt: now,
 		accountEmail: accountEmail !== null && accountEmail !== void 0 ? accountEmail : null,
 		notes: attSync.notes,
+		projects: localProjects,
+		diagrams: localDiagrams,
 		deletedNoteIds,
 		settings
 	};
@@ -26681,7 +26974,7 @@ async function getWhisperTranscriber(onProgress) {
 	cachedTranscriberPromise = (async () => {
 		onProgress === null || onProgress === void 0 || onProgress("Yerel ses tanıma motoru başlatılıyor...");
 		const { pipeline, env } = await __vitePreload(async () => {
-			const { pipeline, env } = await import("./transformers.web-B4J1WS7K.js");
+			const { pipeline, env } = await import("./transformers.web-DH99_mfv.js");
 			return {
 				pipeline,
 				env
@@ -27381,6 +27674,1242 @@ async function triggerAttachmentOpenOrDownload(attachment, accessToken) {
 	document.body.removeChild(a);
 	window.setTimeout(() => URL.revokeObjectURL(objectUrl), 6e4);
 }
+// src/lib/diagramAuto.ts
+var COLOR_ROTATION = [
+	"blue",
+	"teal",
+	"green",
+	"yellow",
+	"orange",
+	"purple",
+	"pink",
+	"red"
+];
+function makeId(prefix) {
+	return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+}
+function estimateNodeWidth(label, shape) {
+	const len = Math.max(8, Math.min(36, label.trim().length));
+	const base = Math.round(len * 7.8 + 44);
+	if (shape === "diamond") return Math.max(150, Math.min(240, base + 24));
+	return Math.max(140, Math.min(260, base));
+}
+function guessShape(label, index, total) {
+	const lower = label.toLowerCase().trim();
+	if (lower.endsWith("?") || /\b(if|else|eğer|karar|onay|check|decision|kontrol)\b/i.test(lower)) return "diamond";
+	if (index === 0 || index === total - 1 && total >= 3) return "ellipse";
+	return "rounded";
+}
+function layoutDiagramNodes(nodes, edges, mode) {
+	if (nodes.length === 0) return [];
+	if (mode === "mindmap") {
+		var _childrenMap$get;
+		const center = nodes[0];
+		const centerX = 480;
+		const centerY = 300;
+		const positioned = /* @__PURE__ */ new Map();
+		positioned.set(center.id, {
+			x: centerX,
+			y: centerY
+		});
+		const childrenMap = /* @__PURE__ */ new Map();
+		const visited = /* @__PURE__ */ new Set([center.id]);
+		for (const e of edges) {
+			if (!childrenMap.has(e.source)) childrenMap.set(e.source, []);
+			childrenMap.get(e.source).push(e.target);
+		}
+		const firstLevel = ((_childrenMap$get = childrenMap.get(center.id)) !== null && _childrenMap$get !== void 0 ? _childrenMap$get : []).filter((id) => {
+			if (visited.has(id)) return false;
+			visited.add(id);
+			return true;
+		});
+		for (const n of nodes) if (!visited.has(n.id) && !edges.some((e) => e.target === n.id)) {
+			firstLevel.push(n.id);
+			visited.add(n.id);
+		}
+		const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+		const leftBranch = [];
+		const rightBranch = [];
+		firstLevel.forEach((id, i) => {
+			if (i % 2 === 0) rightBranch.push(id);
+			else leftBranch.push(id);
+		});
+		const placeSide = (ids, dir) => {
+			const gapY = 115;
+			const totalH = (ids.length - 1) * gapY;
+			ids.forEach((id, idx) => {
+				var _childrenMap$get2;
+				const y = centerY - totalH / 2 + idx * gapY;
+				const x = centerX + dir * 280;
+				positioned.set(id, {
+					x,
+					y
+				});
+				const leaves = ((_childrenMap$get2 = childrenMap.get(id)) !== null && _childrenMap$get2 !== void 0 ? _childrenMap$get2 : []).filter((cid) => !visited.has(cid));
+				leaves.forEach((cid) => visited.add(cid));
+				const leafGapY = 74;
+				const leafTotalH = (leaves.length - 1) * leafGapY;
+				leaves.forEach((cid, lIdx) => {
+					positioned.set(cid, {
+						x: x + dir * 245,
+						y: y - leafTotalH / 2 + lIdx * leafGapY
+					});
+				});
+			});
+		};
+		placeSide(rightBranch, 1);
+		placeSide(leftBranch, -1);
+		let orphanIdx = 0;
+		for (const n of nodes) if (!positioned.has(n.id)) {
+			positioned.set(n.id, {
+				x: 200 + orphanIdx % 4 * 230,
+				y: 600 + Math.floor(orphanIdx / 4) * 90
+			});
+			orphanIdx++;
+		}
+		return nodes.map((n) => {
+			var _positioned$get;
+			const pos = (_positioned$get = positioned.get(n.id)) !== null && _positioned$get !== void 0 ? _positioned$get : {
+				x: n.x,
+				y: n.y
+			};
+			const info = nodeMap.get(n.id);
+			return {
+				...n,
+				x: Math.round(pos.x - info.width / 2),
+				y: Math.round(pos.y - info.height / 2)
+			};
+		});
+	}
+	const inDegree = /* @__PURE__ */ new Map();
+	const adj = /* @__PURE__ */ new Map();
+	for (const n of nodes) {
+		inDegree.set(n.id, 0);
+		adj.set(n.id, []);
+	}
+	for (const e of edges) if (inDegree.has(e.target) && adj.has(e.source)) {
+		var _inDegree$get;
+		adj.get(e.source).push(e.target);
+		inDegree.set(e.target, ((_inDegree$get = inDegree.get(e.target)) !== null && _inDegree$get !== void 0 ? _inDegree$get : 0) + 1);
+	}
+	const levelMap = /* @__PURE__ */ new Map();
+	const queue = [];
+	for (const n of nodes) {
+		var _inDegree$get2;
+		if (((_inDegree$get2 = inDegree.get(n.id)) !== null && _inDegree$get2 !== void 0 ? _inDegree$get2 : 0) === 0) {
+			queue.push(n.id);
+			levelMap.set(n.id, 0);
+		}
+	}
+	if (queue.length === 0 && nodes.length > 0) {
+		queue.push(nodes[0].id);
+		levelMap.set(nodes[0].id, 0);
+	}
+	while (queue.length > 0) {
+		var _levelMap$get, _adj$get;
+		const curr = queue.shift();
+		const currLvl = (_levelMap$get = levelMap.get(curr)) !== null && _levelMap$get !== void 0 ? _levelMap$get : 0;
+		for (const next of (_adj$get = adj.get(curr)) !== null && _adj$get !== void 0 ? _adj$get : []) {
+			const prevLvl = levelMap.get(next);
+			if (prevLvl === void 0 || prevLvl < currLvl + 1 && currLvl + 1 <= nodes.length) {
+				levelMap.set(next, currLvl + 1);
+				queue.push(next);
+			}
+		}
+	}
+	const levels = /* @__PURE__ */ new Map();
+	for (const n of nodes) {
+		var _levelMap$get2;
+		const lvl = (_levelMap$get2 = levelMap.get(n.id)) !== null && _levelMap$get2 !== void 0 ? _levelMap$get2 : 0;
+		if (!levels.has(lvl)) levels.set(lvl, []);
+		levels.get(lvl).push(n);
+	}
+	const maxRowWidth = Math.max(...Array.from(levels.values()).map((row) => row.reduce((sum, n) => sum + n.width + 44, -44)), 600);
+	const centerAxis = Math.max(460, maxRowWidth / 2 + 80);
+	const positioned = /* @__PURE__ */ new Map();
+	const sortedLevels = Array.from(levels.keys()).sort((a, b) => a - b);
+	let cursorY = 60;
+	for (const lvl of sortedLevels) {
+		const row = levels.get(lvl);
+		let cursorX = centerAxis - row.reduce((sum, n) => sum + n.width + 48, -48) / 2;
+		let maxH = 0;
+		for (const n of row) {
+			positioned.set(n.id, {
+				x: Math.round(cursorX),
+				y: Math.round(cursorY)
+			});
+			cursorX += n.width + 48;
+			maxH = Math.max(maxH, n.height);
+		}
+		cursorY += Math.max(76, maxH) + 64;
+	}
+	return nodes.map((n) => {
+		var _positioned$get2;
+		const pos = (_positioned$get2 = positioned.get(n.id)) !== null && _positioned$get2 !== void 0 ? _positioned$get2 : {
+			x: n.x,
+			y: n.y
+		};
+		return {
+			...n,
+			x: pos.x,
+			y: pos.y
+		};
+	});
+}
+function applyAutoLayout(diagram, mode) {
+	return {
+		...diagram,
+		layout: mode,
+		nodes: layoutDiagramNodes(diagram.nodes, diagram.edges, mode),
+		updatedAt: Date.now()
+	};
+}
+function generateDiagramFromText(title, rawText, mode, projectId) {
+	var _nodes$;
+	const lines = rawText.split("\n").map((l) => l.trim().replace(/^([-*•]|\d+[.)])\s+/, "")).filter(Boolean);
+	const nodes = [];
+	const edges = [];
+	const nodeByLabel = /* @__PURE__ */ new Map();
+	const getOrCreate = (rawLabel, index, total, colorHint) => {
+		const label = rawLabel.trim().slice(0, 64);
+		const key = label.toLowerCase();
+		const existing = nodeByLabel.get(key);
+		if (existing) return existing;
+		const shape = mode === "mindmap" && index === 0 ? "ellipse" : guessShape(label, index, total);
+		const width = estimateNodeWidth(label, shape);
+		const height = shape === "diamond" ? 78 : 58;
+		const node = {
+			id: makeId("node"),
+			label,
+			x: 100,
+			y: 100,
+			width,
+			height,
+			shape,
+			color: colorHint !== null && colorHint !== void 0 ? colorHint : COLOR_ROTATION[nodes.length % COLOR_ROTATION.length]
+		};
+		nodes.push(node);
+		nodeByLabel.set(key, node);
+		return node;
+	};
+	let prevSequentialNode = null;
+	let hasArrowSyntax = false;
+	lines.forEach((line) => {
+		if (/\s*(->|→|=>)\s*/.test(line)) {
+			hasArrowSyntax = true;
+			const parts = line.split(/\s*(?:->|→|=>)\s*/).map((p) => p.trim()).filter(Boolean);
+			parts.forEach((part, pIdx) => {
+				const node = getOrCreate(part, nodes.length, Math.max(lines.length, parts.length));
+				if (pIdx > 0) {
+					const src = getOrCreate(parts[pIdx - 1], 0, parts.length);
+					if (src.id !== node.id && !edges.some((e) => e.source === src.id && e.target === node.id)) edges.push({
+						id: makeId("edge"),
+						source: src.id,
+						target: node.id
+					});
+				}
+			});
+			prevSequentialNode = null;
+		} else {
+			const node = getOrCreate(line, nodes.length, lines.length);
+			if (mode === "flow" && prevSequentialNode && prevSequentialNode.id !== node.id) edges.push({
+				id: makeId("edge"),
+				source: prevSequentialNode.id,
+				target: node.id
+			});
+			prevSequentialNode = node;
+		}
+	});
+	if (mode === "mindmap" && !hasArrowSyntax && nodes.length > 1) {
+		const root = nodes[0];
+		for (let i = 1; i < nodes.length; i++) edges.push({
+			id: makeId("edge"),
+			source: root.id,
+			target: nodes[i].id
+		});
+	}
+	const now = Date.now();
+	const safeTitle = title.trim() || (((_nodes$ = nodes[0]) === null || _nodes$ === void 0 ? void 0 : _nodes$.label) ? nodes[0].label.slice(0, 40) : "Diyagram");
+	return {
+		id: makeId("diag"),
+		title: safeTitle,
+		projectId: projectId !== null && projectId !== void 0 ? projectId : null,
+		layout: mode,
+		nodes: layoutDiagramNodes(nodes, edges, mode),
+		edges,
+		createdAt: now,
+		updatedAt: now
+	};
+}
+function generateDiagramFromNote(note, mode, customTitle) {
+	var _note$projectId;
+	const noteTitle = (note.title.trim() || getAutoTitleForNote(note) || "Not").slice(0, 50);
+	const lines = [noteTitle, ...(note.type === "checklist" ? note.items.map((item) => `${item.checked ? "✓ " : ""}${item.text}`.trim()).filter(Boolean) : note.content.split("\n").map((l) => l.trim().replace(/^([-*•]|\d+[.)])\s+/, "")).filter(Boolean)).slice(0, 18)];
+	const diagram = generateDiagramFromText((customTitle === null || customTitle === void 0 ? void 0 : customTitle.trim()) || noteTitle, lines.join("\n"), mode, (_note$projectId = note.projectId) !== null && _note$projectId !== void 0 ? _note$projectId : null);
+	if (diagram.nodes[0]) {
+		diagram.nodes[0].noteId = note.id;
+		diagram.nodes[0].color = note.color;
+	}
+	return diagram;
+}
+function generateDiagramFromProject(project, projectNotes, mode, customTitle) {
+	const active = projectNotes.filter((n) => !n.trashed);
+	const now = Date.now();
+	const rootWidth = estimateNodeWidth(project.name, "ellipse");
+	const rootNode = {
+		id: makeId("node"),
+		label: project.name.slice(0, 48),
+		x: 420,
+		y: 60,
+		width: rootWidth,
+		height: 64,
+		shape: "ellipse",
+		color: project.color
+	};
+	const nodes = [rootNode];
+	const edges = [];
+	if (mode === "mindmap") {
+		const groups = /* @__PURE__ */ new Map();
+		for (const note of active) {
+			const cat = (note.category || "Genel").trim();
+			if (!groups.has(cat)) groups.set(cat, []);
+			groups.get(cat).push(note);
+		}
+		let gIdx = 0;
+		for (const [cat, gNotes] of groups.entries()) {
+			const groupColor = COLOR_ROTATION[gIdx % COLOR_ROTATION.length];
+			gIdx++;
+			const useGroupNode = groups.size > 1;
+			let parentId = rootNode.id;
+			if (useGroupNode) {
+				const gNode = {
+					id: makeId("node"),
+					label: cat.slice(0, 32),
+					x: 200,
+					y: 200,
+					width: estimateNodeWidth(cat, "rounded"),
+					height: 52,
+					shape: "rounded",
+					color: groupColor
+				};
+				nodes.push(gNode);
+				edges.push({
+					id: makeId("edge"),
+					source: rootNode.id,
+					target: gNode.id
+				});
+				parentId = gNode.id;
+			}
+			for (const note of gNotes.slice(0, 12)) {
+				const label = (note.title.trim() || getAutoTitleForNote(note) || "Not").slice(0, 40);
+				const nNode = {
+					id: makeId("node"),
+					label,
+					x: 200,
+					y: 200,
+					width: estimateNodeWidth(label, "rect"),
+					height: 52,
+					shape: "rect",
+					color: note.color,
+					noteId: note.id
+				};
+				nodes.push(nNode);
+				edges.push({
+					id: makeId("edge"),
+					source: parentId,
+					target: nNode.id
+				});
+			}
+		}
+	} else {
+		let prevId = rootNode.id;
+		const sorted = [...active].sort((a, b) => a.createdAt - b.createdAt);
+		for (const note of sorted.slice(0, 18)) {
+			const label = (note.title.trim() || getAutoTitleForNote(note) || "Not").slice(0, 40);
+			const shape = note.type === "checklist" ? "rect" : "rounded";
+			const nNode = {
+				id: makeId("node"),
+				label,
+				x: 200,
+				y: 200,
+				width: estimateNodeWidth(label, shape),
+				height: 56,
+				shape,
+				color: note.color,
+				noteId: note.id
+			};
+			nodes.push(nNode);
+			edges.push({
+				id: makeId("edge"),
+				source: prevId,
+				target: nNode.id
+			});
+			prevId = nNode.id;
+		}
+	}
+	return {
+		id: makeId("diag"),
+		title: (customTitle === null || customTitle === void 0 ? void 0 : customTitle.trim()) || `${project.name} — ${mode === "mindmap" ? "Zihin Haritası" : "Akış"}`,
+		projectId: project.id,
+		layout: mode,
+		nodes: layoutDiagramNodes(nodes, edges, mode),
+		edges,
+		createdAt: now,
+		updatedAt: now
+	};
+}
+function escapeXml(str) {
+	return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+}
+function buildDiagramSvgString(diagram, isDark) {
+	if (diagram.nodes.length === 0) return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400"><rect width="100%" height="100%" fill="${isDark ? "#050505" : "#FAF9F6"}"/></svg>`;
+	const pad = 60;
+	const minX = Math.min(...diagram.nodes.map((n) => n.x)) - pad;
+	const minY = Math.min(...diagram.nodes.map((n) => n.y)) - pad;
+	const maxX = Math.max(...diagram.nodes.map((n) => n.x + n.width)) + pad;
+	const maxY = Math.max(...diagram.nodes.map((n) => n.y + n.height)) + pad;
+	const w = Math.max(320, maxX - minX);
+	const h = Math.max(240, maxY - minY);
+	const bg = isDark ? "#050505" : "#FAF9F6";
+	const strokeEdge = isDark ? "#A8A29E" : "#57534E";
+	const textFill = isDark ? "#F5F5F4" : "#1C1917";
+	const nodeMap = new Map(diagram.nodes.map((n) => [n.id, n]));
+	return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${minX} ${minY} ${w} ${h}">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="${strokeEdge}" />
+    </marker>
+  </defs>
+  <rect x="${minX}" y="${minY}" width="${w}" height="${h}" fill="${bg}" />
+  ${diagram.edges.map((e) => {
+		const s = nodeMap.get(e.source);
+		const t = nodeMap.get(e.target);
+		if (!s || !t) return "";
+		const x1 = s.x + s.width / 2;
+		const y1 = s.y + s.height / 2;
+		const x2 = t.x + t.width / 2;
+		const y2 = t.y + t.height / 2;
+		const mx = (x1 + x2) / 2;
+		const my = (y1 + y2) / 2;
+		const lbl = e.label ? `<text x="${mx}" y="${my - 6}" text-anchor="middle" font-family="sans-serif" font-size="11" fill="${strokeEdge}">${escapeXml(e.label)}</text>` : "";
+		return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${strokeEdge}" stroke-width="2" marker-end="url(#arrow)" />${lbl}`;
+	}).join("\n")}
+  ${diagram.nodes.map((n) => {
+		const theme = getNoteColorTheme(n.color);
+		const fill = isDark ? "#141416" : "#FFFFFF";
+		const stroke = theme.swatch;
+		const cx = n.x + n.width / 2;
+		const cy = n.y + n.height / 2;
+		let shapeSvg = "";
+		if (n.shape === "ellipse") shapeSvg = `<ellipse cx="${cx}" cy="${cy}" rx="${n.width / 2}" ry="${n.height / 2}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
+		else if (n.shape === "diamond") shapeSvg = `<polygon points="${`${cx},${n.y} ${n.x + n.width},${cy} ${cx},${n.y + n.height} ${n.x},${cy}`}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
+		else {
+			const rx = n.shape === "rounded" ? 16 : 6;
+			shapeSvg = `<rect x="${n.x}" y="${n.y}" width="${n.width}" height="${n.height}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
+		}
+		return `${shapeSvg}<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="${textFill}">${escapeXml(n.label)}</text>`;
+	}).join("\n")}
+</svg>`;
+}
+function downloadDiagramAsSvg(diagram, isDark) {
+	const svgStr = buildDiagramSvgString(diagram, isDark);
+	const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+	const url = URL.createObjectURL(blob);
+	const a = document.createElement("a");
+	a.href = url;
+	a.download = `${(diagram.title || "diagram").replace(/[^a-zA-Z0-9_-ğüşıöçĞÜŞİÖÇ]+/g, "_")}.svg`;
+	a.click();
+	window.setTimeout(() => URL.revokeObjectURL(url), 1e4);
+}
+async function downloadDiagramAsPng(diagram, isDark) {
+	const svgStr = buildDiagramSvgString(diagram, isDark);
+	const svgBlob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+	const svgUrl = URL.createObjectURL(svgBlob);
+	try {
+		const img = await new Promise((resolve, reject) => {
+			const el = new Image();
+			el.onload = () => resolve(el);
+			el.onerror = () => reject(/* @__PURE__ */ new Error("SVG render failed"));
+			el.src = svgUrl;
+		});
+		const scale = 2;
+		const canvas = document.createElement("canvas");
+		canvas.width = Math.max(1, img.width * scale);
+		canvas.height = Math.max(1, img.height * scale);
+		const ctx = canvas.getContext("2d");
+		if (!ctx) return;
+		ctx.scale(scale, scale);
+		ctx.drawImage(img, 0, 0);
+		const pngUrl = canvas.toDataURL("image/png");
+		const a = document.createElement("a");
+		a.href = pngUrl;
+		a.download = `${(diagram.title || "diagram").replace(/[^a-zA-Z0-9_-ğüşıöçĞÜŞİÖÇ]+/g, "_")}.png`;
+		a.click();
+	} finally {
+		URL.revokeObjectURL(svgUrl);
+	}
+}
+// src/lib/featureStrings.ts
+var FEATURE_STRINGS = {
+	tr: {
+		navProjects: "Projeler",
+		navDiagrams: "Diyagramlar",
+		projectsTitle: "Projeler",
+		projectsSubtitle: "Notlarınızı ve diyagramlarınızı proje bazlı çalışma alanlarında toplayın.",
+		newProject: "Yeni Proje",
+		editProject: "Projeyi Düzenle",
+		deleteProject: "Projeyi Sil",
+		deleteProjectConfirm: (name) => `"${name}" projesi silinsin mi? Bağlı notlar silinmez, yalnızca proje bağlantısı kaldırılır.`,
+		projectNameLabel: "Proje Adı",
+		projectNamePlaceholder: "Örn: Web Sitesi Yenileme, Ev Tadilatı...",
+		projectDescLabel: "Açıklama",
+		projectDescPlaceholder: "Kısa hedef veya proje notu...",
+		projectColorLabel: "Proje Rengi",
+		noProjectsTitle: "Henüz proje yok",
+		noProjectsDesc: "Notları ve diyagramları bir arada yönetmek için ilk projenizi oluşturun.",
+		backToProjects: "Projelere Dön",
+		projectNotesHeading: "Proje Notları",
+		projectDiagramsHeading: "Proje Diyagramları",
+		newNoteInProject: "Projede Yeni Not",
+		newDiagramInProject: "Yeni Diyagram",
+		autoDiagramFromProject: "Otomatik Diyagram",
+		assignExistingNote: "Mevcut Not Ekle",
+		selectNoteToAssign: "Projeye eklenecek notu seçin...",
+		removeFromProject: "Projeden Çıkar",
+		noProjectNotes: "Bu projede henüz not yok. Yeni not oluşturabilir veya mevcut bir notu bağlayabilirsiniz.",
+		noProjectDiagrams: "Bu projede henüz diyagram yok. Manuel çizebilir veya otomatik oluşturabilirsiniz.",
+		notesCount: (n) => `${n} not`,
+		diagramsCount: (n) => `${n} diyagram`,
+		projectSelectorLabel: "Proje",
+		noProjectOption: "Proje Yok (Bağımsız)",
+		allProjectsOption: "Tümü",
+		standaloneDiagrams: "Bağımsız",
+		diagramsTitle: "Diyagramlar",
+		diagramsSubtitle: "Manuel düğüm/bağlantı çizin veya notlardan ve metinden otomatik diyagram üretin.",
+		newDiagram: "Yeni Diyagram",
+		autoGenerateDiagram: "Otomatik Oluştur",
+		diagramTitlePlaceholder: "Diyagram başlığı...",
+		noDiagramsTitle: "Henüz diyagram yok",
+		noDiagramsDesc: "Boş bir diyagram başlatın ya da notlarınızdan/projenizden tek tıkla otomatik şema üretin.",
+		deleteDiagramConfirm: (title) => `"${title}" diyagramı kalıcı olarak silinsin mi?`,
+		backToDiagrams: "Diyagramlara Dön",
+		addNode: "Düğüm Ekle",
+		connectNodes: "Bağla",
+		connectModeHint: "Kaynak düğüme, ardından hedef düğüme dokunun/tıklayın",
+		cancelConnect: "Bağlantıyı İptal Et",
+		autoLayout: "Otomatik Düzenle",
+		layoutFlow: "Akış Şeması",
+		layoutMindmap: "Zihin Haritası",
+		exportSvg: "SVG İndir",
+		exportPng: "PNG İndir",
+		zoomIn: "Yaklaştır",
+		zoomOut: "Uzaklaştır",
+		resetZoom: "Sıfırla",
+		fitView: "Ekrana Sığdır",
+		deleteSelected: "Seçiliyi Sil",
+		nodeLabel: "Düğüm Metni",
+		nodeShape: "Şekil",
+		shapeRect: "Kutu",
+		shapeRounded: "Yuvarlak Kutu",
+		shapeEllipse: "Elips",
+		shapeDiamond: "Karar (Elmas)",
+		nodeColor: "Renk",
+		openLinkedNote: "Bağlı Notu Aç",
+		edgeLabelPlaceholder: "Bağlantı etiketi (örn: Evet, Sonra)...",
+		selectElementHint: "Düzenlemek için bir düğüm veya bağlantı seçin.",
+		selectedEdge: "Seçili Bağlantı",
+		deleteEdge: "Bağlantıyı Sil",
+		diagramNodeDefault: "Yeni Adım",
+		diagramLinkedProject: "Bağlı Proje",
+		autoGenTitle: "Otomatik Diyagram Oluştur",
+		autoGenSourceProject: "Projeden",
+		autoGenSourceNote: "Not İçeriğinden",
+		autoGenSourceText: "Metin / Taslaktan",
+		autoGenLayoutLabel: "Diyagram Düzeni",
+		autoGenTextPlaceholder: "Her satıra bir adım yazın:\nBaşlangıç\nGereksinimleri topla\nOnaylandı mı?\nGeliştirmeyi yap\nYayınla\n\nOk işareti de kullanabilirsiniz: Fikir -> Tasarım -> Test",
+		autoGenTextHint: "İpucu: \"?\" ile biten satırlar karar kutusu olur; \"->\" işaretli satırlar zincir oluşturur. %100 çevrimdışı çalışır.",
+		autoGenSelectProject: "Proje Seçin",
+		autoGenSelectNote: "Not Seçin",
+		autoGenDiagramNamePlaceholder: "Diyagram adı (boşsa otomatik)",
+		autoGenSubmit: "Diyagramı Oluştur",
+		autoGenEmptyError: "Lütfen geçerli bir kaynak veya metin girin.",
+		diagramCountNodes: (n) => `${n} düğüm`,
+		quickCalComposerTitle: "Hızlı Not Yaz & Güne Sürükle",
+		quickCalPlaceholder: "Not yazın ve takvimdeki bir güne sürükleyin...",
+		quickCalDragHint: "Güne sürükle",
+		quickCalAddSelected: "Seçili Güne Ekle",
+		quickCalDropHere: "Buraya bırak",
+		quickCalMoveToDate: "Başka güne taşı",
+		quickCalMovedToast: (dateStr) => `Not ${dateStr} tarihine taşındı.`,
+		quickCalCreatedToast: (dateStr) => `Yeni not ${dateStr} tarihine eklendi.`,
+		dropFilesOverlayTitle: "Dosyaları Buraya Bırakın",
+		dropFilesOverlayDesc: "Fotoğraf, PDF veya belgeler bu nota ek olarak kaydedilecek.",
+		dropFilesCardHint: "Eklemek için bırakın",
+		filesAttachedToast: (n) => `${n} dosya nota eklendi.`,
+		imageZoomHint: "Tekerlek / çift tık / parmakla yaklaştırın, sürükleyip kaydırın",
+		imageResetZoom: "Sıfırla",
+		themeStudioTitle: "Temalar, Renkler & Duvar Kağıdı",
+		themeStudioDesc: "Uygulamanın vurgu rengini, arka plan tonunu ve duvar kağıdını kişiselleştirin.",
+		themePresetsLabel: "Hazır Renk Temaları",
+		presetClassic: "Klasik Kehribar",
+		presetOcean: "Okyanus",
+		presetForest: "Orman",
+		presetSunset: "Gün Batımı",
+		presetLavender: "Lavanta",
+		presetMidnight: "Gece Mavisi",
+		presetCustom: "Özel",
+		accentColorLabel: "Vurgu Rengi",
+		bgTintLabel: "Özel Arka Plan Tonu",
+		bgTintReset: "Varsayılan",
+		wallpaperLabel: "Duvar Kağıdı",
+		wpNone: "Yok",
+		wpDots: "Noktalı",
+		wpGrid: "Izgara",
+		wpAurora: "Kuzey Işığı",
+		wpWarmGlow: "Sıcak Işıltı",
+		wpOceanWave: "Okyanus Dalgası",
+		wpForestMist: "Orman Sisi",
+		wpCustom: "Özel Görsel",
+		uploadWallpaper: "Görsel Yükle",
+		removeWallpaper: "Görseli Kaldır",
+		wallpaperTooLarge: "Duvar kağıdı en fazla 10 MB olabilir.",
+		wallpaperOpacity: "Görünürlük (Opaklık)",
+		wallpaperBlur: "Bulanıklık",
+		wallpaperSaved: "Duvar kağıdı güncellendi."
+	},
+	en: {
+		navProjects: "Projects",
+		navDiagrams: "Diagrams",
+		projectsTitle: "Projects",
+		projectsSubtitle: "Group related notes and diagrams inside focused project workspaces.",
+		newProject: "New Project",
+		editProject: "Edit Project",
+		deleteProject: "Delete Project",
+		deleteProjectConfirm: (name) => `Delete project "${name}"? Linked notes stay safe and are simply unlinked.`,
+		projectNameLabel: "Project Name",
+		projectNamePlaceholder: "e.g. Website Redesign, Home Plan...",
+		projectDescLabel: "Description",
+		projectDescPlaceholder: "Short goal or summary...",
+		projectColorLabel: "Project Color",
+		noProjectsTitle: "No projects yet",
+		noProjectsDesc: "Create your first project to organize notes and diagrams together.",
+		backToProjects: "Back to Projects",
+		projectNotesHeading: "Project Notes",
+		projectDiagramsHeading: "Project Diagrams",
+		newNoteInProject: "New Note in Project",
+		newDiagramInProject: "New Diagram",
+		autoDiagramFromProject: "Auto-Generate",
+		assignExistingNote: "Add Existing Note",
+		selectNoteToAssign: "Select a note to link...",
+		removeFromProject: "Unlink",
+		noProjectNotes: "No notes in this project yet. Create one or link an existing note.",
+		noProjectDiagrams: "No diagrams yet. Draw manually or auto-generate from this project.",
+		notesCount: (n) => `${n} notes`,
+		diagramsCount: (n) => `${n} diagrams`,
+		projectSelectorLabel: "Project",
+		noProjectOption: "No Project (Standalone)",
+		allProjectsOption: "All",
+		standaloneDiagrams: "Standalone",
+		diagramsTitle: "Diagrams",
+		diagramsSubtitle: "Build diagrams manually or generate them automatically from notes and outlines.",
+		newDiagram: "New Diagram",
+		autoGenerateDiagram: "Auto-Generate",
+		diagramTitlePlaceholder: "Diagram title...",
+		noDiagramsTitle: "No diagrams yet",
+		noDiagramsDesc: "Start a blank canvas or auto-generate a flowchart/mind map from your notes.",
+		deleteDiagramConfirm: (title) => `Permanently delete diagram "${title}"?`,
+		backToDiagrams: "Back to Diagrams",
+		addNode: "Add Node",
+		connectNodes: "Connect",
+		connectModeHint: "Click source node, then target node",
+		cancelConnect: "Cancel Connect",
+		autoLayout: "Auto Layout",
+		layoutFlow: "Flowchart",
+		layoutMindmap: "Mind Map",
+		exportSvg: "Export SVG",
+		exportPng: "Export PNG",
+		zoomIn: "Zoom In",
+		zoomOut: "Zoom Out",
+		resetZoom: "Reset",
+		fitView: "Fit View",
+		deleteSelected: "Delete Selected",
+		nodeLabel: "Node Label",
+		nodeShape: "Shape",
+		shapeRect: "Rectangle",
+		shapeRounded: "Rounded",
+		shapeEllipse: "Ellipse",
+		shapeDiamond: "Decision",
+		nodeColor: "Color",
+		openLinkedNote: "Open Linked Note",
+		edgeLabelPlaceholder: "Edge label (e.g. Yes, Next)...",
+		selectElementHint: "Select a node or connection to edit it.",
+		selectedEdge: "Selected Connection",
+		deleteEdge: "Delete Connection",
+		diagramNodeDefault: "New Step",
+		diagramLinkedProject: "Project",
+		autoGenTitle: "Auto-Generate Diagram",
+		autoGenSourceProject: "From Project",
+		autoGenSourceNote: "From Note",
+		autoGenSourceText: "From Text / Outline",
+		autoGenLayoutLabel: "Layout Style",
+		autoGenTextPlaceholder: "One step per line:\nStart\nGather requirements\nApproved?\nBuild\nLaunch\n\nOr use arrows: Idea -> Design -> Test",
+		autoGenTextHint: "Tip: Lines ending with \"?\" become decision diamonds; \"->\" chains steps. Works 100% offline.",
+		autoGenSelectProject: "Select Project",
+		autoGenSelectNote: "Select Note",
+		autoGenDiagramNamePlaceholder: "Diagram title (auto if empty)",
+		autoGenSubmit: "Generate Diagram",
+		autoGenEmptyError: "Please provide valid text or select a source.",
+		diagramCountNodes: (n) => `${n} nodes`,
+		quickCalComposerTitle: "Write & Drag Note to Day",
+		quickCalPlaceholder: "Write a quick note and drag onto a day...",
+		quickCalDragHint: "Drag to day",
+		quickCalAddSelected: "Add to Selected Day",
+		quickCalDropHere: "Drop here",
+		quickCalMoveToDate: "Move to date",
+		quickCalMovedToast: (dateStr) => `Note moved to ${dateStr}.`,
+		quickCalCreatedToast: (dateStr) => `Note added to ${dateStr}.`,
+		dropFilesOverlayTitle: "Drop Files Here",
+		dropFilesOverlayDesc: "Images, PDFs, or documents will be attached to this note.",
+		dropFilesCardHint: "Drop to attach",
+		filesAttachedToast: (n) => `${n} file(s) attached to note.`,
+		imageZoomHint: "Scroll / double-click / pinch to zoom, drag to pan",
+		imageResetZoom: "Reset",
+		themeStudioTitle: "Themes, Colors & Wallpaper",
+		themeStudioDesc: "Customize your accent color, background tint, and wallpaper.",
+		themePresetsLabel: "Theme Presets",
+		presetClassic: "Classic Amber",
+		presetOcean: "Ocean",
+		presetForest: "Forest",
+		presetSunset: "Sunset",
+		presetLavender: "Lavender",
+		presetMidnight: "Midnight",
+		presetCustom: "Custom",
+		accentColorLabel: "Accent Color",
+		bgTintLabel: "Custom Background Tint",
+		bgTintReset: "Default",
+		wallpaperLabel: "Wallpaper",
+		wpNone: "None",
+		wpDots: "Dots",
+		wpGrid: "Grid",
+		wpAurora: "Aurora",
+		wpWarmGlow: "Warm Glow",
+		wpOceanWave: "Ocean Wave",
+		wpForestMist: "Forest Mist",
+		wpCustom: "Custom Image",
+		uploadWallpaper: "Upload Image",
+		removeWallpaper: "Remove Image",
+		wallpaperTooLarge: "Wallpaper must be 10 MB or smaller.",
+		wallpaperOpacity: "Opacity",
+		wallpaperBlur: "Blur",
+		wallpaperSaved: "Wallpaper updated."
+	},
+	de: {
+		navProjects: "Projekte",
+		navDiagrams: "Diagramme",
+		projectsTitle: "Projekte",
+		projectsSubtitle: "Notizen und Diagramme in projektbezogenen Arbeitsbereichen bündeln.",
+		newProject: "Neues Projekt",
+		editProject: "Projekt bearbeiten",
+		deleteProject: "Projekt löschen",
+		deleteProjectConfirm: (name) => `Projekt „${name}“ löschen? Verknüpfte Notizen bleiben erhalten.`,
+		projectNameLabel: "Projektname",
+		projectNamePlaceholder: "z.B. Website-Relaunch, Umzug...",
+		projectDescLabel: "Beschreibung",
+		projectDescPlaceholder: "Kurzes Ziel oder Zusammenfassung...",
+		projectColorLabel: "Projektfarbe",
+		noProjectsTitle: "Noch keine Projekte",
+		noProjectsDesc: "Erstellen Sie Ihr erstes Projekt für Notizen und Diagramme.",
+		backToProjects: "Zu den Projekten",
+		projectNotesHeading: "Projektnotizen",
+		projectDiagramsHeading: "Projektdiagramme",
+		newNoteInProject: "Neue Notiz im Projekt",
+		newDiagramInProject: "Neues Diagramm",
+		autoDiagramFromProject: "Auto-Diagramm",
+		assignExistingNote: "Vorhandene Notiz",
+		selectNoteToAssign: "Notiz zum Verknüpfen wählen...",
+		removeFromProject: "Trennen",
+		noProjectNotes: "Noch keine Notizen in diesem Projekt.",
+		noProjectDiagrams: "Noch keine Diagramme in diesem Projekt.",
+		notesCount: (n) => `${n} Notizen`,
+		diagramsCount: (n) => `${n} Diagramme`,
+		projectSelectorLabel: "Projekt",
+		noProjectOption: "Kein Projekt (Eigenständig)",
+		allProjectsOption: "Alle",
+		standaloneDiagrams: "Eigenständig",
+		diagramsTitle: "Diagramme",
+		diagramsSubtitle: "Diagramme manuell zeichnen oder automatisch aus Notizen und Text erzeugen.",
+		newDiagram: "Neues Diagramm",
+		autoGenerateDiagram: "Auto-Erstellung",
+		diagramTitlePlaceholder: "Diagrammtitel...",
+		noDiagramsTitle: "Noch keine Diagramme",
+		noDiagramsDesc: "Starten Sie leer oder erzeugen Sie ein Flussdiagramm aus Ihren Notizen.",
+		deleteDiagramConfirm: (title) => `Diagramm „${title}“ endgültig löschen?`,
+		backToDiagrams: "Zu den Diagrammen",
+		addNode: "Knoten",
+		connectNodes: "Verbinden",
+		connectModeHint: "Erst Quellknoten, dann Zielknoten wählen",
+		cancelConnect: "Abbrechen",
+		autoLayout: "Auto-Layout",
+		layoutFlow: "Flussdiagramm",
+		layoutMindmap: "Mindmap",
+		exportSvg: "SVG",
+		exportPng: "PNG",
+		zoomIn: "Vergrößern",
+		zoomOut: "Verkleinern",
+		resetZoom: "Zurücksetzen",
+		fitView: "Einpassen",
+		deleteSelected: "Auswahl löschen",
+		nodeLabel: "Beschriftung",
+		nodeShape: "Form",
+		shapeRect: "Rechteck",
+		shapeRounded: "Abgerundet",
+		shapeEllipse: "Ellipse",
+		shapeDiamond: "Entscheidung",
+		nodeColor: "Farbe",
+		openLinkedNote: "Notiz öffnen",
+		edgeLabelPlaceholder: "Verbindungslabel...",
+		selectElementHint: "Knoten oder Linie zum Bearbeiten wählen.",
+		selectedEdge: "Ausgewählte Verbindung",
+		deleteEdge: "Verbindung löschen",
+		diagramNodeDefault: "Neuer Schritt",
+		diagramLinkedProject: "Projekt",
+		autoGenTitle: "Diagramm automatisch erstellen",
+		autoGenSourceProject: "Aus Projekt",
+		autoGenSourceNote: "Aus Notiz",
+		autoGenSourceText: "Aus Text / Gliederung",
+		autoGenLayoutLabel: "Layout-Typ",
+		autoGenTextPlaceholder: "Ein Schritt pro Zeile oder mit Pfeilen: Idee -> Design -> Test",
+		autoGenTextHint: "Tipp: Zeilen mit „?“ werden zu Entscheidungen. Läuft 100 % offline.",
+		autoGenSelectProject: "Projekt wählen",
+		autoGenSelectNote: "Notiz wählen",
+		autoGenDiagramNamePlaceholder: "Diagrammtitel (optional)",
+		autoGenSubmit: "Erstellen",
+		autoGenEmptyError: "Bitte wählen Sie eine Quelle oder geben Sie Text ein.",
+		diagramCountNodes: (n) => `${n} Knoten`,
+		quickCalComposerTitle: "Notiz schreiben & ziehen",
+		quickCalPlaceholder: "Kurznotiz schreiben und auf einen Tag ziehen...",
+		quickCalDragHint: "Auf Tag ziehen",
+		quickCalAddSelected: "Zum Tag hinzufügen",
+		quickCalDropHere: "Hier ablegen",
+		quickCalMoveToDate: "Datum ändern",
+		quickCalMovedToast: (dateStr) => `Notiz auf ${dateStr} verschoben.`,
+		quickCalCreatedToast: (dateStr) => `Notiz am ${dateStr} erstellt.`,
+		dropFilesOverlayTitle: "Dateien hier ablegen",
+		dropFilesOverlayDesc: "Bilder, PDFs oder Dokumente werden an diese Notiz angehängt.",
+		dropFilesCardHint: "Zum Anhängen ablegen",
+		filesAttachedToast: (n) => `${n} Datei(en) angehängt.`,
+		imageZoomHint: "Scrollen / Doppelklick / Pinch zum Zoomen, Ziehen zum Verschieben",
+		imageResetZoom: "Zurücksetzen",
+		themeStudioTitle: "Designs, Farben & Hintergrundbild",
+		themeStudioDesc: "Akzentfarbe, Hintergrundton und Wallpaper individuell anpassen.",
+		themePresetsLabel: "Design-Vorlagen",
+		presetClassic: "Bernstein",
+		presetOcean: "Ozean",
+		presetForest: "Wald",
+		presetSunset: "Sonnenuntergang",
+		presetLavender: "Lavendel",
+		presetMidnight: "Mitternacht",
+		presetCustom: "Eigene",
+		accentColorLabel: "Akzentfarbe",
+		bgTintLabel: "Eigener Hintergrundton",
+		bgTintReset: "Standard",
+		wallpaperLabel: "Hintergrundbild",
+		wpNone: "Keins",
+		wpDots: "Punkte",
+		wpGrid: "Raster",
+		wpAurora: "Aurora",
+		wpWarmGlow: "Warmes Licht",
+		wpOceanWave: "Ozeanwelle",
+		wpForestMist: "Waldnebel",
+		wpCustom: "Eigenes Bild",
+		uploadWallpaper: "Bild hochladen",
+		removeWallpaper: "Entfernen",
+		wallpaperTooLarge: "Das Bild darf maximal 10 MB groß sein.",
+		wallpaperOpacity: "Deckkraft",
+		wallpaperBlur: "Unschärfe",
+		wallpaperSaved: "Hintergrund aktualisiert."
+	},
+	fr: {
+		navProjects: "Projets",
+		navDiagrams: "Diagrammes",
+		projectsTitle: "Projets",
+		projectsSubtitle: "Regroupez vos notes et diagrammes par espace projet.",
+		newProject: "Nouveau projet",
+		editProject: "Modifier le projet",
+		deleteProject: "Supprimer le projet",
+		deleteProjectConfirm: (name) => `Supprimer le projet « ${name} » ? Les notes liées sont conservées.`,
+		projectNameLabel: "Nom du projet",
+		projectNamePlaceholder: "Ex : Refonte site, Rénovation...",
+		projectDescLabel: "Description",
+		projectDescPlaceholder: "Objectif ou résumé...",
+		projectColorLabel: "Couleur",
+		noProjectsTitle: "Aucun projet",
+		noProjectsDesc: "Créez votre premier projet pour organiser notes et diagrammes.",
+		backToProjects: "Retour aux projets",
+		projectNotesHeading: "Notes du projet",
+		projectDiagramsHeading: "Diagrammes du projet",
+		newNoteInProject: "Nouvelle note",
+		newDiagramInProject: "Nouveau diagramme",
+		autoDiagramFromProject: "Générer auto",
+		assignExistingNote: "Lier une note",
+		selectNoteToAssign: "Choisir une note existante...",
+		removeFromProject: "Détacher",
+		noProjectNotes: "Aucune note liée à ce projet.",
+		noProjectDiagrams: "Aucun diagramme dans ce projet.",
+		notesCount: (n) => `${n} notes`,
+		diagramsCount: (n) => `${n} diagrammes`,
+		projectSelectorLabel: "Projet",
+		noProjectOption: "Aucun projet (Autonome)",
+		allProjectsOption: "Tous",
+		standaloneDiagrams: "Autonomes",
+		diagramsTitle: "Diagrammes",
+		diagramsSubtitle: "Dessinez manuellement ou générez automatiquement depuis vos notes.",
+		newDiagram: "Nouveau diagramme",
+		autoGenerateDiagram: "Génération auto",
+		diagramTitlePlaceholder: "Titre du diagramme...",
+		noDiagramsTitle: "Aucun diagramme",
+		noDiagramsDesc: "Créez un canevas vierge ou générez un organigramme hors ligne.",
+		deleteDiagramConfirm: (title) => `Supprimer définitivement « ${title} » ?`,
+		backToDiagrams: "Retour aux diagrammes",
+		addNode: "Ajouter nœud",
+		connectNodes: "Relier",
+		connectModeHint: "Cliquez sur la source puis sur la cible",
+		cancelConnect: "Annuler",
+		autoLayout: "Réorganiser",
+		layoutFlow: "Organigramme",
+		layoutMindmap: "Carte mentale",
+		exportSvg: "SVG",
+		exportPng: "PNG",
+		zoomIn: "Zoom +",
+		zoomOut: "Zoom -",
+		resetZoom: "Réinitialiser",
+		fitView: "Ajuster",
+		deleteSelected: "Supprimer",
+		nodeLabel: "Libellé",
+		nodeShape: "Forme",
+		shapeRect: "Rectangle",
+		shapeRounded: "Arrondi",
+		shapeEllipse: "Ellipse",
+		shapeDiamond: "Décision",
+		nodeColor: "Couleur",
+		openLinkedNote: "Ouvrir la note",
+		edgeLabelPlaceholder: "Étiquette du lien...",
+		selectElementHint: "Sélectionnez un nœud ou une flèche.",
+		selectedEdge: "Lien sélectionné",
+		deleteEdge: "Supprimer le lien",
+		diagramNodeDefault: "Nouvelle étape",
+		diagramLinkedProject: "Projet",
+		autoGenTitle: "Générer un diagramme",
+		autoGenSourceProject: "Depuis projet",
+		autoGenSourceNote: "Depuis note",
+		autoGenSourceText: "Depuis texte",
+		autoGenLayoutLabel: "Disposition",
+		autoGenTextPlaceholder: "Une étape par ligne ou flèches : Idée -> Design -> Test",
+		autoGenTextHint: "Astuce : les lignes finissant par « ? » créent une décision. 100 % hors ligne.",
+		autoGenSelectProject: "Choisir un projet",
+		autoGenSelectNote: "Choisir une note",
+		autoGenDiagramNamePlaceholder: "Titre (auto si vide)",
+		autoGenSubmit: "Générer",
+		autoGenEmptyError: "Veuillez saisir un texte ou choisir une source.",
+		diagramCountNodes: (n) => `${n} nœuds`,
+		quickCalComposerTitle: "Écrire et glisser vers un jour",
+		quickCalPlaceholder: "Écrivez une note et glissez-la sur une date...",
+		quickCalDragHint: "Glisser",
+		quickCalAddSelected: "Ajouter ce jour",
+		quickCalDropHere: "Déposer ici",
+		quickCalMoveToDate: "Déplacer vers",
+		quickCalMovedToast: (dateStr) => `Note déplacée au ${dateStr}.`,
+		quickCalCreatedToast: (dateStr) => `Note ajoutée au ${dateStr}.`,
+		dropFilesOverlayTitle: "Déposez vos fichiers ici",
+		dropFilesOverlayDesc: "Images, PDF ou documents seront joints à cette note.",
+		dropFilesCardHint: "Déposer pour joindre",
+		filesAttachedToast: (n) => `${n} fichier(s) joint(s).`,
+		imageZoomHint: "Molette / double-clic / pincer pour zoomer, glisser pour déplacer",
+		imageResetZoom: "Réinitialiser",
+		themeStudioTitle: "Thèmes, couleurs & fond d’écran",
+		themeStudioDesc: "Personnalisez la couleur d’accent, le fond et le papier peint.",
+		themePresetsLabel: "Thèmes prédéfinis",
+		presetClassic: "Ambre",
+		presetOcean: "Océan",
+		presetForest: "Forêt",
+		presetSunset: "Coucher de soleil",
+		presetLavender: "Lavande",
+		presetMidnight: "Minuit",
+		presetCustom: "Perso",
+		accentColorLabel: "Couleur d’accent",
+		bgTintLabel: "Teinte de fond",
+		bgTintReset: "Par défaut",
+		wallpaperLabel: "Fond d’écran",
+		wpNone: "Aucun",
+		wpDots: "Points",
+		wpGrid: "Grille",
+		wpAurora: "Aurore",
+		wpWarmGlow: "Lueur chaude",
+		wpOceanWave: "Vague océan",
+		wpForestMist: "Brume forêt",
+		wpCustom: "Image perso",
+		uploadWallpaper: "Importer image",
+		removeWallpaper: "Supprimer",
+		wallpaperTooLarge: "Taille max : 10 Mo.",
+		wallpaperOpacity: "Opacité",
+		wallpaperBlur: "Flou",
+		wallpaperSaved: "Fond d’écran mis à jour."
+	},
+	es: {
+		navProjects: "Proyectos",
+		navDiagrams: "Diagramas",
+		projectsTitle: "Proyectos",
+		projectsSubtitle: "Agrupa notas y diagramas en espacios de trabajo por proyecto.",
+		newProject: "Nuevo proyecto",
+		editProject: "Editar proyecto",
+		deleteProject: "Eliminar proyecto",
+		deleteProjectConfirm: (name) => `¿Eliminar el proyecto «${name}»? Las notas vinculadas se conservan.`,
+		projectNameLabel: "Nombre del proyecto",
+		projectNamePlaceholder: "Ej: Rediseño web, Reforma...",
+		projectDescLabel: "Descripción",
+		projectDescPlaceholder: "Meta o resumen breve...",
+		projectColorLabel: "Color",
+		noProjectsTitle: "Aún no hay proyectos",
+		noProjectsDesc: "Crea tu primer proyecto para organizar notas y diagramas juntos.",
+		backToProjects: "Volver a proyectos",
+		projectNotesHeading: "Notas del proyecto",
+		projectDiagramsHeading: "Diagramas del proyecto",
+		newNoteInProject: "Nueva nota",
+		newDiagramInProject: "Nuevo diagrama",
+		autoDiagramFromProject: "Auto-generar",
+		assignExistingNote: "Vincular nota",
+		selectNoteToAssign: "Selecciona una nota...",
+		removeFromProject: "Desvincular",
+		noProjectNotes: "Aún no hay notas en este proyecto.",
+		noProjectDiagrams: "Aún no hay diagramas en este proyecto.",
+		notesCount: (n) => `${n} notas`,
+		diagramsCount: (n) => `${n} diagramas`,
+		projectSelectorLabel: "Proyecto",
+		noProjectOption: "Sin proyecto (Independiente)",
+		allProjectsOption: "Todos",
+		standaloneDiagrams: "Independientes",
+		diagramsTitle: "Diagramas",
+		diagramsSubtitle: "Dibuja manualmente o genera diagramas automáticos desde notas y texto.",
+		newDiagram: "Nuevo diagrama",
+		autoGenerateDiagram: "Auto-generar",
+		diagramTitlePlaceholder: "Título del diagrama...",
+		noDiagramsTitle: "Aún no hay diagramas",
+		noDiagramsDesc: "Crea un lienzo vacío o genera un esquema desde tus notas sin conexión.",
+		deleteDiagramConfirm: (title) => `¿Eliminar definitivamente «${title}»?`,
+		backToDiagrams: "Volver a diagramas",
+		addNode: "Añadir nodo",
+		connectNodes: "Conectar",
+		connectModeHint: "Pulsa nodo origen y luego destino",
+		cancelConnect: "Cancelar",
+		autoLayout: "Auto-ordenar",
+		layoutFlow: "Flujograma",
+		layoutMindmap: "Mapa mental",
+		exportSvg: "SVG",
+		exportPng: "PNG",
+		zoomIn: "Acercar",
+		zoomOut: "Alejar",
+		resetZoom: "Restablecer",
+		fitView: "Ajustar",
+		deleteSelected: "Eliminar",
+		nodeLabel: "Texto",
+		nodeShape: "Forma",
+		shapeRect: "Rectángulo",
+		shapeRounded: "Redondeado",
+		shapeEllipse: "Elipse",
+		shapeDiamond: "Decisión",
+		nodeColor: "Color",
+		openLinkedNote: "Abrir nota",
+		edgeLabelPlaceholder: "Etiqueta de enlace...",
+		selectElementHint: "Selecciona un nodo o conexión.",
+		selectedEdge: "Conexión seleccionada",
+		deleteEdge: "Eliminar conexión",
+		diagramNodeDefault: "Nuevo paso",
+		diagramLinkedProject: "Proyecto",
+		autoGenTitle: "Generar diagrama automático",
+		autoGenSourceProject: "Desde proyecto",
+		autoGenSourceNote: "Desde nota",
+		autoGenSourceText: "Desde texto",
+		autoGenLayoutLabel: "Diseño",
+		autoGenTextPlaceholder: "Un paso por línea o con flechas: Idea -> Diseño -> Prueba",
+		autoGenTextHint: "Consejo: las líneas con «?» son decisiones. Funciona 100 % sin conexión.",
+		autoGenSelectProject: "Elegir proyecto",
+		autoGenSelectNote: "Elegir nota",
+		autoGenDiagramNamePlaceholder: "Título (auto si vacío)",
+		autoGenSubmit: "Generar",
+		autoGenEmptyError: "Introduce texto válido o elige una fuente.",
+		diagramCountNodes: (n) => `${n} nodos`,
+		quickCalComposerTitle: "Escribir y arrastrar a un día",
+		quickCalPlaceholder: "Escribe una nota y arrástrala a una fecha...",
+		quickCalDragHint: "Arrastrar",
+		quickCalAddSelected: "Añadir al día",
+		quickCalDropHere: "Soltar aquí",
+		quickCalMoveToDate: "Mover a fecha",
+		quickCalMovedToast: (dateStr) => `Nota movida al ${dateStr}.`,
+		quickCalCreatedToast: (dateStr) => `Nota añadida al ${dateStr}.`,
+		dropFilesOverlayTitle: "Suelta los archivos aquí",
+		dropFilesOverlayDesc: "Imágenes, PDF o documentos se adjuntarán a esta nota.",
+		dropFilesCardHint: "Soltar para adjuntar",
+		filesAttachedToast: (n) => `${n} archivo(s) adjuntado(s).`,
+		imageZoomHint: "Rueda / doble clic / pellizcar para zoom, arrastrar para mover",
+		imageResetZoom: "Restablecer",
+		themeStudioTitle: "Temas, colores y fondo",
+		themeStudioDesc: "Personaliza el color de acento, el tono de fondo y el papel tapiz.",
+		themePresetsLabel: "Temas predefinidos",
+		presetClassic: "Ámbar",
+		presetOcean: "Océano",
+		presetForest: "Bosque",
+		presetSunset: "Atardecer",
+		presetLavender: "Lavanda",
+		presetMidnight: "Medianoche",
+		presetCustom: "Personalizado",
+		accentColorLabel: "Color de acento",
+		bgTintLabel: "Tono de fondo",
+		bgTintReset: "Predeterminado",
+		wallpaperLabel: "Fondo de pantalla",
+		wpNone: "Ninguno",
+		wpDots: "Puntos",
+		wpGrid: "Cuadrícula",
+		wpAurora: "Aurora",
+		wpWarmGlow: "Brillo cálido",
+		wpOceanWave: "Ola oceánica",
+		wpForestMist: "Niebla bosque",
+		wpCustom: "Imagen propia",
+		uploadWallpaper: "Subir imagen",
+		removeWallpaper: "Quitar",
+		wallpaperTooLarge: "Tamaño máximo: 10 MB.",
+		wallpaperOpacity: "Opacidad",
+		wallpaperBlur: "Desenfoque",
+		wallpaperSaved: "Fondo actualizado."
+	}
+};
+function getFeatureStrings(lang) {
+	return FEATURE_STRINGS[resolveLanguage(lang)];
+}
+// src/lib/themeEngine.ts
+var CUSTOM_WALLPAPER_BLOB_ID = "renknot_custom_wallpaper_v1";
+var THEME_PRESETS = [
+	{
+		id: "classic",
+		accent: "#F59E0B",
+		lightTint: "#FAF9F6",
+		darkTint: "#000000",
+		previewSwatches: ["#F59E0B", "#FDE68A"]
+	},
+	{
+		id: "ocean",
+		accent: "#0EA5E9",
+		lightTint: "#F2F8FC",
+		darkTint: "#020810",
+		previewSwatches: ["#0EA5E9", "#7DD3FC"]
+	},
+	{
+		id: "forest",
+		accent: "#10B981",
+		lightTint: "#F2FAF6",
+		darkTint: "#020A07",
+		previewSwatches: ["#10B981", "#6EE7B7"]
+	},
+	{
+		id: "sunset",
+		accent: "#F97316",
+		lightTint: "#FCF5F0",
+		darkTint: "#0C0402",
+		previewSwatches: ["#F97316", "#FDA4AF"]
+	},
+	{
+		id: "lavender",
+		accent: "#8B5CF6",
+		lightTint: "#F6F3FC",
+		darkTint: "#07040F",
+		previewSwatches: ["#8B5CF6", "#C4B5FD"]
+	},
+	{
+		id: "midnight",
+		accent: "#3B82F6",
+		lightTint: "#F3F6FB",
+		darkTint: "#02050D",
+		previewSwatches: ["#3B82F6", "#93C5FD"]
+	},
+	{
+		id: "custom",
+		accent: "#EC4899",
+		lightTint: "#FAF9F6",
+		darkTint: "#000000",
+		previewSwatches: ["#EC4899", "#8B5CF6"]
+	}
+];
+var WALLPAPER_PRESETS = [
+	"none",
+	"dots",
+	"grid",
+	"aurora",
+	"warm-glow",
+	"ocean-wave",
+	"forest-mist",
+	"custom"
+];
+function resolveAccentColor(settings) {
+	var _settings$themePreset, _THEME_PRESETS$find;
+	const preset = (_settings$themePreset = settings.themePreset) !== null && _settings$themePreset !== void 0 ? _settings$themePreset : "classic";
+	if (preset === "custom") return settings.customAccentColor || "#F59E0B";
+	return ((_THEME_PRESETS$find = THEME_PRESETS.find((p) => p.id === preset)) === null || _THEME_PRESETS$find === void 0 ? void 0 : _THEME_PRESETS$find.accent) || settings.customAccentColor || "#F59E0B";
+}
+function resolveBackgroundTint(settings) {
+	if (settings.customBgColor && settings.customBgColor.trim()) return settings.customBgColor.trim();
+	const preset = THEME_PRESETS.find((p) => {
+		var _settings$themePreset2;
+		return p.id === ((_settings$themePreset2 = settings.themePreset) !== null && _settings$themePreset2 !== void 0 ? _settings$themePreset2 : "classic");
+	});
+	if (!preset || preset.id === "classic") return settings.theme === "dark" ? "#000000" : "#FAF9F6";
+	return settings.theme === "dark" ? preset.darkTint : preset.lightTint;
+}
+function getWallpaperCssStyle(preset, isDark, customUrl) {
+	switch (preset) {
+		case "dots": return {
+			backgroundImage: isDark ? "radial-gradient(rgba(255,255,255,0.28) 1.2px, transparent 1.2px)" : "radial-gradient(rgba(28,25,23,0.24) 1.2px, transparent 1.2px)",
+			backgroundSize: "22px 22px"
+		};
+		case "grid": return {
+			backgroundImage: isDark ? "linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px)" : "linear-gradient(to right, rgba(28,25,23,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(28,25,23,0.12) 1px, transparent 1px)",
+			backgroundSize: "28px 28px"
+		};
+		case "aurora": return { backgroundImage: isDark ? "radial-gradient(circle at 15% 20%, rgba(16,185,129,0.55), transparent 45%), radial-gradient(circle at 80% 25%, rgba(56,189,248,0.5), transparent 45%), radial-gradient(circle at 50% 85%, rgba(139,92,246,0.5), transparent 50%)" : "radial-gradient(circle at 15% 20%, rgba(16,185,129,0.35), transparent 45%), radial-gradient(circle at 80% 25%, rgba(56,189,248,0.35), transparent 45%), radial-gradient(circle at 50% 85%, rgba(139,92,246,0.32), transparent 50%)" };
+		case "warm-glow": return { backgroundImage: isDark ? "radial-gradient(circle at 20% 25%, rgba(245,158,11,0.5), transparent 48%), radial-gradient(circle at 85% 75%, rgba(244,63,94,0.42), transparent 48%)" : "radial-gradient(circle at 20% 25%, rgba(251,191,36,0.42), transparent 50%), radial-gradient(circle at 85% 75%, rgba(251,113,133,0.32), transparent 50%)" };
+		case "ocean-wave": return { backgroundImage: isDark ? "linear-gradient(135deg, rgba(14,165,233,0.42) 0%, rgba(30,58,138,0.48) 55%, rgba(13,148,136,0.38) 100%)" : "linear-gradient(135deg, rgba(186,230,253,0.85) 0%, rgba(125,211,252,0.55) 50%, rgba(153,246,228,0.65) 100%)" };
+		case "forest-mist": return { backgroundImage: isDark ? "linear-gradient(160deg, rgba(6,78,59,0.65) 0%, rgba(17,24,39,0.4) 55%, rgba(20,83,45,0.55) 100%)" : "linear-gradient(160deg, rgba(209,250,229,0.9) 0%, rgba(236,253,245,0.55) 55%, rgba(167,243,208,0.65) 100%)" };
+		case "custom":
+			if (customUrl) return {
+				backgroundImage: `url("${customUrl}")`,
+				backgroundSize: "cover",
+				backgroundPosition: "center",
+				backgroundRepeat: "no-repeat"
+			};
+			return {};
+		default: return {};
+	}
+}
+function applyThemeVariables(settings) {
+	if (typeof document === "undefined") return;
+	const root = document.documentElement;
+	const accent = resolveAccentColor(settings);
+	const bgTint = resolveBackgroundTint(settings);
+	root.style.setProperty("--renknot-accent", accent);
+	root.style.setProperty("--renknot-bg-tint", bgTint);
+}
+async function saveCustomWallpaper(file) {
+	if (file.size > 0xa00000) throw new Error("WALLPAPER_TOO_LARGE");
+	await saveAttachmentBlob(CUSTOM_WALLPAPER_BLOB_ID, file);
+	return URL.createObjectURL(file);
+}
+async function loadCustomWallpaperUrl() {
+	const blob = await getAttachmentBlob(CUSTOM_WALLPAPER_BLOB_ID);
+	if (!blob) return null;
+	return URL.createObjectURL(blob);
+}
+async function removeCustomWallpaper() {
+	await deleteAttachmentBlob(CUSTOM_WALLPAPER_BLOB_ID);
+}
 // src/lib/appUpdater.ts
 function getDefaultGitHubRepo() {
 	return "ibrahimebrarakcakoyun/renknot".trim();
@@ -27405,14 +28934,14 @@ async function getInstalledAppInfo() {
 	if ((_win$RenkNotAndroidUp = win.RenkNotAndroidUpdater) === null || _win$RenkNotAndroidUp === void 0 ? void 0 : _win$RenkNotAndroidUp.getAppVersion) try {
 		const parsed = JSON.parse(win.RenkNotAndroidUpdater.getAppVersion());
 		return {
-			versionName: parsed.versionName || "1.2.2",
+			versionName: parsed.versionName || "1.3.0",
 			versionCode: Number(parsed.versionCode) || 1,
 			platform: "android",
 			isPortable: false
 		};
 	} catch {
 		return {
-			versionName: "1.2.2",
+			versionName: "1.3.0",
 			versionCode: 1,
 			platform: "android",
 			isPortable: false
@@ -27422,27 +28951,27 @@ async function getInstalledAppInfo() {
 		var _win$renknotDesktop$g, _win$renknotDesktop3;
 		const info = await ((_win$renknotDesktop$g = (_win$renknotDesktop3 = win.renknotDesktop).getAppInfo) === null || _win$renknotDesktop$g === void 0 ? void 0 : _win$renknotDesktop$g.call(_win$renknotDesktop3));
 		return {
-			versionName: (info === null || info === void 0 ? void 0 : info.version) || "1.2.2",
+			versionName: (info === null || info === void 0 ? void 0 : info.version) || "1.3.0",
 			versionCode: 1,
 			platform: "desktop",
 			isPortable: Boolean(info === null || info === void 0 ? void 0 : info.isPortable)
 		};
 	} catch {
 		return {
-			versionName: "1.2.2",
+			versionName: "1.3.0",
 			versionCode: 1,
 			platform: "desktop",
 			isPortable: false
 		};
 	}
 	return {
-		versionName: "1.2.2",
+		versionName: "1.3.0",
 		versionCode: 1,
 		platform: detectRuntimePlatform(),
 		isPortable: false
 	};
 }
-function compareVersions(remoteVersion, localVersion) {
+function compareVersions$1(remoteVersion, localVersion) {
 	const clean = (v) => v.trim().replace(/^v/i, "").split(/[-+]/)[0].split(".").map((n) => Number.parseInt(n, 10) || 0);
 	const a = clean(remoteVersion);
 	const b = clean(localVersion);
@@ -27479,7 +29008,7 @@ async function checkForGitHubUpdate(repoInput) {
 	const exePortableAsset = (_exeAssets$find2 = exeAssets.find((a) => a.name.toLowerCase().includes("tasinabilir") || a.name.toLowerCase().includes("portable"))) !== null && _exeAssets$find2 !== void 0 ? _exeAssets$find2 : null;
 	const recommendedAsset = installed.platform === "android" ? apkAsset : installed.platform === "desktop" ? installed.isPortable ? exePortableAsset || exeSetupAsset : exeSetupAsset || exePortableAsset : null;
 	const latestVersion = (release.tag_name || release.name || "").replace(/^v/i, "").trim();
-	const hasUpdate = Boolean(latestVersion) && compareVersions(latestVersion, installed.versionName) > 0;
+	const hasUpdate = Boolean(latestVersion) && compareVersions$1(latestVersion, installed.versionName) > 0;
 	const cleanReleaseNotes = (release.body || "").replace(/https?:\/\/github\.com\/\S+/gi, "").replace(/\*\*Full Changelog\*\*:.*$/gim, "").trim();
 	return {
 		repo,
@@ -27616,14 +29145,14 @@ function isWebPwaRuntime() {
 }
 function getCurrentWebBuildId() {
 	try {
-		return "1.2.2-1797841079655";
+		return "1.3.0-1798187715516";
 	} catch {
 		return "dev";
 	}
 }
 function getCurrentWebVersion() {
 	try {
-		return "1.2.2";
+		return "1.3.0";
 	} catch {}
 	return "1.1.0";
 }
@@ -27874,7 +29403,14 @@ var DEFAULT_SETTINGS = {
 	autoCheckUpdates: true,
 	autoTitleFromContent: true,
 	desktopWidgetEnabled: false,
-	desktopAutoStart: false
+	desktopAutoStart: false,
+	themePreset: "classic",
+	customAccentColor: "#F59E0B",
+	customBgColor: "",
+	wallpaperPreset: "none",
+	hasCustomWallpaper: false,
+	wallpaperOpacity: 35,
+	wallpaperBlur: 0
 };
 function loadSettings() {
 	try {
@@ -28049,6 +29585,38 @@ function saveDeletedNoteIds(deletedIds) {
 		localStorage.setItem(DELETED_NOTES_KEY, JSON.stringify(pruned));
 	} catch {}
 }
+var PROJECTS_KEY = "renknot_projects_v1";
+var DIAGRAMS_KEY = "renknot_diagrams_v1";
+function loadProjects() {
+	try {
+		const raw = localStorage.getItem(PROJECTS_KEY);
+		if (!raw) return [];
+		const parsed = JSON.parse(raw);
+		return Array.isArray(parsed) ? parsed : [];
+	} catch {
+		return [];
+	}
+}
+function saveProjects(projects) {
+	try {
+		localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
+	} catch {}
+}
+function loadDiagrams() {
+	try {
+		const raw = localStorage.getItem(DIAGRAMS_KEY);
+		if (!raw) return [];
+		const parsed = JSON.parse(raw);
+		return Array.isArray(parsed) ? parsed : [];
+	} catch {
+		return [];
+	}
+}
+function saveDiagrams(diagrams) {
+	try {
+		localStorage.setItem(DIAGRAMS_KEY, JSON.stringify(diagrams));
+	} catch {}
+}
 // node_modules/react/cjs/react-jsx-runtime.production.js
 /**
 * @license React
@@ -28086,11 +29654,13 @@ var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((expor
 var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = require_react_jsx_runtime_production();
 })))();
-var NoteCard = ({ note, layout, language, onOpen, onTogglePin, onToggleChecklistItem, onArchive, onTrash, onRestore, onPermanentDelete }) => {
+var NoteCard = ({ note, layout, language, projectName, projectColor, onOpen, onTogglePin, onToggleChecklistItem, onArchive, onTrash, onRestore, onPermanentDelete, onDropFiles }) => {
 	var _note$voiceClips$leng, _note$voiceClips, _note$attachments, _note$reminder, _note$reminder2, _note$reminder3, _note$reminder4;
 	const t = getTranslations(language);
+	const f = getFeatureStrings(language);
 	const locale = getLocaleForLanguage(language);
 	const color = getNoteColorTheme(note.color);
+	const [isDragOver, setIsDragOver] = (0, import_react.useState)(false);
 	const completedCount = note.items.filter((i) => i.checked).length;
 	const totalCount = note.items.length;
 	const voiceCount = (_note$voiceClips$leng = (_note$voiceClips = note.voiceClips) === null || _note$voiceClips === void 0 ? void 0 : _note$voiceClips.length) !== null && _note$voiceClips$leng !== void 0 ? _note$voiceClips$leng : 0;
@@ -28106,224 +29676,264 @@ var NoteCard = ({ note, layout, language, onOpen, onTogglePin, onToggleChecklist
 	});
 	const isRinging = Boolean(((_note$reminder = note.reminder) === null || _note$reminder === void 0 ? void 0 : _note$reminder.enabled) && ((_note$reminder2 = note.reminder) === null || _note$reminder2 === void 0 ? void 0 : _note$reminder2.isRinging));
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-		className: `group relative rounded-2xl border overflow-hidden transition-transform duration-150 hover:-translate-y-0.5 ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark} ${isRinging ? `ring-2 ${color.ringClass}` : ""} ${layout === "list" ? "flex flex-col sm:flex-row sm:items-stretch" : "flex flex-col"}`,
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			onClick: () => onOpen(note),
-			className: `cursor-pointer px-4 py-2 flex flex-wrap items-center justify-between gap-2 ${color.headerLight} ${color.headerDark} ${layout === "list" ? "sm:w-52 sm:shrink-0 sm:flex-col sm:items-start sm:justify-between sm:py-3" : ""}`,
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center gap-1.5 min-w-0 max-w-full",
-				children: [
-					note.pinned && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pin, { className: "w-3.5 h-3.5 shrink-0 fill-current" }),
-					note.lockedPin && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5 shrink-0" }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "text-xs font-semibold truncate",
-						children: [
-							note.type === "checklist" ? t.typeListShort : t.typeNoteShort,
-							" ·",
-							" ",
-							getLocalizedColorName(note.color, language, true)
-						]
-					})
-				]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center gap-2 shrink-0",
-				children: [
-					voiceCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "flex items-center gap-1 text-[11px] font-medium whitespace-nowrap",
-						title: `${voiceCount} ${t.voiceShort}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "font-mono tabular-nums",
-							children: voiceCount
-						})]
-					}),
-					attCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "flex items-center gap-1 text-[11px] font-medium whitespace-nowrap",
-						title: `${attCount} ${t.attachmentShort}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Paperclip, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "font-mono tabular-nums",
-							children: attCount
-						})]
-					}),
-					((_note$reminder3 = note.reminder) === null || _note$reminder3 === void 0 ? void 0 : _note$reminder3.enabled) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "flex items-center gap-1 text-[11px] font-medium whitespace-nowrap",
-						title: formatReminderSummary(note.reminder, language),
-						children: [isRinging ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "font-mono tabular-nums",
-							children: note.reminder.time
-						})]
-					})
-				]
-			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			onClick: () => onOpen(note),
-			className: "flex-1 p-4 cursor-pointer flex flex-col justify-between gap-3 min-w-0",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "space-y-2 min-w-0",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-						className: `font-display font-bold text-base leading-snug truncate ${color.textLight} ${color.textDark}`,
-						children: note.title.trim() || getAutoTitleForNote(note) || t.untitledNote
-					}),
-					note.lockedPin ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: `flex items-center gap-2 py-3 text-xs ${color.mutedLight} ${color.mutedDark}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.lockedNoteDesc })]
-					}) : note.type === "text" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: `text-sm leading-relaxed whitespace-pre-line ${layout === "list" ? "line-clamp-2" : "line-clamp-5"} ${color.textLight} ${color.textDark} opacity-90`,
-						children: note.content.trim() || t.emptyNotePlaceholder
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
-						className: "space-y-1.5",
-						onClick: (e) => e.stopPropagation(),
-						children: [
-							note.items.slice(0, layout === "list" ? 3 : 5).map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-								className: "flex items-start gap-2 min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => onToggleChecklistItem(note.id, item.id),
-									"aria-label": item.text || t.emptyItemPlaceholder,
-									className: `mt-0.5 w-4 h-4 rounded-sm border flex items-center justify-center shrink-0 transition-colors ${item.checked ? "bg-stone-800 border-stone-800 text-white dark:bg-stone-100 dark:border-stone-100 dark:text-stone-900" : "border-stone-500/50 dark:border-stone-400/50 hover:border-stone-800 dark:hover:border-stone-200"}`,
-									children: item.checked && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3 h-3 stroke-[2.5]" })
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									onClick: () => onOpen(note),
-									className: `text-sm leading-snug truncate ${color.textLight} ${color.textDark} ${item.checked ? "line-through opacity-55" : ""}`,
-									children: item.text || t.emptyItemPlaceholder
-								})]
-							}, item.id)),
-							note.items.length > (layout === "list" ? 3 : 5) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-								className: `text-xs ${color.mutedLight} ${color.mutedDark}`,
-								children: [
-									"+",
-									note.items.length - (layout === "list" ? 3 : 5),
-									" ",
-									t.moreItems
-								]
-							}),
-							note.items.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
-								className: `text-xs ${color.mutedLight} ${color.mutedDark}`,
-								children: t.noItemsYet
-							})
-						]
-					}),
-					!note.lockedPin && imageAttachments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "grid grid-cols-3 gap-1.5 pt-1",
-						children: imageAttachments.slice(0, 3).map((img, idx) => {
-							const extra = imageAttachments.length - 3;
-							const previewSrc = img.thumbnailDataUrl || img.dataUrl;
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "relative aspect-square rounded-lg overflow-hidden border border-black/10 dark:border-white/10 bg-black/5",
-								children: [previewSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-									src: previewSrc,
-									alt: img.name,
-									className: "w-full h-full object-cover"
-								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "w-full h-full flex items-center justify-center text-[10px] font-semibold opacity-70 px-1 text-center truncate",
-									children: img.name
-								}), idx === 2 && extra > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "absolute inset-0 bg-black/55 text-white text-xs font-bold flex items-center justify-center",
-									children: ["+", extra]
-								})]
-							}, img.id);
-						})
-					}),
-					!note.lockedPin && otherAttachments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: `flex flex-wrap items-center gap-1 pt-0.5 text-[11px] ${color.mutedLight} ${color.mutedDark}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Paperclip, { className: "w-3 h-3 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "truncate",
-							children: [otherAttachments.slice(0, 2).map((a) => a.name).join(", "), otherAttachments.length > 2 ? ` +${otherAttachments.length - 2}` : ""]
-						})]
-					})
-				]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "pt-2 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-2",
-				onClick: (e) => e.stopPropagation(),
+		onDragOver: (e) => {
+			if (onDropFiles && !note.lockedPin && e.dataTransfer.types.includes("Files")) {
+				e.preventDefault();
+				e.stopPropagation();
+				setIsDragOver(true);
+			}
+		},
+		onDragLeave: (e) => {
+			if (e.currentTarget.contains(e.relatedTarget)) return;
+			setIsDragOver(false);
+		},
+		onDrop: (e) => {
+			var _e$dataTransfer$files;
+			if (onDropFiles && !note.lockedPin && ((_e$dataTransfer$files = e.dataTransfer.files) === null || _e$dataTransfer$files === void 0 ? void 0 : _e$dataTransfer$files.length)) {
+				e.preventDefault();
+				e.stopPropagation();
+				setIsDragOver(false);
+				onDropFiles(note.id, e.dataTransfer.files);
+			}
+		},
+		className: `group relative rounded-2xl border overflow-hidden transition-transform duration-150 hover:-translate-y-0.5 ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark} ${isRinging ? `ring-2 ${color.ringClass}` : ""} ${isDragOver ? "ring-2 ring-amber-500 border-amber-500 border-dashed scale-[1.01]" : ""} ${layout === "list" ? "flex flex-col sm:flex-row sm:items-stretch" : "flex flex-col"}`,
+		children: [
+			isDragOver && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "pointer-events-none absolute inset-0 z-20 bg-amber-500/20 backdrop-blur-[1px] flex flex-col items-center justify-center gap-1.5 text-amber-950 dark:text-amber-100 font-display font-bold text-xs",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-5 h-5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.dropFilesCardHint })]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				onClick: () => onOpen(note),
+				className: `cursor-pointer px-4 py-2 flex flex-wrap items-center justify-between gap-2 ${color.headerLight} ${color.headerDark} ${layout === "list" ? "sm:w-52 sm:shrink-0 sm:flex-col sm:items-start sm:justify-between sm:py-3" : ""}`,
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: `flex items-center gap-1.5 text-[11px] truncate ${color.mutedLight} ${color.mutedDark}`,
+					className: "flex items-center gap-1.5 min-w-0 max-w-full",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "font-mono tabular-nums",
-							children: updatedDateLabel
-						}),
-						note.category && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							"aria-hidden": "true",
-							children: "·"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "truncate",
-							children: getLocalizedCategoryName(note.category, language)
-						})] }),
-						note.type === "checklist" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							"aria-hidden": "true",
-							children: "·"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "font-mono tabular-nums",
+						note.pinned && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pin, { className: "w-3.5 h-3.5 shrink-0 fill-current" }),
+						note.lockedPin && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5 shrink-0" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "text-xs font-semibold truncate",
 							children: [
-								completedCount,
-								"/",
-								totalCount
+								note.type === "checklist" ? t.typeListShort : t.typeNoteShort,
+								" ·",
+								" ",
+								getLocalizedColorName(note.color, language, true)
 							]
-						})] }),
-						voiceCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							"aria-hidden": "true",
-							children: "·"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-							voiceCount,
-							" ",
-							t.voiceShort
-						] })] }),
-						attCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							"aria-hidden": "true",
-							children: "·"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-							attCount,
-							" ",
-							t.attachmentShort
-						] })] }),
-						((_note$reminder4 = note.reminder) === null || _note$reminder4 === void 0 ? void 0 : _note$reminder4.enabled) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							"aria-hidden": "true",
-							children: "·"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "truncate",
-							children: note.reminder.persistUntilCanceled ? t.persistentAlarmShort : t.reminderTitle
-						})] })
+						})
 					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "flex items-center gap-0.5 shrink-0 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity",
-					children: !note.trashed ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => onTogglePin(note.id),
-							title: note.pinned ? t.unpinLabel : t.pinLabel,
-							className: `p-1.5 rounded-lg transition-colors hover:bg-black/10 dark:hover:bg-white/10 ${color.textLight} ${color.textDark}`,
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pin, { className: `w-3.5 h-3.5 ${note.pinned ? "fill-current" : ""}` })
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2 shrink-0",
+					children: [
+						voiceCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "flex items-center gap-1 text-[11px] font-medium whitespace-nowrap",
+							title: `${voiceCount} ${t.voiceShort}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-mono tabular-nums",
+								children: voiceCount
+							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => onArchive(note.id),
-							title: note.archived ? t.unarchiveLabel : t.archiveLabel,
-							className: `p-1.5 rounded-lg transition-colors hover:bg-black/10 dark:hover:bg-white/10 ${color.textLight} ${color.textDark}`,
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "w-3.5 h-3.5" })
+						attCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "flex items-center gap-1 text-[11px] font-medium whitespace-nowrap",
+							title: `${attCount} ${t.attachmentShort}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Paperclip, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-mono tabular-nums",
+								children: attCount
+							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						((_note$reminder3 = note.reminder) === null || _note$reminder3 === void 0 ? void 0 : _note$reminder3.enabled) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "flex items-center gap-1 text-[11px] font-medium whitespace-nowrap",
+							title: formatReminderSummary(note.reminder, language),
+							children: [isRinging ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-mono tabular-nums",
+								children: note.reminder.time
+							})]
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				onClick: () => onOpen(note),
+				className: "flex-1 p-4 cursor-pointer flex flex-col justify-between gap-3 min-w-0",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-2 min-w-0",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+							className: `font-display font-bold text-base leading-snug truncate ${color.textLight} ${color.textDark}`,
+							children: note.title.trim() || getAutoTitleForNote(note) || t.untitledNote
+						}),
+						note.lockedPin ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: `flex items-center gap-2 py-3 text-xs ${color.mutedLight} ${color.mutedDark}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.lockedNoteDesc })]
+						}) : note.type === "text" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: `text-sm leading-relaxed whitespace-pre-line ${layout === "list" ? "line-clamp-2" : "line-clamp-5"} ${color.textLight} ${color.textDark} opacity-90`,
+							children: note.content.trim() || t.emptyNotePlaceholder
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
+							className: "space-y-1.5",
+							onClick: (e) => e.stopPropagation(),
+							children: [
+								note.items.slice(0, layout === "list" ? 3 : 5).map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+									className: "flex items-start gap-2 min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => onToggleChecklistItem(note.id, item.id),
+										"aria-label": item.text || t.emptyItemPlaceholder,
+										className: `mt-0.5 w-4 h-4 rounded-sm border flex items-center justify-center shrink-0 transition-colors ${item.checked ? "bg-stone-800 border-stone-800 text-white dark:bg-stone-100 dark:border-stone-100 dark:text-stone-900" : "border-stone-500/50 dark:border-stone-400/50 hover:border-stone-800 dark:hover:border-stone-200"}`,
+										children: item.checked && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3 h-3 stroke-[2.5]" })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										onClick: () => onOpen(note),
+										className: `text-sm leading-snug truncate ${color.textLight} ${color.textDark} ${item.checked ? "line-through opacity-55" : ""}`,
+										children: item.text || t.emptyItemPlaceholder
+									})]
+								}, item.id)),
+								note.items.length > (layout === "list" ? 3 : 5) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+									className: `text-xs ${color.mutedLight} ${color.mutedDark}`,
+									children: [
+										"+",
+										note.items.length - (layout === "list" ? 3 : 5),
+										" ",
+										t.moreItems
+									]
+								}),
+								note.items.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+									className: `text-xs ${color.mutedLight} ${color.mutedDark}`,
+									children: t.noItemsYet
+								})
+							]
+						}),
+						!note.lockedPin && imageAttachments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "grid grid-cols-3 gap-1.5 pt-1",
+							children: imageAttachments.slice(0, 3).map((img, idx) => {
+								const extra = imageAttachments.length - 3;
+								const previewSrc = img.thumbnailDataUrl || img.dataUrl;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "relative aspect-square rounded-lg overflow-hidden border border-black/10 dark:border-white/10 bg-black/5",
+									children: [previewSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+										src: previewSrc,
+										alt: img.name,
+										className: "w-full h-full object-cover"
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "w-full h-full flex items-center justify-center text-[10px] font-semibold opacity-70 px-1 text-center truncate",
+										children: img.name
+									}), idx === 2 && extra > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "absolute inset-0 bg-black/55 text-white text-xs font-bold flex items-center justify-center",
+										children: ["+", extra]
+									})]
+								}, img.id);
+							})
+						}),
+						!note.lockedPin && otherAttachments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: `flex flex-wrap items-center gap-1 pt-0.5 text-[11px] ${color.mutedLight} ${color.mutedDark}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Paperclip, { className: "w-3 h-3 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "truncate",
+								children: [otherAttachments.slice(0, 2).map((a) => a.name).join(", "), otherAttachments.length > 2 ? ` +${otherAttachments.length - 2}` : ""]
+							})]
+						})
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "pt-2 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-2",
+					onClick: (e) => e.stopPropagation(),
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: `flex items-center gap-1.5 text-[11px] truncate ${color.mutedLight} ${color.mutedDark}`,
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-mono tabular-nums",
+								children: updatedDateLabel
+							}),
+							projectName && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"aria-hidden": "true",
+								children: "·"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "inline-flex items-center gap-1 truncate font-medium",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderKanban, {
+									className: "w-3 h-3 shrink-0",
+									style: projectColor ? { color: getNoteColorTheme(projectColor).swatch } : void 0
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "truncate",
+									children: projectName
+								})]
+							})] }),
+							note.category && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"aria-hidden": "true",
+								children: "·"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "truncate",
+								children: getLocalizedCategoryName(note.category, language)
+							})] }),
+							note.type === "checklist" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"aria-hidden": "true",
+								children: "·"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-mono tabular-nums",
+								children: [
+									completedCount,
+									"/",
+									totalCount
+								]
+							})] }),
+							voiceCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"aria-hidden": "true",
+								children: "·"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+								voiceCount,
+								" ",
+								t.voiceShort
+							] })] }),
+							attCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"aria-hidden": "true",
+								children: "·"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+								attCount,
+								" ",
+								t.attachmentShort
+							] })] }),
+							((_note$reminder4 = note.reminder) === null || _note$reminder4 === void 0 ? void 0 : _note$reminder4.enabled) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"aria-hidden": "true",
+								children: "·"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "truncate",
+								children: note.reminder.persistUntilCanceled ? t.persistentAlarmShort : t.reminderTitle
+							})] })
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "flex items-center gap-0.5 shrink-0 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity",
+						children: !note.trashed ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => onTogglePin(note.id),
+								title: note.pinned ? t.unpinLabel : t.pinLabel,
+								className: `p-1.5 rounded-lg transition-colors hover:bg-black/10 dark:hover:bg-white/10 ${color.textLight} ${color.textDark}`,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pin, { className: `w-3.5 h-3.5 ${note.pinned ? "fill-current" : ""}` })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => onArchive(note.id),
+								title: note.archived ? t.unarchiveLabel : t.archiveLabel,
+								className: `p-1.5 rounded-lg transition-colors hover:bg-black/10 dark:hover:bg-white/10 ${color.textLight} ${color.textDark}`,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "w-3.5 h-3.5" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => onTrash(note.id),
+								title: t.moveToTrash,
+								className: "p-1.5 rounded-lg transition-colors hover:bg-rose-500/20 text-rose-700 dark:text-rose-300",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" })
+							})
+						] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
-							onClick: () => onTrash(note.id),
-							title: t.moveToTrash,
+							onClick: () => onRestore(note.id),
+							title: t.restoreNote,
+							className: `p-1.5 rounded-lg transition-colors hover:bg-black/10 dark:hover:bg-white/10 ${color.textLight} ${color.textDark}`,
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-3.5 h-3.5" })
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => onPermanentDelete(note.id),
+							title: t.deletePermanently,
 							className: "p-1.5 rounded-lg transition-colors hover:bg-rose-500/20 text-rose-700 dark:text-rose-300",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" })
-						})
-					] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => onRestore(note.id),
-						title: t.restoreNote,
-						className: `p-1.5 rounded-lg transition-colors hover:bg-black/10 dark:hover:bg-white/10 ${color.textLight} ${color.textDark}`,
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-3.5 h-3.5" })
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => onPermanentDelete(note.id),
-						title: t.deletePermanently,
-						className: "p-1.5 rounded-lg transition-colors hover:bg-rose-500/20 text-rose-700 dark:text-rose-300",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" })
-					})] })
+						})] })
+					})]
 				})]
-			})]
-		})]
+			})
+		]
 	});
 };
 // src/lib/uiStrings.ts
@@ -28357,6 +29967,7 @@ var STRINGS = {
 		autoSyncError: "Otomatik eşitleme hatası.",
 		popupBlockedNotice: "Açılır pencere engellendi veya kapatıldı. Lütfen açılır pencereye izin verip tekrar deneyin.",
 		googleConnectFailed: "Google hesabı bağlanamadı. İnternet veya tarayıcı ayarlarınızı kontrol edin; Google olmadan da tüm notları kullanabilirsiniz.",
+		googleAccessDeniedNotice: "Bu Google hesabı henüz erişim listesinde değil (Hata 403). Google Cloud Console → OAuth onay ekranında uygulamayı “Üretime Al / Publish App” durumuna getirmeniz veya bu e-postayı Test Kullanıcıları listesine eklemeniz gerekir.",
 		accountSwitchCanceled: "Hesap değiştirme işlemi iptal edildi.",
 		tabShortGeneral: "Genel",
 		tabShortGoogle: "Google Yedekleme",
@@ -28535,6 +30146,7 @@ var STRINGS = {
 		autoSyncError: "Automatic sync error.",
 		popupBlockedNotice: "The popup was blocked or closed. Please allow popups and try again.",
 		googleConnectFailed: "Could not connect Google account. Check your connection; you can still use all notes offline.",
+		googleAccessDeniedNotice: "This Google account does not have access yet (Error 403). In Google Cloud Console → OAuth consent screen, publish the app to Production or add this email under Test users.",
 		accountSwitchCanceled: "Account switch was canceled.",
 		tabShortGeneral: "General",
 		tabShortGoogle: "Google Backup",
@@ -28713,6 +30325,7 @@ var STRINGS = {
 		autoSyncError: "Fehler bei der automatischen Synchronisierung.",
 		popupBlockedNotice: "Popup wurde blockiert oder geschlossen. Bitte zulassen und erneut versuchen.",
 		googleConnectFailed: "Google-Konto konnte nicht verbunden werden. Alle Notizen funktionieren auch offline.",
+		googleAccessDeniedNotice: "Dieses Google-Konto hat noch keinen Zugriff (Fehler 403). Bitte veröffentlichen Sie die App in der Google Cloud Console oder fügen Sie diese E-Mail als Testnutzer hinzu.",
 		accountSwitchCanceled: "Kontowechsel abgebrochen.",
 		tabShortGeneral: "Allgemein",
 		tabShortGoogle: "Google-Backup",
@@ -28891,6 +30504,7 @@ var STRINGS = {
 		autoSyncError: "Erreur de synchronisation automatique.",
 		popupBlockedNotice: "La fenêtre popup a été bloquée ou fermée. Autorisez les popups et réessayez.",
 		googleConnectFailed: "Impossible de connecter le compte Google. Toutes les notes fonctionnent hors ligne.",
+		googleAccessDeniedNotice: "Ce compte Google n’a pas encore accès (Erreur 403). Dans Google Cloud Console, publiez l’application ou ajoutez cet e-mail aux utilisateurs de test.",
 		accountSwitchCanceled: "Changement de compte annulé.",
 		tabShortGeneral: "Général",
 		tabShortGoogle: "Sauvegarde Google",
@@ -29069,6 +30683,7 @@ var STRINGS = {
 		autoSyncError: "Error de sincronización automática.",
 		popupBlockedNotice: "La ventana emergente fue bloqueada o cerrada. Permítela e inténtalo de nuevo.",
 		googleConnectFailed: "No se pudo conectar Google. Todas las notas siguen disponibles sin conexión.",
+		googleAccessDeniedNotice: "Esta cuenta de Google aún no tiene acceso (Error 403). En Google Cloud Console, publica la app o añade este correo a los usuarios de prueba.",
 		accountSwitchCanceled: "Cambio de cuenta cancelado.",
 		tabShortGeneral: "General",
 		tabShortGoogle: "Copia Google",
@@ -29619,7 +31234,7 @@ var AttachmentVideoPlayer = ({ attachment, accessToken, loadingHint }) => {
 		className: "w-full max-h-52 rounded-lg bg-black"
 	});
 };
-var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, availableCategories, linedPaper, fontSize, alarmTone, moveCheckedToBottom, onToggleLinedPaper, onChangeFontSize, onAddCustomCategory, onSave, onClose, onDeleteToTrash, onRefreshPermissions }) => {
+var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, availableCategories, projects = [], linedPaper, fontSize, alarmTone, moveCheckedToBottom, onToggleLinedPaper, onChangeFontSize, onAddCustomCategory, onSave, onClose, onDeleteToTrash, onRefreshPermissions }) => {
 	var _draft$category, _draft$attachments, _draft$reminder7, _draft$reminder8, _draft$reminder9, _draft$reminder10, _draft$voiceClips$len, _draft$voiceClips3, _draft$voiceClips$len2, _draft$voiceClips4, _draft$voiceClips$len3, _draft$voiceClips5, _draft$voiceClips$len4, _draft$voiceClips6, _draft$voiceClips7, _draft$reminder11, _draft$reminder12, _draft$reminder13, _draft$reminder14, _draft$reminder15, _draft$reminder16, _draft$reminder17, _draft$voiceClips$len5, _draft$voiceClips8, _draft$voiceClips$len6, _draft$voiceClips9, _draft$voiceClips10, _draft$reminder18, _draft$reminder19, _draft$reminder20, _draft$reminder21, _draft$reminder22;
 	const [draft, setDraft] = (0, import_react.useState)(null);
 	const [newItemText, setNewItemText] = (0, import_react.useState)("");
@@ -29662,10 +31277,19 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 	const [isDraggingFiles, setIsDraggingFiles] = (0, import_react.useState)(false);
 	const [lightboxAttachment, setLightboxAttachment] = (0, import_react.useState)(null);
 	const [lightboxSrc, setLightboxSrc] = (0, import_react.useState)(null);
+	const [lbZoom, setLbZoom] = (0, import_react.useState)(1);
+	const [lbOffset, setLbOffset] = (0, import_react.useState)({
+		x: 0,
+		y: 0
+	});
+	const lbPanRef = (0, import_react.useRef)(null);
+	const lbPinchDistRef = (0, import_react.useRef)(null);
+	const lbPinchZoomRef = (0, import_react.useRef)(1);
 	const photoInputRef = (0, import_react.useRef)(null);
 	const mediaInputRef = (0, import_react.useRef)(null);
 	const docInputRef = (0, import_react.useRef)(null);
 	const anyFileInputRef = (0, import_react.useRef)(null);
+	const f = getFeatureStrings(settings.language);
 	const [showAppearanceMenu, setShowAppearanceMenu] = (0, import_react.useState)(false);
 	const [showMoreMenu, setShowMoreMenu] = (0, import_react.useState)(false);
 	const appearanceMenuRef = (0, import_react.useRef)(null);
@@ -30416,8 +32040,43 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				onPaste: handleEditorPaste,
-				className: `w-full max-w-3xl h-full sm:h-auto sm:max-h-[90vh] sm:min-h-[580px] rounded-none sm:rounded-2xl border-0 sm:border shadow-2xl flex flex-col overflow-hidden transition-colors ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark}`,
+				onDragOver: (e) => {
+					if (isUnlocked && e.dataTransfer.types.includes("Files")) {
+						e.preventDefault();
+						setIsDraggingFiles(true);
+					}
+				},
+				onDragLeave: (e) => {
+					if (e.currentTarget.contains(e.relatedTarget)) return;
+					setIsDraggingFiles(false);
+				},
+				onDrop: (e) => {
+					var _e$dataTransfer$files;
+					if (isUnlocked && ((_e$dataTransfer$files = e.dataTransfer.files) === null || _e$dataTransfer$files === void 0 ? void 0 : _e$dataTransfer$files.length)) {
+						e.preventDefault();
+						setIsDraggingFiles(false);
+						handleAttachFiles(e.dataTransfer.files);
+					}
+				},
+				className: `relative w-full max-w-3xl h-full sm:h-auto sm:max-h-[90vh] sm:min-h-[580px] rounded-none sm:rounded-2xl border-0 sm:border shadow-2xl flex flex-col overflow-hidden transition-colors ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark}`,
 				children: [
+					isDraggingFiles && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "pointer-events-none absolute inset-0 z-50 bg-amber-500/20 backdrop-blur-xs border-4 border-dashed border-amber-500 rounded-none sm:rounded-2xl flex flex-col items-center justify-center gap-2 p-6 text-center",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "w-14 h-14 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-lg",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-7 h-7" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "font-display font-bold text-lg text-stone-900 dark:text-white",
+								children: f.dropFilesOverlayTitle
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-stone-700 dark:text-stone-200 max-w-xs",
+								children: f.dropFilesOverlayDesc
+							})
+						]
+					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: `relative px-3 sm:px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 sm:py-2 min-h-[56px] shrink-0 flex items-center justify-between gap-2 ${color.headerLight} ${color.headerDark}`,
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -30535,6 +32194,28 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 															children: u.customCategoryOption
 														})
 													]
+												})]
+											}),
+											projects.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "space-y-2 pt-3 border-t border-stone-200 dark:border-stone-800",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-xs font-semibold text-stone-600 dark:text-stone-300",
+													children: f.projectSelectorLabel
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+													value: draft.projectId || "",
+													onChange: (e) => commitDraft({
+														...draft,
+														projectId: e.target.value || null
+													}),
+													"aria-label": f.projectSelectorLabel,
+													className: "w-full min-h-[38px] px-3 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-xs font-medium text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400/50",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+														value: "",
+														children: f.noProjectOption
+													}), projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+														value: p.id,
+														children: p.name
+													}, p.id))]
 												})]
 											}),
 											draft.type === "text" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -31102,10 +32783,10 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 									},
 									onDragLeave: () => setIsDraggingFiles(false),
 									onDrop: (e) => {
-										var _e$dataTransfer$files;
+										var _e$dataTransfer$files2;
 										e.preventDefault();
 										setIsDraggingFiles(false);
-										if ((_e$dataTransfer$files = e.dataTransfer.files) === null || _e$dataTransfer$files === void 0 ? void 0 : _e$dataTransfer$files.length) handleAttachFiles(e.dataTransfer.files);
+										if ((_e$dataTransfer$files2 = e.dataTransfer.files) === null || _e$dataTransfer$files2 === void 0 ? void 0 : _e$dataTransfer$files2.length) handleAttachFiles(e.dataTransfer.files);
 									},
 									className: `mt-3 p-4 rounded-xl border transition-colors space-y-3 text-stone-900 dark:text-stone-100 ${isDraggingFiles ? "bg-amber-50/90 dark:bg-amber-950/35 border-amber-500 border-dashed" : "bg-white/75 dark:bg-black/30 border-black/10 dark:border-white/15"}`,
 									children: [
@@ -31613,17 +33294,23 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 				onConfirm: handleExportToGoogleCalendar,
 				onCancel: () => !calendarExportBusy && setConfirmCalendarExport(false)
 			}),
-			lightboxAttachment && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				onClick: () => setLightboxAttachment(null),
-				className: "fixed inset-0 z-[70] bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-4",
+			lightboxAttachment && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				onClick: () => {
+					setLightboxAttachment(null);
+					setLbZoom(1);
+					setLbOffset({
+						x: 0,
+						y: 0
+					});
+				},
+				className: "fixed inset-0 z-[70] bg-black/90 backdrop-blur-sm flex flex-col p-4 select-none",
 				role: "dialog",
 				"aria-modal": "true",
 				"aria-label": lightboxAttachment.name,
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					onClick: (e) => e.stopPropagation(),
-					className: "max-w-4xl w-full flex flex-col items-center gap-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "w-full flex items-center justify-between gap-3 text-white",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						onClick: (e) => e.stopPropagation(),
+						className: "w-full max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 text-white pb-3 shrink-0",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "min-w-0",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -31635,41 +33322,177 @@ var NoteEditorModal = ({ note, initialOpenVoice = false, accessToken, settings, 
 									getAttachmentKindLabel(lightboxAttachment.kind, lightboxAttachment.name),
 									" ·",
 									" ",
-									formatFileSize(lightboxAttachment.size)
+									formatFileSize(lightboxAttachment.size),
+									" · ",
+									Math.round(lbZoom * 100),
+									"%"
 								]
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-2 shrink-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => void handleOpenOrDownloadAttachment(lightboxAttachment),
-								className: "px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 text-xs font-semibold flex items-center gap-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.openDownload })]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setLightboxAttachment(null),
-								"aria-label": u.closePreview,
-								className: "p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
-							})]
+							className: "flex flex-wrap items-center gap-1.5 shrink-0",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-1 bg-white/10 rounded-xl p-1",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setLbZoom((z) => {
+												const next = Number(Math.max(.5, z - .5).toFixed(2));
+												if (next <= 1) setLbOffset({
+													x: 0,
+													y: 0
+												});
+												return next;
+											}),
+											className: "p-1.5 rounded-lg hover:bg-white/15",
+											title: f.zoomOut,
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ZoomOut, { className: "w-4 h-4" })
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "px-1.5 text-[11px] font-mono tabular-nums min-w-[42px] text-center",
+											children: [Math.round(lbZoom * 100), "%"]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setLbZoom((z) => Number(Math.min(5, z + .5).toFixed(2))),
+											className: "p-1.5 rounded-lg hover:bg-white/15",
+											title: f.zoomIn,
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ZoomIn, { className: "w-4 h-4" })
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => {
+												setLbZoom(1);
+												setLbOffset({
+													x: 0,
+													y: 0
+												});
+											},
+											className: "p-1.5 rounded-lg hover:bg-white/15",
+											title: f.imageResetZoom,
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-3.5 h-3.5" })
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => void handleOpenOrDownloadAttachment(lightboxAttachment),
+									className: "px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 text-xs font-semibold flex items-center gap-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: u.openDownload })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => {
+										setLightboxAttachment(null);
+										setLbZoom(1);
+										setLbOffset({
+											x: 0,
+											y: 0
+										});
+									},
+									"aria-label": u.closePreview,
+									className: "p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+								})
+							]
 						})]
-					}), lightboxSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-						src: lightboxSrc,
-						alt: lightboxAttachment.name,
-						className: "max-h-[80vh] w-auto max-w-full rounded-xl object-contain shadow-2xl border border-white/15"
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "p-10 rounded-xl bg-white/10 text-white text-sm",
-						children: u.loadingPhoto
-					})]
-				})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						onClick: (e) => e.stopPropagation(),
+						onWheel: (e) => {
+							e.preventDefault();
+							setLbZoom((z) => {
+								const next = Number(Math.max(.5, Math.min(5, z + (e.deltaY < 0 ? .25 : -.25))).toFixed(2));
+								if (next <= 1) setLbOffset({
+									x: 0,
+									y: 0
+								});
+								return next;
+							});
+						},
+						onDoubleClick: () => {
+							if (lbZoom > 1.1) {
+								setLbZoom(1);
+								setLbOffset({
+									x: 0,
+									y: 0
+								});
+							} else setLbZoom(2.5);
+						},
+						onPointerDown: (e) => {
+							if (lbZoom <= 1) return;
+							lbPanRef.current = {
+								startX: e.clientX,
+								startY: e.clientY,
+								origX: lbOffset.x,
+								origY: lbOffset.y
+							};
+							e.currentTarget.setPointerCapture(e.pointerId);
+						},
+						onPointerMove: (e) => {
+							const p = lbPanRef.current;
+							if (!p) return;
+							setLbOffset({
+								x: p.origX + (e.clientX - p.startX),
+								y: p.origY + (e.clientY - p.startY)
+							});
+						},
+						onPointerUp: () => {
+							lbPanRef.current = null;
+						},
+						onTouchStart: (e) => {
+							if (e.touches.length === 2) {
+								const dx = e.touches[0].clientX - e.touches[1].clientX;
+								const dy = e.touches[0].clientY - e.touches[1].clientY;
+								lbPinchDistRef.current = Math.hypot(dx, dy);
+								lbPinchZoomRef.current = lbZoom;
+							}
+						},
+						onTouchMove: (e) => {
+							if (e.touches.length === 2 && lbPinchDistRef.current) {
+								const dx = e.touches[0].clientX - e.touches[1].clientX;
+								const dy = e.touches[0].clientY - e.touches[1].clientY;
+								const dist = Math.hypot(dx, dy);
+								const next = Number(Math.max(.5, Math.min(5, lbPinchZoomRef.current * (dist / lbPinchDistRef.current))).toFixed(2));
+								setLbZoom(next);
+								if (next <= 1) setLbOffset({
+									x: 0,
+									y: 0
+								});
+							}
+						},
+						onTouchEnd: () => {
+							lbPinchDistRef.current = null;
+						},
+						className: `flex-1 flex items-center justify-center overflow-hidden touch-none ${lbZoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"}`,
+						children: lightboxSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+							src: lightboxSrc,
+							alt: lightboxAttachment.name,
+							draggable: false,
+							style: {
+								transform: `translate(${lbOffset.x}px, ${lbOffset.y}px) scale(${lbZoom})`,
+								transition: lbPanRef.current ? "none" : "transform 120ms ease-out"
+							},
+							className: "max-h-[78vh] w-auto max-w-full rounded-xl object-contain shadow-2xl border border-white/15"
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "p-10 rounded-xl bg-white/10 text-white text-sm",
+							children: u.loadingPhoto
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-center text-[11px] text-stone-400 pt-2 shrink-0",
+						children: f.imageZoomHint
+					})
+				]
 			})
 		]
 	});
 };
 // src/components/CalendarView.tsx
-var CalendarView = ({ notes, accessToken, language, onOpenNote, onCreateNoteForDate, onRefreshPermissions }) => {
+var CalendarView = ({ notes, accessToken, language, onOpenNote, onCreateNoteForDate, onCreateQuickNoteOnDate, onMoveNoteToDate, onRefreshPermissions }) => {
 	const t = getTranslations(language);
 	const u = getUiStrings(language);
+	const f = getFeatureStrings(language);
 	const todayStr = formatDateYYYYMMDD(/* @__PURE__ */ new Date());
 	const [cursorDate, setCursorDate] = (0, import_react.useState)(() => {
 		const d = /* @__PURE__ */ new Date();
@@ -31688,6 +33511,9 @@ var CalendarView = ({ notes, accessToken, language, onOpenNote, onCreateNoteForD
 	const [pendingAction, setPendingAction] = (0, import_react.useState)(null);
 	const [mutatingCalendar, setMutatingCalendar] = (0, import_react.useState)(false);
 	const [statusNotice, setStatusNotice] = (0, import_react.useState)(null);
+	const [quickDraftText, setQuickDraftText] = (0, import_react.useState)("");
+	const [quickDraftColor, setQuickDraftColor] = (0, import_react.useState)("yellow");
+	const [dragOverDateStr, setDragOverDateStr] = (0, import_react.useState)(null);
 	const year = cursorDate.getFullYear();
 	const month = cursorDate.getMonth();
 	const fetchGoogleEvents = (0, import_react.useCallback)(async () => {
@@ -31941,6 +33767,62 @@ var CalendarView = ({ notes, accessToken, language, onOpenNote, onCreateNoteForD
 								]
 							})]
 						}),
+						onCreateQuickNoteOnDate && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-tour": "calendar-quick-note",
+							className: "mb-4 p-3 rounded-xl bg-stone-50 dark:bg-black/60 border border-stone-200 dark:border-white/10 space-y-2.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-xs font-display font-bold text-stone-800 dark:text-stone-200",
+									children: f.quickCalComposerTitle
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex items-center gap-1",
+									children: NOTE_COLORS.slice(0, 7).map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setQuickDraftColor(c.id),
+										"aria-label": c.name,
+										className: `w-4 h-4 rounded-full border transition-transform ${quickDraftColor === c.id ? "scale-125 border-stone-900 dark:border-white" : "border-black/10 opacity-75 hover:opacity-100"}`,
+										style: { backgroundColor: c.swatch }
+									}, c.id))
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-col sm:flex-row items-stretch sm:items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "text",
+									value: quickDraftText,
+									onChange: (e) => setQuickDraftText(e.target.value),
+									placeholder: f.quickCalPlaceholder,
+									className: "flex-1 min-w-0 px-3 py-2 rounded-lg bg-white dark:bg-[#0d0d10] border border-stone-200 dark:border-white/15 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-1.5 shrink-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										draggable: Boolean(quickDraftText.trim()),
+										onDragStart: (e) => {
+											if (!quickDraftText.trim()) return;
+											e.dataTransfer.setData("application/x-renknot-quick", JSON.stringify({
+												title: quickDraftText.trim(),
+												color: quickDraftColor
+											}));
+											e.dataTransfer.effectAllowed = "copy";
+										},
+										className: `px-3 py-2 rounded-lg border text-xs font-semibold flex items-center gap-1.5 select-none transition-opacity ${quickDraftText.trim() ? "cursor-grab active:cursor-grabbing border-amber-400 bg-amber-100/80 dark:bg-amber-950/50 text-amber-950 dark:text-amber-200" : "opacity-45 cursor-not-allowed border-stone-200 dark:border-white/10 text-stone-500"}`,
+										title: f.quickCalDragHint,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GripVertical, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.quickCalDragHint })]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										disabled: !quickDraftText.trim(),
+										onClick: () => {
+											if (!quickDraftText.trim()) return;
+											onCreateQuickNoteOnDate(quickDraftText.trim(), quickDraftColor, selectedDateStr);
+											setStatusNotice(f.quickCalCreatedToast(selectedDateStr.split("-").reverse().join(".")));
+											setQuickDraftText("");
+										},
+										className: "px-3 py-2 rounded-lg bg-stone-900 dark:bg-amber-400 disabled:opacity-40 text-white dark:text-stone-950 text-xs font-semibold whitespace-nowrap",
+										children: f.quickCalAddSelected
+									})]
+								})]
+							})]
+						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "grid grid-cols-7 gap-1 mb-1",
 							children: t.weekdaysMonFirst.map((day) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -31960,13 +33842,44 @@ var CalendarView = ({ notes, accessToken, language, onOpenNote, onCreateNoteForD
 									var _n$reminder2;
 									return ((_n$reminder2 = n.reminder) === null || _n$reminder2 === void 0 ? void 0 : _n$reminder2.enabled) && doesReminderOccurOnDate(n.reminder, cell.dateStr);
 								});
+								const isDragTarget = dragOverDateStr === cell.dateStr;
 								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => {
 										setSelectedDateStr(cell.dateStr);
 										setShowAddEventForm(false);
 									},
-									className: `min-h-[76px] sm:min-h-[86px] p-1.5 rounded-xl border text-left flex flex-col justify-between transition-colors ${isSelected ? "border-stone-900 dark:border-amber-400 bg-amber-50/70 dark:bg-amber-500/10" : "border-stone-100 dark:border-stone-800/80 hover:bg-stone-50 dark:hover:bg-stone-800/40"} ${!cell.inMonth ? "opacity-40" : ""}`,
+									onDragOver: (e) => {
+										if (e.dataTransfer.types.includes("application/x-renknot-quick") || e.dataTransfer.types.includes("application/x-renknot-note")) {
+											e.preventDefault();
+											setDragOverDateStr(cell.dateStr);
+										}
+									},
+									onDragLeave: () => {
+										if (dragOverDateStr === cell.dateStr) setDragOverDateStr(null);
+									},
+									onDrop: (e) => {
+										e.preventDefault();
+										setDragOverDateStr(null);
+										const quickRaw = e.dataTransfer.getData("application/x-renknot-quick");
+										const noteId = e.dataTransfer.getData("application/x-renknot-note");
+										if (quickRaw && onCreateQuickNoteOnDate) try {
+											var _parsed$title;
+											const parsed = JSON.parse(quickRaw);
+											if ((_parsed$title = parsed.title) === null || _parsed$title === void 0 ? void 0 : _parsed$title.trim()) {
+												onCreateQuickNoteOnDate(parsed.title.trim(), parsed.color || "yellow", cell.dateStr);
+												setSelectedDateStr(cell.dateStr);
+												setQuickDraftText("");
+												setStatusNotice(f.quickCalCreatedToast(cell.dateStr.split("-").reverse().join(".")));
+											}
+										} catch {}
+										else if (noteId && onMoveNoteToDate) {
+											onMoveNoteToDate(noteId, cell.dateStr);
+											setSelectedDateStr(cell.dateStr);
+											setStatusNotice(f.quickCalMovedToast(cell.dateStr.split("-").reverse().join(".")));
+										}
+									},
+									className: `min-h-[76px] sm:min-h-[86px] p-1.5 rounded-xl border text-left flex flex-col justify-between transition-all ${isDragTarget ? "border-amber-500 border-dashed ring-2 ring-amber-400/50 bg-amber-100/80 dark:bg-amber-900/40 scale-[1.02]" : isSelected ? "border-stone-900 dark:border-amber-400 bg-amber-50/70 dark:bg-amber-500/10" : "border-stone-100 dark:border-stone-800/80 hover:bg-stone-50 dark:hover:bg-stone-800/40"} ${!cell.inMonth ? "opacity-40" : ""}`,
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex items-center justify-between w-full",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -32151,10 +34064,15 @@ var CalendarView = ({ notes, accessToken, language, onOpenNote, onCreateNoteForD
 							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								className: "space-y-2.5",
 								children: selectedDayNotes.map((n) => {
-									var _n$reminder3, _n$reminder4;
+									var _n$reminder3, _n$reminder4, _n$reminder5;
 									const color = getNoteColorTheme(n.color);
 									const reminderToday = ((_n$reminder3 = n.reminder) === null || _n$reminder3 === void 0 ? void 0 : _n$reminder3.enabled) && doesReminderOccurOnDate(n.reminder, selectedDateStr);
 									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										draggable: Boolean(onMoveNoteToDate),
+										onDragStart: (e) => {
+											e.dataTransfer.setData("application/x-renknot-note", n.id);
+											e.dataTransfer.effectAllowed = "move";
+										},
 										className: `rounded-xl border overflow-hidden ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark}`,
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: `h-2 ${color.headerLight} ${color.headerDark}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "p-3 space-y-2",
@@ -32163,9 +34081,12 @@ var CalendarView = ({ notes, accessToken, language, onOpenNote, onCreateNoteForD
 												className: "cursor-pointer space-y-1",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 													className: "flex items-center justify-between gap-2",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: `font-display font-bold text-sm truncate ${color.textLight} ${color.textDark}`,
-														children: n.title.trim() || t.untitledNote
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: `font-display font-bold text-sm truncate flex items-center gap-1 ${color.textLight} ${color.textDark}`,
+														children: [onMoveNoteToDate && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GripVertical, { className: "w-3.5 h-3.5 opacity-45 shrink-0 cursor-grab" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "truncate",
+															children: n.title.trim() || t.untitledNote
+														})]
 													}), reminderToday && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 														className: `text-xs font-mono tabular-nums flex items-center gap-1 shrink-0 ${color.mutedLight} ${color.mutedDark}`,
 														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-3 h-3" }), (_n$reminder4 = n.reminder) === null || _n$reminder4 === void 0 ? void 0 : _n$reminder4.time]
@@ -32174,14 +34095,28 @@ var CalendarView = ({ notes, accessToken, language, onOpenNote, onCreateNoteForD
 													className: `text-xs truncate ${color.mutedLight} ${color.mutedDark}`,
 													children: n.type === "checklist" ? `${n.items.filter((i) => i.checked).length}/${n.items.length}` : n.content.trim() || t.emptyNotePlaceholder
 												})]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "pt-1 border-t border-black/5 dark:border-white/10 flex justify-end",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "pt-1 border-t border-black/5 dark:border-white/10 flex flex-wrap items-center justify-between gap-2",
+												children: [onMoveNoteToDate && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													type: "date",
+													value: ((_n$reminder5 = n.reminder) === null || _n$reminder5 === void 0 ? void 0 : _n$reminder5.date) || selectedDateStr,
+													onChange: (e) => {
+														const nextDate = e.target.value;
+														if (nextDate) {
+															onMoveNoteToDate(n.id, nextDate);
+															setSelectedDateStr(nextDate);
+															setStatusNotice(f.quickCalMovedToast(nextDate.split("-").reverse().join(".")));
+														}
+													},
+													title: f.quickCalMoveToDate,
+													"aria-label": f.quickCalMoveToDate,
+													className: "px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-[10px] font-mono border-0"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
 													onClick: () => handleRequestExportNoteToCalendar(n),
-													className: `text-[11px] font-semibold flex items-center gap-1 hover:underline ${color.textLight} ${color.textDark}`,
+													className: `text-[11px] font-semibold flex items-center gap-1 hover:underline ml-auto ${color.textLight} ${color.textDark}`,
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CalendarPlus, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.addToGoogleCalendar })]
-												})
+												})]
 											})]
 										})]
 									}, n.id);
@@ -32430,6 +34365,1349 @@ var RemindersView = ({ notes, nowMs, language, onOpenNote, onCancelAlarm, onSnoo
 						}, note.id);
 					})
 				})]
+			})
+		]
+	});
+};
+// src/components/ProjectsView.tsx
+var ProjectsView = ({ projects, notes, diagrams, language, activeProjectId, onSelectProject, onSaveProject, onDeleteProject, onCreateNoteInProject, onAssignNoteToProject, onCreateDiagramInProject, onAutoGenerateProjectDiagram, onOpenDiagram, onOpenNote, onTogglePin, onToggleChecklistItem, onArchive, onTrash, onRestore, onPermanentDelete, onDropFilesOnCard }) => {
+	const f = getFeatureStrings(language);
+	const t = getTranslations(language);
+	const [showModal, setShowModal] = (0, import_react.useState)(false);
+	const [editingProject, setEditingProject] = (0, import_react.useState)(null);
+	const [name, setName] = (0, import_react.useState)("");
+	const [description, setDescription] = (0, import_react.useState)("");
+	const [color, setColor] = (0, import_react.useState)("blue");
+	const [confirmDeleteId, setConfirmDeleteId] = (0, import_react.useState)(null);
+	const [assignNoteId, setAssignNoteId] = (0, import_react.useState)("");
+	const activeNotes = (0, import_react.useMemo)(() => notes.filter((n) => !n.trashed), [notes]);
+	const activeProject = (0, import_react.useMemo)(() => {
+		var _projects$find;
+		return (_projects$find = projects.find((p) => p.id === activeProjectId)) !== null && _projects$find !== void 0 ? _projects$find : null;
+	}, [projects, activeProjectId]);
+	const openCreateModal = () => {
+		setEditingProject(null);
+		setName("");
+		setDescription("");
+		setColor(NOTE_COLORS[projects.length % NOTE_COLORS.length].id);
+		setShowModal(true);
+	};
+	const openEditModal = (project) => {
+		setEditingProject(project);
+		setName(project.name);
+		setDescription(project.description);
+		setColor(project.color);
+		setShowModal(true);
+	};
+	const handleSubmit = (e) => {
+		e.preventDefault();
+		if (!name.trim()) return;
+		const now = Date.now();
+		const project = editingProject ? {
+			...editingProject,
+			name: name.trim(),
+			description: description.trim(),
+			color,
+			updatedAt: now
+		} : {
+			id: `proj_${now}_${Math.random().toString(36).slice(2, 6)}`,
+			name: name.trim(),
+			description: description.trim(),
+			color,
+			createdAt: now,
+			updatedAt: now
+		};
+		onSaveProject(project);
+		setShowModal(false);
+		if (!editingProject) onSelectProject(project.id);
+	};
+	const pendingDelete = projects.find((p) => p.id === confirmDeleteId);
+	if (activeProject) {
+		const projectNotes = activeNotes.filter((n) => n.projectId === activeProject.id);
+		const otherNotes = activeNotes.filter((n) => n.projectId !== activeProject.id);
+		const projectDiagrams = diagrams.filter((d) => d.projectId === activeProject.id);
+		const pColor = getNoteColorTheme(activeProject.color);
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "space-y-6",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: `rounded-2xl border p-5 flex flex-wrap items-start justify-between gap-4 ${pColor.surfaceLight} ${pColor.surfaceDark} ${pColor.borderLight} ${pColor.borderDark}`,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start gap-3 min-w-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => onSelectProject(null),
+							className: "p-2 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-black/15 dark:hover:bg-white/15 shrink-0",
+							title: f.backToProjects,
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { className: "w-4 h-4" })
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "min-w-0",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+									className: `font-display font-bold text-xl truncate ${pColor.textLight} ${pColor.textDark}`,
+									children: activeProject.name
+								}),
+								activeProject.description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: `text-xs mt-1 ${pColor.mutedLight} ${pColor.mutedDark}`,
+									children: activeProject.description
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: `text-[11px] font-mono mt-2 ${pColor.mutedLight} ${pColor.mutedDark}`,
+									children: [
+										f.notesCount(projectNotes.length),
+										" · ",
+										f.diagramsCount(projectDiagrams.length)
+									]
+								})
+							]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center gap-2",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => onCreateNoteInProject(activeProject.id),
+								className: "px-3.5 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-bold flex items-center gap-1.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.newNoteInProject })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => onCreateDiagramInProject(activeProject.id),
+								className: "px-3.5 py-2 rounded-xl border border-black/15 dark:border-white/20 bg-white/70 dark:bg-black/50 text-xs font-bold flex items-center gap-1.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GitBranch, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.newDiagramInProject })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => onAutoGenerateProjectDiagram(activeProject),
+								className: "px-3.5 py-2 rounded-xl bg-amber-400/90 text-stone-950 text-xs font-bold flex items-center gap-1.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.autoDiagramFromProject })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => openEditModal(activeProject),
+								className: "p-2 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-black/15",
+								title: f.editProject,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "w-4 h-4" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setConfirmDeleteId(activeProject.id),
+								className: "p-2 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-500/25",
+								title: f.deleteProject,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4" })
+							})
+						]
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					className: "space-y-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+						className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100 flex items-center gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GitBranch, { className: "w-4 h-4 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+							f.projectDiagramsHeading,
+							" (",
+							projectDiagrams.length,
+							")"
+						] })]
+					}), projectDiagrams.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-stone-500 dark:text-stone-400 rounded-xl border border-dashed border-stone-300 dark:border-white/15 p-4",
+						children: f.noProjectDiagrams
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3",
+						children: projectDiagrams.map((d) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => onOpenDiagram(d.id, activeProject.id),
+							className: "p-3.5 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#090909] text-left hover:border-amber-400 transition-colors",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100 truncate",
+								children: d.title
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "text-[11px] text-stone-500 dark:text-stone-400 mt-0.5",
+								children: [
+									d.layout === "mindmap" ? f.layoutMindmap : f.layoutFlow,
+									" ·",
+									" ",
+									f.diagramCountNodes(d.nodes.length)
+								]
+							})]
+						}, d.id))
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					className: "space-y-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+							className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100",
+							children: [
+								f.projectNotesHeading,
+								" (",
+								projectNotes.length,
+								")"
+							]
+						}), otherNotes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-1.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+								value: assignNoteId,
+								onChange: (e) => setAssignNoteId(e.target.value),
+								className: "max-w-[200px] px-2.5 py-1.5 rounded-lg border border-stone-200 dark:border-white/15 bg-white dark:bg-[#090909] text-xs text-stone-800 dark:text-stone-200",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "",
+									children: f.selectNoteToAssign
+								}), otherNotes.map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: n.id,
+									children: n.title.trim() || getAutoTitleForNote(n) || t.untitledNote
+								}, n.id))]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								disabled: !assignNoteId,
+								onClick: () => {
+									if (assignNoteId) {
+										onAssignNoteToProject(assignNoteId, activeProject.id);
+										setAssignNoteId("");
+									}
+								},
+								className: "px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-amber-400 disabled:opacity-40 text-white dark:text-stone-950 text-xs font-semibold",
+								children: f.assignExistingNote
+							})]
+						})]
+					}), projectNotes.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-stone-500 dark:text-stone-400 rounded-xl border border-dashed border-stone-300 dark:border-white/15 p-6 text-center",
+						children: f.noProjectNotes
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4",
+						children: projectNotes.map((note) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NoteCard, {
+							note,
+							layout: "grid",
+							language,
+							projectName: activeProject.name,
+							projectColor: activeProject.color,
+							onOpen: onOpenNote,
+							onTogglePin,
+							onToggleChecklistItem,
+							onArchive,
+							onTrash,
+							onRestore,
+							onPermanentDelete,
+							onDropFiles: onDropFilesOnCard
+						}, note.id))
+					})]
+				}),
+				showModal && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProjectFormModal, {
+					editing: editingProject,
+					name,
+					description,
+					color,
+					language,
+					onChangeName: setName,
+					onChangeDescription: setDescription,
+					onChangeColor: setColor,
+					onSubmit: handleSubmit,
+					onClose: () => setShowModal(false)
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
+					open: Boolean(pendingDelete),
+					language,
+					title: f.deleteProject,
+					description: f.deleteProjectConfirm((pendingDelete === null || pendingDelete === void 0 ? void 0 : pendingDelete.name) || ""),
+					confirmLabel: t.deleteLabel,
+					variant: "danger",
+					onConfirm: () => {
+						if (confirmDeleteId) {
+							onDeleteProject(confirmDeleteId);
+							if (activeProjectId === confirmDeleteId) onSelectProject(null);
+						}
+						setConfirmDeleteId(null);
+					},
+					onCancel: () => setConfirmDeleteId(null)
+				})
+			]
+		});
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-5",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-start justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+					className: "font-display font-bold text-xl text-stone-900 dark:text-stone-100 flex items-center gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderKanban, { className: "w-5 h-5 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.projectsTitle })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-xs text-stone-500 dark:text-stone-400 mt-1",
+					children: f.projectsSubtitle
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					"data-tour": "projects-add",
+					onClick: openCreateModal,
+					className: "min-h-[40px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-bold flex items-center gap-1.5 hover:opacity-90",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.newProject })]
+				})]
+			}),
+			projects.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rounded-2xl border border-dashed border-stone-300 dark:border-white/15 py-16 px-6 text-center bg-white/60 dark:bg-[#090909]/60 space-y-3",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderKanban, { className: "w-10 h-10 mx-auto text-stone-400" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "font-display font-bold text-base text-stone-800 dark:text-stone-200",
+						children: f.noProjectsTitle
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-stone-500 dark:text-stone-400 max-w-md mx-auto",
+						children: f.noProjectsDesc
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: openCreateModal,
+						className: "mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-bold",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.newProject })]
+					})
+				]
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4",
+				children: projects.map((proj) => {
+					const pColor = getNoteColorTheme(proj.color);
+					const nCount = activeNotes.filter((n) => n.projectId === proj.id).length;
+					const dCount = diagrams.filter((d) => d.projectId === proj.id).length;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						onClick: () => onSelectProject(proj.id),
+						className: `group rounded-2xl border overflow-hidden cursor-pointer hover:-translate-y-0.5 transition-all ${pColor.surfaceLight} ${pColor.surfaceDark} ${pColor.borderLight} ${pColor.borderDark}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: `h-2.5 ${pColor.headerLight} ${pColor.headerDark}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "p-4 space-y-2.5",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-start justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+										className: `font-display font-bold text-base truncate ${pColor.textLight} ${pColor.textDark}`,
+										children: proj.name
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-0.5 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity",
+										onClick: (e) => e.stopPropagation(),
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => openEditModal(proj),
+											className: "p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10",
+											title: f.editProject,
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenLine, { className: "w-3.5 h-3.5" })
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setConfirmDeleteId(proj.id),
+											className: "p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-500/15",
+											title: f.deleteProject,
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" })
+										})]
+									})]
+								}),
+								proj.description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: `text-xs line-clamp-2 ${pColor.mutedLight} ${pColor.mutedDark}`,
+									children: proj.description
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: `pt-2 border-t border-black/5 dark:border-white/10 flex items-center gap-3 text-[11px] font-mono ${pColor.mutedLight} ${pColor.mutedDark}`,
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.notesCount(nCount) }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "·" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.diagramsCount(dCount) })
+									]
+								})
+							]
+						})]
+					}, proj.id);
+				})
+			}),
+			showModal && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProjectFormModal, {
+				editing: editingProject,
+				name,
+				description,
+				color,
+				language,
+				onChangeName: setName,
+				onChangeDescription: setDescription,
+				onChangeColor: setColor,
+				onSubmit: handleSubmit,
+				onClose: () => setShowModal(false)
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
+				open: Boolean(pendingDelete),
+				language,
+				title: f.deleteProject,
+				description: f.deleteProjectConfirm((pendingDelete === null || pendingDelete === void 0 ? void 0 : pendingDelete.name) || ""),
+				confirmLabel: t.deleteLabel,
+				variant: "danger",
+				onConfirm: () => {
+					if (confirmDeleteId) onDeleteProject(confirmDeleteId);
+					setConfirmDeleteId(null);
+				},
+				onCancel: () => setConfirmDeleteId(null)
+			})
+		]
+	});
+};
+var ProjectFormModal = ({ editing, name, description, color, language, onChangeName, onChangeDescription, onChangeColor, onSubmit, onClose }) => {
+	const f = getFeatureStrings(language);
+	const t = getTranslations(language);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "fixed inset-0 z-[65] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4",
+		onClick: onClose,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+			onSubmit,
+			onClick: (e) => e.stopPropagation(),
+			className: "w-full max-w-md rounded-2xl border border-stone-200 dark:border-white/15 bg-white dark:bg-[#090909] p-5 space-y-4 shadow-2xl",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-between gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "font-display font-bold text-base text-stone-900 dark:text-stone-100",
+						children: editing ? f.editProject : f.newProject
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onClose,
+						className: "p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-1.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+						className: "text-xs font-semibold text-stone-700 dark:text-stone-300",
+						children: f.projectNameLabel
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "text",
+						required: true,
+						value: name,
+						onChange: (e) => onChangeName(e.target.value),
+						placeholder: f.projectNamePlaceholder,
+						className: "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400"
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-1.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+						className: "text-xs font-semibold text-stone-700 dark:text-stone-300",
+						children: f.projectDescLabel
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+						rows: 3,
+						value: description,
+						onChange: (e) => onChangeDescription(e.target.value),
+						placeholder: f.projectDescPlaceholder,
+						className: "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400"
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-1.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+						className: "text-xs font-semibold text-stone-700 dark:text-stone-300",
+						children: f.projectColorLabel
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "flex flex-wrap gap-2",
+						children: NOTE_COLORS.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => onChangeColor(c.id),
+							className: `w-7 h-7 rounded-full border-2 transition-transform ${color === c.id ? "scale-110 border-stone-900 dark:border-white" : "border-transparent"}`,
+							style: { backgroundColor: c.swatch }
+						}, c.id))
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-end gap-2 pt-1",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onClose,
+						className: "px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/10",
+						children: t.cancel
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "submit",
+						className: "px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-bold",
+						children: t.save
+					})]
+				})
+			]
+		})
+	});
+};
+// src/components/DiagramsView.tsx
+var SHAPES = [
+	"rect",
+	"rounded",
+	"ellipse",
+	"diamond"
+];
+var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagramId, filterProjectId, onSelectDiagram, onSaveDiagram, onDeleteDiagram, onOpenLinkedNote }) => {
+	var _projects$, _notes$find, _activeDiagram$nodes$, _activeDiagram$edges$;
+	const f = getFeatureStrings(language);
+	const t = getTranslations(language);
+	const [projectFilter, setProjectFilter] = (0, import_react.useState)(filterProjectId || "all");
+	const [confirmDeleteId, setConfirmDeleteId] = (0, import_react.useState)(null);
+	const [selectedNodeId, setSelectedNodeId] = (0, import_react.useState)(null);
+	const [selectedEdgeId, setSelectedEdgeId] = (0, import_react.useState)(null);
+	const [connectMode, setConnectMode] = (0, import_react.useState)(false);
+	const [connectSourceId, setConnectSourceId] = (0, import_react.useState)(null);
+	const [zoom, setZoom] = (0, import_react.useState)(1);
+	const [pan, setPan] = (0, import_react.useState)({
+		x: 0,
+		y: 0
+	});
+	const dragStateRef = (0, import_react.useRef)(null);
+	const canvasWrapRef = (0, import_react.useRef)(null);
+	const [showAutoModal, setShowAutoModal] = (0, import_react.useState)(false);
+	const [autoSource, setAutoSource] = (0, import_react.useState)("text");
+	const [autoLayout, setAutoLayout] = (0, import_react.useState)("flow");
+	const [autoProjectId, setAutoProjectId] = (0, import_react.useState)(filterProjectId || ((_projects$ = projects[0]) === null || _projects$ === void 0 ? void 0 : _projects$.id) || "");
+	const [autoNoteId, setAutoNoteId] = (0, import_react.useState)(((_notes$find = notes.find((n) => !n.trashed)) === null || _notes$find === void 0 ? void 0 : _notes$find.id) || "");
+	const [autoText, setAutoText] = (0, import_react.useState)("");
+	const [autoTitle, setAutoTitle] = (0, import_react.useState)("");
+	const [autoError, setAutoError] = (0, import_react.useState)(null);
+	(0, import_react.useEffect)(() => {
+		if (filterProjectId) setProjectFilter(filterProjectId);
+	}, [filterProjectId]);
+	const activeDiagram = (0, import_react.useMemo)(() => {
+		var _diagrams$find;
+		return (_diagrams$find = diagrams.find((d) => d.id === activeDiagramId)) !== null && _diagrams$find !== void 0 ? _diagrams$find : null;
+	}, [diagrams, activeDiagramId]);
+	(0, import_react.useEffect)(() => {
+		setSelectedNodeId(null);
+		setSelectedEdgeId(null);
+		setConnectMode(false);
+		setConnectSourceId(null);
+		setZoom(1);
+		setPan({
+			x: 0,
+			y: 0
+		});
+	}, [activeDiagramId]);
+	const activeNotes = (0, import_react.useMemo)(() => notes.filter((n) => !n.trashed), [notes]);
+	const projectMap = (0, import_react.useMemo)(() => new Map(projects.map((p) => [p.id, p])), [projects]);
+	const filteredDiagrams = (0, import_react.useMemo)(() => {
+		const sorted = [...diagrams].sort((a, b) => b.updatedAt - a.updatedAt);
+		if (projectFilter === "all") return sorted;
+		if (projectFilter === "standalone") return sorted.filter((d) => !d.projectId);
+		return sorted.filter((d) => d.projectId === projectFilter);
+	}, [diagrams, projectFilter]);
+	const handleCreateBlank = (targetProjectId) => {
+		const now = Date.now();
+		const id = `diag_${now}_${Math.random().toString(36).slice(2, 6)}`;
+		const firstNode = {
+			id: `node_${now}_1`,
+			label: f.diagramNodeDefault,
+			x: 340,
+			y: 120,
+			width: 170,
+			height: 58,
+			shape: "ellipse",
+			color: "blue"
+		};
+		const next = {
+			id,
+			title: `${f.newDiagram} ${diagrams.length + 1}`,
+			projectId: targetProjectId !== null && targetProjectId !== void 0 ? targetProjectId : projectFilter !== "all" && projectFilter !== "standalone" ? projectFilter : null,
+			layout: "flow",
+			nodes: [firstNode],
+			edges: [],
+			createdAt: now,
+			updatedAt: now
+		};
+		onSaveDiagram(next);
+		onSelectDiagram(next.id);
+	};
+	const handleRunAutoGenerate = (e) => {
+		e.preventDefault();
+		setAutoError(null);
+		let generated = null;
+		if (autoSource === "project") {
+			const proj = projects.find((p) => p.id === autoProjectId);
+			if (!proj) {
+				setAutoError(f.autoGenEmptyError);
+				return;
+			}
+			generated = generateDiagramFromProject(proj, activeNotes.filter((n) => n.projectId === proj.id), autoLayout, autoTitle);
+		} else if (autoSource === "note") {
+			const note = activeNotes.find((n) => n.id === autoNoteId);
+			if (!note) {
+				setAutoError(f.autoGenEmptyError);
+				return;
+			}
+			generated = generateDiagramFromNote(note, autoLayout, autoTitle);
+		} else {
+			if (!autoText.trim()) {
+				setAutoError(f.autoGenEmptyError);
+				return;
+			}
+			generated = generateDiagramFromText(autoTitle, autoText, autoLayout, projectFilter !== "all" && projectFilter !== "standalone" ? projectFilter : null);
+		}
+		if (generated) {
+			onSaveDiagram(generated);
+			onSelectDiagram(generated.id);
+			setShowAutoModal(false);
+			setAutoTitle("");
+			setAutoText("");
+		}
+	};
+	const updateActiveDiagram = (updater) => {
+		if (!activeDiagram) return;
+		onSaveDiagram({
+			...updater(activeDiagram),
+			updatedAt: Date.now()
+		});
+	};
+	const handleAddNode = () => {
+		if (!activeDiagram) return;
+		const count = activeDiagram.nodes.length;
+		const newNode = {
+			id: `node_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+			label: `${f.diagramNodeDefault} ${count + 1}`,
+			x: 240 + count % 4 * 40 - pan.x / zoom,
+			y: 120 + count % 4 * 35 - pan.y / zoom,
+			width: 170,
+			height: 58,
+			shape: "rounded",
+			color: NOTE_COLORS[count % NOTE_COLORS.length].id
+		};
+		updateActiveDiagram((d) => ({
+			...d,
+			nodes: [...d.nodes, newNode]
+		}));
+		setSelectedNodeId(newNode.id);
+		setSelectedEdgeId(null);
+	};
+	const handleDeleteSelected = () => {
+		if (!activeDiagram) return;
+		if (selectedNodeId) {
+			updateActiveDiagram((d) => ({
+				...d,
+				nodes: d.nodes.filter((n) => n.id !== selectedNodeId),
+				edges: d.edges.filter((e) => e.source !== selectedNodeId && e.target !== selectedNodeId)
+			}));
+			setSelectedNodeId(null);
+		} else if (selectedEdgeId) {
+			updateActiveDiagram((d) => ({
+				...d,
+				edges: d.edges.filter((e) => e.id !== selectedEdgeId)
+			}));
+			setSelectedEdgeId(null);
+		}
+	};
+	const handleFitView = () => {
+		if (!activeDiagram || activeDiagram.nodes.length === 0 || !canvasWrapRef.current) {
+			setZoom(1);
+			setPan({
+				x: 0,
+				y: 0
+			});
+			return;
+		}
+		const rect = canvasWrapRef.current.getBoundingClientRect();
+		const minX = Math.min(...activeDiagram.nodes.map((n) => n.x)) - 40;
+		const minY = Math.min(...activeDiagram.nodes.map((n) => n.y)) - 40;
+		const maxX = Math.max(...activeDiagram.nodes.map((n) => n.x + n.width)) + 40;
+		const maxY = Math.max(...activeDiagram.nodes.map((n) => n.y + n.height)) + 40;
+		const contentW = Math.max(200, maxX - minX);
+		const contentH = Math.max(200, maxY - minY);
+		const nextZoom = Math.max(.35, Math.min(1.25, Math.min(rect.width / contentW, rect.height / contentH)));
+		setZoom(Number(nextZoom.toFixed(2)));
+		setPan({
+			x: Math.round((rect.width - contentW * nextZoom) / 2 - minX * nextZoom),
+			y: Math.round((rect.height - contentH * nextZoom) / 2 - minY * nextZoom)
+		});
+	};
+	const handleCanvasPointerDown = (e) => {
+		if (e.target !== e.currentTarget && !e.target.dataset.canvasBg) return;
+		setSelectedNodeId(null);
+		setSelectedEdgeId(null);
+		dragStateRef.current = {
+			kind: "pan",
+			startX: e.clientX,
+			startY: e.clientY,
+			origX: pan.x,
+			origY: pan.y
+		};
+		e.currentTarget.setPointerCapture(e.pointerId);
+	};
+	const handleNodePointerDown = (e, node) => {
+		e.stopPropagation();
+		if (connectMode) {
+			if (!connectSourceId) {
+				setConnectSourceId(node.id);
+				setSelectedNodeId(node.id);
+			} else if (connectSourceId !== node.id) {
+				if (!(activeDiagram === null || activeDiagram === void 0 ? void 0 : activeDiagram.edges.some((ed) => ed.source === connectSourceId && ed.target === node.id))) {
+					const newEdge = {
+						id: `edge_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+						source: connectSourceId,
+						target: node.id
+					};
+					updateActiveDiagram((d) => ({
+						...d,
+						edges: [...d.edges, newEdge]
+					}));
+				}
+				setConnectSourceId(null);
+				setConnectMode(false);
+				setSelectedNodeId(node.id);
+			} else setConnectSourceId(null);
+			return;
+		}
+		setSelectedNodeId(node.id);
+		setSelectedEdgeId(null);
+		dragStateRef.current = {
+			kind: "node",
+			id: node.id,
+			startX: e.clientX,
+			startY: e.clientY,
+			origX: node.x,
+			origY: node.y
+		};
+		e.currentTarget.setPointerCapture(e.pointerId);
+	};
+	const handlePointerMove = (e) => {
+		const drag = dragStateRef.current;
+		if (!drag || !activeDiagram) return;
+		const dx = e.clientX - drag.startX;
+		const dy = e.clientY - drag.startY;
+		if (drag.kind === "pan") setPan({
+			x: drag.origX + dx,
+			y: drag.origY + dy
+		});
+		else if (drag.kind === "node" && drag.id) {
+			const nextX = Math.round(drag.origX + dx / zoom);
+			const nextY = Math.round(drag.origY + dy / zoom);
+			updateActiveDiagram((d) => ({
+				...d,
+				nodes: d.nodes.map((n) => n.id === drag.id ? {
+					...n,
+					x: nextX,
+					y: nextY
+				} : n)
+			}));
+		}
+	};
+	const handlePointerUp = () => {
+		dragStateRef.current = null;
+	};
+	const handleWheel = (e) => {
+		if (!activeDiagram) return;
+		e.preventDefault();
+		const delta = e.deltaY < 0 ? .1 : -.1;
+		setZoom((z) => Number(Math.max(.3, Math.min(2.4, z + delta)).toFixed(2)));
+	};
+	const selectedNode = (_activeDiagram$nodes$ = activeDiagram === null || activeDiagram === void 0 ? void 0 : activeDiagram.nodes.find((n) => n.id === selectedNodeId)) !== null && _activeDiagram$nodes$ !== void 0 ? _activeDiagram$nodes$ : null;
+	const selectedEdge = (_activeDiagram$edges$ = activeDiagram === null || activeDiagram === void 0 ? void 0 : activeDiagram.edges.find((e) => e.id === selectedEdgeId)) !== null && _activeDiagram$edges$ !== void 0 ? _activeDiagram$edges$ : null;
+	const nodeMap = (0, import_react.useMemo)(() => {
+		var _activeDiagram$nodes;
+		return new Map(((_activeDiagram$nodes = activeDiagram === null || activeDiagram === void 0 ? void 0 : activeDiagram.nodes) !== null && _activeDiagram$nodes !== void 0 ? _activeDiagram$nodes : []).map((n) => [n.id, n]));
+	}, [activeDiagram]);
+	if (activeDiagram) {
+		const pendingDelete = diagrams.find((d) => d.id === confirmDeleteId);
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "space-y-3",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#090909] p-3 flex flex-wrap items-center justify-between gap-2.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-2 min-w-0 flex-1",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => onSelectDiagram(null),
+								className: "p-2 rounded-xl border border-stone-200 dark:border-white/15 hover:bg-stone-100 dark:hover:bg-white/10 text-stone-700 dark:text-stone-200 shrink-0",
+								title: f.backToDiagrams,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { className: "w-4 h-4" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: activeDiagram.title,
+								onChange: (e) => updateActiveDiagram((d) => ({
+									...d,
+									title: e.target.value
+								})),
+								placeholder: f.diagramTitlePlaceholder,
+								className: "min-w-0 flex-1 bg-transparent font-display font-bold text-base text-stone-900 dark:text-stone-100 focus:outline-none border-b border-transparent focus:border-amber-500 px-1 py-0.5"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+								value: activeDiagram.projectId || "",
+								onChange: (e) => updateActiveDiagram((d) => ({
+									...d,
+									projectId: e.target.value || null
+								})),
+								className: "hidden sm:block px-2.5 py-1.5 rounded-lg border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-800 dark:text-stone-200",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "",
+									children: f.noProjectOption
+								}), projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: p.id,
+									children: p.name
+								}, p.id))]
+							})
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center gap-1.5",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: handleAddNode,
+								className: "px-3 py-1.5 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-semibold flex items-center gap-1.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.addNode })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => {
+									setConnectMode((v) => !v);
+									setConnectSourceId(null);
+								},
+								className: `px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 ${connectMode ? "bg-sky-500 text-white border-sky-500" : "border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10"}`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: connectMode ? f.cancelConnect : f.connectNodes })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => onSaveDiagram(applyAutoLayout(activeDiagram, activeDiagram.layout === "flow" ? "flow" : "mindmap")),
+								title: f.autoLayout,
+								className: "px-2.5 py-1.5 rounded-xl border border-stone-200 dark:border-white/15 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center gap-1.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WandSparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "hidden md:inline",
+									children: f.autoLayout
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => onSaveDiagram(applyAutoLayout(activeDiagram, activeDiagram.layout === "flow" ? "mindmap" : "flow")),
+								className: "px-2.5 py-1.5 rounded-xl border border-stone-200 dark:border-white/15 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10",
+								children: activeDiagram.layout === "flow" ? f.layoutMindmap : f.layoutFlow
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => downloadDiagramAsSvg(activeDiagram, isDark),
+								className: "px-2.5 py-1.5 rounded-xl border border-stone-200 dark:border-white/15 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center gap-1",
+								title: f.exportSvg,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "SVG" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => void downloadDiagramAsPng(activeDiagram, isDark),
+								className: "px-2.5 py-1.5 rounded-xl border border-stone-200 dark:border-white/15 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center gap-1",
+								title: f.exportPng,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image$1, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "PNG" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setConfirmDeleteId(activeDiagram.id),
+								className: "p-2 rounded-xl border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30",
+								title: t.deleteLabel,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" })
+							})
+						]
+					})]
+				}),
+				connectMode && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "px-3.5 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-700/50 text-sky-800 dark:text-sky-200 text-xs font-medium",
+					children: f.connectModeHint
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						ref: canvasWrapRef,
+						onPointerDown: handleCanvasPointerDown,
+						onPointerMove: handlePointerMove,
+						onPointerUp: handlePointerUp,
+						onWheel: handleWheel,
+						className: "lg:col-span-9 relative h-[520px] sm:h-[600px] rounded-2xl border border-stone-200 dark:border-white/10 overflow-hidden bg-stone-50 dark:bg-[#050507] touch-none select-none cursor-grab active:cursor-grabbing",
+						style: {
+							backgroundImage: isDark ? "radial-gradient(rgba(255,255,255,0.09) 1px, transparent 1px)" : "radial-gradient(rgba(28,25,23,0.12) 1px, transparent 1px)",
+							backgroundSize: `${24 * zoom}px ${24 * zoom}px`,
+							backgroundPosition: `${pan.x}px ${pan.y}px`
+						},
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-canvas-bg": "true",
+							className: "absolute inset-0 origin-top-left",
+							style: { transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` },
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+								className: "overflow-visible pointer-events-none",
+								style: {
+									width: 1,
+									height: 1
+								},
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("marker", {
+									id: "diag-arrow",
+									markerWidth: "10",
+									markerHeight: "10",
+									refX: "9",
+									refY: "3",
+									orient: "auto",
+									markerUnits: "strokeWidth",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+										d: "M0,0 L0,6 L9,3 z",
+										fill: isDark ? "#A8A29E" : "#57534E"
+									})
+								}) }), activeDiagram.edges.map((edge) => {
+									const s = nodeMap.get(edge.source);
+									const tgt = nodeMap.get(edge.target);
+									if (!s || !tgt) return null;
+									const x1 = s.x + s.width / 2;
+									const y1 = s.y + s.height / 2;
+									const x2 = tgt.x + tgt.width / 2;
+									const y2 = tgt.y + tgt.height / 2;
+									const mx = (x1 + x2) / 2;
+									const my = (y1 + y2) / 2;
+									const isSel = edge.id === selectedEdgeId;
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", { children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+											x1,
+											y1,
+											x2,
+											y2,
+											stroke: "transparent",
+											strokeWidth: 16,
+											className: "pointer-events-auto cursor-pointer",
+											onClick: (ev) => {
+												ev.stopPropagation();
+												setSelectedEdgeId(edge.id);
+												setSelectedNodeId(null);
+											}
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+											x1,
+											y1,
+											x2,
+											y2,
+											stroke: isSel ? "#0EA5E9" : isDark ? "#A8A29E" : "#57534E",
+											strokeWidth: isSel ? 3 : 2,
+											markerEnd: "url(#diag-arrow)"
+										}),
+										edge.label && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("text", {
+											x: mx,
+											y: my - 8,
+											textAnchor: "middle",
+											fontSize: 12,
+											fontWeight: 600,
+											fill: isDark ? "#E7E5E4" : "#292524",
+											children: edge.label
+										})
+									] }, edge.id);
+								})]
+							}), activeDiagram.nodes.map((node) => {
+								const theme = getNoteColorTheme(node.color);
+								const isSel = node.id === selectedNodeId;
+								const isSrc = node.id === connectSourceId;
+								const radiusClass = node.shape === "ellipse" ? "rounded-full" : node.shape === "rounded" ? "rounded-2xl" : node.shape === "diamond" ? "rounded-xl" : "rounded-md";
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									onPointerDown: (e) => handleNodePointerDown(e, node),
+									style: {
+										left: node.x,
+										top: node.y,
+										width: node.width,
+										height: node.height,
+										borderColor: isSrc ? "#0EA5E9" : theme.swatch,
+										transform: node.shape === "diamond" ? "skewX(-12deg)" : void 0
+									},
+									className: `absolute flex items-center justify-center px-3 text-center border-2 bg-white dark:bg-[#111114] text-stone-900 dark:text-stone-100 shadow-sm cursor-move transition-shadow ${radiusClass} ${isSel ? "ring-2 ring-sky-400 shadow-md z-10" : ""} ${isSrc ? "ring-4 ring-sky-400/50" : ""}`,
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										style: { transform: node.shape === "diamond" ? "skewX(12deg)" : void 0 },
+										className: "text-xs font-semibold leading-snug line-clamp-2 break-words",
+										children: node.label
+									})
+								}, node.id);
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "absolute bottom-3 right-3 flex items-center gap-1 p-1 rounded-xl bg-white/90 dark:bg-black/85 border border-stone-200 dark:border-white/15 shadow-sm backdrop-blur-sm",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setZoom((z) => Number(Math.max(.3, z - .15).toFixed(2))),
+									className: "p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10 text-stone-700 dark:text-stone-200",
+									title: f.zoomOut,
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ZoomOut, { className: "w-4 h-4" })
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "px-1.5 text-[11px] font-mono tabular-nums text-stone-700 dark:text-stone-300",
+									children: [Math.round(zoom * 100), "%"]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setZoom((z) => Number(Math.min(2.4, z + .15).toFixed(2))),
+									className: "p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10 text-stone-700 dark:text-stone-200",
+									title: f.zoomIn,
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ZoomIn, { className: "w-4 h-4" })
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: handleFitView,
+									className: "p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10 text-stone-700 dark:text-stone-200",
+									title: f.fitView,
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Maximize2, { className: "w-4 h-4" })
+								})
+							]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "lg:col-span-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#090909] p-4 space-y-4",
+						children: selectedNode ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-3.5",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-semibold text-stone-600 dark:text-stone-400",
+										children: f.nodeLabel
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+										rows: 2,
+										value: selectedNode.label,
+										onChange: (e) => updateActiveDiagram((d) => ({
+											...d,
+											nodes: d.nodes.map((n) => n.id === selectedNode.id ? {
+												...n,
+												label: e.target.value
+											} : n)
+										})),
+										className: "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400"
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-semibold text-stone-600 dark:text-stone-400",
+										children: f.nodeShape
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "grid grid-cols-2 gap-1.5",
+										children: SHAPES.map((shape) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => updateActiveDiagram((d) => ({
+												...d,
+												nodes: d.nodes.map((n) => n.id === selectedNode.id ? {
+													...n,
+													shape
+												} : n)
+											})),
+											className: `px-2 py-1.5 rounded-lg border text-[11px] font-semibold ${selectedNode.shape === shape ? "border-stone-900 dark:border-amber-400 bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-300"}`,
+											children: shape === "rect" ? f.shapeRect : shape === "rounded" ? f.shapeRounded : shape === "ellipse" ? f.shapeEllipse : f.shapeDiamond
+										}, shape))
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-semibold text-stone-600 dark:text-stone-400",
+										children: f.nodeColor
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex flex-wrap gap-1.5",
+										children: NOTE_COLORS.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => updateActiveDiagram((d) => ({
+												...d,
+												nodes: d.nodes.map((n) => n.id === selectedNode.id ? {
+													...n,
+													color: c.id
+												} : n)
+											})),
+											className: `w-6 h-6 rounded-full border-2 transition-transform ${selectedNode.color === c.id ? "scale-110 border-stone-900 dark:border-white" : "border-transparent"}`,
+											style: { backgroundColor: c.swatch }
+										}, c.id))
+									})]
+								}),
+								selectedNode.noteId && notes.some((n) => n.id === selectedNode.noteId) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => onOpenLinkedNote(selectedNode.noteId),
+									className: "w-full py-2 rounded-xl bg-amber-400 text-stone-950 text-xs font-bold flex items-center justify-center gap-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.openLinkedNote })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: handleDeleteSelected,
+									className: "w-full py-2 rounded-xl border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-rose-50 dark:hover:bg-rose-950/30",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.deleteSelected })]
+								})
+							]
+						}) : selectedEdge ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-3",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-xs font-bold text-stone-800 dark:text-stone-200",
+									children: f.selectedEdge
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "text",
+									value: selectedEdge.label || "",
+									onChange: (e) => updateActiveDiagram((d) => ({
+										...d,
+										edges: d.edges.map((ed) => ed.id === selectedEdge.id ? {
+											...ed,
+											label: e.target.value
+										} : ed)
+									})),
+									placeholder: f.edgeLabelPlaceholder,
+									className: "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: handleDeleteSelected,
+									className: "w-full py-2 rounded-xl border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center justify-center gap-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.deleteEdge })]
+								})
+							]
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "h-full flex flex-col items-center justify-center text-center py-10 space-y-2 text-stone-500 dark:text-stone-400",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GitBranch, { className: "w-8 h-8 opacity-40" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs leading-relaxed",
+								children: f.selectElementHint
+							})]
+						})
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
+					open: Boolean(pendingDelete),
+					language,
+					title: t.deleteLabel,
+					description: f.deleteDiagramConfirm((pendingDelete === null || pendingDelete === void 0 ? void 0 : pendingDelete.title) || ""),
+					confirmLabel: t.deleteLabel,
+					variant: "danger",
+					onConfirm: () => {
+						if (confirmDeleteId) {
+							onDeleteDiagram(confirmDeleteId);
+							if (activeDiagramId === confirmDeleteId) onSelectDiagram(null);
+						}
+						setConfirmDeleteId(null);
+					},
+					onCancel: () => setConfirmDeleteId(null)
+				})
+			]
+		});
+	}
+	const pendingDelete = diagrams.find((d) => d.id === confirmDeleteId);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-5",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-start justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+					className: "font-display font-bold text-xl text-stone-900 dark:text-stone-100 flex items-center gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GitBranch, { className: "w-5 h-5 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.diagramsTitle })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-xs text-stone-500 dark:text-stone-400 mt-1",
+					children: f.diagramsSubtitle
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						"data-tour": "diagrams-auto",
+						onClick: () => {
+							var _projects$2, _activeNotes$;
+							setAutoError(null);
+							setAutoProjectId(((_projects$2 = projects[0]) === null || _projects$2 === void 0 ? void 0 : _projects$2.id) || "");
+							setAutoNoteId(((_activeNotes$ = activeNotes[0]) === null || _activeNotes$ === void 0 ? void 0 : _activeNotes$.id) || "");
+							setShowAutoModal(true);
+						},
+						className: "min-h-[40px] px-4 py-2 rounded-xl border border-amber-400 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 text-xs font-bold flex items-center gap-1.5 hover:opacity-90",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.autoGenerateDiagram })]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						"data-tour": "diagrams-add",
+						onClick: () => handleCreateBlank(),
+						className: "min-h-[40px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-bold flex items-center gap-1.5 hover:opacity-90",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.newDiagram })]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-center gap-1.5",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => setProjectFilter("all"),
+						className: `px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${projectFilter === "all" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent" : "bg-white dark:bg-[#090909] border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-300"}`,
+						children: f.allProjectsOption
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => setProjectFilter("standalone"),
+						className: `px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${projectFilter === "standalone" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent" : "bg-white dark:bg-[#090909] border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-300"}`,
+						children: f.standaloneDiagrams
+					}),
+					projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => setProjectFilter(p.id),
+						className: `px-3 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1.5 transition-colors ${projectFilter === p.id ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent" : "bg-white dark:bg-[#090909] border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-300"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "w-2 h-2 rounded-full",
+							style: { backgroundColor: getNoteColorTheme(p.color).swatch }
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: p.name })]
+					}, p.id))
+				]
+			}),
+			filteredDiagrams.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rounded-2xl border border-dashed border-stone-300 dark:border-white/15 py-16 px-6 text-center bg-white/60 dark:bg-[#090909]/60 space-y-3",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LayoutGrid, { className: "w-10 h-10 mx-auto text-stone-400" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "font-display font-bold text-base text-stone-800 dark:text-stone-200",
+						children: f.noDiagramsTitle
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-stone-500 dark:text-stone-400 max-w-md mx-auto",
+						children: f.noDiagramsDesc
+					})
+				]
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4",
+				children: filteredDiagrams.map((diag) => {
+					const proj = diag.projectId ? projectMap.get(diag.projectId) : null;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						onClick: () => onSelectDiagram(diag.id),
+						className: "group rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#090909] p-4 cursor-pointer hover:border-amber-400 transition-all space-y-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									className: "font-display font-bold text-sm text-stone-900 dark:text-stone-100 truncate",
+									children: diag.title
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "text-[11px] text-stone-500 dark:text-stone-400 mt-0.5",
+									children: [
+										diag.layout === "mindmap" ? f.layoutMindmap : f.layoutFlow,
+										" ·",
+										" ",
+										f.diagramCountNodes(diag.nodes.length)
+									]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: (e) => {
+									e.stopPropagation();
+									setConfirmDeleteId(diag.id);
+								},
+								className: "p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity",
+								title: t.deleteLabel,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" })
+							})]
+						}), proj && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-stone-100 dark:bg-white/10 text-[11px] font-semibold text-stone-700 dark:text-stone-300",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "w-2 h-2 rounded-full",
+								style: { backgroundColor: getNoteColorTheme(proj.color).swatch }
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "truncate",
+								children: proj.name
+							})]
+						})]
+					}, diag.id);
+				})
+			}),
+			showAutoModal && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "fixed inset-0 z-[65] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4",
+				onClick: () => setShowAutoModal(false),
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					onSubmit: handleRunAutoGenerate,
+					onClick: (e) => e.stopPropagation(),
+					className: "w-full max-w-lg rounded-2xl border border-stone-200 dark:border-white/15 bg-white dark:bg-[#090909] p-5 space-y-4 shadow-2xl",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+								className: "font-display font-bold text-base text-stone-900 dark:text-stone-100 flex items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "w-4 h-4 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.autoGenTitle })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setShowAutoModal(false),
+								className: "p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-stone-100 dark:bg-black border border-stone-200 dark:border-white/10",
+							children: [
+								"text",
+								"note",
+								"project"
+							].map((src) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setAutoSource(src),
+								className: `py-2 px-2 rounded-lg text-xs font-semibold transition-colors ${autoSource === src ? "bg-white dark:bg-amber-400 text-stone-950 shadow-sm" : "text-stone-600 dark:text-stone-400"}`,
+								children: src === "text" ? f.autoGenSourceText : src === "note" ? f.autoGenSourceNote : f.autoGenSourceProject
+							}, src))
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "text",
+							value: autoTitle,
+							onChange: (e) => setAutoTitle(e.target.value),
+							placeholder: f.autoGenDiagramNamePlaceholder,
+							className: "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "text-xs font-semibold text-stone-700 dark:text-stone-300",
+								children: [f.autoGenLayoutLabel, ":"]
+							}), ["flow", "mindmap"].map((m) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setAutoLayout(m),
+								className: `px-3 py-1 rounded-lg border text-xs font-semibold ${autoLayout === m ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent" : "border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-300"}`,
+								children: m === "flow" ? f.layoutFlow : f.layoutMindmap
+							}, m))]
+						}),
+						autoSource === "text" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-1.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+								rows: 6,
+								value: autoText,
+								onChange: (e) => setAutoText(e.target.value),
+								placeholder: f.autoGenTextPlaceholder,
+								className: "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-[11px] text-stone-500 dark:text-stone-400",
+								children: f.autoGenTextHint
+							})]
+						}),
+						autoSource === "note" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							value: autoNoteId,
+							onChange: (e) => setAutoNoteId(e.target.value),
+							className: "w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "",
+								children: f.autoGenSelectNote
+							}), activeNotes.map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: n.id,
+								children: n.title.trim() || getAutoTitleForNote(n) || t.untitledNote
+							}, n.id))]
+						}),
+						autoSource === "project" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							value: autoProjectId,
+							onChange: (e) => setAutoProjectId(e.target.value),
+							className: "w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "",
+								children: f.autoGenSelectProject
+							}), projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: p.id,
+								children: p.name
+							}, p.id))]
+						}),
+						autoError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs text-rose-600 dark:text-rose-400",
+							children: autoError
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-end gap-2 pt-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setShowAutoModal(false),
+								className: "px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/10",
+								children: t.cancel
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "submit",
+								className: "px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-bold",
+								children: f.autoGenSubmit
+							})]
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
+				open: Boolean(pendingDelete),
+				language,
+				title: t.deleteLabel,
+				description: f.deleteDiagramConfirm((pendingDelete === null || pendingDelete === void 0 ? void 0 : pendingDelete.title) || ""),
+				confirmLabel: t.deleteLabel,
+				variant: "danger",
+				onConfirm: () => {
+					if (confirmDeleteId) onDeleteDiagram(confirmDeleteId);
+					setConfirmDeleteId(null);
+				},
+				onCancel: () => setConfirmDeleteId(null)
 			})
 		]
 	});
@@ -33806,8 +37084,527 @@ var LABELS = {
 function getSettingsLabels(lang) {
 	return LABELS[resolveLanguage(lang)];
 }
+// src/lib/appGuide.ts
+var GUIDE_STORAGE_KEY = "renknot_guide_state_v1";
+var DEFAULT_GUIDE_STATE = {
+	dontShowAgain: false,
+	lastSeenVersion: null,
+	seenStepIds: []
+};
+function loadGuideState() {
+	try {
+		const raw = localStorage.getItem(GUIDE_STORAGE_KEY);
+		if (!raw) return DEFAULT_GUIDE_STATE;
+		const parsed = JSON.parse(raw);
+		return {
+			dontShowAgain: Boolean(parsed.dontShowAgain),
+			lastSeenVersion: typeof parsed.lastSeenVersion === "string" ? parsed.lastSeenVersion : null,
+			seenStepIds: Array.isArray(parsed.seenStepIds) ? parsed.seenStepIds.filter((x) => typeof x === "string") : []
+		};
+	} catch {
+		return DEFAULT_GUIDE_STATE;
+	}
+}
+function saveGuideState(state) {
+	try {
+		localStorage.setItem(GUIDE_STORAGE_KEY, JSON.stringify(state));
+	} catch {}
+}
+function compareVersions(a, b) {
+	const pa = a.replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
+	const pb = b.replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
+	const len = Math.max(pa.length, pb.length);
+	for (let i = 0; i < len; i++) {
+		const diff = (pa[i] || 0) - (pb[i] || 0);
+		if (diff !== 0) return diff;
+	}
+	return 0;
+}
+var GUIDE_STEPS = [
+	{
+		id: "core-new-note",
+		sinceVersion: "1.0.0",
+		selector: "[data-tour=\"new-note-fab\"]",
+		viewMode: "grid",
+		actionType: "open-new-menu",
+		icon: "plus",
+		copy: {
+			tr: {
+				title: "Yeni Not ve Hızlı Sesli Not",
+				where: "Sağ alt köşe · “Yeni Not” düğmesi",
+				description: "Metin notu, kontrol listesi, sesli not veya tek dokunuşla Hızlı Sesli Not oluşturmak için bu düğmeye basın.",
+				actionHint: "Oluşturduğunuz notu açıp renk, kategori, PIN kilidi veya hatırlatıcı ekleyebilirsiniz.",
+				actionLabel: "Menüyü Aç"
+			},
+			en: {
+				title: "New Note & Quick Voice",
+				where: "Bottom right · “New Note” button",
+				description: "Tap this button to create a text note, checklist, voice note, or instant Quick Voice Note.",
+				actionHint: "Inside any note you can set color, category, PIN lock, or a persistent reminder.",
+				actionLabel: "Open Menu"
+			},
+			de: {
+				title: "Neue Notiz & Schnellsprache",
+				where: "Unten rechts · Schaltfläche „Neue Notiz“",
+				description: "Tippen Sie hier für Textnotiz, Checkliste, Sprachnotiz oder sofortige Schnellsprachnotiz.",
+				actionHint: "In jeder Notiz lassen sich Farbe, Kategorie, PIN-Sperre und Erinnerung festlegen.",
+				actionLabel: "Menü öffnen"
+			},
+			fr: {
+				title: "Nouvelle note & Voix rapide",
+				where: "En bas à droite · Bouton « Nouvelle note »",
+				description: "Appuyez ici pour créer une note texte, une liste, une note vocale ou une note vocale rapide.",
+				actionHint: "Dans chaque note, choisissez couleur, catégorie, verrou PIN ou rappel persistant.",
+				actionLabel: "Ouvrir le menu"
+			},
+			es: {
+				title: "Nueva nota y Voz rápida",
+				where: "Abajo a la derecha · Botón “Nueva nota”",
+				description: "Pulsa aquí para crear una nota de texto, lista, nota de voz o nota de voz rápida.",
+				actionHint: "Dentro de cada nota puedes añadir color, categoría, PIN o recordatorio persistente.",
+				actionLabel: "Abrir menú"
+			}
+		}
+	},
+	{
+		id: "feat-projects",
+		sinceVersion: "1.3.0",
+		selector: "[data-tour=\"projects-add\"]",
+		fallbackSelector: "[data-tour=\"nav-projects\"]",
+		viewMode: "projects",
+		icon: "projects",
+		copy: {
+			tr: {
+				title: "Proje Bazlı Çalışma Alanları",
+				where: "Üst menü · Projeler → “Yeni Proje”",
+				description: "Notlarınızı ve diyagramlarınızı tek bir proje altında toplayın. Her proje için özel renk ve açıklama seçebilirsiniz.",
+				actionHint: "Bir projeye tıkladığınızda içinden doğrudan yeni not, mevcut not bağlama ve proje diyagramı oluşturabilirsiniz."
+			},
+			en: {
+				title: "Project Workspaces",
+				where: "Top menu · Projects → “New Project”",
+				description: "Group related notes and diagrams inside color-coded project workspaces with custom descriptions.",
+				actionHint: "Open a project to create notes, link existing notes, or generate a project diagram."
+			},
+			de: {
+				title: "Projekt-Arbeitsbereiche",
+				where: "Obere Leiste · Projekte → „Neues Projekt“",
+				description: "Bündeln Sie zusammengehörige Notizen und Diagramme in farblich markierten Projekten.",
+				actionHint: "Öffnen Sie ein Projekt, um Notizen hinzuzufügen oder ein Projektdiagramm zu erstellen."
+			},
+			fr: {
+				title: "Espaces de projet",
+				where: "Barre supérieure · Projets → « Nouveau projet »",
+				description: "Regroupez vos notes et diagrammes dans des projets colorés avec description dédiée.",
+				actionHint: "Ouvrez un projet pour créer ou lier des notes et générer un diagramme de projet."
+			},
+			es: {
+				title: "Espacios de proyecto",
+				where: "Barra superior · Proyectos → “Nuevo proyecto”",
+				description: "Agrupa notas y diagramas relacionados dentro de proyectos con color y descripción.",
+				actionHint: "Abre un proyecto para crear o vincular notas y generar un diagrama del proyecto."
+			}
+		}
+	},
+	{
+		id: "feat-diagrams",
+		sinceVersion: "1.3.0",
+		selector: "[data-tour=\"diagrams-auto\"]",
+		fallbackSelector: "[data-tour=\"diagrams-add\"]",
+		viewMode: "diagrams",
+		icon: "sparkles",
+		copy: {
+			tr: {
+				title: "Diyagramlar: Otomatik & Manuel",
+				where: "Üst menü · Diyagramlar",
+				description: "İster “Yeni Diyagram” ile elle akış çizin, ister “Otomatik Oluştur” ile metin, not veya projeden %100 çevrimdışı akış şeması / zihin haritası üretin.",
+				actionHint: "Tuvalde kutuları sürükleyin, bağlantı oku ekleyin, notlarla eşleştirin ve SVG/PNG olarak indirin."
+			},
+			en: {
+				title: "Diagrams: Auto & Manual",
+				where: "Top menu · Diagrams",
+				description: "Draw manually with “New Diagram” or use “Auto Generate” to turn text, a note, or a project into an offline flowchart or mind map.",
+				actionHint: "Drag nodes, connect arrows, link notes, and export your diagram as SVG or PNG."
+			},
+			de: {
+				title: "Diagramme: Auto & Manuell",
+				where: "Obere Leiste · Diagramme",
+				description: "Zeichnen Sie frei oder erstellen Sie offline aus Text, Notiz oder Projekt ein Flussdiagramm bzw. eine Mindmap.",
+				actionHint: "Knoten verschieben, Pfeile verbinden, Notizen verknüpfen und als SVG/PNG exportieren."
+			},
+			fr: {
+				title: "Diagrammes : Auto & Manuel",
+				where: "Barre supérieure · Diagrammes",
+				description: "Dessinez librement ou générez hors ligne un organigramme ou une carte mentale à partir d’un texte, d’une note ou d’un projet.",
+				actionHint: "Déplacez les nœuds, reliez les flèches, liez des notes et exportez en SVG/PNG."
+			},
+			es: {
+				title: "Diagramas: Auto y Manual",
+				where: "Barra superior · Diagramas",
+				description: "Dibuja libremente o genera sin conexión un diagrama de flujo o mapa mental desde texto, una nota o un proyecto.",
+				actionHint: "Arrastra nodos, conecta flechas, vincula notas y exporta como SVG o PNG."
+			}
+		}
+	},
+	{
+		id: "feat-calendar-dnd",
+		sinceVersion: "1.3.0",
+		selector: "[data-tour=\"calendar-quick-note\"]",
+		fallbackSelector: "[data-tour=\"nav-calendar\"]",
+		viewMode: "calendar",
+		icon: "calendar",
+		copy: {
+			tr: {
+				title: "Takvimde Sürükle-Bırak Not",
+				where: "Üst menü · Takvim → Hızlı Not Kutusu",
+				description: "Buraya notunuzu yazıp tutamaçtan sürükleyerek istediğiniz güne bırakın. Mevcut takvim notlarını da başka günlere sürükleyip taşıyabilirsiniz.",
+				actionHint: "Dokunmatik cihazlarda hızlı tarih seçiciyle de tek dokunuşta taşıma yapabilirsiniz."
+			},
+			en: {
+				title: "Calendar Drag & Drop Notes",
+				where: "Top menu · Calendar → Quick Note Bar",
+				description: "Type a quick note and drag its handle onto any day cell. Existing calendar notes can also be dragged between days.",
+				actionHint: "On touch screens, use the inline date picker to move notes in one tap."
+			},
+			de: {
+				title: "Kalender Drag & Drop",
+				where: "Obere Leiste · Kalender → Schnellnotiz",
+				description: "Geben Sie eine Notiz ein und ziehen Sie sie auf den gewünschten Tag. Vorhandene Notizen lassen sich ebenso verschieben.",
+				actionHint: "Auf Touch-Geräten verschieben Sie Notizen bequem über die Datumsauswahl."
+			},
+			fr: {
+				title: "Glisser-déposer dans le calendrier",
+				where: "Barre supérieure · Calendrier → Note rapide",
+				description: "Écrivez une note et faites-la glisser vers le jour souhaité. Les notes existantes se déplacent aussi par glisser-déposer.",
+				actionHint: "Sur écran tactile, utilisez le sélecteur de date intégré pour déplacer une note."
+			},
+			es: {
+				title: "Arrastrar y soltar en calendario",
+				where: "Barra superior · Calendario → Nota rápida",
+				description: "Escribe una nota y arrástrala al día que quieras. También puedes mover notas existentes entre días.",
+				actionHint: "En pantallas táctiles, usa el selector de fecha para mover notas al instante."
+			}
+		}
+	},
+	{
+		id: "feat-file-dnd-zoom",
+		sinceVersion: "1.3.0",
+		selector: "[data-tour=\"new-note-fab\"]",
+		viewMode: "grid",
+		icon: "paperclip",
+		copy: {
+			tr: {
+				title: "Sürükle-Bırak Ek & Görsel Yakınlaştırma",
+				where: "Not Kartları ve Not Düzenleyici",
+				description: "Bilgisayardan fotoğraf veya dosyaları doğrudan bir not kartının ya da açık not düzenleyicinin üzerine bırakarak ekleyin.",
+				actionHint: "Eklenen görsele tıklayıp fare tekerleği, çift tık veya iki parmakla (5×’e kadar) yakınlaştırıp kaydırabilirsiniz."
+			},
+			en: {
+				title: "File Drop & Image Zoom",
+				where: "Note Cards & Note Editor",
+				description: "Drag files or photos straight from your computer onto any note card or inside the open editor to attach them.",
+				actionHint: "Tap an attached image to zoom (up to 5×) and pan with mouse wheel, double-click, or pinch."
+			},
+			de: {
+				title: "Datei-Drop & Bild-Zoom",
+				where: "Notizkarten & Notiz-Editor",
+				description: "Ziehen Sie Dateien oder Fotos direkt vom Computer auf eine Notizkarte oder in den offenen Editor.",
+				actionHint: "Klicken Sie auf ein Bild zum Zoomen (bis 5×) per Mausrad, Doppelklick oder Zwei-Finger-Geste."
+			},
+			fr: {
+				title: "Dépôt de fichiers & Zoom image",
+				where: "Cartes de note & Éditeur",
+				description: "Faites glisser des fichiers ou photos directement depuis votre ordinateur sur une carte ou dans l’éditeur.",
+				actionHint: "Touchez une image pour zoomer (jusqu’à 5×) via molette, double-clic ou pincement."
+			},
+			es: {
+				title: "Soltar archivos y Zoom de imagen",
+				where: "Tarjetas de nota y Editor",
+				description: "Arrastra archivos o fotos directamente desde tu ordenador sobre cualquier tarjeta o dentro del editor.",
+				actionHint: "Toca una imagen para hacer zoom (hasta 5×) con la rueda, doble clic o pellizco."
+			}
+		}
+	},
+	{
+		id: "core-search-filters",
+		sinceVersion: "1.1.0",
+		selector: "[data-tour=\"search-bar\"]",
+		viewMode: "grid",
+		icon: "search",
+		copy: {
+			tr: {
+				title: "Anlık Arama ve Filtreler",
+				where: "Üst arama çubuğu ve yanındaki “Filtre” düğmesi",
+				description: "Not başlığı, içerik veya liste maddelerinde anında arama yapın. Filtre düğmesinden renk, kategori, klasör (Arşiv/Çöp) ve sıralama seçin.",
+				actionHint: "Sağdaki Renk Grupları görünümüyle tüm notlarınızı renklerine göre sütunlarda inceleyebilirsiniz."
+			},
+			en: {
+				title: "Instant Search & Filters",
+				where: "Search bar & “Filters” button beside it",
+				description: "Search titles, text, and checklist items in real time. Open Filters for color, category, Archive/Trash, and sorting.",
+				actionHint: "Switch to Color Groups to browse your notes organized by color."
+			},
+			de: {
+				title: "Sofortsuche & Filter",
+				where: "Suchleiste und „Filter“-Schaltfläche",
+				description: "Durchsuchen Sie Titel, Texte und Checklisten in Echtzeit. Filter bieten Farbe, Kategorie, Archiv/Papierkorb und Sortierung.",
+				actionHint: "Wechseln Sie zu Farbgruppen für eine übersichtliche Farbsortierung."
+			},
+			fr: {
+				title: "Recherche & Filtres rapides",
+				where: "Barre de recherche et bouton « Filtres »",
+				description: "Recherchez instantanément dans les titres, textes et listes. Utilisez Filtres pour couleur, catégorie, Archives/Corbeille et tri.",
+				actionHint: "Passez en Groupes de couleurs pour organiser vos notes visuellement."
+			},
+			es: {
+				title: "Búsqueda y filtros",
+				where: "Barra de búsqueda y botón “Filtros”",
+				description: "Busca al instante en títulos, contenido y listas. Usa Filtros para color, categoría, Archivo/Papelera y orden.",
+				actionHint: "Cambia a Grupos de color para ver tus notas organizadas por tono."
+			}
+		}
+	},
+	{
+		id: "feat-themes-settings",
+		sinceVersion: "1.3.0",
+		selector: "[data-tour=\"settings-btn\"]",
+		actionType: "open-settings-general",
+		icon: "palette",
+		copy: {
+			tr: {
+				title: "Temalar, Duvar Kağıdı ve Google Yedekleme",
+				where: "Sağ üst · “Ayarlar” düğmesi",
+				description: "7 hazır tema, özel vurgu ve arka plan rengi, desen veya özel duvar kağıdı görseli (opaklık & bulanıklık), 5 dil ve Google Drive yedekleme burada yer alır.",
+				actionHint: "Tüm yedekleriniz Google Drive’da otomatik olarak “RenkNot Yedekleri” klasöründe toplanır.",
+				actionLabel: "Ayarları Aç"
+			},
+			en: {
+				title: "Themes, Wallpaper & Google Backup",
+				where: "Top right · “Settings” button",
+				description: "Customize 7 theme presets, accent & background colors, pattern or uploaded wallpapers (opacity & blur), 5 languages, and Google Drive sync.",
+				actionHint: "All backups are organized inside the “RenkNot Yedekleri” folder in your Google Drive.",
+				actionLabel: "Open Settings"
+			},
+			de: {
+				title: "Designs, Hintergrund & Google-Backup",
+				where: "Oben rechts · „Einstellungen“",
+				description: "7 Design-Vorlagen, Akzent- & Hintergrundfarben, Muster oder eigenes Hintergrundbild (Deckkraft & Unschärfe), 5 Sprachen und Google Drive.",
+				actionHint: "Alle Backups werden automatisch im Ordner „RenkNot Yedekleri“ gespeichert.",
+				actionLabel: "Einstellungen öffnen"
+			},
+			fr: {
+				title: "Thèmes, fond d’écran & Sauvegarde",
+				where: "En haut à droite · « Paramètres »",
+				description: "7 thèmes, couleurs personnalisées, fonds d’écran (motifs ou image avec opacité/flou), 5 langues et synchronisation Google Drive.",
+				actionHint: "Toutes vos sauvegardes sont rangées dans le dossier « RenkNot Yedekleri ».",
+				actionLabel: "Ouvrir Paramètres"
+			},
+			es: {
+				title: "Temas, fondos y copia en Google",
+				where: "Arriba a la derecha · “Ajustes”",
+				description: "Personaliza 7 temas, colores de acento/fondo, patrones o imagen propia (opacidad y desenfoque), 5 idiomas y Google Drive.",
+				actionHint: "Todas las copias se guardan en la carpeta “RenkNot Yedekleri” de tu Drive.",
+				actionLabel: "Abrir Ajustes"
+			}
+		}
+	},
+	{
+		id: "core-help-btn",
+		sinceVersion: "1.3.0",
+		selector: "[data-tour=\"guide-btn\"]",
+		icon: "help",
+		copy: {
+			tr: {
+				title: "Rehberi İstediğiniz Zaman Açın",
+				where: "Sağ üst · “?” Yardım düğmesi",
+				description: "Nerede ne olduğunu unutursanız bu simgeye veya Ayarlar → Genel bölümündeki rehber düğmesine dokunarak yönergeyi tekrar başlatabilirsiniz.",
+				actionHint: "“Bir daha gösterme” işaretlenmediği sürece her yeni güncellemede yeni özellikler otomatik olarak burada gösterilir."
+			},
+			en: {
+				title: "Reopen This Guide Anytime",
+				where: "Top right · “?” Help button",
+				description: "Tap this icon anytime—or use Settings → General—to replay the interactive walkthrough.",
+				actionHint: "Unless you check “Don’t show again”, future updates automatically spotlight new features here."
+			},
+			de: {
+				title: "Anleitung jederzeit öffnen",
+				where: "Oben rechts · „?“-Hilfesymbol",
+				description: "Tippen Sie jederzeit hier oder unter Einstellungen → Allgemein, um die interaktive Tour erneut zu starten.",
+				actionHint: "Solange „Nicht mehr anzeigen“ nicht aktiviert ist, werden neue Funktionen nach jedem Update automatisch gezeigt."
+			},
+			fr: {
+				title: "Rouvrir le guide à tout moment",
+				where: "En haut à droite · Bouton « ? »",
+				description: "Touchez cette icône ou passez par Paramètres → Général pour relancer la visite interactive.",
+				actionHint: "Sauf si vous cochez « Ne plus afficher », les nouveautés de chaque mise à jour seront présentées ici."
+			},
+			es: {
+				title: "Reabrir esta guía cuando quieras",
+				where: "Arriba a la derecha · Botón “?”",
+				description: "Pulsa este icono o ve a Ajustes → General para repetir la guía interactiva.",
+				actionHint: "Mientras no marques “No volver a mostrar”, cada actualización destacará aquí sus novedades."
+			}
+		}
+	}
+];
+var GUIDE_UI_STRINGS = {
+	tr: {
+		badgeNew: "YENİ",
+		badgeGuide: "REHBER",
+		whatsNewBanner: (version, count) => `v${version} ile ${count} yeni özellik hazır`,
+		showAllSteps: (count) => `Tüm rehber (${count})`,
+		showNewOnly: (count) => `Sadece yenilikler (${count})`,
+		whereLabel: "Nerede",
+		dontShowAgain: "Bir daha gösterme",
+		dontShowHint: "İsterseniz üstteki ? düğmesinden veya Ayarlar’dan tekrar açabilirsiniz.",
+		skip: "Kapat",
+		back: "Geri",
+		next: "İleri",
+		finish: "Tamamla",
+		close: "Rehberi kapat",
+		settingsCardTitle: "Uygulama Rehberi (Nasıl Kullanılır?)",
+		settingsCardDesc: "Özelliklerin yerini ve kullanımını ekranda adım adım gösteren etkileşimli yönerge.",
+		btnStartFullTour: "Tüm Rehberi Başlat",
+		btnStartNewTour: (v) => `v${v} Yeniliklerini Göster`,
+		autoShowToggleTitle: "Güncellemelerde rehberi otomatik göster",
+		autoShowToggleDesc: "Kapalıysa yalnızca ? simgesinden veya buradan elle açılır.",
+		headerHelpTooltip: "Nasıl Kullanılır? (Uygulama Rehberi)",
+		drawerHelpLabel: "Uygulama Rehberi"
+	},
+	en: {
+		badgeNew: "NEW",
+		badgeGuide: "GUIDE",
+		whatsNewBanner: (version, count) => `${count} new features in v${version}`,
+		showAllSteps: (count) => `Full guide (${count})`,
+		showNewOnly: (count) => `What’s new (${count})`,
+		whereLabel: "Where",
+		dontShowAgain: "Don’t show again",
+		dontShowHint: "You can reopen it anytime from the ? button or Settings.",
+		skip: "Close",
+		back: "Back",
+		next: "Next",
+		finish: "Done",
+		close: "Close guide",
+		settingsCardTitle: "App Guide (How to Use)",
+		settingsCardDesc: "Interactive walkthrough spotlighting where features live and how to use them.",
+		btnStartFullTour: "Start Full Guide",
+		btnStartNewTour: (v) => `Show v${v} New Features`,
+		autoShowToggleTitle: "Auto-show guide on updates",
+		autoShowToggleDesc: "When off, open it manually from ? or this panel.",
+		headerHelpTooltip: "How to Use (App Guide)",
+		drawerHelpLabel: "App Guide"
+	},
+	de: {
+		badgeNew: "NEU",
+		badgeGuide: "GUIDE",
+		whatsNewBanner: (version, count) => `${count} neue Funktionen in v${version}`,
+		showAllSteps: (count) => `Gesamter Guide (${count})`,
+		showNewOnly: (count) => `Nur Neuheiten (${count})`,
+		whereLabel: "Wo",
+		dontShowAgain: "Nicht mehr anzeigen",
+		dontShowHint: "Jederzeit über das ?-Symbol oder die Einstellungen erneut öffnen.",
+		skip: "Schließen",
+		back: "Zurück",
+		next: "Weiter",
+		finish: "Fertig",
+		close: "Guide schließen",
+		settingsCardTitle: "App-Guide (So funktioniert’s)",
+		settingsCardDesc: "Interaktive Schritt-für-Schritt-Anleitung direkt auf den Schaltflächen.",
+		btnStartFullTour: "Gesamten Guide starten",
+		btnStartNewTour: (v) => `v${v}-Neuheiten zeigen`,
+		autoShowToggleTitle: "Guide bei Updates automatisch zeigen",
+		autoShowToggleDesc: "Wenn deaktiviert, nur manuell über ? oder hier öffnen.",
+		headerHelpTooltip: "So funktioniert’s (App-Guide)",
+		drawerHelpLabel: "App-Guide"
+	},
+	fr: {
+		badgeNew: "NOUVEAU",
+		badgeGuide: "GUIDE",
+		whatsNewBanner: (version, count) => `${count} nouveautés dans la v${version}`,
+		showAllSteps: (count) => `Guide complet (${count})`,
+		showNewOnly: (count) => `Nouveautés (${count})`,
+		whereLabel: "Où",
+		dontShowAgain: "Ne plus afficher",
+		dontShowHint: "Vous pouvez le rouvrir à tout moment via ? ou Paramètres.",
+		skip: "Fermer",
+		back: "Retour",
+		next: "Suivant",
+		finish: "Terminer",
+		close: "Fermer le guide",
+		settingsCardTitle: "Guide de l’application",
+		settingsCardDesc: "Parcours interactif indiquant où trouver et utiliser chaque fonctionnalité.",
+		btnStartFullTour: "Lancer le guide complet",
+		btnStartNewTour: (v) => `Voir les nouveautés v${v}`,
+		autoShowToggleTitle: "Afficher automatiquement aux mises à jour",
+		autoShowToggleDesc: "Désactivé : ouverture manuelle via ? ou ici.",
+		headerHelpTooltip: "Comment utiliser (Guide)",
+		drawerHelpLabel: "Guide"
+	},
+	es: {
+		badgeNew: "NUEVO",
+		badgeGuide: "GUÍA",
+		whatsNewBanner: (version, count) => `${count} novedades en v${version}`,
+		showAllSteps: (count) => `Guía completa (${count})`,
+		showNewOnly: (count) => `Solo novedades (${count})`,
+		whereLabel: "Dónde",
+		dontShowAgain: "No volver a mostrar",
+		dontShowHint: "Puedes abrirla cuando quieras desde ? o en Ajustes.",
+		skip: "Cerrar",
+		back: "Atrás",
+		next: "Siguiente",
+		finish: "Listo",
+		close: "Cerrar guía",
+		settingsCardTitle: "Guía de uso de la app",
+		settingsCardDesc: "Recorrido interactivo que señala dónde está cada función y cómo usarla.",
+		btnStartFullTour: "Iniciar guía completa",
+		btnStartNewTour: (v) => `Ver novedades v${v}`,
+		autoShowToggleTitle: "Mostrar automáticamente en actualizaciones",
+		autoShowToggleDesc: "Si está desactivado, ábrela manualmente desde ? o aquí.",
+		headerHelpTooltip: "Cómo usar (Guía)",
+		drawerHelpLabel: "Guía"
+	}
+};
+function getGuideUiStrings(lang) {
+	return GUIDE_UI_STRINGS[resolveLanguage(lang)];
+}
+function getStepIdsForVersion(versionName) {
+	const clean = versionName.trim() || "1.3.0";
+	return GUIDE_STEPS.filter((s) => compareVersions(s.sinceVersion, clean) === 0).map((s) => s.id);
+}
+/**
+* Returns whether the guide should auto-open after an update or on first launch,
+* and which mode ('full' | 'whats-new') fits best.
+*/
+function evaluateAutoGuideLaunch(currentVersion, state) {
+	const cleanVersion = currentVersion.trim() || "1.3.0";
+	const unseenSteps = GUIDE_STEPS.filter((s) => !state.seenStepIds.includes(s.id));
+	const versionUpdated = state.lastSeenVersion === null || compareVersions(cleanVersion, state.lastSeenVersion) > 0;
+	if (state.dontShowAgain) return {
+		shouldOpen: false,
+		mode: "whats-new",
+		newStepIds: []
+	};
+	if (state.lastSeenVersion === null) return {
+		shouldOpen: true,
+		mode: "full",
+		newStepIds: GUIDE_STEPS.filter((s) => compareVersions(s.sinceVersion, cleanVersion) === 0).map((s) => s.id)
+	};
+	if (versionUpdated || unseenSteps.length > 0) {
+		const relevantNewIds = unseenSteps.length > 0 ? unseenSteps.map((s) => s.id) : GUIDE_STEPS.filter((s) => compareVersions(s.sinceVersion, cleanVersion) === 0).map((s) => s.id);
+		return {
+			shouldOpen: true,
+			mode: relevantNewIds.length > 0 ? "whats-new" : "full",
+			newStepIds: relevantNewIds
+		};
+	}
+	return {
+		shouldOpen: false,
+		mode: "full",
+		newStepIds: []
+	};
+}
 // RELEASE_NOTES.md?raw
-var RELEASE_NOTES_default = "### v1.2.2 — Bütünleşik İkonlar, Tam Çoklu Dil, Onaylı Hatırlatıcı, Tam Ekran Ayarlar ve Drive Klasörü\n\n- **Google Drive Yedekleri Tek Klasörde:** Tüm yeni yedekler, otomatik senkronizasyon dosyası ve ek dosyalar artık Google Drive’da otomatik oluşturulan **“RenkNot Yedekleri”** klasörüne kaydedilir. Daha önce ana dizinde kalmış mevcut RenkNot yedekleri ve ekleri bir sonraki senkronizasyonda veri kaybı olmadan otomatik olarak bu klasörün içine taşınır; yedek geri yükleme listesinde yalnızca gerçek yedek dosyaları gösterilir.\n- **Tam Ekran Ayarlar ve Belirgin Mobil Sekme Düğmeleri:** Ayarlar artık küçük açılır pencere yerine **tam ekran** olarak açılır. Mobilde üstteki **Genel, Google Yedekleme ve Güncelleme** düğmeleri kesilme olmadan geniş, yüksek kontrastlı ve kolay dokunulabilir 2 satırlı düzene taşındı; masaüstünde sol kenar çubuğuyla **5 düzenli bölüm** sunar.\n- **Kapsamlı Çoklu Dil Revizyonu (Tam Çeviri):** **Türkçe, English, Deutsch, Français ve Español** dilleri eksiksiz tamamlandı. Menüler, klasörler, **varsayılan kategoriler** (*Hızlı Ses, Genel, İş, Alışveriş, Fikir, Sağlık, Kişisel*), 9 not rengi, sıralama/görünüm filtreleri, not kartları, **Not Düzenleyici**, **Hızlı Sesli Not**, **Masaüstü Widget**, **Hatırlatıcı & Tarih/Saat Seçici**, **Takvim**, **Ayarlar** ve senkronizasyon/hata bildirimleri çevrimdışı çalışan yerleşik dil paketleriyle anında çevrilir.\n- **Masaüstü ile Bütünleşik Mobil ve PWA İkonları:** RenkNot’un Windows masaüstü simgesindeki renkli not defteri tasarımı esas alınarak Android uygulama simgeleri (normal, yuvarlak ve uyarlanabilir ikonlar), zifiri siyah açılış ekranı (splash screen), Web/PWA simgeleri, iOS Ana Ekran simgesi ve üst çubuk logosu tek görsel kimlikte birleştirildi.\n- **Onay Mekanizmalı Tarih, Saat ve Dakika Seçici:** Hatırlatıcılarda sabit saat/dakika yerine istediğiniz **tarihi, saati (00–23) ve dakikayı (00–59)** 1 dakikalık hassasiyetle seçebilirsiniz. Hem not düzenleyicide hem de hızlı sesli not ekranında yapılan değişiklikler taslak olarak bekler ve yalnızca **“Onayla”** düğmesine bastığınızda devreye girer.\n\n---\n\n### v1.2.1 — Esnek Saat Seçici, Çoklu Dil, OLED Karanlık Tema ve Windows İkonu\n\n- **Tam Tarih, Saat ve Dakika Seçici:** Hatırlatıcı ayarlarında sabit saat seçenekleri kaldırılarak artış/azalış okları, Bugün/Yarın kısayolları ve serbest saat/dakika girişi eklendi.\n- **Çoklu Dil Desteği:** Ayarlar → Genel bölümüne **Türkçe, English, Deutsch, Français ve Español** dil geçişi eklendi.\n- **Zifiri Karanlık (OLED Siyah) Tema:** Karanlık tema kömür grisi tonlardan gerçek **#000000 zifiri siyah** görünüme geçirildi; ana ekran, pencereler, Android sistem çubukları, Windows widget’ı ve not kartları yüksek kontrastlı OLED siyah tasarımına kavuştu.\n- **Windows Masaüstü Uygulama İkonu:** RenkNot için çok boyutlu `icon.ico` simgesi oluşturuldu ve masaüstü kurulum, görev çubuğu ve widget pencerelerine bağlandı.\n- **Windows Paketleme Düzeltmesi:** `icon.ico` dosyası paketlemeye her zaman dahil olan `public/icon.ico` konumuna taşındı.\n\n---\n\n### v1.2.0 — Masaüstü Widget, Arka Plan Sesli Not ve Tam Ekran Güncelleme Deneyimi\n\n- **Windows Masaüstü Widget’ı:** Her zaman diğer pencerelerin üstünde duran, yalnızca sizin kapattığınızda kapanan ve uygulama içinden açılıp kapatılabilen masaüstü widget’ı eklendi.\n- **Windows Otomatik Başlama:** Bilgisayar açıldığında RenkNot’un otomatik başlatılması seçeneği Ayarlar bölümüne eklendi.\n- **İlk Cümleden Otomatik Başlık:** Not başlığı boş bırakıldığında ilk cümleyi veya ilk liste maddesini otomatik başlık olarak atama özelliği eklendi.\n- **Kilit Ekranı & Arka Planda Sesli Not (Android):** Hızlı Ayarlar kutucuğu, kilit ekranı/ana ekran kısayolu ve widget üzerinden uygulamayı açmadan arka planda ses kaydı alıp metne çevirme ve kaydetme desteği getirildi.\n- **Tam Ekran Sürüm Notları Ekranı:** Güncelleme sonrası ilk açılışta sürüm yenilikleri tam ekran gösterilir; kapatıldıktan sonra Ayarlar → Güncelleme bölümünden tekrar incelenebilir.\n- **Ayarlar → Güncelleme Alanı Yenilendi:** Kurulum dosyaları ve indirme bağlantıları tek yerde toplandı; sürüm notları okuma alanı dikey olarak genişletildi.\n\n---\n\n### v1.1.4 — Web / PWA Otomatik Güncelleme İyileştirmesi\n\n- **Anında Sürüm Yenileme:** Web/PWA sürümünün eski önbellekte takılı kalmasını önlemek için Service Worker (`skipWaiting`, `clientsClaim`, eski önbellek temizliği) ve sunucu tarafı `no-cache` başlıkları güncellendi.\n- **Otomatik Bildirim ve Manuel Yenileme:** Yeni sürüm yayınlandığında arka planda algılanıp üstte bildirim gösterilir; Ayarlar → Güncelleme bölümüne notlarınızı ve ekli dosyalarınızı koruyarak sadece uygulama dosyalarını yenileyen güncelleme ve önbellek temizleme düğmeleri eklendi.\n\n---\n\n### v1.1.0 — Sadeleştirilmiş Arayüz ve Yeni Not Deneyimi\n\n- **Yenilenen UI ve UX Tasarımı:** Üstteki kalabalık çubuklar sadeleştirildi; renkler, klasörler (Aktif, Arşiv, Çöp), sıralama ve görünüm seçenekleri açılır filtre penceresine taşındı.\n- **Mobil Hamburger Menü:** Mobilde tüm gezinme ve filtre kontrolleri yan menü çekmecesinde toplandı.\n- **Tek “Yeni Not” Düğmesi:** Hem masaüstünde hem de mobilde sağ alt köşeye konumlanan tek düğmeden **Metin Notu, Kontrol Listesi, Sesli Not ve Hızlı Sesli Not** seçeneklerine erişim sağlandı.\n- **Temizlenen Not Düzenleyici:** Not yazma ekranı daha ferah bir düzene ve erişilebilir alt işlem çubuğuna kavuşturuldu.\n\n---\n\n### v1.0.0 — RenkNot İlk Sürüm\n\n- **Renkli Notlar ve Kontrol Listeleri:** 9 farklı renkte metin notları ve madde işaretli kontrol listeleri, kategori/etiket yönetimi, çizgili kağıt modu ve yazı boyutu ayarları.\n- **Düzen ve Güvenlik:** Not sabitleme, arşivleme, çöp kutusu, PIN ile not kilitleme ve anlık arama.\n- **Ses Kaydı ve Dosya Ekleri:** Notlara ses kaydı, fotoğraf ve dosya (200 MB’a kadar yerel depolama) ekleme ve çevrimdışı yerel ses-metin çevirisi.\n- **Kalıcı Hatırlatıcılar ve Takvim:** Tek seferlik, günlük, haftalık, aylık ve aralıklı hatırlatıcılar; iptal edene kadar tekrar eden kalıcı alarm modu, özel sesler ve dahili takvim.\n- **İsteğe Bağlı Bulut & Çevrimdışı Çalışma:** Google hesabı olmadan tamamen çevrimdışı kullanım; isteğe bağlı Google Drive yedekleme ve Google Takvim senkronizasyonu.\n";
+var RELEASE_NOTES_default = "### v1.3.0 — Projeler, Diyagram Stüdyosu, Sürükle-Bırak, Görsel Yakınlaştırma, Kişiselleştirilebilir Temalar ve Yeni “R” Logosu\n\n- **Yeni RenkNot “R” Logosu (Mobil, Masaüstü ve Web):** Tüm platformlar için yeni yapışkan not temalı renkli **“R”** logosu tasarlanıp uygulandı. Web/PWA simgeleri, iOS Ana Ekran simgesi, Windows çok boyutlu `.ico` masaüstü simgesi, Android normal/yuvarlak/uyarlanabilir başlatıcı simgeleri ve OLED siyah açılış ekranları (splash screen) yeni görsel kimlikle güncellendi.\n- **Proje Bazlı Çalışma Alanları:** Yeni **Projeler** bölümü ile notlarınızı ve diyagramlarınızı proje kartları altında toplayabilirsiniz. Proje oluşturma, düzenleme, renk seçimi, silme, proje içinden doğrudan yeni not açma ve mevcut notları projeye bağlama desteği eklendi.\n- **Proje Bazlı ve Bağımsız Diyagram Stüdyosu:** Hem projelerinize bağlı hem de doğrudan bağımsız olarak diyagram oluşturabilirsiniz. İnteraktif tuval üzerinde düğüm sürükleme, bağlantı (ok) ekleme, yakınlaştırma/kaydırma, ekrana sığdırma, şekil/renk/metin düzenleme, düğümleri notlarla eşleştirme ve **SVG / PNG** olarak dışa aktarma özellikleri eklendi.\n- **Manuel ve %100 Çevrimdışı Otomatik Diyagram Oluşturma:** Diyagramları ister elle sıfırdan çizin, ister **metin/ana hat**, **mevcut bir not** veya **bir proje** üzerinden tamamen çevrimdışı otomatik **Akış Şeması** ya da **Zihin Haritası** olarak oluşturup otomatik düzenleyin.\n- **Takvimde Sürükle-Bırak ile Hızlı Not ve Taşıma:** Takvim ekranına doğrudan not yazıp istediğiniz güne sürükleyip bırakabileceğiniz hızlı not oluşturucu eklendi. Mevcut takvim notlarını da sürükle-bırak ile başka günlere taşıyabilir (dokunmatik cihazlarda tarih seçici alternatifiyle) anında yeniden planlayabilirsiniz.\n- **Bilgisayardan Sürükle-Bırak ile Ek Ekleme:** Masaüstünde dosya veya görselleri doğrudan not düzenleyicinin herhangi bir yerine ya da doğrudan bir **not kartının üzerine** sürükleyip bırakarak hızlıca ek olarak ekleyebilirsiniz.\n- **Eklenen Görsellerde Yakınlaştırma ve Kaydırma:** Görsel görüntüleyici (lightbox) artık fare tekerleğiyle yakınlaştırma (`0.5×–5×`), çift tıklamayla hızlı yakınlaştırma (`1×↔2.5×`), sürükleyerek kaydırma, mobilde iki parmakla yakınlaştırma (pinch-to-zoom) ve `- / + / Sıfırla` düğmelerini destekler.\n- **Kişiselleştirilebilir Temalar ve Duvar Kağıtları:** **Ayarlar → Genel** bölümüne 7 hazır tema önayarı, özel vurgu ve arka plan tonu renk seçicileri, 8 hazır duvar kağıdı deseni, cihazınızdan **özel duvar kağıdı görseli yükleme** (10 MB’a kadar yerel depolama) ile opaklık ve bulanıklık (blur) kaydırıcıları eklendi.\n- **Etkileşimli Kullanım Rehberi (“Nasıl Kullanılır?”):** Özelliklerin nerede olduğunu ve nasıl kullanıldığını doğrudan ilgili düğmeleri aydınlatıp işaret ederek gösteren adım adım yönerge eklendi. Rehber, yeni eklenen özellikleri **“YENİ”** etiketiyle otomatik vurgular; **“Bir daha gösterme”** işaretlenene kadar her güncellemede otomatik açılır ve üst çubuktaki **“?”** simgesinden, mobil menüden veya **Ayarlar → Genel** bölümünden istendiği zaman tekrar başlatılabilir.\n- **Tam 5 Dil Desteği ve Google Drive Senkronizasyonu:** Yeni eklenen tüm ekran ve kontroller **Türkçe, English, Deutsch, Français ve Español** dillerinde eksiksiz çevrildi; **Projeler** ve **Diyagramlar** otomatik olarak **“RenkNot Yedekleri”** Drive senkronizasyonuna ve yedekleme/geri yükleme işlemlerine dahil edildi.\n\n---\n\n### v1.2.2 — Bütünleşik İkonlar, Tam Çoklu Dil, Onaylı Hatırlatıcı, Tam Ekran Ayarlar ve Drive Klasörü\n\n- **Google Hesabı Erişim Uyarısı İyileştirildi:** Uygulama Google Cloud üzerinde test modundayken yetkisiz e-posta ile giriş yapıldığında oluşan **Hata 403 (`access_denied`)** için 5 dilde açıklayıcı yönlendirme mesajı eklendi.\n- **Google Drive Yedekleri Tek Klasörde:** Tüm yeni yedekler, otomatik senkronizasyon dosyası ve ek dosyalar artık Google Drive’da otomatik oluşturulan **“RenkNot Yedekleri”** klasörüne kaydedilir. Daha önce ana dizinde kalmış mevcut RenkNot yedekleri ve ekleri bir sonraki senkronizasyonda veri kaybı olmadan otomatik olarak bu klasörün içine taşınır; yedek geri yükleme listesinde yalnızca gerçek yedek dosyaları gösterilir.\n- **Tam Ekran Ayarlar ve Belirgin Mobil Sekme Düğmeleri:** Ayarlar artık küçük açılır pencere yerine **tam ekran** olarak açılır. Mobilde üstteki **Genel, Google Yedekleme ve Güncelleme** düğmeleri kesilme olmadan geniş, yüksek kontrastlı ve kolay dokunulabilir 2 satırlı düzene taşındı; masaüstünde sol kenar çubuğuyla **5 düzenli bölüm** sunar.\n- **Kapsamlı Çoklu Dil Revizyonu (Tam Çeviri):** **Türkçe, English, Deutsch, Français ve Español** dilleri eksiksiz tamamlandı. Menüler, klasörler, **varsayılan kategoriler** (*Hızlı Ses, Genel, İş, Alışveriş, Fikir, Sağlık, Kişisel*), 9 not rengi, sıralama/görünüm filtreleri, not kartları, **Not Düzenleyici**, **Hızlı Sesli Not**, **Masaüstü Widget**, **Hatırlatıcı & Tarih/Saat Seçici**, **Takvim**, **Ayarlar** ve senkronizasyon/hata bildirimleri çevrimdışı çalışan yerleşik dil paketleriyle anında çevrilir.\n- **Masaüstü ile Bütünleşik Mobil ve PWA İkonları:** RenkNot’un Windows masaüstü simgesindeki renkli not defteri tasarımı esas alınarak Android uygulama simgeleri (normal, yuvarlak ve uyarlanabilir ikonlar), zifiri siyah açılış ekranı (splash screen), Web/PWA simgeleri, iOS Ana Ekran simgesi ve üst çubuk logosu tek görsel kimlikte birleştirildi.\n- **Onay Mekanizmalı Tarih, Saat ve Dakika Seçici:** Hatırlatıcılarda sabit saat/dakika yerine istediğiniz **tarihi, saati (00–23) ve dakikayı (00–59)** 1 dakikalık hassasiyetle seçebilirsiniz. Hem not düzenleyicide hem de hızlı sesli not ekranında yapılan değişiklikler taslak olarak bekler ve yalnızca **“Onayla”** düğmesine bastığınızda devreye girer.\n\n---\n\n### v1.2.1 — Esnek Saat Seçici, Çoklu Dil, OLED Karanlık Tema ve Windows İkonu\n\n- **Tam Tarih, Saat ve Dakika Seçici:** Hatırlatıcı ayarlarında sabit saat seçenekleri kaldırılarak artış/azalış okları, Bugün/Yarın kısayolları ve serbest saat/dakika girişi eklendi.\n- **Çoklu Dil Desteği:** Ayarlar → Genel bölümüne **Türkçe, English, Deutsch, Français ve Español** dil geçişi eklendi.\n- **Zifiri Karanlık (OLED Siyah) Tema:** Karanlık tema kömür grisi tonlardan gerçek **#000000 zifiri siyah** görünüme geçirildi; ana ekran, pencereler, Android sistem çubukları, Windows widget’ı ve not kartları yüksek kontrastlı OLED siyah tasarımına kavuştu.\n- **Windows Masaüstü Uygulama İkonu:** RenkNot için çok boyutlu `icon.ico` simgesi oluşturuldu ve masaüstü kurulum, görev çubuğu ve widget pencerelerine bağlandı.\n- **Windows Paketleme Düzeltmesi:** `icon.ico` dosyası paketlemeye her zaman dahil olan `public/icon.ico` konumuna taşındı.\n\n---\n\n### v1.2.0 — Masaüstü Widget, Arka Plan Sesli Not ve Tam Ekran Güncelleme Deneyimi\n\n- **Windows Masaüstü Widget’ı:** Her zaman diğer pencerelerin üstünde duran, yalnızca sizin kapattığınızda kapanan ve uygulama içinden açılıp kapatılabilen masaüstü widget’ı eklendi.\n- **Windows Otomatik Başlama:** Bilgisayar açıldığında RenkNot’un otomatik başlatılması seçeneği Ayarlar bölümüne eklendi.\n- **İlk Cümleden Otomatik Başlık:** Not başlığı boş bırakıldığında ilk cümleyi veya ilk liste maddesini otomatik başlık olarak atama özelliği eklendi.\n- **Kilit Ekranı & Arka Planda Sesli Not (Android):** Hızlı Ayarlar kutucuğu, kilit ekranı/ana ekran kısayolu ve widget üzerinden uygulamayı açmadan arka planda ses kaydı alıp metne çevirme ve kaydetme desteği getirildi.\n- **Tam Ekran Sürüm Notları Ekranı:** Güncelleme sonrası ilk açılışta sürüm yenilikleri tam ekran gösterilir; kapatıldıktan sonra Ayarlar → Güncelleme bölümünden tekrar incelenebilir.\n- **Ayarlar → Güncelleme Alanı Yenilendi:** Kurulum dosyaları ve indirme bağlantıları tek yerde toplandı; sürüm notları okuma alanı dikey olarak genişletildi.\n\n---\n\n### v1.1.4 — Web / PWA Otomatik Güncelleme İyileştirmesi\n\n- **Anında Sürüm Yenileme:** Web/PWA sürümünün eski önbellekte takılı kalmasını önlemek için Service Worker (`skipWaiting`, `clientsClaim`, eski önbellek temizliği) ve sunucu tarafı `no-cache` başlıkları güncellendi.\n- **Otomatik Bildirim ve Manuel Yenileme:** Yeni sürüm yayınlandığında arka planda algılanıp üstte bildirim gösterilir; Ayarlar → Güncelleme bölümüne notlarınızı ve ekli dosyalarınızı koruyarak sadece uygulama dosyalarını yenileyen güncelleme ve önbellek temizleme düğmeleri eklendi.\n\n---\n\n### v1.1.0 — Sadeleştirilmiş Arayüz ve Yeni Not Deneyimi\n\n- **Yenilenen UI ve UX Tasarımı:** Üstteki kalabalık çubuklar sadeleştirildi; renkler, klasörler (Aktif, Arşiv, Çöp), sıralama ve görünüm seçenekleri açılır filtre penceresine taşındı.\n- **Mobil Hamburger Menü:** Mobilde tüm gezinme ve filtre kontrolleri yan menü çekmecesinde toplandı.\n- **Tek “Yeni Not” Düğmesi:** Hem masaüstünde hem de mobilde sağ alt köşeye konumlanan tek düğmeden **Metin Notu, Kontrol Listesi, Sesli Not ve Hızlı Sesli Not** seçeneklerine erişim sağlandı.\n- **Temizlenen Not Düzenleyici:** Not yazma ekranı daha ferah bir düzene ve erişilebilir alt işlem çubuğuna kavuşturuldu.\n\n---\n\n### v1.0.0 — RenkNot İlk Sürüm\n\n- **Renkli Notlar ve Kontrol Listeleri:** 9 farklı renkte metin notları ve madde işaretli kontrol listeleri, kategori/etiket yönetimi, çizgili kağıt modu ve yazı boyutu ayarları.\n- **Düzen ve Güvenlik:** Not sabitleme, arşivleme, çöp kutusu, PIN ile not kilitleme ve anlık arama.\n- **Ses Kaydı ve Dosya Ekleri:** Notlara ses kaydı, fotoğraf ve dosya (200 MB’a kadar yerel depolama) ekleme ve çevrimdışı yerel ses-metin çevirisi.\n- **Kalıcı Hatırlatıcılar ve Takvim:** Tek seferlik, günlük, haftalık, aylık ve aralıklı hatırlatıcılar; iptal edene kadar tekrar eden kalıcı alarm modu, özel sesler ve dahili takvim.\n- **İsteğe Bağlı Bulut & Çevrimdışı Çalışma:** Google hesabı olmadan tamamen çevrimdışı kullanım; isteğe bağlı Google Drive yedekleme ve Google Takvim senkronizasyonu.\n";
 // src/lib/generalFeatures.ts
 var FEATURES_BY_LANG = {
 	tr: [
@@ -34685,6 +38482,298 @@ function useOnlineStatus() {
 	}, []);
 	return isOnline;
 }
+// src/components/ThemeSettingsSection.tsx
+var ThemeSettingsSection = ({ settings, customWallpaperUrl, onChange, onCustomWallpaperChange }) => {
+	var _settings$themePreset, _settings$wallpaperPr, _settings$wallpaperOp, _settings$wallpaperBl;
+	const f = getFeatureStrings(settings.language);
+	const isDark = settings.theme === "dark";
+	const fileRef = (0, import_react.useRef)(null);
+	const [wpNotice, setWpNotice] = (0, import_react.useState)(null);
+	const [wpError, setWpError] = (0, import_react.useState)(null);
+	const presetLabel = (id) => {
+		switch (id) {
+			case "classic": return f.presetClassic;
+			case "ocean": return f.presetOcean;
+			case "forest": return f.presetForest;
+			case "sunset": return f.presetSunset;
+			case "lavender": return f.presetLavender;
+			case "midnight": return f.presetMidnight;
+			case "custom": return f.presetCustom;
+		}
+	};
+	const wallpaperLabel = (id) => {
+		switch (id) {
+			case "none": return f.wpNone;
+			case "dots": return f.wpDots;
+			case "grid": return f.wpGrid;
+			case "aurora": return f.wpAurora;
+			case "warm-glow": return f.wpWarmGlow;
+			case "ocean-wave": return f.wpOceanWave;
+			case "forest-mist": return f.wpForestMist;
+			case "custom": return f.wpCustom;
+		}
+	};
+	const activePreset = (_settings$themePreset = settings.themePreset) !== null && _settings$themePreset !== void 0 ? _settings$themePreset : "classic";
+	const activeWp = (_settings$wallpaperPr = settings.wallpaperPreset) !== null && _settings$wallpaperPr !== void 0 ? _settings$wallpaperPr : "none";
+	const accentColor = resolveAccentColor(settings);
+	const opacity = (_settings$wallpaperOp = settings.wallpaperOpacity) !== null && _settings$wallpaperOp !== void 0 ? _settings$wallpaperOp : 35;
+	const blur = (_settings$wallpaperBl = settings.wallpaperBlur) !== null && _settings$wallpaperBl !== void 0 ? _settings$wallpaperBl : 0;
+	const handleUploadWallpaper = async (e) => {
+		var _e$target$files;
+		const file = (_e$target$files = e.target.files) === null || _e$target$files === void 0 ? void 0 : _e$target$files[0];
+		e.target.value = "";
+		if (!file) return;
+		setWpError(null);
+		setWpNotice(null);
+		try {
+			const nextUrl = await saveCustomWallpaper(file);
+			if (customWallpaperUrl && customWallpaperUrl.startsWith("blob:")) URL.revokeObjectURL(customWallpaperUrl);
+			onCustomWallpaperChange(nextUrl);
+			onChange({
+				...settings,
+				wallpaperPreset: "custom",
+				hasCustomWallpaper: true
+			});
+			setWpNotice(f.wallpaperSaved);
+		} catch (err) {
+			if (err instanceof Error && err.message === "WALLPAPER_TOO_LARGE") setWpError(f.wallpaperTooLarge);
+			else setWpError(err instanceof Error ? err.message : "Error");
+		}
+	};
+	const handleRemoveWallpaper = async () => {
+		await removeCustomWallpaper();
+		if (customWallpaperUrl && customWallpaperUrl.startsWith("blob:")) URL.revokeObjectURL(customWallpaperUrl);
+		onCustomWallpaperChange(null);
+		onChange({
+			...settings,
+			wallpaperPreset: activeWp === "custom" ? "none" : activeWp,
+			hasCustomWallpaper: false
+		});
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#090909] p-4 sm:p-5 space-y-5",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-start gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-white shadow-sm",
+					style: { backgroundColor: accentColor },
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Palette, { className: "w-4 h-4" })
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "min-w-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "font-display font-bold text-sm sm:text-base text-stone-900 dark:text-stone-100",
+						children: f.themeStudioTitle
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-stone-500 dark:text-stone-400 mt-0.5",
+						children: f.themeStudioDesc
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-2.5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-xs font-semibold text-stone-700 dark:text-stone-300",
+					children: f.themePresetsLabel
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "grid grid-cols-2 sm:grid-cols-4 gap-2",
+					children: THEME_PRESETS.map((preset) => {
+						const isSelected = activePreset === preset.id;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => onChange({
+								...settings,
+								themePreset: preset.id,
+								...preset.id !== "custom" ? { customAccentColor: preset.accent } : {}
+							}),
+							className: `p-2.5 rounded-xl border text-left flex items-center gap-2 transition-all ${isSelected ? "border-stone-900 dark:border-white bg-stone-100 dark:bg-white/10 shadow-sm" : "border-stone-200 dark:border-white/10 hover:bg-stone-50 dark:hover:bg-white/5"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "w-5 h-5 rounded-full shrink-0 border border-black/10",
+								style: { background: `linear-gradient(135deg, ${preset.previewSwatches[0]}, ${preset.previewSwatches[1]})` }
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-xs font-semibold text-stone-800 dark:text-stone-200 truncate",
+								children: presetLabel(preset.id)
+							})]
+						}, preset.id);
+					})
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					className: "flex items-center justify-between gap-3 p-3 rounded-xl border border-stone-200 dark:border-white/10 bg-stone-50/70 dark:bg-black/40 cursor-pointer",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "min-w-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs font-semibold text-stone-800 dark:text-stone-200",
+							children: f.accentColorLabel
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11px] font-mono text-stone-500 dark:text-stone-400",
+							children: accentColor.toUpperCase()
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "color",
+						value: accentColor,
+						onChange: (e) => onChange({
+							...settings,
+							themePreset: "custom",
+							customAccentColor: e.target.value
+						}),
+						className: "w-9 h-9 rounded-lg border-0 bg-transparent cursor-pointer shrink-0"
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-between gap-2 p-3 rounded-xl border border-stone-200 dark:border-white/10 bg-stone-50/70 dark:bg-black/40",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "min-w-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs font-semibold text-stone-800 dark:text-stone-200",
+							children: f.bgTintLabel
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11px] font-mono text-stone-500 dark:text-stone-400 truncate",
+							children: settings.customBgColor ? settings.customBgColor.toUpperCase() : f.bgTintReset
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-1.5 shrink-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "color",
+							value: settings.customBgColor || (isDark ? "#000000" : "#FAF9F6"),
+							onChange: (e) => onChange({
+								...settings,
+								customBgColor: e.target.value
+							}),
+							className: "w-9 h-9 rounded-lg border-0 bg-transparent cursor-pointer"
+						}), settings.customBgColor && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => onChange({
+								...settings,
+								customBgColor: ""
+							}),
+							title: f.bgTintReset,
+							className: "p-2 rounded-lg border border-stone-200 dark:border-white/15 text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-white/10",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-3.5 h-3.5" })
+						})]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-2.5 pt-2 border-t border-stone-200 dark:border-white/10",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "text-xs font-semibold text-stone-700 dark:text-stone-300 flex items-center gap-1.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Image$1, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.wallpaperLabel })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-1.5",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									ref: fileRef,
+									type: "file",
+									accept: "image/*",
+									onChange: handleUploadWallpaper,
+									className: "hidden"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => {
+										var _fileRef$current;
+										return (_fileRef$current = fileRef.current) === null || _fileRef$current === void 0 ? void 0 : _fileRef$current.click();
+									},
+									className: "px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-white text-white dark:text-stone-950 text-xs font-semibold flex items-center gap-1.5 hover:opacity-90",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.uploadWallpaper })]
+								}),
+								(customWallpaperUrl || settings.hasCustomWallpaper) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: handleRemoveWallpaper,
+									className: "px-2.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-1 hover:bg-rose-50 dark:hover:bg-rose-950/30",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.removeWallpaper })]
+								})
+							]
+						})]
+					}),
+					wpError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-rose-600 dark:text-rose-400",
+						children: wpError
+					}),
+					wpNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-emerald-600 dark:text-emerald-400",
+						children: wpNotice
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "grid grid-cols-2 sm:grid-cols-4 gap-2",
+						children: WALLPAPER_PRESETS.filter((wp) => wp !== "custom" || Boolean(customWallpaperUrl)).map((wp) => {
+							const isSelected = activeWp === wp;
+							const previewStyle = getWallpaperCssStyle(wp, isDark, customWallpaperUrl);
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => onChange({
+									...settings,
+									wallpaperPreset: wp
+								}),
+								className: `rounded-xl overflow-hidden border transition-all text-left ${isSelected ? "border-stone-900 dark:border-white ring-2 ring-stone-900/20 dark:ring-white/20" : "border-stone-200 dark:border-white/10 hover:border-stone-400 dark:hover:border-white/30"}`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: `h-14 w-full ${isDark ? "bg-[#09090b]" : "bg-[#f5f5f4]"}`,
+									style: previewStyle
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "px-2.5 py-1.5 bg-white dark:bg-[#111113] text-[11px] font-semibold text-stone-800 dark:text-stone-200 truncate",
+									children: wallpaperLabel(wp)
+								})]
+							}, wp);
+						})
+					}),
+					activeWp !== "none" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-1.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between text-xs",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-medium text-stone-700 dark:text-stone-300",
+									children: f.wallpaperOpacity
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "font-mono tabular-nums text-stone-500 dark:text-stone-400",
+									children: [opacity, "%"]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "range",
+								min: 10,
+								max: 100,
+								value: opacity,
+								onChange: (e) => onChange({
+									...settings,
+									wallpaperOpacity: Number(e.target.value)
+								}),
+								className: "w-full accent-amber-500"
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-1.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between text-xs",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-medium text-stone-700 dark:text-stone-300",
+									children: f.wallpaperBlur
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "font-mono tabular-nums text-stone-500 dark:text-stone-400",
+									children: [blur, "px"]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "range",
+								min: 0,
+								max: 20,
+								value: blur,
+								onChange: (e) => onChange({
+									...settings,
+									wallpaperBlur: Number(e.target.value)
+								}),
+								className: "w-full accent-amber-500"
+							})]
+						})]
+					})
+				]
+			})
+		]
+	});
+};
 // src/components/SettingsModal.tsx
 var SettingCard = ({ title, description, icon, children, className = "" }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 	className: `rounded-2xl bg-white dark:bg-[#080808] border border-stone-200 dark:border-white/10 overflow-hidden ${className}`,
@@ -34740,8 +38829,8 @@ var SettingRow = ({ title, description, icon, right }) => /* @__PURE__ */ (0, im
 		children: right
 	})]
 });
-var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken, notes, isSigningIn, isSyncing, syncError, authNotice, installedVersionInfo, availableUpdate, checkingUpdate, updateError, updateProgress, webUpdateInfo, webUpdateChecked, isApplyingWebUpdate, onChange, onSignIn, onSwitchAccount, onLogout, onReAuthNeeded, onSyncNow, onRestoreNotes, onCheckUpdates, onApplyWebUpdate, onStartUpdate, onOpenFullScreenReleaseNotes, onClose }) => {
-	var _installedVersionInfo, _navItems$find$label, _navItems$find;
+var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken, notes, projects = [], diagrams = [], customWallpaperUrl = null, onCustomWallpaperChange, isSigningIn, isSyncing, syncError, authNotice, installedVersionInfo, availableUpdate, checkingUpdate, updateError, updateProgress, webUpdateInfo, webUpdateChecked, isApplyingWebUpdate, onChange, onSignIn, onSwitchAccount, onLogout, onReAuthNeeded, onSyncNow, onRestoreNotes, onCheckUpdates, onApplyWebUpdate, onStartUpdate, onOpenFullScreenReleaseNotes, guideAutoShowEnabled = true, onToggleGuideAutoShow, onStartAppGuide, onClose }) => {
+	var _installedVersionInfo, _navItems$find$label, _navItems$find, _installedVersionInfo2;
 	const [activeTab, setActiveTab] = (0, import_react.useState)(initialTab);
 	const [backups, setBackups] = (0, import_react.useState)([]);
 	const [loadingBackups, setLoadingBackups] = (0, import_react.useState)(false);
@@ -34760,6 +38849,7 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 	const t = getTranslations(currentLang);
 	const s = getSettingsLabels(currentLang);
 	const u = getUiStrings(currentLang);
+	const g = getGuideUiStrings(currentLang);
 	const hasUpdateDot = Boolean((webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) || (installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.platform) !== "web" && Boolean(installedVersionInfo) && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate));
 	(0, import_react.useEffect)(() => {
 		if (open) {
@@ -34829,7 +38919,7 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 	]);
 	if (!open) return null;
 	const isConnected = Boolean(user && accessToken);
-	const currentVersion = (_installedVersionInfo = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo !== void 0 ? _installedVersionInfo : "1.2.2";
+	const currentVersion = (_installedVersionInfo = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo !== void 0 ? _installedVersionInfo : "1.3.0";
 	const buildPayload = () => {
 		var _user$email;
 		return {
@@ -34838,6 +38928,8 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 			exportedAt: Date.now(),
 			accountEmail: (_user$email = user === null || user === void 0 ? void 0 : user.email) !== null && _user$email !== void 0 ? _user$email : null,
 			notes,
+			projects,
+			diagrams,
 			settings
 		};
 	};
@@ -34862,7 +38954,7 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 				setStatusMessage(`${s.overwrite}: ${updated.name}`);
 			} else if (pendingAction.type === "restore") {
 				const payload = await downloadDriveBackup(accessToken, pendingAction.file.id);
-				onRestoreNotes(payload.notes, pendingAction.mode);
+				onRestoreNotes(payload.notes, pendingAction.mode, payload.projects, payload.diagrams);
 				setStatusMessage(`${payload.notes.length} · ${pendingAction.file.name}`);
 			} else if (pendingAction.type === "delete") {
 				await deleteDriveBackup(accessToken, pendingAction.file.id);
@@ -34899,7 +38991,7 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 			const text = await file.text();
 			const parsed = JSON.parse(text);
 			if (!parsed || !Array.isArray(parsed.notes)) throw new Error("Invalid backup file.");
-			onRestoreNotes(parsed.notes, "merge");
+			onRestoreNotes(parsed.notes, "merge", parsed.projects, parsed.diagrams);
 			setStatusMessage(`${parsed.notes.length} · ${s.importJson}`);
 		} catch (err) {
 			setError(err instanceof Error ? err.message : "File read error.");
@@ -35205,6 +39297,12 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 									})]
 								})
 							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ThemeSettingsSection, {
+								settings,
+								customWallpaperUrl,
+								onChange: (next) => onChange(next),
+								onCustomWallpaperChange: (url) => onCustomWallpaperChange === null || onCustomWallpaperChange === void 0 ? void 0 : onCustomWallpaperChange(url)
+							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingCard, {
 								title: s.editorTitle,
 								description: s.editorDesc,
@@ -35265,6 +39363,44 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 											})]
 										})
 									]
+								})
+							}),
+							onStartAppGuide && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingCard, {
+								title: g.settingsCardTitle,
+								description: g.settingsCardDesc,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-4",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => {
+												onClose();
+												onStartAppGuide("full");
+											},
+											className: "min-h-[40px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-display font-bold flex items-center gap-1.5 hover:opacity-90 transition-opacity",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: g.btnStartFullTour })]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => {
+												onClose();
+												onStartAppGuide("whats-new");
+											},
+											className: "min-h-[40px] px-4 py-2 rounded-xl border border-amber-400/80 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 text-xs font-semibold flex items-center gap-1.5 hover:opacity-90 transition-opacity",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: g.btnStartNewTour((_installedVersionInfo2 = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo2 !== void 0 ? _installedVersionInfo2 : "1.3.0") })]
+										})]
+									}), onToggleGuideAutoShow && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "pt-3 border-t border-stone-100 dark:border-white/10",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
+											title: g.autoShowToggleTitle,
+											description: g.autoShowToggleDesc,
+											right: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleSwitch, {
+												checked: guideAutoShowEnabled,
+												ariaLabel: g.autoShowToggleTitle,
+												onChange: () => onToggleGuideAutoShow(!guideAutoShowEnabled)
+											})
+										})
+									})]
 								})
 							})
 						] }),
@@ -36279,15 +40415,438 @@ var FilterControls = ({ folderFilter, folderCounts, selectedColorFilter, colorCo
 		]
 	});
 };
+// src/components/AppGuideTour.tsx
+function renderStepIcon(name, className) {
+	switch (name) {
+		case "plus": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className });
+		case "search": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className });
+		case "sliders": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersHorizontal, { className });
+		case "projects": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderKanban, { className });
+		case "diagrams": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GitBranch, { className });
+		case "sparkles": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className });
+		case "calendar": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Calendar, { className });
+		case "paperclip": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Paperclip, { className });
+		case "zoom": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ZoomIn, { className });
+		case "palette": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Palette, { className });
+		case "bell": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className });
+		case "settings": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className });
+		default: return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className });
+	}
+}
+function findVisibleTarget(selector, fallbackSelector) {
+	const tryMatch = (sel) => {
+		const nodes = Array.from(document.querySelectorAll(sel));
+		for (const node of nodes) {
+			if (!(node instanceof HTMLElement)) continue;
+			const rect = node.getBoundingClientRect();
+			const style = window.getComputedStyle(node);
+			if (rect.width > 4 && rect.height > 4 && style.display !== "none" && style.visibility !== "hidden" && style.opacity !== "0") return node;
+		}
+		return null;
+	};
+	return tryMatch(selector) || (fallbackSelector ? tryMatch(fallbackSelector) : null);
+}
+var AppGuideTour = ({ open, mode, versionName, language, newStepIds, dontShowAgain, onDontShowAgainChange, onSwitchViewMode, onRunAction, onSwitchMode, onComplete, onClose }) => {
+	var _activeSteps$Math$min, _currentStep$copy$lan;
+	const lang = resolveLanguage(language);
+	const ui = getGuideUiStrings(lang);
+	const newStepSet = (0, import_react.useMemo)(() => new Set(newStepIds), [newStepIds]);
+	const activeSteps = (0, import_react.useMemo)(() => {
+		if (mode === "whats-new" && newStepIds.length > 0) {
+			const filtered = GUIDE_STEPS.filter((s) => newStepSet.has(s.id));
+			if (filtered.length > 0) return filtered;
+		}
+		return GUIDE_STEPS;
+	}, [
+		mode,
+		newStepIds,
+		newStepSet
+	]);
+	const [stepIndex, setStepIndex] = (0, import_react.useState)(0);
+	const [targetRect, setTargetRect] = (0, import_react.useState)(null);
+	const [viewport, setViewport] = (0, import_react.useState)({
+		width: typeof window !== "undefined" ? window.innerWidth : 1024,
+		height: typeof window !== "undefined" ? window.innerHeight : 768
+	});
+	(0, import_react.useEffect)(() => {
+		if (open) setStepIndex(0);
+	}, [open, mode]);
+	const currentStep = (_activeSteps$Math$min = activeSteps[Math.min(stepIndex, activeSteps.length - 1)]) !== null && _activeSteps$Math$min !== void 0 ? _activeSteps$Math$min : null;
+	(0, import_react.useEffect)(() => {
+		if (!open || !(currentStep === null || currentStep === void 0 ? void 0 : currentStep.viewMode)) return;
+		onSwitchViewMode(currentStep.viewMode);
+	}, [
+		open,
+		currentStep === null || currentStep === void 0 ? void 0 : currentStep.id,
+		currentStep === null || currentStep === void 0 ? void 0 : currentStep.viewMode,
+		onSwitchViewMode
+	]);
+	const updateTargetMeasurement = (0, import_react.useCallback)(() => {
+		if (!open || !currentStep) {
+			setTargetRect(null);
+			return;
+		}
+		setViewport({
+			width: window.innerWidth,
+			height: window.innerHeight
+		});
+		const el = findVisibleTarget(currentStep.selector, currentStep.fallbackSelector);
+		if (!el) {
+			setTargetRect(null);
+			return;
+		}
+		const r = el.getBoundingClientRect();
+		const pad = 6;
+		setTargetRect({
+			top: Math.max(4, r.top - pad),
+			left: Math.max(4, r.left - pad),
+			width: Math.min(window.innerWidth - 8, r.width + 12),
+			height: Math.min(window.innerHeight - 8, r.height + 12)
+		});
+	}, [open, currentStep]);
+	(0, import_react.useLayoutEffect)(() => {
+		if (!open || !currentStep) return;
+		const el = findVisibleTarget(currentStep.selector, currentStep.fallbackSelector);
+		if (el) try {
+			const r = el.getBoundingClientRect();
+			if (r.top < 12 || r.bottom > window.innerHeight - 12) el.scrollIntoView({
+				block: "center",
+				behavior: "smooth"
+			});
+		} catch {}
+		updateTargetMeasurement();
+		const t1 = window.setTimeout(updateTargetMeasurement, 90);
+		const t2 = window.setTimeout(updateTargetMeasurement, 240);
+		const t3 = window.setTimeout(updateTargetMeasurement, 480);
+		const onResizeOrScroll = () => updateTargetMeasurement();
+		window.addEventListener("resize", onResizeOrScroll, { passive: true });
+		window.addEventListener("scroll", onResizeOrScroll, {
+			passive: true,
+			capture: true
+		});
+		return () => {
+			window.clearTimeout(t1);
+			window.clearTimeout(t2);
+			window.clearTimeout(t3);
+			window.removeEventListener("resize", onResizeOrScroll);
+			window.removeEventListener("scroll", onResizeOrScroll, { capture: true });
+		};
+	}, [
+		open,
+		currentStep,
+		updateTargetMeasurement
+	]);
+	const collectedSeenIds = (0, import_react.useMemo)(() => activeSteps.slice(0, stepIndex + 1).map((s) => s.id), [activeSteps, stepIndex]);
+	const handleNext = (0, import_react.useCallback)(() => {
+		if (stepIndex >= activeSteps.length - 1) {
+			onComplete(activeSteps.map((s) => s.id), dontShowAgain);
+			return;
+		}
+		setStepIndex((i) => Math.min(activeSteps.length - 1, i + 1));
+	}, [
+		stepIndex,
+		activeSteps,
+		onComplete,
+		dontShowAgain
+	]);
+	const handleBack = (0, import_react.useCallback)(() => {
+		setStepIndex((i) => Math.max(0, i - 1));
+	}, []);
+	const handleClose = (0, import_react.useCallback)(() => {
+		onClose(collectedSeenIds, dontShowAgain);
+	}, [
+		onClose,
+		collectedSeenIds,
+		dontShowAgain
+	]);
+	(0, import_react.useEffect)(() => {
+		if (!open) return;
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") {
+				e.preventDefault();
+				handleClose();
+			} else if (e.key === "ArrowRight") {
+				e.preventDefault();
+				handleNext();
+			} else if (e.key === "ArrowLeft") {
+				e.preventDefault();
+				handleBack();
+			}
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [
+		open,
+		handleClose,
+		handleNext,
+		handleBack
+	]);
+	if (!open || !currentStep) return null;
+	const copy = (_currentStep$copy$lan = currentStep.copy[lang]) !== null && _currentStep$copy$lan !== void 0 ? _currentStep$copy$lan : currentStep.copy.tr;
+	const isNew = newStepSet.has(currentStep.id);
+	const isFirst = stepIndex === 0;
+	const isLast = stepIndex === activeSteps.length - 1;
+	const isMobile = viewport.width < 640;
+	const cardWidth = isMobile ? viewport.width - 24 : 380;
+	const estimatedCardHeight = 320;
+	let cardStyle = {};
+	let pointerSide = null;
+	if (isMobile) cardStyle = targetRect && targetRect.top + targetRect.height / 2 > viewport.height * .52 ? {
+		top: "max(14px, env(safe-area-inset-top))",
+		left: 12,
+		right: 12
+	} : {
+		bottom: "max(14px, env(safe-area-inset-bottom))",
+		left: 12,
+		right: 12
+	};
+	else if (targetRect) {
+		const spaceBelow = viewport.height - (targetRect.top + targetRect.height);
+		const spaceAbove = targetRect.top;
+		const placeBelow = spaceBelow >= estimatedCardHeight || spaceBelow >= spaceAbove;
+		let left = targetRect.left + targetRect.width / 2 - cardWidth / 2;
+		left = Math.max(16, Math.min(viewport.width - cardWidth - 16, left));
+		if (placeBelow) {
+			const top = Math.min(viewport.height - estimatedCardHeight - 16, targetRect.top + targetRect.height + 16);
+			cardStyle = {
+				top: Math.max(16, top),
+				left,
+				width: cardWidth
+			};
+			pointerSide = "top";
+		} else {
+			const bottom = Math.min(viewport.height - 16, viewport.height - targetRect.top + 16);
+			cardStyle = {
+				bottom: Math.max(16, bottom),
+				left,
+				width: cardWidth
+			};
+			pointerSide = "bottom";
+		}
+	} else cardStyle = {
+		top: "50%",
+		left: "50%",
+		transform: "translate(-50%, -50%)",
+		width: cardWidth
+	};
+	const radius = 14;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "fixed inset-0 z-[90]",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": copy.title,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+				className: "fixed inset-0 w-full h-full pointer-events-auto",
+				onClick: handleClose,
+				"aria-hidden": "true",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("mask", {
+					id: "renknot-spotlight-mask",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+						x: "0",
+						y: "0",
+						width: "100%",
+						height: "100%",
+						fill: "white"
+					}), targetRect && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+						x: targetRect.left,
+						y: targetRect.top,
+						width: targetRect.width,
+						height: targetRect.height,
+						rx: radius,
+						ry: radius,
+						fill: "black"
+					})]
+				}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+					x: "0",
+					y: "0",
+					width: "100%",
+					height: "100%",
+					fill: "rgba(0, 0, 0, 0.72)",
+					mask: "url(#renknot-spotlight-mask)"
+				})]
+			}),
+			targetRect && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "fixed pointer-events-none transition-all duration-300 ease-out rounded-2xl",
+				style: {
+					top: targetRect.top,
+					left: targetRect.left,
+					width: targetRect.width,
+					height: targetRect.height,
+					boxShadow: "0 0 0 3px #F59E0B, 0 0 0 7px rgba(245, 158, 11, 0.25), 0 0 28px rgba(245, 158, 11, 0.55)"
+				},
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "absolute -top-2 -right-2 w-4 h-4 rounded-full bg-amber-400 border-2 border-black animate-ping opacity-80" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "absolute -top-2 -right-2 w-4 h-4 rounded-full bg-amber-400 border-2 border-black" })]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				onClick: (e) => e.stopPropagation(),
+				style: cardStyle,
+				className: "fixed z-[95] rounded-2xl bg-white dark:bg-[#09090b] border border-stone-200 dark:border-amber-400/40 shadow-2xl p-4 sm:p-5 text-stone-900 dark:text-stone-100 transition-all duration-300 ease-out",
+				children: [
+					pointerSide && targetRect && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						"aria-hidden": "true",
+						className: `hidden sm:block absolute w-3 h-3 rotate-45 bg-white dark:bg-[#09090b] border-stone-200 dark:border-amber-400/40 ${pointerSide === "top" ? "-top-1.5 border-l border-t" : "-bottom-1.5 border-r border-b"}`,
+						style: { left: Math.max(20, Math.min(cardWidth - 32, targetRect.left + targetRect.width / 2 - (typeof cardStyle.left === "number" ? cardStyle.left : 0) - 6)) }
+					}),
+					newStepIds.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mb-3 flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-stone-100 dark:border-white/10",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "inline-flex items-center gap-1.5 text-[11px] font-display font-bold text-amber-700 dark:text-amber-300",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: ui.whatsNewBanner(versionName, newStepIds.length) })]
+						}), mode === "whats-new" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => onSwitchMode("full"),
+							className: "text-[11px] font-semibold text-stone-600 dark:text-stone-300 hover:text-amber-600 dark:hover:text-amber-400 underline underline-offset-2",
+							children: ui.showAllSteps(GUIDE_STEPS.length)
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => onSwitchMode("whats-new"),
+							className: "text-[11px] font-semibold text-amber-700 dark:text-amber-400 hover:underline underline-offset-2",
+							children: ui.showNewOnly(newStepIds.length)
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start justify-between gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start gap-3 min-w-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "w-10 h-10 rounded-xl bg-amber-400 text-stone-950 flex items-center justify-center shrink-0 shadow-sm",
+								children: renderStepIcon(currentStep.icon, "w-5 h-5")
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center gap-1.5 mb-0.5",
+									children: [isNew ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "px-1.5 py-0.5 rounded-md bg-amber-400 text-stone-950 text-[10px] font-extrabold tracking-wide",
+										children: [
+											ui.badgeNew,
+											" · v",
+											currentStep.sinceVersion
+										]
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "px-1.5 py-0.5 rounded-md bg-stone-100 dark:bg-white/10 text-stone-600 dark:text-stone-300 text-[10px] font-bold tracking-wide",
+										children: ui.badgeGuide
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "text-[11px] font-mono tabular-nums text-stone-500 dark:text-stone-400",
+										children: [
+											stepIndex + 1,
+											" / ",
+											activeSteps.length
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									className: "font-display font-bold text-sm sm:text-base leading-snug text-stone-900 dark:text-stone-50",
+									children: copy.title
+								})]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: handleClose,
+							"aria-label": ui.close,
+							className: "p-1.5 -mr-1 -mt-1 rounded-lg text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-white/10 shrink-0",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mt-3 px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-white/5 border border-stone-200/80 dark:border-white/10 flex items-center gap-2 text-[11px] sm:text-xs font-medium text-stone-700 dark:text-stone-200",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-3.5 h-3.5 text-amber-500 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "truncate",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-semibold text-stone-500 dark:text-stone-400 mr-1",
+								children: [ui.whereLabel, ":"]
+							}), copy.where]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mt-3 space-y-2 text-xs sm:text-[13px] leading-relaxed text-stone-700 dark:text-stone-300",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: copy.description }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11px] sm:text-xs text-stone-500 dark:text-stone-400",
+							children: copy.actionHint
+						})]
+					}),
+					currentStep.actionType && copy.actionLabel && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "mt-3",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => {
+								const act = currentStep.actionType;
+								onClose(collectedSeenIds, dontShowAgain);
+								onRunAction(act);
+							},
+							className: "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-400/70 bg-amber-50 dark:bg-amber-950/35 text-amber-900 dark:text-amber-200 text-xs font-semibold hover:opacity-90 transition-opacity",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: copy.actionLabel }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-3.5 h-3.5" })]
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "mt-4 flex items-center justify-center gap-1.5",
+						children: activeSteps.map((s, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setStepIndex(idx),
+							"aria-label": `${idx + 1} / ${activeSteps.length}`,
+							className: `h-1.5 rounded-full transition-all ${idx === stepIndex ? "w-5 bg-amber-400" : idx < stepIndex ? "w-2 bg-amber-400/50" : "w-1.5 bg-stone-300 dark:bg-white/20"}`
+						}, s.id))
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mt-4 pt-3 border-t border-stone-200 dark:border-white/10 space-y-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "flex items-start gap-2 cursor-pointer select-none",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "checkbox",
+								checked: dontShowAgain,
+								onChange: (e) => onDontShowAgainChange(e.target.checked),
+								className: "mt-0.5 w-4 h-4 rounded border-stone-300 dark:border-white/25 accent-amber-500 cursor-pointer shrink-0"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "leading-tight",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "block text-xs font-semibold text-stone-800 dark:text-stone-200",
+									children: ui.dontShowAgain
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "block text-[10px] sm:text-[11px] text-stone-500 dark:text-stone-400 mt-0.5",
+									children: ui.dontShowHint
+								})]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: handleClose,
+								className: "px-2.5 py-2 rounded-lg text-xs font-semibold text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-white/10",
+								children: ui.skip
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2",
+								children: [!isFirst && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: handleBack,
+									className: "min-h-[38px] px-3 py-1.5 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-white/5 hover:bg-stone-100 dark:hover:bg-white/10 text-xs font-semibold flex items-center gap-1",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: ui.back })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: handleNext,
+									className: "min-h-[38px] px-4 py-1.5 rounded-xl bg-stone-900 dark:bg-amber-400 hover:opacity-90 text-white dark:text-stone-950 font-display font-bold text-xs flex items-center gap-1.5 transition-opacity",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isLast ? ui.finish : ui.next }), !isLast && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" })]
+								})]
+							})]
+						})]
+					})
+				]
+			})
+		]
+	});
+};
 // src/App.tsx
 function App() {
-	var _NOTE_COLORS$find, _availableUpdate$late, _availableUpdate$curr, _installedVersionInfo;
+	var _NOTE_COLORS$find, _settings$wallpaperPr, _settings$wallpaperOp, _availableUpdate$late, _availableUpdate$curr, _installedVersionInfo4, _installedVersionInfo5;
 	const [settings, setSettings] = (0, import_react.useState)(loadSettings);
 	const [user, setUser] = (0, import_react.useState)(null);
 	const [accessToken, setAccessToken] = (0, import_react.useState)(null);
 	const [isSigningIn, setIsSigningIn] = (0, import_react.useState)(false);
 	const [authNotice, setAuthNotice] = (0, import_react.useState)(null);
 	const [notes, setNotes] = (0, import_react.useState)(() => loadNotes());
+	const [projects, setProjects] = (0, import_react.useState)(() => loadProjects());
+	const [diagrams, setDiagrams] = (0, import_react.useState)(() => loadDiagrams());
+	const [activeProjectId, setActiveProjectId] = (0, import_react.useState)(null);
+	const [activeDiagramId, setActiveDiagramId] = (0, import_react.useState)(null);
+	const [diagramFilterProjectId, setDiagramFilterProjectId] = (0, import_react.useState)(null);
+	const [customWallpaperUrl, setCustomWallpaperUrl] = (0, import_react.useState)(null);
 	const [searchQuery, setSearchQuery] = (0, import_react.useState)("");
 	const [selectedColorFilter, setSelectedColorFilter] = (0, import_react.useState)("all");
 	const [selectedCategoryFilter, setSelectedCategoryFilter] = (0, import_react.useState)("all");
@@ -36302,6 +40861,11 @@ function App() {
 	const [showReleaseNotesModal, setShowReleaseNotesModal] = (0, import_react.useState)(false);
 	const [releaseNotesModalMarkdown, setReleaseNotesModalMarkdown] = (0, import_react.useState)(RELEASE_NOTES_default);
 	const releaseNotesSignatureRef = (0, import_react.useRef)(null);
+	const [guideState, setGuideState] = (0, import_react.useState)(() => loadGuideState());
+	const [showAppGuide, setShowAppGuide] = (0, import_react.useState)(false);
+	const [appGuideMode, setAppGuideMode] = (0, import_react.useState)("full");
+	const [appGuideNewIds, setAppGuideNewIds] = (0, import_react.useState)([]);
+	const pendingGuideAfterReleaseRef = (0, import_react.useRef)(null);
 	const [showQuickVoiceModal, setShowQuickVoiceModal] = (0, import_react.useState)(false);
 	const [quickVoicePreset, setQuickVoicePreset] = (0, import_react.useState)("none");
 	const [quickNotice, setQuickNotice] = (0, import_react.useState)(null);
@@ -36328,6 +40892,10 @@ function App() {
 	const [isApplyingWebUpdate, setIsApplyingWebUpdate] = (0, import_react.useState)(false);
 	const notesRef = (0, import_react.useRef)(notes);
 	notesRef.current = notes;
+	const projectsRef = (0, import_react.useRef)(projects);
+	projectsRef.current = projects;
+	const diagramsRef = (0, import_react.useRef)(diagrams);
+	diagramsRef.current = diagrams;
 	const deletedNoteIdsRef = (0, import_react.useRef)(deletedNoteIds);
 	deletedNoteIdsRef.current = deletedNoteIds;
 	const settingsRef = (0, import_react.useRef)(settings);
@@ -36336,6 +40904,31 @@ function App() {
 	userRef.current = user;
 	const accessTokenRef = (0, import_react.useRef)(accessToken);
 	accessTokenRef.current = accessToken;
+	(0, import_react.useEffect)(() => {
+		saveProjects(projects);
+	}, [projects]);
+	(0, import_react.useEffect)(() => {
+		saveDiagrams(diagrams);
+	}, [diagrams]);
+	(0, import_react.useEffect)(() => {
+		applyThemeVariables(settings);
+	}, [settings]);
+	(0, import_react.useEffect)(() => {
+		let active = true;
+		let loadedUrl = null;
+		loadCustomWallpaperUrl().then((url) => {
+			if (!active) {
+				if (url) URL.revokeObjectURL(url);
+				return;
+			}
+			loadedUrl = url;
+			setCustomWallpaperUrl(url);
+		});
+		return () => {
+			active = false;
+			if (loadedUrl) URL.revokeObjectURL(loadedUrl);
+		};
+	}, []);
 	const hasInitialSyncedRef = (0, import_react.useRef)(false);
 	const syncInFlightRef = (0, import_react.useRef)(false);
 	const primarySyncFileIdRef = (0, import_react.useRef)(null);
@@ -36564,9 +41157,19 @@ function App() {
 			} catch {
 				skipAutoPopup = false;
 			}
+			const currentGuideState = loadGuideState();
+			const autoGuide = evaluateAutoGuideLaunch(info.versionName, currentGuideState);
 			if (!skipAutoPopup && !hasSeenReleaseNotes(sig)) {
+				if (autoGuide.shouldOpen) pendingGuideAfterReleaseRef.current = {
+					mode: autoGuide.mode,
+					newStepIds: autoGuide.newStepIds
+				};
 				setReleaseNotesModalMarkdown(RELEASE_NOTES_default);
 				setShowReleaseNotesModal(true);
+			} else if (!skipAutoPopup && autoGuide.shouldOpen) {
+				setAppGuideMode(autoGuide.mode);
+				setAppGuideNewIds(autoGuide.newStepIds);
+				window.setTimeout(() => setShowAppGuide(true), 350);
 			}
 		});
 		return subscribeUpdateProgress((progress) => {
@@ -36688,7 +41291,9 @@ function App() {
 				knownRemoteModifiedTime: lastRemoteModifiedTimeRef.current,
 				hasPendingLocalChanges: hasPendingLocalPushRef.current,
 				forceDownload,
-				localDeletedIds: deletedNoteIdsRef.current
+				localDeletedIds: deletedNoteIdsRef.current,
+				localProjects: projectsRef.current,
+				localDiagrams: diagramsRef.current
 			});
 			primarySyncFileIdRef.current = result.syncFile.id;
 			lastRemoteModifiedTimeRef.current = result.syncFile.modifiedTime;
@@ -36698,6 +41303,8 @@ function App() {
 				if (result.localChanged && localEditVersionRef.current === startVersion) {
 					skipNextAutoPushRef.current = true;
 					setNotes(result.mergedNotes);
+					if (result.mergedProjects) setProjects(result.mergedProjects);
+					if (result.mergedDiagrams) setDiagrams(result.mergedDiagrams);
 				}
 			}
 			setSettings((s) => ({
@@ -36740,7 +41347,7 @@ function App() {
 		setIsSyncing(true);
 		setSyncError(null);
 		const attemptPush = async (tokenToUse) => {
-			const res = await pushAutoSyncToDrive(tokenToUse, notesRef.current, settingsRef.current, currentUser.email, primarySyncFileIdRef.current, deletedNoteIdsRef.current);
+			const res = await pushAutoSyncToDrive(tokenToUse, notesRef.current, settingsRef.current, currentUser.email, primarySyncFileIdRef.current, deletedNoteIdsRef.current, projectsRef.current, diagramsRef.current);
 			primarySyncFileIdRef.current = res.syncFile.id;
 			lastRemoteModifiedTimeRef.current = res.syncFile.modifiedTime;
 			hasPendingLocalPushRef.current = localEditVersionRef.current !== startVersion;
@@ -36943,8 +41550,9 @@ function App() {
 			setNotes(loadNotes(result.user.email));
 		} catch (err) {
 			const rawMessage = err instanceof Error ? err.message : "";
+			const lower = rawMessage.toLowerCase();
 			const curU = getUiStrings(settingsRef.current.language);
-			const message = rawMessage.includes("popup") || rawMessage.includes("Açılır pencere") ? curU.popupBlockedNotice : rawMessage || curU.googleConnectFailed;
+			const message = lower.includes("access_denied") || lower.includes("403") ? curU.googleAccessDeniedNotice : rawMessage.includes("popup") || rawMessage.includes("Açılır pencere") ? curU.popupBlockedNotice : rawMessage || curU.googleConnectFailed;
 			setAuthNotice(message);
 			openSettings("sync");
 		} finally {
@@ -36964,7 +41572,10 @@ function App() {
 			skipNextAutoPushRef.current = true;
 			setNotes(loadNotes(result.user.email));
 		} catch (err) {
-			setAuthNotice(err instanceof Error && err.message ? err.message : getUiStrings(settingsRef.current.language).accountSwitchCanceled);
+			const rawMessage = err instanceof Error ? err.message : "";
+			const lower = rawMessage.toLowerCase();
+			const curU = getUiStrings(settingsRef.current.language);
+			setAuthNotice(lower.includes("access_denied") || lower.includes("403") ? curU.googleAccessDeniedNotice : rawMessage || curU.accountSwitchCanceled);
 		} finally {
 			setIsSigningIn(false);
 		}
@@ -36992,7 +41603,7 @@ function App() {
 			viewMode
 		}));
 	};
-	const createNote = (type, prefillDate, openVoice = false) => {
+	const createNote = (type, prefillDate, openVoice = false, projectId) => {
 		const now = Date.now();
 		const defaultColor = selectedColorFilter !== "all" ? selectedColorFilter : openVoice ? "purple" : type === "checklist" ? "green" : "yellow";
 		const reminder = prefillDate ? {
@@ -37014,13 +41625,144 @@ function App() {
 			trashedAt: null,
 			createdAt: now,
 			updatedAt: now,
-			reminder
+			reminder,
+			projectId: projectId !== null && projectId !== void 0 ? projectId : null
 		};
 		setNotes((prev) => [newNote, ...prev]);
 		setFolderFilter("notes");
 		setEditingOpenVoice(openVoice);
 		setEditingNoteId(newNote.id);
 		setShowNewMenu(false);
+	};
+	const handleCreateQuickNoteOnDate = (title, color, dateStr) => {
+		const now = Date.now();
+		const newNote = {
+			id: `note_${now}_${Math.random().toString(36).slice(2, 6)}`,
+			type: "text",
+			title,
+			content: "",
+			items: [],
+			voiceClips: [],
+			color,
+			pinned: false,
+			archived: false,
+			trashed: false,
+			trashedAt: null,
+			createdAt: now,
+			updatedAt: now,
+			reminder: {
+				...createDefaultReminder(),
+				scheduleType: "once",
+				date: dateStr,
+				enabled: true
+			}
+		};
+		setNotes((prev) => [newNote, ...prev]);
+		setQuickNotice(getFeatureStrings(settings.language).quickCalCreatedToast(dateStr.split("-").reverse().join(".")));
+	};
+	const handleMoveNoteToDate = (noteId, dateStr) => {
+		const now = Date.now();
+		setNotes((prev) => prev.map((n) => {
+			var _n$reminder3;
+			if (n.id !== noteId) return n;
+			const baseRem = (_n$reminder3 = n.reminder) !== null && _n$reminder3 !== void 0 ? _n$reminder3 : createDefaultReminder();
+			return {
+				...n,
+				updatedAt: now,
+				reminder: {
+					...baseRem,
+					enabled: true,
+					scheduleType: baseRem.scheduleType === "interval" ? "once" : baseRem.scheduleType,
+					date: dateStr
+				}
+			};
+		}));
+	};
+	const handleDropFilesOnCard = async (noteId, fileList) => {
+		const files = Array.from(fileList);
+		if (files.length === 0) return;
+		const added = [];
+		for (const file of files) try {
+			added.push(await fileToNoteAttachment(file));
+		} catch {}
+		if (added.length === 0) return;
+		const now = Date.now();
+		setNotes((prev) => prev.map((n) => {
+			var _n$attachments;
+			return n.id === noteId ? {
+				...n,
+				attachments: [...(_n$attachments = n.attachments) !== null && _n$attachments !== void 0 ? _n$attachments : [], ...added],
+				updatedAt: now
+			} : n;
+		}));
+		setQuickNotice(getFeatureStrings(settings.language).filesAttachedToast(added.length));
+	};
+	const handleSaveProject = (project) => {
+		setProjects((prev) => {
+			return prev.some((p) => p.id === project.id) ? prev.map((p) => p.id === project.id ? project : p) : [project, ...prev];
+		});
+	};
+	const handleDeleteProject = (projectId) => {
+		setProjects((prev) => prev.filter((p) => p.id !== projectId));
+		setNotes((prev) => prev.map((n) => n.projectId === projectId ? {
+			...n,
+			projectId: null,
+			updatedAt: Date.now()
+		} : n));
+		setDiagrams((prev) => prev.map((d) => d.projectId === projectId ? {
+			...d,
+			projectId: null,
+			updatedAt: Date.now()
+		} : d));
+	};
+	const handleAssignNoteToProject = (noteId, projectId) => {
+		setNotes((prev) => prev.map((n) => n.id === noteId ? {
+			...n,
+			projectId,
+			updatedAt: Date.now()
+		} : n));
+	};
+	const handleSaveDiagram = (diagram) => {
+		setDiagrams((prev) => {
+			return prev.some((d) => d.id === diagram.id) ? prev.map((d) => d.id === diagram.id ? diagram : d) : [diagram, ...prev];
+		});
+	};
+	const handleDeleteDiagram = (diagramId) => {
+		setDiagrams((prev) => prev.filter((d) => d.id !== diagramId));
+	};
+	const handleCreateDiagramInProject = (projectId) => {
+		const now = Date.now();
+		const proj = projects.find((p) => p.id === projectId);
+		const next = {
+			id: `diag_${now}_${Math.random().toString(36).slice(2, 6)}`,
+			title: proj ? `${proj.name} — Diyagram` : "Yeni Diyagram",
+			projectId,
+			layout: "flow",
+			nodes: [{
+				id: `node_${now}_1`,
+				label: (proj === null || proj === void 0 ? void 0 : proj.name) || getFeatureStrings(settings.language).diagramNodeDefault,
+				x: 340,
+				y: 100,
+				width: 190,
+				height: 58,
+				shape: "ellipse",
+				color: (proj === null || proj === void 0 ? void 0 : proj.color) || "blue"
+			}],
+			edges: [],
+			createdAt: now,
+			updatedAt: now
+		};
+		handleSaveDiagram(next);
+		setDiagramFilterProjectId(projectId);
+		setActiveDiagramId(next.id);
+		setViewMode("diagrams");
+	};
+	const handleAutoGenerateProjectDiagram = (project) => {
+		const generated = generateDiagramFromProject(project, notes.filter((n) => !n.trashed && n.projectId === project.id), "mindmap");
+		handleSaveDiagram(generated);
+		setDiagramFilterProjectId(project.id);
+		setActiveDiagramId(generated.id);
+		setViewMode("diagrams");
 	};
 	const handleQuickVoiceSave = (newNote, noticeMessage) => {
 		var _titledNote$reminder;
@@ -37110,8 +41852,8 @@ function App() {
 		const trashedNotes = notesRef.current.filter((n) => n.trashed);
 		const trashedIds = trashedNotes.map((n) => n.id);
 		const attIds = trashedNotes.flatMap((n) => {
-			var _n$attachments;
-			return ((_n$attachments = n.attachments) !== null && _n$attachments !== void 0 ? _n$attachments : []).map((a) => a.id);
+			var _n$attachments2;
+			return ((_n$attachments2 = n.attachments) !== null && _n$attachments2 !== void 0 ? _n$attachments2 : []).map((a) => a.id);
 		});
 		if (attIds.length > 0) deleteAttachmentBlobs(attIds);
 		if (trashedIds.length > 0) setDeletedNoteIds((prev) => {
@@ -37175,9 +41917,11 @@ function App() {
 			};
 		}));
 	};
-	const handleRestoreFromBackup = (restoredNotes, mode) => {
+	const handleRestoreFromBackup = (restoredNotes, mode, restoredProjects, restoredDiagrams) => {
 		if (mode === "replace") {
 			setNotes(restoredNotes);
+			if (Array.isArray(restoredProjects)) setProjects(restoredProjects);
+			if (Array.isArray(restoredDiagrams)) setDiagrams(restoredDiagrams);
 			return;
 		}
 		setNotes((prev) => {
@@ -37186,6 +41930,22 @@ function App() {
 			for (const incoming of restoredNotes) {
 				const existing = map.get(incoming.id);
 				if (!existing || incoming.updatedAt > existing.updatedAt) map.set(incoming.id, incoming);
+			}
+			return Array.from(map.values());
+		});
+		if (Array.isArray(restoredProjects) && restoredProjects.length > 0) setProjects((prev) => {
+			const map = new Map(prev.map((p) => [p.id, p]));
+			for (const p of restoredProjects) {
+				const prevP = map.get(p.id);
+				if (!prevP || p.updatedAt > prevP.updatedAt) map.set(p.id, p);
+			}
+			return Array.from(map.values());
+		});
+		if (Array.isArray(restoredDiagrams) && restoredDiagrams.length > 0) setDiagrams((prev) => {
+			const map = new Map(prev.map((d) => [d.id, d]));
+			for (const d of restoredDiagrams) {
+				const prevD = map.get(d.id);
+				if (!prevD || d.updatedAt > prevD.updatedAt) map.set(d.id, d);
 			}
 			return Array.from(map.values());
 		});
@@ -37249,7 +42009,7 @@ function App() {
 		const q = searchQuery.trim().toLowerCase();
 		const colorOrder = NOTE_COLORS.map((c) => c.id);
 		return folderNotes.filter((n) => {
-			var _n$voiceClips, _n$attachments2, _n$category2;
+			var _n$voiceClips, _n$attachments3, _n$category2;
 			if (selectedColorFilter !== "all" && n.color !== selectedColorFilter) return false;
 			if (selectedCategoryFilter !== "all" && (n.category || "").trim() !== selectedCategoryFilter) return false;
 			if (!q) return true;
@@ -37260,7 +42020,7 @@ function App() {
 				var _v$transcript;
 				return ((_v$transcript = v.transcript) !== null && _v$transcript !== void 0 ? _v$transcript : "").toLowerCase().includes(q);
 			});
-			const inAtt = ((_n$attachments2 = n.attachments) !== null && _n$attachments2 !== void 0 ? _n$attachments2 : []).some((a) => a.name.toLowerCase().includes(q));
+			const inAtt = ((_n$attachments3 = n.attachments) !== null && _n$attachments3 !== void 0 ? _n$attachments3 : []).some((a) => a.name.toLowerCase().includes(q));
 			const inCat = ((_n$category2 = n.category) !== null && _n$category2 !== void 0 ? _n$category2 : "").toLowerCase().includes(q) || getLocalizedCategoryName(n.category, settings.language).toLowerCase().includes(q);
 			const inColor = getNoteColorTheme(n.color).name.toLowerCase().includes(q);
 			return inTitle || inBody || inItems || inVoice || inAtt || inCat || inColor;
@@ -37294,12 +42054,12 @@ function App() {
 		})).filter((group) => group.items.length > 0);
 	}, [filteredNotes]);
 	const ringingNotes = (0, import_react.useMemo)(() => notes.filter((n) => {
-		var _n$reminder3, _n$reminder4;
-		return !n.trashed && ((_n$reminder3 = n.reminder) === null || _n$reminder3 === void 0 ? void 0 : _n$reminder3.enabled) && ((_n$reminder4 = n.reminder) === null || _n$reminder4 === void 0 ? void 0 : _n$reminder4.isRinging);
+		var _n$reminder4, _n$reminder5;
+		return !n.trashed && ((_n$reminder4 = n.reminder) === null || _n$reminder4 === void 0 ? void 0 : _n$reminder4.enabled) && ((_n$reminder5 = n.reminder) === null || _n$reminder5 === void 0 ? void 0 : _n$reminder5.isRinging);
 	}), [notes]);
 	const activeReminderCount = (0, import_react.useMemo)(() => notes.filter((n) => {
-		var _n$reminder5;
-		return !n.trashed && ((_n$reminder5 = n.reminder) === null || _n$reminder5 === void 0 ? void 0 : _n$reminder5.enabled);
+		var _n$reminder6;
+		return !n.trashed && ((_n$reminder6 = n.reminder) === null || _n$reminder6 === void 0 ? void 0 : _n$reminder6.enabled);
 	}).length, [notes]);
 	const editingNote = (0, import_react.useMemo)(() => {
 		var _notes$find;
@@ -37324,6 +42084,18 @@ function App() {
 			isActive: settings.viewMode === "color-groups"
 		},
 		{
+			id: "projects",
+			label: getFeatureStrings(settings.language).navProjects,
+			icon: FolderKanban,
+			isActive: settings.viewMode === "projects"
+		},
+		{
+			id: "diagrams",
+			label: getFeatureStrings(settings.language).navDiagrams,
+			icon: GitBranch,
+			isActive: settings.viewMode === "diagrams"
+		},
+		{
 			id: "calendar",
 			label: getTranslations(settings.language).calendar,
 			icon: Calendar,
@@ -37338,11 +42110,26 @@ function App() {
 		}
 	];
 	const t = getTranslations(settings.language);
+	const isDarkTheme = settings.theme === "dark";
+	const resolvedBgTint = resolveBackgroundTint(settings);
+	const hasWallpaper = ((_settings$wallpaperPr = settings.wallpaperPreset) !== null && _settings$wallpaperPr !== void 0 ? _settings$wallpaperPr : "none") !== "none";
+	const wallpaperStyle = hasWallpaper ? getWallpaperCssStyle(settings.wallpaperPreset, isDarkTheme, customWallpaperUrl) : void 0;
+	const projectMap = new Map(projects.map((p) => [p.id, p]));
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "min-h-screen flex flex-col bg-stone-50 dark:bg-black text-stone-900 dark:text-stone-100 transition-colors",
+		className: "relative min-h-screen flex flex-col text-stone-900 dark:text-stone-100 transition-colors",
+		style: { backgroundColor: resolvedBgTint },
 		children: [
+			hasWallpaper && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				"aria-hidden": "true",
+				className: "pointer-events-none fixed inset-0 z-0 transition-opacity duration-300",
+				style: {
+					...wallpaperStyle,
+					opacity: ((_settings$wallpaperOp = settings.wallpaperOpacity) !== null && _settings$wallpaperOp !== void 0 ? _settings$wallpaperOp : 35) / 100,
+					filter: settings.wallpaperBlur ? `blur(${settings.wallpaperBlur}px)` : void 0
+				}
+			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
-				className: "sticky top-0 z-30 bg-white/90 dark:bg-black/95 backdrop-blur-md border-b border-stone-200 dark:border-white/10",
+				className: "sticky top-0 z-30 bg-white/85 dark:bg-black/85 backdrop-blur-md border-b border-stone-200 dark:border-white/10",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8",
 					children: [
@@ -37350,6 +42137,7 @@ function App() {
 							className: "flex items-center gap-2 shrink-0",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
+								"data-tour": "mobile-menu",
 								onClick: () => setShowMobileMenu(true),
 								"aria-label": t.menu,
 								className: "md:hidden min-h-[40px] min-w-[40px] -ml-1.5 rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center justify-center transition-colors",
@@ -37372,35 +42160,56 @@ function App() {
 							className: "hidden md:flex items-center gap-6 text-sm font-medium",
 							children: navItems.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
+								"data-tour": `nav-${item.id}`,
 								onClick: () => setViewMode(item.id),
 								className: `whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${item.isActive ? "border-stone-900 dark:border-amber-400 text-stone-900 dark:text-stone-50 font-semibold" : "border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"}`,
 								children: item.count !== void 0 ? `${item.label} (${item.count})` : item.label
 							}, item.label))
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-1.5 sm:gap-2 shrink-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => openSettings("general"),
-								"aria-label": t.settings,
-								title: t.settingsTitle,
-								className: "relative min-h-[40px] min-w-[40px] sm:px-3 rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0",
-								children: [
-									isSyncing ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-[18px] h-[18px] text-emerald-600 dark:text-emerald-400 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-[18px] h-[18px]" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "hidden sm:inline",
-										children: t.settings
-									}),
-									!isWebPwaRuntime() && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) || (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2 h-2 rounded-full bg-amber-500 shrink-0 sm:static absolute top-2 right-2" }) : user && accessToken ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2 h-2 rounded-full bg-emerald-500 shrink-0 sm:static absolute top-2 right-2" }) : null
-								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: toggleTheme,
-								"aria-label": settings.theme === "dark" ? t.lightTheme : t.darkTheme,
-								title: settings.theme === "dark" ? t.lightTheme : t.darkTheme,
-								className: "min-h-[40px] min-w-[40px] rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center justify-center transition-colors shrink-0",
-								children: settings.theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-[18px] h-[18px] text-amber-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-[18px] h-[18px]" })
-							})]
+							className: "flex items-center gap-1 sm:gap-1.5 shrink-0",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									"data-tour": "guide-btn",
+									onClick: () => {
+										var _installedVersionInfo;
+										const ver = (_installedVersionInfo = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo !== void 0 ? _installedVersionInfo : "1.3.0";
+										setAppGuideNewIds(getStepIdsForVersion(ver));
+										setAppGuideMode("full");
+										setShowAppGuide(true);
+									},
+									"aria-label": getGuideUiStrings(settings.language).headerHelpTooltip,
+									title: getGuideUiStrings(settings.language).headerHelpTooltip,
+									className: "min-h-[40px] min-w-[40px] rounded-xl text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/10 hover:text-amber-600 dark:hover:text-amber-400 flex items-center justify-center transition-colors shrink-0",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "w-[18px] h-[18px]" })
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									"data-tour": "settings-btn",
+									onClick: () => openSettings("general"),
+									"aria-label": t.settings,
+									title: t.settingsTitle,
+									className: "relative min-h-[40px] min-w-[40px] sm:px-3 rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0",
+									children: [
+										isSyncing ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-[18px] h-[18px] text-emerald-600 dark:text-emerald-400 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-[18px] h-[18px]" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "hidden sm:inline",
+											children: t.settings
+										}),
+										!isWebPwaRuntime() && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) || (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2 h-2 rounded-full bg-amber-500 shrink-0 sm:static absolute top-2 right-2" }) : user && accessToken ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2 h-2 rounded-full bg-emerald-500 shrink-0 sm:static absolute top-2 right-2" }) : null
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									"data-tour": "theme-toggle",
+									onClick: toggleTheme,
+									"aria-label": settings.theme === "dark" ? t.lightTheme : t.darkTheme,
+									title: settings.theme === "dark" ? t.lightTheme : t.darkTheme,
+									className: "min-h-[40px] min-w-[40px] rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center justify-center transition-colors shrink-0",
+									children: settings.theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-[18px] h-[18px] text-amber-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-[18px] h-[18px]" })
+								})
+							]
 						})
 					]
 				})
@@ -37501,35 +42310,51 @@ function App() {
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "p-4 border-t border-stone-200 dark:border-white/10 space-y-2 shrink-0 bg-stone-50/70 dark:bg-black",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, {
-								fullWidth: true,
-								language: settings.language,
-								label: t.downloadsLabel,
-								onOpenDownloads: () => {
-									setShowMobileMenu(false);
-									openSettings("updates");
-								}
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "grid grid-cols-2 gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, {
+									fullWidth: true,
+									language: settings.language,
+									label: t.downloadsLabel,
+									onOpenDownloads: () => {
+										setShowMobileMenu(false);
+										openSettings("updates");
+									}
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => {
+										var _installedVersionInfo2;
+										const ver = (_installedVersionInfo2 = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo2 !== void 0 ? _installedVersionInfo2 : "1.3.0";
 										setShowMobileMenu(false);
-										openSettings("general");
+										setAppGuideNewIds(getStepIdsForVersion(ver));
+										setAppGuideMode("full");
+										setShowAppGuide(true);
 									},
-									className: "relative min-h-[42px] px-3 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-white dark:bg-[#090909] text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center justify-center gap-1.5",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-4 h-4" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.settings }),
-										(!isWebPwaRuntime() && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) || (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate)) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2 h-2 rounded-full bg-amber-500 shrink-0" })
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: toggleTheme,
-									className: "min-h-[42px] px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center justify-center gap-1.5",
-									children: settings.theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-4 h-4 text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.lightTheme })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.darkTheme })] })
-								})]
-							})]
+									className: "w-full min-h-[42px] px-3 py-2 rounded-xl border border-amber-400/60 bg-amber-50 dark:bg-amber-950/30 text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-center justify-center gap-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: getGuideUiStrings(settings.language).drawerHelpLabel })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-2 gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => {
+											setShowMobileMenu(false);
+											openSettings("general");
+										},
+										className: "relative min-h-[42px] px-3 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-white dark:bg-[#090909] text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center justify-center gap-1.5",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-4 h-4" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.settings }),
+											(!isWebPwaRuntime() && (availableUpdate === null || availableUpdate === void 0 ? void 0 : availableUpdate.hasUpdate) || (webUpdateInfo === null || webUpdateInfo === void 0 ? void 0 : webUpdateInfo.hasUpdate)) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2 h-2 rounded-full bg-amber-500 shrink-0" })
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: toggleTheme,
+										className: "min-h-[42px] px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs font-semibold text-stone-800 dark:text-stone-100 flex items-center justify-center gap-1.5",
+										children: settings.theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-4 h-4 text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.lightTheme })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.darkTheme })] })
+									})]
+								})
+							]
 						})
 					]
 				})]
@@ -37593,6 +42418,7 @@ function App() {
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "relative flex-1",
+								"data-tour": "search-bar",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -37635,6 +42461,7 @@ function App() {
 								className: "relative shrink-0",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
+									"data-tour": "filters-btn",
 									onClick: () => setShowFilterMenu((v) => !v),
 									"aria-expanded": showFilterMenu,
 									"aria-label": t.filters,
@@ -37826,12 +42653,52 @@ function App() {
 							})]
 						})]
 					}),
-					settings.viewMode === "calendar" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CalendarView, {
+					settings.viewMode === "projects" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProjectsView, {
+						projects,
+						notes,
+						diagrams,
+						language: settings.language,
+						activeProjectId,
+						onSelectProject: setActiveProjectId,
+						onSaveProject: handleSaveProject,
+						onDeleteProject: handleDeleteProject,
+						onCreateNoteInProject: (projectId) => createNote("text", void 0, false, projectId),
+						onAssignNoteToProject: handleAssignNoteToProject,
+						onCreateDiagramInProject: handleCreateDiagramInProject,
+						onAutoGenerateProjectDiagram: handleAutoGenerateProjectDiagram,
+						onOpenDiagram: (diagramId, projectId) => {
+							setDiagramFilterProjectId(projectId);
+							setActiveDiagramId(diagramId);
+							setViewMode("diagrams");
+						},
+						onOpenNote: (n) => setEditingNoteId(n.id),
+						onTogglePin: handleTogglePin,
+						onToggleChecklistItem: handleToggleChecklistItem,
+						onArchive: handleArchiveNote,
+						onTrash: handleTrashNote,
+						onRestore: handleRestoreFromTrash,
+						onPermanentDelete: (id) => setConfirmPermanentDeleteId(id),
+						onDropFilesOnCard: (noteId, files) => void handleDropFilesOnCard(noteId, files)
+					}) : settings.viewMode === "diagrams" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DiagramsView, {
+						diagrams,
+						projects,
+						notes,
+						isDark: isDarkTheme,
+						language: settings.language,
+						activeDiagramId,
+						filterProjectId: diagramFilterProjectId,
+						onSelectDiagram: setActiveDiagramId,
+						onSaveDiagram: handleSaveDiagram,
+						onDeleteDiagram: handleDeleteDiagram,
+						onOpenLinkedNote: (noteId) => setEditingNoteId(noteId)
+					}) : settings.viewMode === "calendar" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CalendarView, {
 						notes,
 						accessToken,
 						language: settings.language,
 						onOpenNote: (n) => setEditingNoteId(n.id),
 						onCreateNoteForDate: (dateStr) => createNote("text", dateStr),
+						onCreateQuickNoteOnDate: handleCreateQuickNoteOnDate,
+						onMoveNoteToDate: handleMoveNoteToDate,
 						onRefreshPermissions: handleLogin
 					}) : settings.viewMode === "reminders" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RemindersView, {
 						notes,
@@ -37901,35 +42768,47 @@ function App() {
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4",
-									children: items.map((note) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NoteCard, {
-										note,
-										layout: "grid",
-										language: settings.language,
-										onOpen: (n) => setEditingNoteId(n.id),
-										onTogglePin: handleTogglePin,
-										onToggleChecklistItem: handleToggleChecklistItem,
-										onArchive: handleArchiveNote,
-										onTrash: handleTrashNote,
-										onRestore: handleRestoreFromTrash,
-										onPermanentDelete: (id) => setConfirmPermanentDeleteId(id)
-									}, note.id))
+									children: items.map((note) => {
+										const proj = note.projectId ? projectMap.get(note.projectId) : void 0;
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NoteCard, {
+											note,
+											layout: "grid",
+											language: settings.language,
+											projectName: proj === null || proj === void 0 ? void 0 : proj.name,
+											projectColor: proj === null || proj === void 0 ? void 0 : proj.color,
+											onOpen: (n) => setEditingNoteId(n.id),
+											onTogglePin: handleTogglePin,
+											onToggleChecklistItem: handleToggleChecklistItem,
+											onArchive: handleArchiveNote,
+											onTrash: handleTrashNote,
+											onRestore: handleRestoreFromTrash,
+											onPermanentDelete: (id) => setConfirmPermanentDeleteId(id),
+											onDropFiles: (noteId, files) => void handleDropFilesOnCard(noteId, files)
+										}, note.id);
+									})
 								})]
 							}, colorTheme.id);
 						})
 					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: settings.viewMode === "list" ? "space-y-3" : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4",
-						children: filteredNotes.map((note) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NoteCard, {
-							note,
-							layout: settings.viewMode === "list" ? "list" : "grid",
-							language: settings.language,
-							onOpen: (n) => setEditingNoteId(n.id),
-							onTogglePin: handleTogglePin,
-							onToggleChecklistItem: handleToggleChecklistItem,
-							onArchive: handleArchiveNote,
-							onTrash: handleTrashNote,
-							onRestore: handleRestoreFromTrash,
-							onPermanentDelete: (id) => setConfirmPermanentDeleteId(id)
-						}, note.id))
+						children: filteredNotes.map((note) => {
+							const proj = note.projectId ? projectMap.get(note.projectId) : void 0;
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NoteCard, {
+								note,
+								layout: settings.viewMode === "list" ? "list" : "grid",
+								language: settings.language,
+								projectName: proj === null || proj === void 0 ? void 0 : proj.name,
+								projectColor: proj === null || proj === void 0 ? void 0 : proj.color,
+								onOpen: (n) => setEditingNoteId(n.id),
+								onTogglePin: handleTogglePin,
+								onToggleChecklistItem: handleToggleChecklistItem,
+								onArchive: handleArchiveNote,
+								onTrash: handleTrashNote,
+								onRestore: handleRestoreFromTrash,
+								onPermanentDelete: (id) => setConfirmPermanentDeleteId(id),
+								onDropFiles: (noteId, files) => void handleDropFilesOnCard(noteId, files)
+							}, note.id);
+						})
 					})
 				]
 			}),
@@ -37973,6 +42852,7 @@ function App() {
 					]
 				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
+					"data-tour": "new-note-fab",
 					onClick: () => setShowNewMenu((v) => !v),
 					"aria-expanded": showNewMenu,
 					title: t.newNote,
@@ -38009,6 +42889,10 @@ function App() {
 				user,
 				accessToken,
 				notes,
+				projects,
+				diagrams,
+				customWallpaperUrl,
+				onCustomWallpaperChange: setCustomWallpaperUrl,
 				isSigningIn,
 				isSyncing,
 				syncError,
@@ -38038,19 +42922,43 @@ function App() {
 					setReleaseNotesModalMarkdown(md);
 					setShowReleaseNotesModal(true);
 				},
+				guideAutoShowEnabled: !guideState.dontShowAgain,
+				onToggleGuideAutoShow: (enabled) => {
+					const next = {
+						...guideState,
+						dontShowAgain: !enabled
+					};
+					setGuideState(next);
+					saveGuideState(next);
+				},
+				onStartAppGuide: (mode) => {
+					var _installedVersionInfo3;
+					const ver = (_installedVersionInfo3 = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo3 !== void 0 ? _installedVersionInfo3 : "1.3.0";
+					setAppGuideNewIds(getStepIdsForVersion(ver));
+					setAppGuideMode(mode);
+					window.setTimeout(() => setShowAppGuide(true), 120);
+				},
 				onClose: () => setShowSettingsModal(false)
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReleaseNotesModal, {
 				open: showReleaseNotesModal,
-				versionName: (_installedVersionInfo = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo !== void 0 ? _installedVersionInfo : "1.2.2",
+				versionName: (_installedVersionInfo4 = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo4 !== void 0 ? _installedVersionInfo4 : "1.3.0",
 				language: settings.language,
 				markdown: releaseNotesModalMarkdown,
 				onClose: () => {
 					if (releaseNotesSignatureRef.current) markReleaseNotesSeen(releaseNotesSignatureRef.current);
 					setShowReleaseNotesModal(false);
+					if (pendingGuideAfterReleaseRef.current) {
+						const pending = pendingGuideAfterReleaseRef.current;
+						pendingGuideAfterReleaseRef.current = null;
+						setAppGuideMode(pending.mode);
+						setAppGuideNewIds(pending.newStepIds);
+						window.setTimeout(() => setShowAppGuide(true), 220);
+					}
 				},
 				onOpenSettings: () => {
 					if (releaseNotesSignatureRef.current) markReleaseNotesSeen(releaseNotesSignatureRef.current);
+					pendingGuideAfterReleaseRef.current = null;
 					setShowReleaseNotesModal(false);
 					openSettings("updates");
 				}
@@ -38061,6 +42969,7 @@ function App() {
 				accessToken,
 				settings,
 				availableCategories,
+				projects,
 				linedPaper: settings.linedPaper,
 				fontSize: settings.fontSize,
 				alarmTone: settings.alarmTone,
@@ -38112,6 +43021,72 @@ function App() {
 				variant: "danger",
 				onConfirm: handleEmptyTrash,
 				onCancel: () => setConfirmEmptyTrash(false)
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppGuideTour, {
+				open: showAppGuide,
+				mode: appGuideMode,
+				versionName: (_installedVersionInfo5 = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo5 !== void 0 ? _installedVersionInfo5 : "1.3.0",
+				language: settings.language,
+				newStepIds: appGuideNewIds,
+				dontShowAgain: guideState.dontShowAgain,
+				onDontShowAgainChange: (checked) => {
+					const next = {
+						...guideState,
+						dontShowAgain: checked
+					};
+					setGuideState(next);
+					saveGuideState(next);
+				},
+				onSwitchViewMode: (mode) => setViewMode(mode),
+				onSwitchMode: (mode) => setAppGuideMode(mode),
+				onRunAction: (action) => {
+					switch (action) {
+						case "open-settings-general":
+							openSettings("general");
+							break;
+						case "open-settings-sync":
+							openSettings("sync");
+							break;
+						case "open-new-menu":
+							setShowNewMenu(true);
+							break;
+						case "switch-projects":
+							setViewMode("projects");
+							break;
+						case "switch-diagrams":
+							setViewMode("diagrams");
+							break;
+						case "switch-calendar":
+							setViewMode("calendar");
+							break;
+						case "switch-reminders":
+							setViewMode("reminders");
+							break;
+						default: setViewMode("grid");
+					}
+				},
+				onComplete: (seenIds, dontShow) => {
+					var _installedVersionInfo6;
+					const next = {
+						dontShowAgain: dontShow,
+						lastSeenVersion: (_installedVersionInfo6 = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo6 !== void 0 ? _installedVersionInfo6 : "1.3.0",
+						seenStepIds: Array.from(/* @__PURE__ */ new Set([...guideState.seenStepIds, ...seenIds]))
+					};
+					setGuideState(next);
+					saveGuideState(next);
+					setShowAppGuide(false);
+				},
+				onClose: (seenIds, dontShow) => {
+					var _installedVersionInfo7;
+					const next = {
+						dontShowAgain: dontShow,
+						lastSeenVersion: (_installedVersionInfo7 = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo7 !== void 0 ? _installedVersionInfo7 : "1.3.0",
+						seenStepIds: Array.from(/* @__PURE__ */ new Set([...guideState.seenStepIds, ...seenIds]))
+					};
+					setGuideState(next);
+					saveGuideState(next);
+					setShowAppGuide(false);
+				}
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(OfflineIndicator, { language: settings.language })
 		]

@@ -1,4 +1,4 @@
-import { AppSettings, Note } from '../types/note';
+import { AppSettings, Diagram, Note, Project } from '../types/note';
 import { formatDateYYYYMMDD } from './reminderEngine';
 
 const SETTINGS_KEY = 'renknot_settings_v1';
@@ -38,6 +38,13 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoTitleFromContent: true,
   desktopWidgetEnabled: false,
   desktopAutoStart: false,
+  themePreset: 'classic',
+  customAccentColor: '#F59E0B',
+  customBgColor: '',
+  wallpaperPreset: 'none',
+  hasCustomWallpaper: false,
+  wallpaperOpacity: 35,
+  wallpaperBlur: 0,
 };
 
 export function loadSettings(): AppSettings {
@@ -220,6 +227,47 @@ export function saveDeletedNoteIds(deletedIds: Record<string, number>) {
       }
     }
     localStorage.setItem(DELETED_NOTES_KEY, JSON.stringify(pruned));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+const PROJECTS_KEY = 'renknot_projects_v1';
+const DIAGRAMS_KEY = 'renknot_diagrams_v1';
+
+export function loadProjects(): Project[] {
+  try {
+    const raw = localStorage.getItem(PROJECTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveProjects(projects: Project[]): void {
+  try {
+    localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function loadDiagrams(): Diagram[] {
+  try {
+    const raw = localStorage.getItem(DIAGRAMS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveDiagrams(diagrams: Diagram[]): void {
+  try {
+    localStorage.setItem(DIAGRAMS_KEY, JSON.stringify(diagrams));
   } catch {
     // ignore storage quota errors
   }

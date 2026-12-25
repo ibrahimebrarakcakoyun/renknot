@@ -1,4 +1,4 @@
-import { AppSettings, BackupPayload, DriveBackupFile, Note } from '../types/note';
+import { AppSettings, BackupPayload, Diagram, DriveBackupFile, Note, Project } from '../types/note';
 import { getAttachmentBlob } from './attachmentStore';
 
 const DRIVE_FILES_API = 'https://www.googleapis.com/drive/v3/files';
@@ -503,8 +503,45 @@ export function mergeNotesByUpdatedAt(
   };
 }
 
+function mergeByUpdatedAt<T extends { id: string; updatedAt: number }>(
+  localItems: T[],
+  remoteItems: T[]
+): { merged: T[]; localChanged: boolean; remoteChanged: boolean } {
+  const localMap = new Map<string, T>();
+  for (const item of localItems) localMap.set(item.id, item);
+  const remoteMap = new Map<string, T>();
+  for (const item of remoteItems) remoteMap.set(item.id, item);
+
+  const merged: T[] = [];
+  let localChanged = false;
+  let remoteChanged = false;
+
+  for (const localItem of localItems) {
+    const remoteItem = remoteMap.get(localItem.id);
+    if (!remoteItem) {
+      merged.push(localItem);
+      remoteChanged = true;
+    } else if (remoteItem.updatedAt > localItem.updatedAt) {
+      merged.push(remoteItem);
+      localChanged = true;
+    } else {
+      merged.push(localItem);
+      if (localItem.updatedAt > remoteItem.updatedAt) remoteChanged = true;
+    }
+  }
+  for (const remoteItem of remoteItems) {
+    if (!localMap.has(remoteItem.id)) {
+      merged.push(remoteItem);
+      localChanged = true;
+    }
+  }
+  return { merged, localChanged, remoteChanged };
+}
+
 export interface SyncWithDriveResult {
   mergedNotes: Note[];
+  mergedProjects?: Project[];
+  mergedDiagrams?: Diagram[];
   mergedDeletedIds: Record<string, number>;
   localChanged: boolean;
   remoteChanged: boolean;
@@ -518,6 +555,8 @@ export interface SyncWithDriveOptions {
   hasPendingLocalChanges?: boolean;
   forceDownload?: boolean;
   localDeletedIds?: Record<string, number>;
+  localProjects?: Project[];
+  localDiagrams?: Diagram[];
 }
 
 export async function syncNotesWithDrive(
@@ -532,6 +571,8 @@ export async function syncNotesWithDrive(
     hasPendingLocalChanges = false,
     forceDownload = false,
     localDeletedIds = {},
+    localProjects = [],
+    localDiagrams = [],
   } = options;
 
   const folderId = await ensureBackupFolder(accessToken);
@@ -552,6 +593,8 @@ export async function syncNotesWithDrive(
   ) {
     return {
       mergedNotes: localNotes,
+      mergedProjects: localProjects,
+      mergedDiagrams: localDiagrams,
       mergedDeletedIds: localDeletedIds,
       localChanged: false,
       remoteChanged: false,
@@ -563,11 +606,15 @@ export async function syncNotesWithDrive(
 
   const sourceToPull = primaryFile || files[0] || null;
   let remoteNotes: Note[] = [];
+  let remoteProjects: Project[] = [];
+  let remoteDiagrams: Diagram[] = [];
   let remoteDeletedIds: Record<string, number> = {};
   if (sourceToPull) {
     try {
       const payload = await downloadDriveBackup(accessToken, sourceToPull.id);
       remoteNotes = Array.isArray(payload.notes) ? payload.notes : [];
+      remoteProjects = Array.isArray(payload.projects) ? payload.projects : [];
+      remoteDiagrams = Array.isArray(payload.diagrams) ? payload.diagrams : [];
       if (payload.deletedNoteIds && typeof payload.deletedNoteIds === 'object') {
         remoteDeletedIds = payload.deletedNoteIds;
       }
@@ -586,10 +633,15 @@ export async function syncNotesWithDrive(
     remoteDeletedIds
   );
 
+  const projMerge = mergeByUpdatedAt(localProjects, remoteProjects);
+  const diagMerge = mergeByUpdatedAt(localDiagrams, remoteDiagrams);
+
   const attSync = await ensureLargeAttachmentsBackedUp(accessToken, merged, folderId);
   const finalMerged = attSync.notes;
-  const finalLocalChanged = localChanged || attSync.changed;
-  const finalRemoteChanged = remoteChanged || attSync.changed;
+  const finalLocalChanged =
+    localChanged || attSync.changed || projMerge.localChanged || diagMerge.localChanged;
+  const finalRemoteChanged =
+    remoteChanged || attSync.changed || projMerge.remoteChanged || diagMerge.remoteChanged;
 
   const now = Date.now();
   const payloadToUpload: BackupPayload = {
@@ -598,6 +650,8 @@ export async function syncNotesWithDrive(
     exportedAt: now,
     accountEmail: accountEmail ?? null,
     notes: finalMerged,
+    projects: projMerge.merged,
+    diagrams: diagMerge.merged,
     deletedNoteIds: mergedDeletedIds,
     settings,
   };
@@ -622,6 +676,8 @@ export async function syncNotesWithDrive(
 
   return {
     mergedNotes: finalMerged,
+    mergedProjects: projMerge.merged,
+    mergedDiagrams: diagMerge.merged,
     mergedDeletedIds,
     localChanged: finalLocalChanged,
     remoteChanged: finalRemoteChanged || !primaryFile,
@@ -636,7 +692,9 @@ export async function pushAutoSyncToDrive(
   settings: AppSettings,
   accountEmail?: string | null,
   knownPrimaryFileId?: string | null,
-  deletedNoteIds: Record<string, number> = {}
+  deletedNoteIds: Record<string, number> = {},
+  localProjects: Project[] = [],
+  localDiagrams: Diagram[] = []
 ): Promise<{ syncedAt: number; syncFile: DriveBackupFile }> {
   const folderId = await ensureBackupFolder(accessToken);
   let targetFileId = knownPrimaryFileId || null;
@@ -662,6 +720,8 @@ export async function pushAutoSyncToDrive(
     exportedAt: now,
     accountEmail: accountEmail ?? null,
     notes: attSync.notes,
+    projects: localProjects,
+    diagrams: localDiagrams,
     deletedNoteIds,
     settings,
   };

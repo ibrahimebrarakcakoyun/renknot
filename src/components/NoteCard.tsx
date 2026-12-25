@@ -1,18 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Archive,
   Bell,
   BellRing,
   Check,
+  FolderKanban,
   Lock,
   Mic,
   Paperclip,
   Pin,
   RotateCcw,
   Trash2,
+  Upload,
 } from 'lucide-react';
-import { AppLanguage, Note } from '../types/note';
+import { AppLanguage, Note, NoteColorId } from '../types/note';
 import { getNoteColorTheme } from '../lib/colors';
+import { getFeatureStrings } from '../lib/featureStrings';
 import { getAutoTitleForNote } from '../lib/noteTitle';
 import { formatReminderSummary } from '../lib/reminderEngine';
 import {
@@ -26,6 +29,8 @@ interface NoteCardProps {
   note: Note;
   layout: 'grid' | 'list';
   language?: AppLanguage;
+  projectName?: string;
+  projectColor?: NoteColorId;
   onOpen: (note: Note) => void;
   onTogglePin: (noteId: string) => void;
   onToggleChecklistItem: (noteId: string, itemId: string) => void;
@@ -33,12 +38,15 @@ interface NoteCardProps {
   onTrash: (noteId: string) => void;
   onRestore: (noteId: string) => void;
   onPermanentDelete: (noteId: string) => void;
+  onDropFiles?: (noteId: string, files: FileList) => void;
 }
 
 export const NoteCard: React.FC<NoteCardProps> = ({
   note,
   layout,
   language,
+  projectName,
+  projectColor,
   onOpen,
   onTogglePin,
   onToggleChecklistItem,
@@ -46,10 +54,13 @@ export const NoteCard: React.FC<NoteCardProps> = ({
   onTrash,
   onRestore,
   onPermanentDelete,
+  onDropFiles,
 }) => {
   const t = getTranslations(language);
+  const f = getFeatureStrings(language);
   const locale = getLocaleForLanguage(language);
   const color = getNoteColorTheme(note.color);
+  const [isDragOver, setIsDragOver] = useState(false);
   const completedCount = note.items.filter((i) => i.checked).length;
   const totalCount = note.items.length;
   const voiceCount = note.voiceClips?.length ?? 0;
@@ -69,10 +80,37 @@ export const NoteCard: React.FC<NoteCardProps> = ({
 
   return (
     <article
+      onDragOver={(e) => {
+        if (onDropFiles && !note.lockedPin && e.dataTransfer.types.includes('Files')) {
+          e.preventDefault();
+          e.stopPropagation();
+          setIsDragOver(true);
+        }
+      }}
+      onDragLeave={(e) => {
+        if (e.currentTarget.contains(e.relatedTarget as Node)) return;
+        setIsDragOver(false);
+      }}
+      onDrop={(e) => {
+        if (onDropFiles && !note.lockedPin && e.dataTransfer.files?.length) {
+          e.preventDefault();
+          e.stopPropagation();
+          setIsDragOver(false);
+          onDropFiles(note.id, e.dataTransfer.files);
+        }
+      }}
       className={`group relative rounded-2xl border overflow-hidden transition-transform duration-150 hover:-translate-y-0.5 ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark} ${
         isRinging ? `ring-2 ${color.ringClass}` : ''
-      } ${layout === 'list' ? 'flex flex-col sm:flex-row sm:items-stretch' : 'flex flex-col'}`}
+      } ${isDragOver ? 'ring-2 ring-amber-500 border-amber-500 border-dashed scale-[1.01]' : ''} ${
+        layout === 'list' ? 'flex flex-col sm:flex-row sm:items-stretch' : 'flex flex-col'
+      }`}
     >
+      {isDragOver && (
+        <div className="pointer-events-none absolute inset-0 z-20 bg-amber-500/20 backdrop-blur-[1px] flex flex-col items-center justify-center gap-1.5 text-amber-950 dark:text-amber-100 font-display font-bold text-xs">
+          <Upload className="w-5 h-5" />
+          <span>{f.dropFilesCardHint}</span>
+        </div>
+      )}
       {/* Signature Top Color Strip */}
       <div
         onClick={() => onOpen(note)}
@@ -245,6 +283,18 @@ export const NoteCard: React.FC<NoteCardProps> = ({
             className={`flex items-center gap-1.5 text-[11px] truncate ${color.mutedLight} ${color.mutedDark}`}
           >
             <span className="font-mono tabular-nums">{updatedDateLabel}</span>
+            {projectName && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1 truncate font-medium">
+                  <FolderKanban
+                    className="w-3 h-3 shrink-0"
+                    style={projectColor ? { color: getNoteColorTheme(projectColor).swatch } : undefined}
+                  />
+                  <span className="truncate">{projectName}</span>
+                </span>
+              </>
+            )}
             {note.category && (
               <>
                 <span aria-hidden="true">·</span>

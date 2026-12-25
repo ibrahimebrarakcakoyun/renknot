@@ -105,9 +105,78 @@ export interface Note {
   reminder: NoteReminder | null;
   /** Optional 4-digit PIN lock hash/code stored locally */
   lockedPin?: string | null;
+  /** Optional linked project ID */
+  projectId?: string | null;
 }
 
-export type ViewMode = 'grid' | 'list' | 'color-groups' | 'calendar' | 'reminders';
+export interface Project {
+  id: string;
+  name: string;
+  description: string;
+  color: NoteColorId;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type DiagramNodeShape = 'rect' | 'rounded' | 'ellipse' | 'diamond';
+
+export interface DiagramNode {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  shape: DiagramNodeShape;
+  color: NoteColorId;
+  noteId?: string | null;
+}
+
+export interface DiagramEdge {
+  id: string;
+  source: string;
+  target: string;
+  label?: string;
+}
+
+export interface Diagram {
+  id: string;
+  title: string;
+  projectId?: string | null;
+  layout: 'flow' | 'mindmap';
+  nodes: DiagramNode[];
+  edges: DiagramEdge[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type ThemePresetId =
+  | 'classic'
+  | 'ocean'
+  | 'forest'
+  | 'sunset'
+  | 'lavender'
+  | 'midnight'
+  | 'custom';
+
+export type WallpaperPresetId =
+  | 'none'
+  | 'dots'
+  | 'grid'
+  | 'aurora'
+  | 'warm-glow'
+  | 'ocean-wave'
+  | 'forest-mist'
+  | 'custom';
+
+export type ViewMode =
+  | 'grid'
+  | 'list'
+  | 'color-groups'
+  | 'calendar'
+  | 'reminders'
+  | 'projects'
+  | 'diagrams';
 export type FolderFilter = 'notes' | 'archive' | 'trash';
 export type SortOption = 'updated' | 'created' | 'color' | 'title' | 'reminder';
 export type FontSizeOption = 'sm' | 'base' | 'lg';
@@ -147,6 +216,13 @@ export interface AppSettings {
   autoTitleFromContent?: boolean;
   desktopWidgetEnabled?: boolean;
   desktopAutoStart?: boolean;
+  themePreset?: ThemePresetId;
+  customAccentColor?: string;
+  customBgColor?: string;
+  wallpaperPreset?: WallpaperPresetId;
+  hasCustomWallpaper?: boolean;
+  wallpaperOpacity?: number;
+  wallpaperBlur?: number;
 }
 
 export interface DriveBackupFile {
@@ -163,6 +239,8 @@ export interface BackupPayload {
   exportedAt: number;
   accountEmail?: string | null;
   notes: Note[];
+  projects?: Project[];
+  diagrams?: Diagram[];
   deletedNoteIds?: Record<string, number>;
   settings: AppSettings;
 }

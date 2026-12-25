@@ -25,6 +25,7 @@ import {
   Paperclip,
   Pin,
   Plus,
+  RotateCcw,
   Square,
   Tag,
   Trash2,
@@ -33,6 +34,8 @@ import {
   Volume2,
   Wand2,
   X,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import {
   AppSettings,
@@ -43,11 +46,13 @@ import {
   NoteAttachment,
   NoteColorId,
   NoteReminder,
+  Project,
   QuickReminderPreset,
   ReminderScheduleType,
   VoiceClip,
 } from '../types/note';
 import { getNoteColorTheme, NOTE_COLORS } from '../lib/colors';
+import { getFeatureStrings } from '../lib/featureStrings';
 import { applyAutoTitleIfNeeded } from '../lib/noteTitle';
 import {
   getLocaleForLanguage,
@@ -146,6 +151,7 @@ interface NoteEditorModalProps {
   accessToken: string | null;
   settings: AppSettings;
   availableCategories: string[];
+  projects?: Project[];
   linedPaper: boolean;
   fontSize: FontSizeOption;
   alarmTone: AlarmTone;
@@ -165,6 +171,7 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
   accessToken,
   settings,
   availableCategories,
+  projects = [],
   linedPaper,
   fontSize,
   alarmTone,
@@ -224,10 +231,16 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const [lightboxAttachment, setLightboxAttachment] = useState<NoteAttachment | null>(null);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
+  const [lbZoom, setLbZoom] = useState(1);
+  const [lbOffset, setLbOffset] = useState({ x: 0, y: 0 });
+  const lbPanRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
+  const lbPinchDistRef = useRef<number | null>(null);
+  const lbPinchZoomRef = useRef<number>(1);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const mediaInputRef = useRef<HTMLInputElement>(null);
   const docInputRef = useRef<HTMLInputElement>(null);
   const anyFileInputRef = useRef<HTMLInputElement>(null);
+  const f = getFeatureStrings(settings.language);
 
   // Simplified editor popover menus
   const [showAppearanceMenu, setShowAppearanceMenu] = useState(false);
@@ -1092,8 +1105,38 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
     >
       <div
         onPaste={handleEditorPaste}
-        className={`w-full max-w-3xl h-full sm:h-auto sm:max-h-[90vh] sm:min-h-[580px] rounded-none sm:rounded-2xl border-0 sm:border shadow-2xl flex flex-col overflow-hidden transition-colors ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark}`}
+        onDragOver={(e) => {
+          if (isUnlocked && e.dataTransfer.types.includes('Files')) {
+            e.preventDefault();
+            setIsDraggingFiles(true);
+          }
+        }}
+        onDragLeave={(e) => {
+          if (e.currentTarget.contains(e.relatedTarget as Node)) return;
+          setIsDraggingFiles(false);
+        }}
+        onDrop={(e) => {
+          if (isUnlocked && e.dataTransfer.files?.length) {
+            e.preventDefault();
+            setIsDraggingFiles(false);
+            void handleAttachFiles(e.dataTransfer.files);
+          }
+        }}
+        className={`relative w-full max-w-3xl h-full sm:h-auto sm:max-h-[90vh] sm:min-h-[580px] rounded-none sm:rounded-2xl border-0 sm:border shadow-2xl flex flex-col overflow-hidden transition-colors ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark}`}
       >
+        {isDraggingFiles && (
+          <div className="pointer-events-none absolute inset-0 z-50 bg-amber-500/20 backdrop-blur-xs border-4 border-dashed border-amber-500 rounded-none sm:rounded-2xl flex flex-col items-center justify-center gap-2 p-6 text-center">
+            <div className="w-14 h-14 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-lg">
+              <Upload className="w-7 h-7" />
+            </div>
+            <p className="font-display font-bold text-lg text-stone-900 dark:text-white">
+              {f.dropFilesOverlayTitle}
+            </p>
+            <p className="text-xs text-stone-700 dark:text-stone-200 max-w-xs">
+              {f.dropFilesOverlayDesc}
+            </p>
+          </div>
+        )}
         {/* Clean Single-Row Header */}
         <div
           className={`relative px-3 sm:px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 sm:py-2 min-h-[56px] shrink-0 flex items-center justify-between gap-2 ${color.headerLight} ${color.headerDark}`}
@@ -1237,6 +1280,30 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
                         <option value="__custom__">{u.customCategoryOption}</option>
                       </select>
                     </div>
+
+                    {/* Project */}
+                    {projects.length > 0 && (
+                      <div className="space-y-2 pt-3 border-t border-stone-200 dark:border-stone-800">
+                        <span className="text-xs font-semibold text-stone-600 dark:text-stone-300">
+                          {f.projectSelectorLabel}
+                        </span>
+                        <select
+                          value={draft.projectId || ''}
+                          onChange={(e) =>
+                            commitDraft({ ...draft, projectId: e.target.value || null })
+                          }
+                          aria-label={f.projectSelectorLabel}
+                          className="w-full min-h-[38px] px-3 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-xs font-medium text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                        >
+                          <option value="">{f.noProjectOption}</option>
+                          {projects.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
 
                     {/* Paper & Font Size (Text notes only) */}
                     {draft.type === 'text' && (
@@ -2538,52 +2605,165 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
         onCancel={() => !calendarExportBusy && setConfirmCalendarExport(false)}
       />
 
-      {/* Photo Lightbox Preview Modal */}
+      {/* Interactive Zoomable Photo Lightbox */}
       {lightboxAttachment && (
         <div
-          onClick={() => setLightboxAttachment(null)}
-          className="fixed inset-0 z-[70] bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-4"
+          onClick={() => {
+            setLightboxAttachment(null);
+            setLbZoom(1);
+            setLbOffset({ x: 0, y: 0 });
+          }}
+          className="fixed inset-0 z-[70] bg-black/90 backdrop-blur-sm flex flex-col p-4 select-none"
           role="dialog"
           aria-modal="true"
           aria-label={lightboxAttachment.name}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-w-4xl w-full flex flex-col items-center gap-3"
+            className="w-full max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 text-white pb-3 shrink-0"
           >
-            <div className="w-full flex items-center justify-between gap-3 text-white">
-              <div className="min-w-0">
-                <p className="text-sm font-semibold truncate">{lightboxAttachment.name}</p>
-                <p className="text-xs text-stone-300 font-mono tabular-nums">
-                  {getAttachmentKindLabel(lightboxAttachment.kind, lightboxAttachment.name)} ·{' '}
-                  {formatFileSize(lightboxAttachment.size)}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => void handleOpenOrDownloadAttachment(lightboxAttachment)}
-                  className="px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 text-xs font-semibold flex items-center gap-1.5"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>{u.openDownload}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLightboxAttachment(null)}
-                  aria-label={u.closePreview}
-                  className="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold truncate">{lightboxAttachment.name}</p>
+              <p className="text-xs text-stone-300 font-mono tabular-nums">
+                {getAttachmentKindLabel(lightboxAttachment.kind, lightboxAttachment.name)} ·{' '}
+                {formatFileSize(lightboxAttachment.size)} · {Math.round(lbZoom * 100)}%
+              </p>
             </div>
+            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+              <div className="flex items-center gap-1 bg-white/10 rounded-xl p-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLbZoom((z) => {
+                      const next = Number(Math.max(0.5, z - 0.5).toFixed(2));
+                      if (next <= 1) setLbOffset({ x: 0, y: 0 });
+                      return next;
+                    })
+                  }
+                  className="p-1.5 rounded-lg hover:bg-white/15"
+                  title={f.zoomOut}
+                >
+                  <ZoomOut className="w-4 h-4" />
+                </button>
+                <span className="px-1.5 text-[11px] font-mono tabular-nums min-w-[42px] text-center">
+                  {Math.round(lbZoom * 100)}%
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setLbZoom((z) => Number(Math.min(5, z + 0.5).toFixed(2)))}
+                  className="p-1.5 rounded-lg hover:bg-white/15"
+                  title={f.zoomIn}
+                >
+                  <ZoomIn className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLbZoom(1);
+                    setLbOffset({ x: 0, y: 0 });
+                  }}
+                  className="p-1.5 rounded-lg hover:bg-white/15"
+                  title={f.imageResetZoom}
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleOpenOrDownloadAttachment(lightboxAttachment)}
+                className="px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 text-xs font-semibold flex items-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>{u.openDownload}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setLightboxAttachment(null);
+                  setLbZoom(1);
+                  setLbOffset({ x: 0, y: 0 });
+                }}
+                aria-label={u.closePreview}
+                className="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
 
+          <div
+            onClick={(e) => e.stopPropagation()}
+            onWheel={(e) => {
+              e.preventDefault();
+              setLbZoom((z) => {
+                const next = Number(Math.max(0.5, Math.min(5, z + (e.deltaY < 0 ? 0.25 : -0.25))).toFixed(2));
+                if (next <= 1) setLbOffset({ x: 0, y: 0 });
+                return next;
+              });
+            }}
+            onDoubleClick={() => {
+              if (lbZoom > 1.1) {
+                setLbZoom(1);
+                setLbOffset({ x: 0, y: 0 });
+              } else {
+                setLbZoom(2.5);
+              }
+            }}
+            onPointerDown={(e) => {
+              if (lbZoom <= 1) return;
+              lbPanRef.current = {
+                startX: e.clientX,
+                startY: e.clientY,
+                origX: lbOffset.x,
+                origY: lbOffset.y,
+              };
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }}
+            onPointerMove={(e) => {
+              const p = lbPanRef.current;
+              if (!p) return;
+              setLbOffset({ x: p.origX + (e.clientX - p.startX), y: p.origY + (e.clientY - p.startY) });
+            }}
+            onPointerUp={() => {
+              lbPanRef.current = null;
+            }}
+            onTouchStart={(e) => {
+              if (e.touches.length === 2) {
+                const dx = e.touches[0].clientX - e.touches[1].clientX;
+                const dy = e.touches[0].clientY - e.touches[1].clientY;
+                lbPinchDistRef.current = Math.hypot(dx, dy);
+                lbPinchZoomRef.current = lbZoom;
+              }
+            }}
+            onTouchMove={(e) => {
+              if (e.touches.length === 2 && lbPinchDistRef.current) {
+                const dx = e.touches[0].clientX - e.touches[1].clientX;
+                const dy = e.touches[0].clientY - e.touches[1].clientY;
+                const dist = Math.hypot(dx, dy);
+                const next = Number(
+                  Math.max(0.5, Math.min(5, lbPinchZoomRef.current * (dist / lbPinchDistRef.current))).toFixed(2)
+                );
+                setLbZoom(next);
+                if (next <= 1) setLbOffset({ x: 0, y: 0 });
+              }
+            }}
+            onTouchEnd={() => {
+              lbPinchDistRef.current = null;
+            }}
+            className={`flex-1 flex items-center justify-center overflow-hidden touch-none ${
+              lbZoom > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'
+            }`}
+          >
             {lightboxSrc ? (
               <img
                 src={lightboxSrc}
                 alt={lightboxAttachment.name}
-                className="max-h-[80vh] w-auto max-w-full rounded-xl object-contain shadow-2xl border border-white/15"
+                draggable={false}
+                style={{
+                  transform: `translate(${lbOffset.x}px, ${lbOffset.y}px) scale(${lbZoom})`,
+                  transition: lbPanRef.current ? 'none' : 'transform 120ms ease-out',
+                }}
+                className="max-h-[78vh] w-auto max-w-full rounded-xl object-contain shadow-2xl border border-white/15"
               />
             ) : (
               <div className="p-10 rounded-xl bg-white/10 text-white text-sm">
@@ -2591,6 +2771,10 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
               </div>
             )}
           </div>
+
+          <p className="text-center text-[11px] text-stone-400 pt-2 shrink-0">
+            {f.imageZoomHint}
+          </p>
         </div>
       )}
     </div>

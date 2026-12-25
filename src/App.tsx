@@ -7,6 +7,9 @@ import {
   CheckSquare,
   Download,
   FileText,
+  FolderKanban,
+  GitBranch,
+  HelpCircle,
   LayoutGrid,
   Menu,
   Mic,
@@ -21,10 +24,13 @@ import {
   X,
 } from 'lucide-react';
 import {
+  Diagram,
   FolderFilter,
   Note,
+  NoteAttachment,
   NoteColorId,
   NoteType,
+  Project,
   QuickReminderPreset,
   ViewMode,
 } from './types/note';
@@ -67,7 +73,15 @@ import {
   subscribeDesktopWidgetAction,
 } from './lib/desktopControls';
 import { deleteAttachmentBlobs } from './lib/attachmentStore';
-import { formatFileSize } from './lib/attachments';
+import { fileToNoteAttachment, formatFileSize } from './lib/attachments';
+import { generateDiagramFromProject } from './lib/diagramAuto';
+import { getFeatureStrings } from './lib/featureStrings';
+import {
+  applyThemeVariables,
+  getWallpaperCssStyle,
+  loadCustomWallpaperUrl,
+  resolveBackgroundTint,
+} from './lib/themeEngine';
 import {
   checkForGitHubUpdate,
   getInstalledAppInfo,
@@ -88,17 +102,23 @@ import {
 import { playAlarmTone } from './lib/sound';
 import {
   loadDeletedNoteIds,
+  loadDiagrams,
   loadNotes,
+  loadProjects,
   loadSettings,
   PRESET_CATEGORIES,
   saveDeletedNoteIds,
+  saveDiagrams,
   saveNotes,
+  saveProjects,
   saveSettings,
 } from './lib/storage';
 import { NoteCard } from './components/NoteCard';
 import { NoteEditorModal } from './components/NoteEditorModal';
 import { CalendarView } from './components/CalendarView';
 import { RemindersView } from './components/RemindersView';
+import { ProjectsView } from './components/ProjectsView';
+import { DiagramsView } from './components/DiagramsView';
 import { PersistentAlarmModal } from './components/PersistentAlarmModal';
 import { QuickVoiceModal } from './components/QuickVoiceModal';
 import { SettingsModal, SettingsTab } from './components/SettingsModal';
@@ -120,6 +140,16 @@ import { ConfirmDialog } from './components/ConfirmDialog';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { FilterControls } from './components/FilterControls';
+import { AppGuideTour } from './components/AppGuideTour';
+import {
+  evaluateAutoGuideLaunch,
+  getGuideUiStrings,
+  getStepIdsForVersion,
+  GuideActionType,
+  GuideState,
+  loadGuideState,
+  saveGuideState,
+} from './lib/appGuide';
 
 export default function App() {
   const [settings, setSettings] = useState(loadSettings);
@@ -129,6 +159,12 @@ export default function App() {
   const [authNotice, setAuthNotice] = useState<string | null>(null);
 
   const [notes, setNotes] = useState<Note[]>(() => loadNotes());
+  const [projects, setProjects] = useState<Project[]>(() => loadProjects());
+  const [diagrams, setDiagrams] = useState<Diagram[]>(() => loadDiagrams());
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [activeDiagramId, setActiveDiagramId] = useState<string | null>(null);
+  const [diagramFilterProjectId, setDiagramFilterProjectId] = useState<string | null>(null);
+  const [customWallpaperUrl, setCustomWallpaperUrl] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedColorFilter, setSelectedColorFilter] = useState<NoteColorId | 'all'>('all');
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all');
@@ -144,6 +180,14 @@ export default function App() {
   const [releaseNotesModalMarkdown, setReleaseNotesModalMarkdown] =
     useState<string>(releaseNotesText);
   const releaseNotesSignatureRef = useRef<string | null>(null);
+  const [guideState, setGuideState] = useState<GuideState>(() => loadGuideState());
+  const [showAppGuide, setShowAppGuide] = useState(false);
+  const [appGuideMode, setAppGuideMode] = useState<'full' | 'whats-new'>('full');
+  const [appGuideNewIds, setAppGuideNewIds] = useState<string[]>([]);
+  const pendingGuideAfterReleaseRef = useRef<{
+    mode: 'full' | 'whats-new';
+    newStepIds: string[];
+  } | null>(null);
   const [showQuickVoiceModal, setShowQuickVoiceModal] = useState(false);
   const [quickVoicePreset, setQuickVoicePreset] = useState<QuickReminderPreset>('none');
   const [quickNotice, setQuickNotice] = useState<string | null>(null);
@@ -176,6 +220,10 @@ export default function App() {
 
   const notesRef = useRef(notes);
   notesRef.current = notes;
+  const projectsRef = useRef(projects);
+  projectsRef.current = projects;
+  const diagramsRef = useRef(diagrams);
+  diagramsRef.current = diagrams;
   const deletedNoteIdsRef = useRef(deletedNoteIds);
   deletedNoteIdsRef.current = deletedNoteIds;
   const settingsRef = useRef(settings);
@@ -184,6 +232,35 @@ export default function App() {
   userRef.current = user;
   const accessTokenRef = useRef(accessToken);
   accessTokenRef.current = accessToken;
+
+  useEffect(() => {
+    saveProjects(projects);
+  }, [projects]);
+
+  useEffect(() => {
+    saveDiagrams(diagrams);
+  }, [diagrams]);
+
+  useEffect(() => {
+    applyThemeVariables(settings);
+  }, [settings]);
+
+  useEffect(() => {
+    let active = true;
+    let loadedUrl: string | null = null;
+    void loadCustomWallpaperUrl().then((url) => {
+      if (!active) {
+        if (url) URL.revokeObjectURL(url);
+        return;
+      }
+      loadedUrl = url;
+      setCustomWallpaperUrl(url);
+    });
+    return () => {
+      active = false;
+      if (loadedUrl) URL.revokeObjectURL(loadedUrl);
+    };
+  }, []);
 
   const hasInitialSyncedRef = useRef(false);
   const syncInFlightRef = useRef(false);
@@ -481,9 +558,22 @@ export default function App() {
         skipAutoPopup = false;
       }
 
+      const currentGuideState = loadGuideState();
+      const autoGuide = evaluateAutoGuideLaunch(info.versionName, currentGuideState);
+
       if (!skipAutoPopup && !hasSeenReleaseNotes(sig)) {
+        if (autoGuide.shouldOpen) {
+          pendingGuideAfterReleaseRef.current = {
+            mode: autoGuide.mode,
+            newStepIds: autoGuide.newStepIds,
+          };
+        }
         setReleaseNotesModalMarkdown(releaseNotesText);
         setShowReleaseNotesModal(true);
+      } else if (!skipAutoPopup && autoGuide.shouldOpen) {
+        setAppGuideMode(autoGuide.mode);
+        setAppGuideNewIds(autoGuide.newStepIds);
+        window.setTimeout(() => setShowAppGuide(true), 350);
       }
     });
 
@@ -658,6 +748,8 @@ export default function App() {
             hasPendingLocalChanges: hasPendingLocalPushRef.current,
             forceDownload,
             localDeletedIds: deletedNoteIdsRef.current,
+            localProjects: projectsRef.current,
+            localDiagrams: diagramsRef.current,
           }
         );
         primarySyncFileIdRef.current = result.syncFile.id;
@@ -669,6 +761,8 @@ export default function App() {
           if (result.localChanged && localEditVersionRef.current === startVersion) {
             skipNextAutoPushRef.current = true;
             setNotes(result.mergedNotes);
+            if (result.mergedProjects) setProjects(result.mergedProjects);
+            if (result.mergedDiagrams) setDiagrams(result.mergedDiagrams);
           }
         }
         setSettings((s) => ({ ...s, lastGoogleSyncAt: result.syncedAt }));
@@ -732,7 +826,9 @@ export default function App() {
         settingsRef.current,
         currentUser.email,
         primarySyncFileIdRef.current,
-        deletedNoteIdsRef.current
+        deletedNoteIdsRef.current,
+        projectsRef.current,
+        diagramsRef.current
       );
       primarySyncFileIdRef.current = res.syncFile.id;
       lastRemoteModifiedTimeRef.current = res.syncFile.modifiedTime;
@@ -1015,7 +1111,12 @@ export default function App() {
     setSettings((s) => ({ ...s, viewMode }));
   };
 
-  const createNote = (type: NoteType, prefillDate?: string, openVoice = false) => {
+  const createNote = (
+    type: NoteType,
+    prefillDate?: string,
+    openVoice = false,
+    projectId?: string | null
+  ) => {
     const now = Date.now();
     const defaultColor: NoteColorId =
       selectedColorFilter !== 'all'
@@ -1049,6 +1150,7 @@ export default function App() {
       createdAt: now,
       updatedAt: now,
       reminder,
+      projectId: projectId ?? null,
     };
 
     setNotes((prev) => [newNote, ...prev]);
@@ -1056,6 +1158,157 @@ export default function App() {
     setEditingOpenVoice(openVoice);
     setEditingNoteId(newNote.id);
     setShowNewMenu(false);
+  };
+
+  const handleCreateQuickNoteOnDate = (
+    title: string,
+    color: NoteColorId,
+    dateStr: string
+  ) => {
+    const now = Date.now();
+    const newNote: Note = {
+      id: `note_${now}_${Math.random().toString(36).slice(2, 6)}`,
+      type: 'text',
+      title,
+      content: '',
+      items: [],
+      voiceClips: [],
+      color,
+      pinned: false,
+      archived: false,
+      trashed: false,
+      trashedAt: null,
+      createdAt: now,
+      updatedAt: now,
+      reminder: {
+        ...createDefaultReminder(),
+        scheduleType: 'once',
+        date: dateStr,
+        enabled: true,
+      },
+    };
+    setNotes((prev) => [newNote, ...prev]);
+    setQuickNotice(getFeatureStrings(settings.language).quickCalCreatedToast(dateStr.split('-').reverse().join('.')));
+  };
+
+  const handleMoveNoteToDate = (noteId: string, dateStr: string) => {
+    const now = Date.now();
+    setNotes((prev) =>
+      prev.map((n) => {
+        if (n.id !== noteId) return n;
+        const baseRem = n.reminder ?? createDefaultReminder();
+        return {
+          ...n,
+          updatedAt: now,
+          reminder: {
+            ...baseRem,
+            enabled: true,
+            scheduleType: baseRem.scheduleType === 'interval' ? 'once' : baseRem.scheduleType,
+            date: dateStr,
+          },
+        };
+      })
+    );
+  };
+
+  const handleDropFilesOnCard = async (noteId: string, fileList: FileList) => {
+    const files = Array.from(fileList);
+    if (files.length === 0) return;
+    const added: NoteAttachment[] = [];
+    for (const file of files) {
+      try {
+        added.push(await fileToNoteAttachment(file));
+      } catch {
+        // ignore individual attachment errors
+      }
+    }
+    if (added.length === 0) return;
+    const now = Date.now();
+    setNotes((prev) =>
+      prev.map((n) =>
+        n.id === noteId
+          ? {
+              ...n,
+              attachments: [...(n.attachments ?? []), ...added],
+              updatedAt: now,
+            }
+          : n
+      )
+    );
+    setQuickNotice(getFeatureStrings(settings.language).filesAttachedToast(added.length));
+  };
+
+  const handleSaveProject = (project: Project) => {
+    setProjects((prev) => {
+      const exists = prev.some((p) => p.id === project.id);
+      return exists ? prev.map((p) => (p.id === project.id ? project : p)) : [project, ...prev];
+    });
+  };
+
+  const handleDeleteProject = (projectId: string) => {
+    setProjects((prev) => prev.filter((p) => p.id !== projectId));
+    setNotes((prev) =>
+      prev.map((n) => (n.projectId === projectId ? { ...n, projectId: null, updatedAt: Date.now() } : n))
+    );
+    setDiagrams((prev) =>
+      prev.map((d) => (d.projectId === projectId ? { ...d, projectId: null, updatedAt: Date.now() } : d))
+    );
+  };
+
+  const handleAssignNoteToProject = (noteId: string, projectId: string | null) => {
+    setNotes((prev) =>
+      prev.map((n) => (n.id === noteId ? { ...n, projectId, updatedAt: Date.now() } : n))
+    );
+  };
+
+  const handleSaveDiagram = (diagram: Diagram) => {
+    setDiagrams((prev) => {
+      const exists = prev.some((d) => d.id === diagram.id);
+      return exists ? prev.map((d) => (d.id === diagram.id ? diagram : d)) : [diagram, ...prev];
+    });
+  };
+
+  const handleDeleteDiagram = (diagramId: string) => {
+    setDiagrams((prev) => prev.filter((d) => d.id !== diagramId));
+  };
+
+  const handleCreateDiagramInProject = (projectId: string) => {
+    const now = Date.now();
+    const proj = projects.find((p) => p.id === projectId);
+    const next: Diagram = {
+      id: `diag_${now}_${Math.random().toString(36).slice(2, 6)}`,
+      title: proj ? `${proj.name} — Diyagram` : 'Yeni Diyagram',
+      projectId,
+      layout: 'flow',
+      nodes: [
+        {
+          id: `node_${now}_1`,
+          label: proj?.name || getFeatureStrings(settings.language).diagramNodeDefault,
+          x: 340,
+          y: 100,
+          width: 190,
+          height: 58,
+          shape: 'ellipse',
+          color: proj?.color || 'blue',
+        },
+      ],
+      edges: [],
+      createdAt: now,
+      updatedAt: now,
+    };
+    handleSaveDiagram(next);
+    setDiagramFilterProjectId(projectId);
+    setActiveDiagramId(next.id);
+    setViewMode('diagrams');
+  };
+
+  const handleAutoGenerateProjectDiagram = (project: Project) => {
+    const pNotes = notes.filter((n) => !n.trashed && n.projectId === project.id);
+    const generated = generateDiagramFromProject(project, pNotes, 'mindmap');
+    handleSaveDiagram(generated);
+    setDiagramFilterProjectId(project.id);
+    setActiveDiagramId(generated.id);
+    setViewMode('diagrams');
   };
 
   const handleQuickVoiceSave = (newNote: Note, noticeMessage: string) => {
@@ -1239,9 +1492,16 @@ export default function App() {
     );
   };
 
-  const handleRestoreFromBackup = (restoredNotes: Note[], mode: 'replace' | 'merge') => {
+  const handleRestoreFromBackup = (
+    restoredNotes: Note[],
+    mode: 'replace' | 'merge',
+    restoredProjects?: Project[],
+    restoredDiagrams?: Diagram[]
+  ) => {
     if (mode === 'replace') {
       setNotes(restoredNotes);
+      if (Array.isArray(restoredProjects)) setProjects(restoredProjects);
+      if (Array.isArray(restoredDiagrams)) setDiagrams(restoredDiagrams);
       return;
     }
     setNotes((prev) => {
@@ -1257,6 +1517,26 @@ export default function App() {
       }
       return Array.from(map.values());
     });
+    if (Array.isArray(restoredProjects) && restoredProjects.length > 0) {
+      setProjects((prev) => {
+        const map = new Map(prev.map((p) => [p.id, p]));
+        for (const p of restoredProjects) {
+          const prevP = map.get(p.id);
+          if (!prevP || p.updatedAt > prevP.updatedAt) map.set(p.id, p);
+        }
+        return Array.from(map.values());
+      });
+    }
+    if (Array.isArray(restoredDiagrams) && restoredDiagrams.length > 0) {
+      setDiagrams((prev) => {
+        const map = new Map(prev.map((d) => [d.id, d]));
+        for (const d of restoredDiagrams) {
+          const prevD = map.get(d.id);
+          if (!prevD || d.updatedAt > prevD.updatedAt) map.set(d.id, d);
+        }
+        return Array.from(map.values());
+      });
+    }
   };
 
   // Filtered & sorted notes for board views
@@ -1447,6 +1727,18 @@ export default function App() {
       isActive: settings.viewMode === 'color-groups',
     },
     {
+      id: 'projects',
+      label: getFeatureStrings(settings.language).navProjects,
+      icon: FolderKanban,
+      isActive: settings.viewMode === 'projects',
+    },
+    {
+      id: 'diagrams',
+      label: getFeatureStrings(settings.language).navDiagrams,
+      icon: GitBranch,
+      isActive: settings.viewMode === 'diagrams',
+    },
+    {
       id: 'calendar',
       label: getTranslations(settings.language).calendar,
       icon: Calendar,
@@ -1461,16 +1753,39 @@ export default function App() {
     },
   ];
   const t = getTranslations(settings.language);
+  const isDarkTheme = settings.theme === 'dark';
+  const resolvedBgTint = resolveBackgroundTint(settings);
+  const hasWallpaper = (settings.wallpaperPreset ?? 'none') !== 'none';
+  const wallpaperStyle = hasWallpaper
+    ? getWallpaperCssStyle(settings.wallpaperPreset, isDarkTheme, customWallpaperUrl)
+    : undefined;
+  const projectMap = new Map(projects.map((p) => [p.id, p]));
 
   return (
-    <div className="min-h-screen flex flex-col bg-stone-50 dark:bg-black text-stone-900 dark:text-stone-100 transition-colors">
+    <div
+      className="relative min-h-screen flex flex-col text-stone-900 dark:text-stone-100 transition-colors"
+      style={{ backgroundColor: resolvedBgTint }}
+    >
+      {/* Global Theme Wallpaper Layer */}
+      {hasWallpaper && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0 transition-opacity duration-300"
+          style={{
+            ...wallpaperStyle,
+            opacity: (settings.wallpaperOpacity ?? 35) / 100,
+            filter: settings.wallpaperBlur ? `blur(${settings.wallpaperBlur}px)` : undefined,
+          }}
+        />
+      )}
       {/* Clean Single-Row Top Bar */}
-      <header className="sticky top-0 z-30 bg-white/90 dark:bg-black/95 backdrop-blur-md border-b border-stone-200 dark:border-white/10">
+      <header className="sticky top-0 z-30 bg-white/85 dark:bg-black/85 backdrop-blur-md border-b border-stone-200 dark:border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Mobile Hamburger + Brand */}
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
+              data-tour="mobile-menu"
               onClick={() => setShowMobileMenu(true)}
               aria-label={t.menu}
               className="md:hidden min-h-[40px] min-w-[40px] -ml-1.5 rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center justify-center transition-colors"
@@ -1501,6 +1816,7 @@ export default function App() {
               <button
                 key={item.label}
                 type="button"
+                data-tour={`nav-${item.id}`}
                 onClick={() => setViewMode(item.id)}
                 className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
                   item.isActive
@@ -1514,9 +1830,26 @@ export default function App() {
           </nav>
 
           {/* Zone 3: Compact Utility Icons */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
+              data-tour="guide-btn"
+              onClick={() => {
+                const ver = installedVersionInfo?.versionName ?? '1.3.0';
+                setAppGuideNewIds(getStepIdsForVersion(ver));
+                setAppGuideMode('full');
+                setShowAppGuide(true);
+              }}
+              aria-label={getGuideUiStrings(settings.language).headerHelpTooltip}
+              title={getGuideUiStrings(settings.language).headerHelpTooltip}
+              className="min-h-[40px] min-w-[40px] rounded-xl text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/10 hover:text-amber-600 dark:hover:text-amber-400 flex items-center justify-center transition-colors shrink-0"
+            >
+              <HelpCircle className="w-[18px] h-[18px]" />
+            </button>
+
+            <button
+              type="button"
+              data-tour="settings-btn"
               onClick={() => openSettings('general')}
               aria-label={t.settings}
               title={t.settingsTitle}
@@ -1541,6 +1874,7 @@ export default function App() {
 
             <button
               type="button"
+              data-tour="theme-toggle"
               onClick={toggleTheme}
               aria-label={settings.theme === 'dark' ? t.lightTheme : t.darkTheme}
               title={settings.theme === 'dark' ? t.lightTheme : t.darkTheme}
@@ -1667,6 +2001,20 @@ export default function App() {
                   openSettings('updates');
                 }}
               />
+              <button
+                type="button"
+                onClick={() => {
+                  const ver = installedVersionInfo?.versionName ?? '1.3.0';
+                  setShowMobileMenu(false);
+                  setAppGuideNewIds(getStepIdsForVersion(ver));
+                  setAppGuideMode('full');
+                  setShowAppGuide(true);
+                }}
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-amber-400/60 bg-amber-50 dark:bg-amber-950/30 text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-center justify-center gap-1.5"
+              >
+                <HelpCircle className="w-4 h-4 shrink-0" />
+                <span>{getGuideUiStrings(settings.language).drawerHelpLabel}</span>
+              </button>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -1801,7 +2149,7 @@ export default function App() {
 
         {/* Minimal Single-Row Search & Filter Bar */}
         <section className="flex items-center gap-2.5">
-          <div className="relative flex-1">
+          <div className="relative flex-1" data-tour="search-bar">
             <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
@@ -1838,6 +2186,7 @@ export default function App() {
             <div className="relative shrink-0">
               <button
                 type="button"
+                data-tour="filters-btn"
                 onClick={() => setShowFilterMenu((v) => !v)}
                 aria-expanded={showFilterMenu}
                 aria-label={t.filters}
@@ -2016,13 +2365,57 @@ export default function App() {
         )}
 
         {/* Active View Content */}
-        {settings.viewMode === 'calendar' ? (
+        {settings.viewMode === 'projects' ? (
+          <ProjectsView
+            projects={projects}
+            notes={notes}
+            diagrams={diagrams}
+            language={settings.language}
+            activeProjectId={activeProjectId}
+            onSelectProject={setActiveProjectId}
+            onSaveProject={handleSaveProject}
+            onDeleteProject={handleDeleteProject}
+            onCreateNoteInProject={(projectId) => createNote('text', undefined, false, projectId)}
+            onAssignNoteToProject={handleAssignNoteToProject}
+            onCreateDiagramInProject={handleCreateDiagramInProject}
+            onAutoGenerateProjectDiagram={handleAutoGenerateProjectDiagram}
+            onOpenDiagram={(diagramId, projectId) => {
+              setDiagramFilterProjectId(projectId);
+              setActiveDiagramId(diagramId);
+              setViewMode('diagrams');
+            }}
+            onOpenNote={(n) => setEditingNoteId(n.id)}
+            onTogglePin={handleTogglePin}
+            onToggleChecklistItem={handleToggleChecklistItem}
+            onArchive={handleArchiveNote}
+            onTrash={handleTrashNote}
+            onRestore={handleRestoreFromTrash}
+            onPermanentDelete={(id) => setConfirmPermanentDeleteId(id)}
+            onDropFilesOnCard={(noteId, files) => void handleDropFilesOnCard(noteId, files)}
+          />
+        ) : settings.viewMode === 'diagrams' ? (
+          <DiagramsView
+            diagrams={diagrams}
+            projects={projects}
+            notes={notes}
+            isDark={isDarkTheme}
+            language={settings.language}
+            activeDiagramId={activeDiagramId}
+            filterProjectId={diagramFilterProjectId}
+            onSelectDiagram={setActiveDiagramId}
+            onSaveDiagram={handleSaveDiagram}
+            onDeleteDiagram={handleDeleteDiagram}
+            onOpenLinkedNote={(noteId) => setEditingNoteId(noteId)}
+          />
+        ) : settings.viewMode === 'calendar' ? (
           <CalendarView
             notes={notes}
             accessToken={accessToken}
             language={settings.language}
             onOpenNote={(n) => setEditingNoteId(n.id)}
             onCreateNoteForDate={(dateStr) => createNote('text', dateStr)}
+            onCreateQuickNoteOnDate={handleCreateQuickNoteOnDate}
+            onMoveNoteToDate={handleMoveNoteToDate}
             onRefreshPermissions={handleLogin}
           />
         ) : settings.viewMode === 'reminders' ? (
@@ -2088,21 +2481,27 @@ export default function App() {
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {items.map((note) => (
-                    <NoteCard
-                      key={note.id}
-                      note={note}
-                      layout="grid"
-                      language={settings.language}
-                      onOpen={(n) => setEditingNoteId(n.id)}
-                      onTogglePin={handleTogglePin}
-                      onToggleChecklistItem={handleToggleChecklistItem}
-                      onArchive={handleArchiveNote}
-                      onTrash={handleTrashNote}
-                      onRestore={handleRestoreFromTrash}
-                      onPermanentDelete={(id) => setConfirmPermanentDeleteId(id)}
-                    />
-                  ))}
+                  {items.map((note) => {
+                    const proj = note.projectId ? projectMap.get(note.projectId) : undefined;
+                    return (
+                      <NoteCard
+                        key={note.id}
+                        note={note}
+                        layout="grid"
+                        language={settings.language}
+                        projectName={proj?.name}
+                        projectColor={proj?.color}
+                        onOpen={(n) => setEditingNoteId(n.id)}
+                        onTogglePin={handleTogglePin}
+                        onToggleChecklistItem={handleToggleChecklistItem}
+                        onArchive={handleArchiveNote}
+                        onTrash={handleTrashNote}
+                        onRestore={handleRestoreFromTrash}
+                        onPermanentDelete={(id) => setConfirmPermanentDeleteId(id)}
+                        onDropFiles={(noteId, files) => void handleDropFilesOnCard(noteId, files)}
+                      />
+                    );
+                  })}
                 </div>
               </section>
             ))}
@@ -2116,21 +2515,27 @@ export default function App() {
                 : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'
             }
           >
-            {filteredNotes.map((note) => (
-              <NoteCard
-                key={note.id}
-                note={note}
-                layout={settings.viewMode === 'list' ? 'list' : 'grid'}
-                language={settings.language}
-                onOpen={(n) => setEditingNoteId(n.id)}
-                onTogglePin={handleTogglePin}
-                onToggleChecklistItem={handleToggleChecklistItem}
-                onArchive={handleArchiveNote}
-                onTrash={handleTrashNote}
-                onRestore={handleRestoreFromTrash}
-                onPermanentDelete={(id) => setConfirmPermanentDeleteId(id)}
-              />
-            ))}
+            {filteredNotes.map((note) => {
+              const proj = note.projectId ? projectMap.get(note.projectId) : undefined;
+              return (
+                <NoteCard
+                  key={note.id}
+                  note={note}
+                  layout={settings.viewMode === 'list' ? 'list' : 'grid'}
+                  language={settings.language}
+                  projectName={proj?.name}
+                  projectColor={proj?.color}
+                  onOpen={(n) => setEditingNoteId(n.id)}
+                  onTogglePin={handleTogglePin}
+                  onToggleChecklistItem={handleToggleChecklistItem}
+                  onArchive={handleArchiveNote}
+                  onTrash={handleTrashNote}
+                  onRestore={handleRestoreFromTrash}
+                  onPermanentDelete={(id) => setConfirmPermanentDeleteId(id)}
+                  onDropFiles={(noteId, files) => void handleDropFilesOnCard(noteId, files)}
+                />
+              );
+            })}
           </div>
         )}
       </main>
@@ -2187,6 +2592,7 @@ export default function App() {
 
         <button
           type="button"
+          data-tour="new-note-fab"
           onClick={() => setShowNewMenu((v) => !v)}
           aria-expanded={showNewMenu}
           title={t.newNote}
@@ -2235,6 +2641,10 @@ export default function App() {
         user={user}
         accessToken={accessToken}
         notes={notes}
+        projects={projects}
+        diagrams={diagrams}
+        customWallpaperUrl={customWallpaperUrl}
+        onCustomWallpaperChange={setCustomWallpaperUrl}
         isSigningIn={isSigningIn}
         isSyncing={isSyncing}
         syncError={syncError}
@@ -2261,12 +2671,24 @@ export default function App() {
           setReleaseNotesModalMarkdown(md);
           setShowReleaseNotesModal(true);
         }}
+        guideAutoShowEnabled={!guideState.dontShowAgain}
+        onToggleGuideAutoShow={(enabled) => {
+          const next: GuideState = { ...guideState, dontShowAgain: !enabled };
+          setGuideState(next);
+          saveGuideState(next);
+        }}
+        onStartAppGuide={(mode) => {
+          const ver = installedVersionInfo?.versionName ?? '1.3.0';
+          setAppGuideNewIds(getStepIdsForVersion(ver));
+          setAppGuideMode(mode);
+          window.setTimeout(() => setShowAppGuide(true), 120);
+        }}
         onClose={() => setShowSettingsModal(false)}
       />
 
       <ReleaseNotesModal
         open={showReleaseNotesModal}
-        versionName={installedVersionInfo?.versionName ?? '1.2.2'}
+        versionName={installedVersionInfo?.versionName ?? '1.3.0'}
         language={settings.language}
         markdown={releaseNotesModalMarkdown}
         onClose={() => {
@@ -2274,11 +2696,19 @@ export default function App() {
             markReleaseNotesSeen(releaseNotesSignatureRef.current);
           }
           setShowReleaseNotesModal(false);
+          if (pendingGuideAfterReleaseRef.current) {
+            const pending = pendingGuideAfterReleaseRef.current;
+            pendingGuideAfterReleaseRef.current = null;
+            setAppGuideMode(pending.mode);
+            setAppGuideNewIds(pending.newStepIds);
+            window.setTimeout(() => setShowAppGuide(true), 220);
+          }
         }}
         onOpenSettings={() => {
           if (releaseNotesSignatureRef.current) {
             markReleaseNotesSeen(releaseNotesSignatureRef.current);
           }
+          pendingGuideAfterReleaseRef.current = null;
           setShowReleaseNotesModal(false);
           openSettings('updates');
         }}
@@ -2290,6 +2720,7 @@ export default function App() {
         accessToken={accessToken}
         settings={settings}
         availableCategories={availableCategories}
+        projects={projects}
         linedPaper={settings.linedPaper}
         fontSize={settings.fontSize}
         alarmTone={settings.alarmTone}
@@ -2342,6 +2773,75 @@ export default function App() {
         variant="danger"
         onConfirm={handleEmptyTrash}
         onCancel={() => setConfirmEmptyTrash(false)}
+      />
+
+      <AppGuideTour
+        open={showAppGuide}
+        mode={appGuideMode}
+        versionName={installedVersionInfo?.versionName ?? '1.3.0'}
+        language={settings.language}
+        newStepIds={appGuideNewIds}
+        dontShowAgain={guideState.dontShowAgain}
+        onDontShowAgainChange={(checked) => {
+          const next: GuideState = { ...guideState, dontShowAgain: checked };
+          setGuideState(next);
+          saveGuideState(next);
+        }}
+        onSwitchViewMode={(mode) => setViewMode(mode)}
+        onSwitchMode={(mode) => setAppGuideMode(mode)}
+        onRunAction={(action: GuideActionType) => {
+          switch (action) {
+            case 'open-settings-general':
+              openSettings('general');
+              break;
+            case 'open-settings-sync':
+              openSettings('sync');
+              break;
+            case 'open-new-menu':
+              setShowNewMenu(true);
+              break;
+            case 'switch-projects':
+              setViewMode('projects');
+              break;
+            case 'switch-diagrams':
+              setViewMode('diagrams');
+              break;
+            case 'switch-calendar':
+              setViewMode('calendar');
+              break;
+            case 'switch-reminders':
+              setViewMode('reminders');
+              break;
+            case 'switch-grid':
+            default:
+              setViewMode('grid');
+              break;
+          }
+        }}
+        onComplete={(seenIds, dontShow) => {
+          const ver = installedVersionInfo?.versionName ?? '1.3.0';
+          const mergedSeen = Array.from(new Set([...guideState.seenStepIds, ...seenIds]));
+          const next: GuideState = {
+            dontShowAgain: dontShow,
+            lastSeenVersion: ver,
+            seenStepIds: mergedSeen,
+          };
+          setGuideState(next);
+          saveGuideState(next);
+          setShowAppGuide(false);
+        }}
+        onClose={(seenIds, dontShow) => {
+          const ver = installedVersionInfo?.versionName ?? '1.3.0';
+          const mergedSeen = Array.from(new Set([...guideState.seenStepIds, ...seenIds]));
+          const next: GuideState = {
+            dontShowAgain: dontShow,
+            lastSeenVersion: ver,
+            seenStepIds: mergedSeen,
+          };
+          setGuideState(next);
+          saveGuideState(next);
+          setShowAppGuide(false);
+        }}
       />
 
       <OfflineIndicator language={settings.language} />

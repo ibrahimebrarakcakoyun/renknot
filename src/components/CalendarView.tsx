@@ -6,12 +6,14 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  GripVertical,
   Plus,
   RefreshCw,
   Trash2,
 } from 'lucide-react';
-import { AppLanguage, Note } from '../types/note';
-import { getNoteColorTheme } from '../lib/colors';
+import { AppLanguage, Note, NoteColorId } from '../types/note';
+import { getNoteColorTheme, NOTE_COLORS } from '../lib/colors';
+import { getFeatureStrings } from '../lib/featureStrings';
 import { getTranslations } from '../lib/i18n';
 import { getUiStrings } from '../lib/uiStrings';
 import { doesReminderOccurOnDate, formatDateYYYYMMDD } from '../lib/reminderEngine';
@@ -33,6 +35,8 @@ interface CalendarViewProps {
   language?: AppLanguage;
   onOpenNote: (note: Note) => void;
   onCreateNoteForDate: (dateStr: string) => void;
+  onCreateQuickNoteOnDate?: (title: string, color: NoteColorId, dateStr: string) => void;
+  onMoveNoteToDate?: (noteId: string, dateStr: string) => void;
   onRefreshPermissions: () => Promise<void>;
 }
 
@@ -47,10 +51,13 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   language,
   onOpenNote,
   onCreateNoteForDate,
+  onCreateQuickNoteOnDate,
+  onMoveNoteToDate,
   onRefreshPermissions,
 }) => {
   const t = getTranslations(language);
   const u = getUiStrings(language);
+  const f = getFeatureStrings(language);
   const todayStr = formatDateYYYYMMDD(new Date());
   const [cursorDate, setCursorDate] = useState(() => {
     const d = new Date();
@@ -73,6 +80,11 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   const [pendingAction, setPendingAction] = useState<PendingCalendarAction>(null);
   const [mutatingCalendar, setMutatingCalendar] = useState(false);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+
+  // Quick note drag & drop state
+  const [quickDraftText, setQuickDraftText] = useState('');
+  const [quickDraftColor, setQuickDraftColor] = useState<NoteColorId>('yellow');
+  const [dragOverDateStr, setDragOverDateStr] = useState<string | null>(null);
 
   const year = cursorDate.getFullYear();
   const month = cursorDate.getMonth();
@@ -376,6 +388,87 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
               </div>
             </div>
 
+            {/* Quick Draggable Note Composer */}
+            {onCreateQuickNoteOnDate && (
+              <div
+                data-tour="calendar-quick-note"
+                className="mb-4 p-3 rounded-xl bg-stone-50 dark:bg-black/60 border border-stone-200 dark:border-white/10 space-y-2.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-display font-bold text-stone-800 dark:text-stone-200">
+                    {f.quickCalComposerTitle}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    {NOTE_COLORS.slice(0, 7).map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => setQuickDraftColor(c.id)}
+                        aria-label={c.name}
+                        className={`w-4 h-4 rounded-full border transition-transform ${
+                          quickDraftColor === c.id
+                            ? 'scale-125 border-stone-900 dark:border-white'
+                            : 'border-black/10 opacity-75 hover:opacity-100'
+                        }`}
+                        style={{ backgroundColor: c.swatch }}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                  <input
+                    type="text"
+                    value={quickDraftText}
+                    onChange={(e) => setQuickDraftText(e.target.value)}
+                    placeholder={f.quickCalPlaceholder}
+                    className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-white dark:bg-[#0d0d10] border border-stone-200 dark:border-white/15 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                  />
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <div
+                      draggable={Boolean(quickDraftText.trim())}
+                      onDragStart={(e) => {
+                        if (!quickDraftText.trim()) return;
+                        e.dataTransfer.setData(
+                          'application/x-renknot-quick',
+                          JSON.stringify({
+                            title: quickDraftText.trim(),
+                            color: quickDraftColor,
+                          })
+                        );
+                        e.dataTransfer.effectAllowed = 'copy';
+                      }}
+                      className={`px-3 py-2 rounded-lg border text-xs font-semibold flex items-center gap-1.5 select-none transition-opacity ${
+                        quickDraftText.trim()
+                          ? 'cursor-grab active:cursor-grabbing border-amber-400 bg-amber-100/80 dark:bg-amber-950/50 text-amber-950 dark:text-amber-200'
+                          : 'opacity-45 cursor-not-allowed border-stone-200 dark:border-white/10 text-stone-500'
+                      }`}
+                      title={f.quickCalDragHint}
+                    >
+                      <GripVertical className="w-3.5 h-3.5" />
+                      <span>{f.quickCalDragHint}</span>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!quickDraftText.trim()}
+                      onClick={() => {
+                        if (!quickDraftText.trim()) return;
+                        onCreateQuickNoteOnDate(
+                          quickDraftText.trim(),
+                          quickDraftColor,
+                          selectedDateStr
+                        );
+                        setStatusNotice(f.quickCalCreatedToast(selectedDateStr.split('-').reverse().join('.')));
+                        setQuickDraftText('');
+                      }}
+                      className="px-3 py-2 rounded-lg bg-stone-900 dark:bg-amber-400 disabled:opacity-40 text-white dark:text-stone-950 text-xs font-semibold whitespace-nowrap"
+                    >
+                      {f.quickCalAddSelected}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="grid grid-cols-7 gap-1 mb-1">
               {t.weekdaysMonFirst.map((day) => (
                 <div
@@ -397,6 +490,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   (n) => n.reminder?.enabled && doesReminderOccurOnDate(n.reminder, cell.dateStr)
                 );
 
+                const isDragTarget = dragOverDateStr === cell.dateStr;
+
                 return (
                   <button
                     key={cell.dateStr}
@@ -405,8 +500,58 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                       setSelectedDateStr(cell.dateStr);
                       setShowAddEventForm(false);
                     }}
-                    className={`min-h-[76px] sm:min-h-[86px] p-1.5 rounded-xl border text-left flex flex-col justify-between transition-colors ${
-                      isSelected
+                    onDragOver={(e) => {
+                      if (
+                        e.dataTransfer.types.includes('application/x-renknot-quick') ||
+                        e.dataTransfer.types.includes('application/x-renknot-note')
+                      ) {
+                        e.preventDefault();
+                        setDragOverDateStr(cell.dateStr);
+                      }
+                    }}
+                    onDragLeave={() => {
+                      if (dragOverDateStr === cell.dateStr) {
+                        setDragOverDateStr(null);
+                      }
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setDragOverDateStr(null);
+                      const quickRaw = e.dataTransfer.getData('application/x-renknot-quick');
+                      const noteId = e.dataTransfer.getData('application/x-renknot-note');
+                      if (quickRaw && onCreateQuickNoteOnDate) {
+                        try {
+                          const parsed = JSON.parse(quickRaw) as {
+                            title?: string;
+                            color?: NoteColorId;
+                          };
+                          if (parsed.title?.trim()) {
+                            onCreateQuickNoteOnDate(
+                              parsed.title.trim(),
+                              parsed.color || 'yellow',
+                              cell.dateStr
+                            );
+                            setSelectedDateStr(cell.dateStr);
+                            setQuickDraftText('');
+                            setStatusNotice(
+                              f.quickCalCreatedToast(cell.dateStr.split('-').reverse().join('.'))
+                            );
+                          }
+                        } catch {
+                          // ignore malformed drag data
+                        }
+                      } else if (noteId && onMoveNoteToDate) {
+                        onMoveNoteToDate(noteId, cell.dateStr);
+                        setSelectedDateStr(cell.dateStr);
+                        setStatusNotice(
+                          f.quickCalMovedToast(cell.dateStr.split('-').reverse().join('.'))
+                        );
+                      }
+                    }}
+                    className={`min-h-[76px] sm:min-h-[86px] p-1.5 rounded-xl border text-left flex flex-col justify-between transition-all ${
+                      isDragTarget
+                        ? 'border-amber-500 border-dashed ring-2 ring-amber-400/50 bg-amber-100/80 dark:bg-amber-900/40 scale-[1.02]'
+                        : isSelected
                         ? 'border-stone-900 dark:border-amber-400 bg-amber-50/70 dark:bg-amber-500/10'
                         : 'border-stone-100 dark:border-stone-800/80 hover:bg-stone-50 dark:hover:bg-stone-800/40'
                     } ${!cell.inMonth ? 'opacity-40' : ''}`}
@@ -631,6 +776,11 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                     return (
                       <div
                         key={n.id}
+                        draggable={Boolean(onMoveNoteToDate)}
+                        onDragStart={(e) => {
+                          e.dataTransfer.setData('application/x-renknot-note', n.id);
+                          e.dataTransfer.effectAllowed = 'move';
+                        }}
                         className={`rounded-xl border overflow-hidden ${color.surfaceLight} ${color.surfaceDark} ${color.borderLight} ${color.borderDark}`}
                       >
                         <div className={`h-2 ${color.headerLight} ${color.headerDark}`} />
@@ -641,9 +791,12 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span
-                                className={`font-display font-bold text-sm truncate ${color.textLight} ${color.textDark}`}
+                                className={`font-display font-bold text-sm truncate flex items-center gap-1 ${color.textLight} ${color.textDark}`}
                               >
-                                {n.title.trim() || t.untitledNote}
+                                {onMoveNoteToDate && (
+                                  <GripVertical className="w-3.5 h-3.5 opacity-45 shrink-0 cursor-grab" />
+                                )}
+                                <span className="truncate">{n.title.trim() || t.untitledNote}</span>
                               </span>
                               {reminderToday && (
                                 <span
@@ -661,11 +814,30 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                             </p>
                           </div>
 
-                          <div className="pt-1 border-t border-black/5 dark:border-white/10 flex justify-end">
+                          <div className="pt-1 border-t border-black/5 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+                            {onMoveNoteToDate && (
+                              <input
+                                type="date"
+                                value={n.reminder?.date || selectedDateStr}
+                                onChange={(e) => {
+                                  const nextDate = e.target.value;
+                                  if (nextDate) {
+                                    onMoveNoteToDate(n.id, nextDate);
+                                    setSelectedDateStr(nextDate);
+                                    setStatusNotice(
+                                      f.quickCalMovedToast(nextDate.split('-').reverse().join('.'))
+                                    );
+                                  }
+                                }}
+                                title={f.quickCalMoveToDate}
+                                aria-label={f.quickCalMoveToDate}
+                                className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-[10px] font-mono border-0"
+                              />
+                            )}
                             <button
                               type="button"
                               onClick={() => handleRequestExportNoteToCalendar(n)}
-                              className={`text-[11px] font-semibold flex items-center gap-1 hover:underline ${color.textLight} ${color.textDark}`}
+                              className={`text-[11px] font-semibold flex items-center gap-1 hover:underline ml-auto ${color.textLight} ${color.textDark}`}
                             >
                               <CalendarPlus className="w-3 h-3" />
                               <span>{t.addToGoogleCalendar}</span>

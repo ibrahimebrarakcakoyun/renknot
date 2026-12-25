@@ -1,3 +1,18 @@
+### v1.3.0 — Projeler, Diyagram Stüdyosu, Sürükle-Bırak, Görsel Yakınlaştırma, Kişiselleştirilebilir Temalar ve Yeni “R” Logosu
+
+- **Yeni RenkNot “R” Logosu (Mobil, Masaüstü ve Web):** Tüm platformlar için yeni yapışkan not temalı renkli **“R”** logosu tasarlanıp uygulandı. Web/PWA simgeleri, iOS Ana Ekran simgesi, Windows çok boyutlu `.ico` masaüstü simgesi, Android normal/yuvarlak/uyarlanabilir başlatıcı simgeleri ve OLED siyah açılış ekranları (splash screen) yeni görsel kimlikle güncellendi.
+- **Proje Bazlı Çalışma Alanları:** Yeni **Projeler** bölümü ile notlarınızı ve diyagramlarınızı proje kartları altında toplayabilirsiniz. Proje oluşturma, düzenleme, renk seçimi, silme, proje içinden doğrudan yeni not açma ve mevcut notları projeye bağlama desteği eklendi.
+- **Proje Bazlı ve Bağımsız Diyagram Stüdyosu:** Hem projelerinize bağlı hem de doğrudan bağımsız olarak diyagram oluşturabilirsiniz. İnteraktif tuval üzerinde düğüm sürükleme, bağlantı (ok) ekleme, yakınlaştırma/kaydırma, ekrana sığdırma, şekil/renk/metin düzenleme, düğümleri notlarla eşleştirme ve **SVG / PNG** olarak dışa aktarma özellikleri eklendi.
+- **Manuel ve %100 Çevrimdışı Otomatik Diyagram Oluşturma:** Diyagramları ister elle sıfırdan çizin, ister **metin/ana hat**, **mevcut bir not** veya **bir proje** üzerinden tamamen çevrimdışı otomatik **Akış Şeması** ya da **Zihin Haritası** olarak oluşturup otomatik düzenleyin.
+- **Takvimde Sürükle-Bırak ile Hızlı Not ve Taşıma:** Takvim ekranına doğrudan not yazıp istediğiniz güne sürükleyip bırakabileceğiniz hızlı not oluşturucu eklendi. Mevcut takvim notlarını da sürükle-bırak ile başka günlere taşıyabilir (dokunmatik cihazlarda tarih seçici alternatifiyle) anında yeniden planlayabilirsiniz.
+- **Bilgisayardan Sürükle-Bırak ile Ek Ekleme:** Masaüstünde dosya veya görselleri doğrudan not düzenleyicinin herhangi bir yerine ya da doğrudan bir **not kartının üzerine** sürükleyip bırakarak hızlıca ek olarak ekleyebilirsiniz.
+- **Eklenen Görsellerde Yakınlaştırma ve Kaydırma:** Görsel görüntüleyici (lightbox) artık fare tekerleğiyle yakınlaştırma (`0.5×–5×`), çift tıklamayla hızlı yakınlaştırma (`1×↔2.5×`), sürükleyerek kaydırma, mobilde iki parmakla yakınlaştırma (pinch-to-zoom) ve `- / + / Sıfırla` düğmelerini destekler.
+- **Kişiselleştirilebilir Temalar ve Duvar Kağıtları:** **Ayarlar → Genel** bölümüne 7 hazır tema önayarı, özel vurgu ve arka plan tonu renk seçicileri, 8 hazır duvar kağıdı deseni, cihazınızdan **özel duvar kağıdı görseli yükleme** (10 MB’a kadar yerel depolama) ile opaklık ve bulanıklık (blur) kaydırıcıları eklendi.
+- **Etkileşimli Kullanım Rehberi (“Nasıl Kullanılır?”):** Özelliklerin nerede olduğunu ve nasıl kullanıldığını doğrudan ilgili düğmeleri aydınlatıp işaret ederek gösteren adım adım yönerge eklendi. Rehber, yeni eklenen özellikleri **“YENİ”** etiketiyle otomatik vurgular; **“Bir daha gösterme”** işaretlenene kadar her güncellemede otomatik açılır ve üst çubuktaki **“?”** simgesinden, mobil menüden veya **Ayarlar → Genel** bölümünden istendiği zaman tekrar başlatılabilir.
+- **Tam 5 Dil Desteği ve Google Drive Senkronizasyonu:** Yeni eklenen tüm ekran ve kontroller **Türkçe, English, Deutsch, Français ve Español** dillerinde eksiksiz çevrildi; **Projeler** ve **Diyagramlar** otomatik olarak **“RenkNot Yedekleri”** Drive senkronizasyonuna ve yedekleme/geri yükleme işlemlerine dahil edildi.
+
+---
+
 ### v1.2.2 — Bütünleşik İkonlar, Tam Çoklu Dil, Onaylı Hatırlatıcı, Tam Ekran Ayarlar ve Drive Klasörü
 
 - **Google Hesabı Erişim Uyarısı İyileştirildi:** Uygulama Google Cloud üzerinde test modundayken yetkisiz e-posta ile giriş yapıldığında oluşan **Hata 403 (`access_denied`)** için 5 dilde açıklayıcı yönlendirme mesajı eklendi.

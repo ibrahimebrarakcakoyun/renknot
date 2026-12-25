@@ -14,8 +14,10 @@ import {
   FileJson,
   FileText,
   Globe,
+  HelpCircle,
   History,
   Layers,
+  Sparkles,
   LogOut,
   Maximize2,
   Mic,
@@ -39,10 +41,12 @@ import {
   AppLanguage,
   AppSettings,
   BackupPayload,
+  Diagram,
   DriveBackupFile,
   FontSizeOption,
   Note,
   NoteColorId,
+  Project,
   QuickSaveMode,
 } from '../types/note';
 import {
@@ -56,6 +60,7 @@ import {
 } from '../lib/i18n';
 import { getSettingsLabels } from '../lib/settingsLabels';
 import { getUiStrings } from '../lib/uiStrings';
+import { getGuideUiStrings } from '../lib/appGuide';
 import { NOTE_COLORS } from '../lib/colors';
 import { PRESET_CATEGORIES } from '../lib/storage';
 import { AlarmTone, playAlarmTone } from '../lib/sound';
@@ -90,6 +95,7 @@ import {
   setDesktopAutoStart,
   setDesktopWidgetEnabled,
 } from '../lib/desktopControls';
+import { ThemeSettingsSection } from './ThemeSettingsSection';
 
 export type SettingsTab = 'general' | 'voice' | 'reminders' | 'sync' | 'updates';
 
@@ -100,6 +106,10 @@ interface SettingsModalProps {
   user: GoogleAccountUser | null;
   accessToken: string | null;
   notes: Note[];
+  projects?: Project[];
+  diagrams?: Diagram[];
+  customWallpaperUrl?: string | null;
+  onCustomWallpaperChange?: (url: string | null) => void;
   isSigningIn: boolean;
   isSyncing: boolean;
   syncError: string | null;
@@ -122,11 +132,19 @@ interface SettingsModalProps {
   onLogout: () => Promise<void>;
   onReAuthNeeded: () => void;
   onSyncNow: () => Promise<void>;
-  onRestoreNotes: (restoredNotes: Note[], mode: 'replace' | 'merge') => void;
+  onRestoreNotes: (
+    restoredNotes: Note[],
+    mode: 'replace' | 'merge',
+    restoredProjects?: Project[],
+    restoredDiagrams?: Diagram[]
+  ) => void;
   onCheckUpdates: (repoOverride?: string) => Promise<void>;
   onApplyWebUpdate: () => Promise<void>;
   onStartUpdate: (asset: GitHubReleaseAsset) => Promise<void>;
   onOpenFullScreenReleaseNotes?: (markdown: string) => void;
+  guideAutoShowEnabled?: boolean;
+  onToggleGuideAutoShow?: (enabled: boolean) => void;
+  onStartAppGuide?: (mode: 'full' | 'whats-new') => void;
   onClose: () => void;
 }
 
@@ -237,6 +255,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   user,
   accessToken,
   notes,
+  projects = [],
+  diagrams = [],
+  customWallpaperUrl = null,
+  onCustomWallpaperChange,
   isSigningIn,
   isSyncing,
   syncError,
@@ -260,6 +282,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onApplyWebUpdate,
   onStartUpdate,
   onOpenFullScreenReleaseNotes,
+  guideAutoShowEnabled = true,
+  onToggleGuideAutoShow,
+  onStartAppGuide,
   onClose,
 }) => {
   const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
@@ -280,6 +305,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const t = getTranslations(currentLang);
   const s = getSettingsLabels(currentLang);
   const u = getUiStrings(currentLang);
+  const g = getGuideUiStrings(currentLang);
 
   const hasUpdateDot = Boolean(
     webUpdateInfo?.hasUpdate ||
@@ -363,7 +389,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   if (!open) return null;
 
   const isConnected = Boolean(user && accessToken);
-  const currentVersion = installedVersionInfo?.versionName ?? '1.2.2';
+  const currentVersion = installedVersionInfo?.versionName ?? '1.3.0';
 
   const buildPayload = (): BackupPayload => ({
     version: 1,
@@ -371,6 +397,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     exportedAt: Date.now(),
     accountEmail: user?.email ?? null,
     notes,
+    projects,
+    diagrams,
     settings,
   });
 
@@ -408,7 +436,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         setStatusMessage(`${s.overwrite}: ${updated.name}`);
       } else if (pendingAction.type === 'restore') {
         const payload = await downloadDriveBackup(accessToken, pendingAction.file.id);
-        onRestoreNotes(payload.notes, pendingAction.mode);
+        onRestoreNotes(payload.notes, pendingAction.mode, payload.projects, payload.diagrams);
         setStatusMessage(`${payload.notes.length} · ${pendingAction.file.name}`);
       } else if (pendingAction.type === 'delete') {
         await deleteDriveBackup(accessToken, pendingAction.file.id);
@@ -450,7 +478,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       if (!parsed || !Array.isArray(parsed.notes)) {
         throw new Error('Invalid backup file.');
       }
-      onRestoreNotes(parsed.notes, 'merge');
+      onRestoreNotes(parsed.notes, 'merge', parsed.projects, parsed.diagrams);
       setStatusMessage(`${parsed.notes.length} · ${s.importJson}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'File read error.');
@@ -852,6 +880,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
                   </SettingCard>
 
+                  <ThemeSettingsSection
+                    settings={settings}
+                    customWallpaperUrl={customWallpaperUrl}
+                    onChange={(next) => onChange(next)}
+                    onCustomWallpaperChange={(url) => onCustomWallpaperChange?.(url)}
+                  />
+
                   <SettingCard
                     title={s.editorTitle}
                     description={s.editorDesc}
@@ -935,6 +970,58 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       </div>
                     </div>
                   </SettingCard>
+
+                  {onStartAppGuide && (
+                    <SettingCard
+                      title={g.settingsCardTitle}
+                      description={g.settingsCardDesc}
+                    >
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onClose();
+                              onStartAppGuide('full');
+                            }}
+                            className="min-h-[40px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-display font-bold flex items-center gap-1.5 hover:opacity-90 transition-opacity"
+                          >
+                            <HelpCircle className="w-4 h-4 shrink-0" />
+                            <span>{g.btnStartFullTour}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onClose();
+                              onStartAppGuide('whats-new');
+                            }}
+                            className="min-h-[40px] px-4 py-2 rounded-xl border border-amber-400/80 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 text-xs font-semibold flex items-center gap-1.5 hover:opacity-90 transition-opacity"
+                          >
+                            <Sparkles className="w-4 h-4 shrink-0" />
+                            <span>
+                              {g.btnStartNewTour(installedVersionInfo?.versionName ?? '1.3.0')}
+                            </span>
+                          </button>
+                        </div>
+
+                        {onToggleGuideAutoShow && (
+                          <div className="pt-3 border-t border-stone-100 dark:border-white/10">
+                            <SettingRow
+                              title={g.autoShowToggleTitle}
+                              description={g.autoShowToggleDesc}
+                              right={
+                                <ToggleSwitch
+                                  checked={guideAutoShowEnabled}
+                                  ariaLabel={g.autoShowToggleTitle}
+                                  onChange={() => onToggleGuideAutoShow(!guideAutoShowEnabled)}
+                                />
+                              }
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </SettingCard>
+                  )}
                 </>
               )}
 
