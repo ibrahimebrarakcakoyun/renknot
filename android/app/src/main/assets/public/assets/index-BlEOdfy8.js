@@ -12623,6 +12623,28 @@ var Image$1 = createLucideIcon("image", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Info = createLucideIcon("info", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "10",
+		key: "1mglay"
+	}],
+	["path", {
+		d: "M12 16v-4",
+		key: "1dtifu"
+	}],
+	["path", {
+		d: "M12 8h.01",
+		key: "e9boi3"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Layers = createLucideIcon("layers", [
 	["path", {
 		d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
@@ -13024,6 +13046,23 @@ var Palette = createLucideIcon("palette", [
 		key: "fotxhn"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var PanelRight = createLucideIcon("panel-right", [["rect", {
+	width: "18",
+	height: "18",
+	x: "3",
+	y: "3",
+	rx: "2",
+	key: "afitv7"
+}], ["path", {
+	d: "M15 3v18",
+	key: "14nvp0"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -27293,7 +27332,7 @@ async function getWhisperTranscriber(onProgress) {
 	cachedTranscriberPromise = (async () => {
 		onProgress === null || onProgress === void 0 || onProgress("Yerel ses tanıma motoru başlatılıyor...");
 		const { pipeline, env } = await __vitePreload(async () => {
-			const { pipeline, env } = await import("./transformers.web-BzZdolyX.js");
+			const { pipeline, env } = await import("./transformers.web-KKkXG6Ux.js");
 			return {
 				pipeline,
 				env
@@ -30082,7 +30121,7 @@ function isWebPwaRuntime() {
 }
 function getCurrentWebBuildId() {
 	try {
-		return "1.3.0-1798191171731";
+		return "1.3.0-1798200171233";
 	} catch {
 		return "dev";
 	}
@@ -30909,6 +30948,7 @@ var STRINGS = {
 		tabShortGeneral: "Genel",
 		tabShortGoogle: "Google Yedekleme",
 		tabShortUpdates: "Güncelleme",
+		tabShortAbout: "Hakkında",
 		tabShortVoice: "Sesli Not & Widget",
 		tabShortReminders: "Hatırlatıcı & Ses",
 		convertToChecklist: "Kontrol Listesine Çevir",
@@ -31088,6 +31128,7 @@ var STRINGS = {
 		tabShortGeneral: "General",
 		tabShortGoogle: "Google Backup",
 		tabShortUpdates: "Updates",
+		tabShortAbout: "About",
 		tabShortVoice: "Voice & Widget",
 		tabShortReminders: "Reminders",
 		convertToChecklist: "Convert to Checklist",
@@ -31267,6 +31308,7 @@ var STRINGS = {
 		tabShortGeneral: "Allgemein",
 		tabShortGoogle: "Google-Backup",
 		tabShortUpdates: "Updates",
+		tabShortAbout: "Info",
 		tabShortVoice: "Sprache & Widget",
 		tabShortReminders: "Erinnerungen",
 		convertToChecklist: "In Checkliste umwandeln",
@@ -31446,6 +31488,7 @@ var STRINGS = {
 		tabShortGeneral: "Général",
 		tabShortGoogle: "Sauvegarde Google",
 		tabShortUpdates: "Mises à jour",
+		tabShortAbout: "À propos",
 		tabShortVoice: "Voix & Widget",
 		tabShortReminders: "Rappels",
 		convertToChecklist: "Convertir en liste",
@@ -31625,6 +31668,7 @@ var STRINGS = {
 		tabShortGeneral: "General",
 		tabShortGoogle: "Copia Google",
 		tabShortUpdates: "Actualizaciones",
+		tabShortAbout: "Acerca de",
 		tabShortVoice: "Voz y Widget",
 		tabShortReminders: "Recordatorios",
 		convertToChecklist: "Convertir en lista",
@@ -36276,6 +36320,7 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 		x: 0,
 		y: 0
 	});
+	const [inspectorPinned, setInspectorPinned] = (0, import_react.useState)(false);
 	const [past, setPast] = (0, import_react.useState)([]);
 	const [future, setFuture] = (0, import_react.useState)([]);
 	const historyCapturedRef = (0, import_react.useRef)(false);
@@ -37177,11 +37222,12 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 		const pendingDelete = diagrams.find((d) => d.id === confirmDeleteId);
 		const strokes = (_activeDiagram$stroke2 = activeDiagram.strokes) !== null && _activeDiagram$stroke2 !== void 0 ? _activeDiagram$stroke2 : [];
 		const comments = (_activeDiagram$commen4 = activeDiagram.comments) !== null && _activeDiagram$commen4 !== void 0 ? _activeDiagram$commen4 : [];
+		const showInspector = Boolean(selectedNode || selectedEdge || selectedComment) || inspectorPinned;
 		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "space-y-3",
+			className: "fixed inset-0 z-40 flex flex-col bg-white dark:bg-[#000000] text-stone-900 dark:text-stone-100",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#090909] p-3 flex flex-wrap items-center justify-between gap-2.5",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+					className: "shrink-0 border-b border-stone-200 dark:border-white/10 bg-white/95 dark:bg-[#070709]/95 backdrop-blur-sm px-3 sm:px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] flex flex-wrap items-center justify-between gap-2",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-center gap-2 min-w-0 flex-1",
 						children: [
@@ -37200,7 +37246,7 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 									title: e.target.value
 								}), false),
 								placeholder: f.diagramTitlePlaceholder,
-								className: "min-w-0 flex-1 bg-transparent font-display font-bold text-base text-stone-900 dark:text-stone-100 focus:outline-none border-b border-transparent focus:border-amber-500 px-1 py-0.5"
+								className: "min-w-0 flex-1 max-w-md bg-transparent font-display font-bold text-sm sm:text-base text-stone-900 dark:text-stone-100 focus:outline-none border-b border-transparent focus:border-amber-500 px-1 py-0.5"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
 								value: activeDiagram.projectId || "",
@@ -37269,6 +37315,14 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
+								onClick: () => setInspectorPinned((v) => !v),
+								className: `p-2 rounded-xl border transition-colors ${showInspector ? "border-amber-400 bg-amber-400/15 text-amber-700 dark:text-amber-300" : "border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10"}`,
+								title: f.nodeLabel,
+								"aria-label": f.nodeLabel,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PanelRight, { className: "w-3.5 h-3.5" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
 								onClick: () => setConfirmDeleteId(activeDiagram.id),
 								className: "p-2 rounded-xl border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30",
 								title: t.deleteLabel,
@@ -37277,20 +37331,8 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 						]
 					})]
 				}),
-				(toolNotice || activeToolBanner) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "px-3.5 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-700/50 text-sky-900 dark:text-sky-200 text-xs font-medium flex items-center justify-between gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: toolNotice || activeToolBanner }), activeTool !== "select" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => {
-							setActiveTool("select");
-							setConnectSourceId(null);
-						},
-						className: "text-[11px] font-bold underline shrink-0",
-						children: t.cancel
-					})]
-				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch",
+					className: "flex-1 min-h-0 flex relative overflow-hidden",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						ref: canvasWrapRef,
 						onPointerDown: handleCanvasPointerDown,
@@ -37298,8 +37340,24 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 						onPointerUp: handlePointerUp,
 						onWheel: handleWheel,
 						style: canvasBgStyle,
-						className: `lg:col-span-9 relative h-[560px] sm:h-[650px] rounded-2xl border border-stone-200 dark:border-white/10 overflow-hidden bg-white dark:bg-[#050507] touch-none select-none ${cursorClass}`,
+						className: `flex-1 min-w-0 h-full relative overflow-hidden bg-white dark:bg-[#050507] touch-none select-none ${cursorClass}`,
 						children: [
+							(toolNotice || activeToolBanner) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								onPointerDown: (e) => e.stopPropagation(),
+								className: "absolute top-3 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100%-6rem)] px-3.5 py-1.5 rounded-full bg-sky-50/95 dark:bg-sky-950/90 border border-sky-200 dark:border-sky-600/50 text-sky-900 dark:text-sky-100 text-xs font-medium shadow-md backdrop-blur-sm flex items-center gap-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "truncate",
+									children: toolNotice || activeToolBanner
+								}), activeTool !== "select" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => {
+										setActiveTool("select");
+										setConnectSourceId(null);
+									},
+									className: "text-[11px] font-bold underline shrink-0",
+									children: t.cancel
+								})]
+							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DiagramToolbar, {
 								activeTool,
 								selectedShape,
@@ -37700,9 +37758,23 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 								]
 							})
 						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "lg:col-span-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#090909] p-4 space-y-4 overflow-y-auto max-h-[650px]",
-						children: selectedComment ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					}), showInspector && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
+						className: "absolute sm:relative right-0 top-0 bottom-0 z-35 w-[280px] sm:w-[300px] lg:w-[320px] shrink-0 h-full border-l border-stone-200 dark:border-white/10 bg-white/98 dark:bg-[#08080a]/98 backdrop-blur-md p-4 space-y-4 overflow-y-auto shadow-2xl sm:shadow-none",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex items-center justify-end sm:hidden -mt-1 -mr-1",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => {
+									setInspectorPinned(false);
+									setSelectedNodeId(null);
+									setSelectedEdgeId(null);
+									setSelectedCommentId(null);
+								},
+								className: "p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10",
+								"aria-label": t.close,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+							})
+						}), selectedComment ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "space-y-3.5",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -37993,7 +38065,7 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 								className: "text-xs leading-relaxed",
 								children: f.selectElementHint
 							})]
-						})
+						})]
 					})]
 				}),
 				autoGenModal,
@@ -39076,7 +39148,9 @@ var LABELS = {
 		navVoice: "Sesli Not & Widget",
 		navReminders: "Hatırlatıcı & Ses",
 		navSync: "Yedekleme & Google",
-		navUpdates: "Güncelleme & Hakkında",
+		navUpdates: "Güncelleme",
+		navAbout: "Hakkında",
+		aboutTagline: "Renkli notlar, projeler, diyagramlar, kalıcı hatırlatıcılar ve isteğe bağlı Google yedekleme.",
 		editorTitle: "Düzenleyici Tercihleri",
 		editorDesc: "Not yazma ve kontrol listesi görünümünü özelleştirin.",
 		linedPaper: "Çizgili Kağıt",
@@ -39166,7 +39240,9 @@ var LABELS = {
 		navVoice: "Voice & Widget",
 		navReminders: "Reminders & Sound",
 		navSync: "Backup & Google",
-		navUpdates: "Updates & About",
+		navUpdates: "Updates",
+		navAbout: "About",
+		aboutTagline: "Color notes, projects, diagrams, persistent reminders, and optional Google backup.",
 		editorTitle: "Editor Preferences",
 		editorDesc: "Customize how notes and checklists look and behave.",
 		linedPaper: "Lined Paper",
@@ -39256,7 +39332,9 @@ var LABELS = {
 		navVoice: "Sprache & Widget",
 		navReminders: "Erinnerungen & Ton",
 		navSync: "Backup & Google",
-		navUpdates: "Updates & Info",
+		navUpdates: "Updates",
+		navAbout: "Info",
+		aboutTagline: "Farbnotizen, Projekte, Diagramme, Erinnerungen und optionales Google-Backup.",
 		editorTitle: "Editor-Einstellungen",
 		editorDesc: "Passen Sie Darstellung und Verhalten Ihrer Notizen an.",
 		linedPaper: "Linienpapier",
@@ -39346,7 +39424,9 @@ var LABELS = {
 		navVoice: "Voix & Widget",
 		navReminders: "Rappels & Son",
 		navSync: "Sauvegarde & Google",
-		navUpdates: "Mises à jour & Info",
+		navUpdates: "Mises à jour",
+		navAbout: "À propos",
+		aboutTagline: "Notes colorées, projets, diagrammes, rappels persistants et sauvegarde Google.",
 		editorTitle: "Préférences de l’éditeur",
 		editorDesc: "Personnalisez l’affichage des notes et des listes.",
 		linedPaper: "Papier ligné",
@@ -39436,7 +39516,9 @@ var LABELS = {
 		navVoice: "Voz y Widget",
 		navReminders: "Recordatorios y Sonido",
 		navSync: "Copia y Google",
-		navUpdates: "Actualizaciones e Info",
+		navUpdates: "Actualizaciones",
+		navAbout: "Acerca de",
+		aboutTagline: "Notas de color, proyectos, diagramas, recordatorios persistentes y copia en Google.",
 		editorTitle: "Preferencias del editor",
 		editorDesc: "Personaliza cómo se ven las notas y listas.",
 		linedPaper: "Papel rayado",
@@ -39898,31 +39980,31 @@ var GUIDE_STEPS = [
 			tr: {
 				title: "Rehberi İstediğiniz Zaman Açın",
 				where: "Sağ üst · “?” Yardım düğmesi",
-				description: "Nerede ne olduğunu unutursanız bu simgeye veya Ayarlar → Genel bölümündeki rehber düğmesine dokunarak yönergeyi tekrar başlatabilirsiniz.",
+				description: "Nerede ne olduğunu unutursanız bu simgeye veya Ayarlar → Hakkında bölümündeki rehber düğmesine dokunarak yönergeyi tekrar başlatabilirsiniz.",
 				actionHint: "“Bir daha gösterme” işaretlenmediği sürece her yeni güncellemede yeni özellikler otomatik olarak burada gösterilir."
 			},
 			en: {
 				title: "Reopen This Guide Anytime",
 				where: "Top right · “?” Help button",
-				description: "Tap this icon anytime—or use Settings → General—to replay the interactive walkthrough.",
+				description: "Tap this icon anytime—or use Settings → About—to replay the interactive walkthrough.",
 				actionHint: "Unless you check “Don’t show again”, future updates automatically spotlight new features here."
 			},
 			de: {
 				title: "Anleitung jederzeit öffnen",
 				where: "Oben rechts · „?“-Hilfesymbol",
-				description: "Tippen Sie jederzeit hier oder unter Einstellungen → Allgemein, um die interaktive Tour erneut zu starten.",
+				description: "Tippen Sie jederzeit hier oder unter Einstellungen → Info, um die interaktive Tour erneut zu starten.",
 				actionHint: "Solange „Nicht mehr anzeigen“ nicht aktiviert ist, werden neue Funktionen nach jedem Update automatisch gezeigt."
 			},
 			fr: {
 				title: "Rouvrir le guide à tout moment",
 				where: "En haut à droite · Bouton « ? »",
-				description: "Touchez cette icône ou passez par Paramètres → Général pour relancer la visite interactive.",
+				description: "Touchez cette icône ou passez par Paramètres → À propos pour relancer la visite interactive.",
 				actionHint: "Sauf si vous cochez « Ne plus afficher », les nouveautés de chaque mise à jour seront présentées ici."
 			},
 			es: {
 				title: "Reabrir esta guía cuando quieras",
 				where: "Arriba a la derecha · Botón “?”",
-				description: "Pulsa este icono o ve a Ajustes → General para repetir la guía interactiva.",
+				description: "Pulsa este icono o ve a Ajustes → Acerca de para repetir la guía interactiva.",
 				actionHint: "Mientras no marques “No volver a mostrar”, cada actualización destacará aquí sus novedades."
 			}
 		}
@@ -40085,52 +40167,79 @@ function evaluateAutoGuideLaunch(currentVersion, state) {
 	};
 }
 // RELEASE_NOTES.md?raw
-var RELEASE_NOTES_default = "### v1.3.0 — Projeler, Diyagram Stüdyosu, Sürükle-Bırak, Görsel Yakınlaştırma, Kişiselleştirilebilir Temalar ve Yeni “R” Logosu\n\n- **Yeni RenkNot “R” Logosu (Mobil, Masaüstü ve Web):** Tüm platformlar için yeni yapışkan not temalı renkli **“R”** logosu tasarlanıp uygulandı. Web/PWA simgeleri, iOS Ana Ekran simgesi, Windows çok boyutlu `.ico` masaüstü simgesi, Android normal/yuvarlak/uyarlanabilir başlatıcı simgeleri ve OLED siyah açılış ekranları (splash screen) yeni görsel kimlikle güncellendi.\n- **Proje Bazlı Çalışma Alanları:** Yeni **Projeler** bölümü ile notlarınızı ve diyagramlarınızı proje kartları altında toplayabilirsiniz. Proje oluşturma, düzenleme, renk seçimi, silme, proje içinden doğrudan yeni not açma ve mevcut notları projeye bağlama desteği eklendi.\n- **Proje Bazlı ve Bağımsız Diyagram Stüdyosu:** Hem projelerinize bağlı hem de doğrudan bağımsız olarak diyagram oluşturabilirsiniz. İnteraktif tuval üzerinde düğüm sürükleme, bağlantı (ok) ekleme, yakınlaştırma/kaydırma, ekrana sığdırma, şekil/renk/metin düzenleme, düğümleri notlarla eşleştirme ve **SVG / PNG** olarak dışa aktarma özellikleri eklendi.\n- **Manuel ve %100 Çevrimdışı Otomatik Diyagram Oluşturma:** Diyagramları ister elle sıfırdan çizin, ister **metin/ana hat**, **mevcut bir not** veya **bir proje** üzerinden tamamen çevrimdışı otomatik **Akış Şeması** ya da **Zihin Haritası** olarak oluşturup otomatik düzenleyin.\n- **16 Araçlı Özelleştirilebilir Diyagram Araç Çubuğu:** Diyagram tuvaline **Tuvalde Ara**, **Otomatik Oluştur**, **Seç ve Taşı**, **El / Kaydır**, **Yapışkan Not**, **Şekiller** (Dikdörtgen, Yuvarlatılmış, Elips, Baklava, Üçgen), **Serbest Metin**, **Ok / Bağlantı**, **Çerçeve / Bölüm**, **Görsel Yükleme & Çıkartmalar**, **Kalem (Serbest Çizim)**, **Fosforlu Kalem**, **Silgi**, **Mini Tablo**, **Kod / Formül Bloğu** ve **Yorum Pinleri** eklendi. Çubukta **araç gizleme/sıralama**, **sol veya alt konum**, **kareli/noktalı/düz arka plan**, **ızgaraya yapıştırma**, **boyutlandırma tutamaçları**, **çoğaltma/katman sırası**, **geri al/yinele (`Ctrl+Z / Ctrl+Y`)** ve tüm yeni öğeleri içeren **SVG / PNG dışa aktarma** özellikleri sunulur.\n- **Takvimde Sürükle-Bırak ile Hızlı Not ve Taşıma:** Takvim ekranına doğrudan not yazıp istediğiniz güne sürükleyip bırakabileceğiniz hızlı not oluşturucu eklendi. Mevcut takvim notlarını da sürükle-bırak ile başka günlere taşıyabilir (dokunmatik cihazlarda tarih seçici alternatifiyle) anında yeniden planlayabilirsiniz.\n- **Bilgisayardan Sürükle-Bırak ile Ek Ekleme:** Masaüstünde dosya veya görselleri doğrudan not düzenleyicinin herhangi bir yerine ya da doğrudan bir **not kartının üzerine** sürükleyip bırakarak hızlıca ek olarak ekleyebilirsiniz.\n- **Eklenen Görsellerde Yakınlaştırma ve Kaydırma:** Görsel görüntüleyici (lightbox) artık fare tekerleğiyle yakınlaştırma (`0.5×–5×`), çift tıklamayla hızlı yakınlaştırma (`1×↔2.5×`), sürükleyerek kaydırma, mobilde iki parmakla yakınlaştırma (pinch-to-zoom) ve `- / + / Sıfırla` düğmelerini destekler.\n- **Kişiselleştirilebilir Temalar ve Duvar Kağıtları:** **Ayarlar → Genel** bölümüne 7 hazır tema önayarı, özel vurgu ve arka plan tonu renk seçicileri, 8 hazır duvar kağıdı deseni, cihazınızdan **özel duvar kağıdı görseli yükleme** (10 MB’a kadar yerel depolama) ile opaklık ve bulanıklık (blur) kaydırıcıları eklendi.\n- **Etkileşimli Kullanım Rehberi (“Nasıl Kullanılır?”):** Özelliklerin nerede olduğunu ve nasıl kullanıldığını doğrudan ilgili düğmeleri aydınlatıp işaret ederek gösteren adım adım yönerge eklendi. Rehber, yeni eklenen özellikleri **“YENİ”** etiketiyle otomatik vurgular; **“Bir daha gösterme”** işaretlenene kadar her güncellemede otomatik açılır ve üst çubuktaki **“?”** simgesinden, mobil menüden veya **Ayarlar → Genel** bölümünden istendiği zaman tekrar başlatılabilir.\n- **Tam 5 Dil Desteği ve Google Drive Senkronizasyonu:** Yeni eklenen tüm ekran ve kontroller **Türkçe, English, Deutsch, Français ve Español** dillerinde eksiksiz çevrildi; **Projeler** ve **Diyagramlar** otomatik olarak **“RenkNot Yedekleri”** Drive senkronizasyonuna ve yedekleme/geri yükleme işlemlerine dahil edildi.\n\n---\n\n### v1.2.2 — Bütünleşik İkonlar, Tam Çoklu Dil, Onaylı Hatırlatıcı, Tam Ekran Ayarlar ve Drive Klasörü\n\n- **Google Hesabı Erişim Uyarısı İyileştirildi:** Uygulama Google Cloud üzerinde test modundayken yetkisiz e-posta ile giriş yapıldığında oluşan **Hata 403 (`access_denied`)** için 5 dilde açıklayıcı yönlendirme mesajı eklendi.\n- **Google Drive Yedekleri Tek Klasörde:** Tüm yeni yedekler, otomatik senkronizasyon dosyası ve ek dosyalar artık Google Drive’da otomatik oluşturulan **“RenkNot Yedekleri”** klasörüne kaydedilir. Daha önce ana dizinde kalmış mevcut RenkNot yedekleri ve ekleri bir sonraki senkronizasyonda veri kaybı olmadan otomatik olarak bu klasörün içine taşınır; yedek geri yükleme listesinde yalnızca gerçek yedek dosyaları gösterilir.\n- **Tam Ekran Ayarlar ve Belirgin Mobil Sekme Düğmeleri:** Ayarlar artık küçük açılır pencere yerine **tam ekran** olarak açılır. Mobilde üstteki **Genel, Google Yedekleme ve Güncelleme** düğmeleri kesilme olmadan geniş, yüksek kontrastlı ve kolay dokunulabilir 2 satırlı düzene taşındı; masaüstünde sol kenar çubuğuyla **5 düzenli bölüm** sunar.\n- **Kapsamlı Çoklu Dil Revizyonu (Tam Çeviri):** **Türkçe, English, Deutsch, Français ve Español** dilleri eksiksiz tamamlandı. Menüler, klasörler, **varsayılan kategoriler** (*Hızlı Ses, Genel, İş, Alışveriş, Fikir, Sağlık, Kişisel*), 9 not rengi, sıralama/görünüm filtreleri, not kartları, **Not Düzenleyici**, **Hızlı Sesli Not**, **Masaüstü Widget**, **Hatırlatıcı & Tarih/Saat Seçici**, **Takvim**, **Ayarlar** ve senkronizasyon/hata bildirimleri çevrimdışı çalışan yerleşik dil paketleriyle anında çevrilir.\n- **Masaüstü ile Bütünleşik Mobil ve PWA İkonları:** RenkNot’un Windows masaüstü simgesindeki renkli not defteri tasarımı esas alınarak Android uygulama simgeleri (normal, yuvarlak ve uyarlanabilir ikonlar), zifiri siyah açılış ekranı (splash screen), Web/PWA simgeleri, iOS Ana Ekran simgesi ve üst çubuk logosu tek görsel kimlikte birleştirildi.\n- **Onay Mekanizmalı Tarih, Saat ve Dakika Seçici:** Hatırlatıcılarda sabit saat/dakika yerine istediğiniz **tarihi, saati (00–23) ve dakikayı (00–59)** 1 dakikalık hassasiyetle seçebilirsiniz. Hem not düzenleyicide hem de hızlı sesli not ekranında yapılan değişiklikler taslak olarak bekler ve yalnızca **“Onayla”** düğmesine bastığınızda devreye girer.\n\n---\n\n### v1.2.1 — Esnek Saat Seçici, Çoklu Dil, OLED Karanlık Tema ve Windows İkonu\n\n- **Tam Tarih, Saat ve Dakika Seçici:** Hatırlatıcı ayarlarında sabit saat seçenekleri kaldırılarak artış/azalış okları, Bugün/Yarın kısayolları ve serbest saat/dakika girişi eklendi.\n- **Çoklu Dil Desteği:** Ayarlar → Genel bölümüne **Türkçe, English, Deutsch, Français ve Español** dil geçişi eklendi.\n- **Zifiri Karanlık (OLED Siyah) Tema:** Karanlık tema kömür grisi tonlardan gerçek **#000000 zifiri siyah** görünüme geçirildi; ana ekran, pencereler, Android sistem çubukları, Windows widget’ı ve not kartları yüksek kontrastlı OLED siyah tasarımına kavuştu.\n- **Windows Masaüstü Uygulama İkonu:** RenkNot için çok boyutlu `icon.ico` simgesi oluşturuldu ve masaüstü kurulum, görev çubuğu ve widget pencerelerine bağlandı.\n- **Windows Paketleme Düzeltmesi:** `icon.ico` dosyası paketlemeye her zaman dahil olan `public/icon.ico` konumuna taşındı.\n\n---\n\n### v1.2.0 — Masaüstü Widget, Arka Plan Sesli Not ve Tam Ekran Güncelleme Deneyimi\n\n- **Windows Masaüstü Widget’ı:** Her zaman diğer pencerelerin üstünde duran, yalnızca sizin kapattığınızda kapanan ve uygulama içinden açılıp kapatılabilen masaüstü widget’ı eklendi.\n- **Windows Otomatik Başlama:** Bilgisayar açıldığında RenkNot’un otomatik başlatılması seçeneği Ayarlar bölümüne eklendi.\n- **İlk Cümleden Otomatik Başlık:** Not başlığı boş bırakıldığında ilk cümleyi veya ilk liste maddesini otomatik başlık olarak atama özelliği eklendi.\n- **Kilit Ekranı & Arka Planda Sesli Not (Android):** Hızlı Ayarlar kutucuğu, kilit ekranı/ana ekran kısayolu ve widget üzerinden uygulamayı açmadan arka planda ses kaydı alıp metne çevirme ve kaydetme desteği getirildi.\n- **Tam Ekran Sürüm Notları Ekranı:** Güncelleme sonrası ilk açılışta sürüm yenilikleri tam ekran gösterilir; kapatıldıktan sonra Ayarlar → Güncelleme bölümünden tekrar incelenebilir.\n- **Ayarlar → Güncelleme Alanı Yenilendi:** Kurulum dosyaları ve indirme bağlantıları tek yerde toplandı; sürüm notları okuma alanı dikey olarak genişletildi.\n\n---\n\n### v1.1.4 — Web / PWA Otomatik Güncelleme İyileştirmesi\n\n- **Anında Sürüm Yenileme:** Web/PWA sürümünün eski önbellekte takılı kalmasını önlemek için Service Worker (`skipWaiting`, `clientsClaim`, eski önbellek temizliği) ve sunucu tarafı `no-cache` başlıkları güncellendi.\n- **Otomatik Bildirim ve Manuel Yenileme:** Yeni sürüm yayınlandığında arka planda algılanıp üstte bildirim gösterilir; Ayarlar → Güncelleme bölümüne notlarınızı ve ekli dosyalarınızı koruyarak sadece uygulama dosyalarını yenileyen güncelleme ve önbellek temizleme düğmeleri eklendi.\n\n---\n\n### v1.1.0 — Sadeleştirilmiş Arayüz ve Yeni Not Deneyimi\n\n- **Yenilenen UI ve UX Tasarımı:** Üstteki kalabalık çubuklar sadeleştirildi; renkler, klasörler (Aktif, Arşiv, Çöp), sıralama ve görünüm seçenekleri açılır filtre penceresine taşındı.\n- **Mobil Hamburger Menü:** Mobilde tüm gezinme ve filtre kontrolleri yan menü çekmecesinde toplandı.\n- **Tek “Yeni Not” Düğmesi:** Hem masaüstünde hem de mobilde sağ alt köşeye konumlanan tek düğmeden **Metin Notu, Kontrol Listesi, Sesli Not ve Hızlı Sesli Not** seçeneklerine erişim sağlandı.\n- **Temizlenen Not Düzenleyici:** Not yazma ekranı daha ferah bir düzene ve erişilebilir alt işlem çubuğuna kavuşturuldu.\n\n---\n\n### v1.0.0 — RenkNot İlk Sürüm\n\n- **Renkli Notlar ve Kontrol Listeleri:** 9 farklı renkte metin notları ve madde işaretli kontrol listeleri, kategori/etiket yönetimi, çizgili kağıt modu ve yazı boyutu ayarları.\n- **Düzen ve Güvenlik:** Not sabitleme, arşivleme, çöp kutusu, PIN ile not kilitleme ve anlık arama.\n- **Ses Kaydı ve Dosya Ekleri:** Notlara ses kaydı, fotoğraf ve dosya (200 MB’a kadar yerel depolama) ekleme ve çevrimdışı yerel ses-metin çevirisi.\n- **Kalıcı Hatırlatıcılar ve Takvim:** Tek seferlik, günlük, haftalık, aylık ve aralıklı hatırlatıcılar; iptal edene kadar tekrar eden kalıcı alarm modu, özel sesler ve dahili takvim.\n- **İsteğe Bağlı Bulut & Çevrimdışı Çalışma:** Google hesabı olmadan tamamen çevrimdışı kullanım; isteğe bağlı Google Drive yedekleme ve Google Takvim senkronizasyonu.\n";
+var RELEASE_NOTES_default = "### v1.3.0 — Projeler, Diyagram Stüdyosu, Sürükle-Bırak, Görsel Yakınlaştırma, Kişiselleştirilebilir Temalar ve Yeni “R” Logosu\n\n- **Yeni RenkNot “R” Logosu (Mobil, Masaüstü ve Web):** Tüm platformlar için yeni yapışkan not temalı renkli **“R”** logosu tasarlanıp uygulandı. Web/PWA simgeleri, iOS Ana Ekran simgesi, Windows çok boyutlu `.ico` masaüstü simgesi, Android normal/yuvarlak/uyarlanabilir başlatıcı simgeleri ve OLED siyah açılış ekranları (splash screen) yeni görsel kimlikle güncellendi.\n- **Proje Bazlı Çalışma Alanları:** Yeni **Projeler** bölümü ile notlarınızı ve diyagramlarınızı proje kartları altında toplayabilirsiniz. Proje oluşturma, düzenleme, renk seçimi, silme, proje içinden doğrudan yeni not açma ve mevcut notları projeye bağlama desteği eklendi.\n- **Proje Bazlı ve Tam Ekran Diyagram Stüdyosu:** Hem projelerinize bağlı hem de doğrudan bağımsız olarak diyagram oluşturabilirsiniz. Düzenleyici artık hem PC hem mobilde **tam ekran** açılır (sağ özellik paneli yalnızca bir öğe seçildiğinde veya üstteki panel düğmesiyle açılır). İnteraktif tuval üzerinde düğüm sürükleme, bağlantı (ok) ekleme, yakınlaştırma/kaydırma, ekrana sığdırma, şekil/renk/metin düzenleme, düğümleri notlarla eşleştirme ve **SVG / PNG** olarak dışa aktarma özellikleri eklendi.\n- **Manuel ve %100 Çevrimdışı Otomatik Diyagram Oluşturma:** Diyagramları ister elle sıfırdan çizin, ister **metin/ana hat**, **mevcut bir not** veya **bir proje** üzerinden tamamen çevrimdışı otomatik **Akış Şeması** ya da **Zihin Haritası** olarak oluşturup otomatik düzenleyin.\n- **16 Araçlı Özelleştirilebilir Diyagram Araç Çubuğu:** Diyagram tuvaline **Tuvalde Ara**, **Otomatik Oluştur**, **Seç ve Taşı**, **El / Kaydır**, **Yapışkan Not**, **Şekiller** (Dikdörtgen, Yuvarlatılmış, Elips, Baklava, Üçgen), **Serbest Metin**, **Ok / Bağlantı**, **Çerçeve / Bölüm**, **Görsel Yükleme & Çıkartmalar**, **Kalem (Serbest Çizim)**, **Fosforlu Kalem**, **Silgi**, **Mini Tablo**, **Kod / Formül Bloğu** ve **Yorum Pinleri** eklendi. Çubukta **araç gizleme/sıralama**, **sol veya alt konum**, **kareli/noktalı/düz arka plan**, **ızgaraya yapıştırma**, **boyutlandırma tutamaçları**, **çoğaltma/katman sırası**, **geri al/yinele (`Ctrl+Z / Ctrl+Y`)** ve tüm yeni öğeleri içeren **SVG / PNG dışa aktarma** özellikleri sunulur.\n- **Takvimde Sürükle-Bırak ile Hızlı Not ve Taşıma:** Takvim ekranına doğrudan not yazıp istediğiniz güne sürükleyip bırakabileceğiniz hızlı not oluşturucu eklendi. Mevcut takvim notlarını da sürükle-bırak ile başka günlere taşıyabilir (dokunmatik cihazlarda tarih seçici alternatifiyle) anında yeniden planlayabilirsiniz.\n- **Bilgisayardan Sürükle-Bırak ile Ek Ekleme:** Masaüstünde dosya veya görselleri doğrudan not düzenleyicinin herhangi bir yerine ya da doğrudan bir **not kartının üzerine** sürükleyip bırakarak hızlıca ek olarak ekleyebilirsiniz.\n- **Eklenen Görsellerde Yakınlaştırma ve Kaydırma:** Görsel görüntüleyici (lightbox) artık fare tekerleğiyle yakınlaştırma (`0.5×–5×`), çift tıklamayla hızlı yakınlaştırma (`1×↔2.5×`), sürükleyerek kaydırma, mobilde iki parmakla yakınlaştırma (pinch-to-zoom) ve `- / + / Sıfırla` düğmelerini destekler.\n- **Kişiselleştirilebilir Temalar ve Duvar Kağıtları:** **Ayarlar → Genel** bölümüne 7 hazır tema önayarı, özel vurgu ve arka plan tonu renk seçicileri, 8 hazır duvar kağıdı deseni, cihazınızdan **özel duvar kağıdı görseli yükleme** (10 MB’a kadar yerel depolama) ile opaklık ve bulanıklık (blur) kaydırıcıları eklendi.\n- **Etkileşimli Kullanım Rehberi (“Nasıl Kullanılır?”):** Özelliklerin nerede olduğunu ve nasıl kullanıldığını doğrudan ilgili düğmeleri aydınlatıp işaret ederek gösteren adım adım yönerge eklendi. Rehber, yeni eklenen özellikleri **“YENİ”** etiketiyle otomatik vurgular; **“Bir daha gösterme”** işaretlenene kadar her güncellemede otomatik açılır ve üst çubuktaki **“?”** simgesinden, mobil menüden veya **Ayarlar → Hakkında** bölümünden istendiği zaman tekrar başlatılabilir.\n- **Ayrılmış Güncelleme ve Hakkında Sekmeleri:** Ayarlar’da **Güncelleme** (sürüm kontrolü, APK/EXE indirme, Web/PWA yenileme) ve **Hakkında** iki ayrı sekme olarak ayrıldı. **Hakkında** sekmesinde mevcut sürüm rozeti, **Uygulama Rehberi**, **Sürüm Geçmişi** (boş içerikli uzak sürüm başlıklarını filtreleyen düzeltme ile) ve Projeler/Diyagram Stüdyosu dahil yenilenmiş **Genel Özellikler** listesi yer alır.\n- **Tam 5 Dil Desteği ve Google Drive Senkronizasyonu:** Yeni eklenen tüm ekran, rehber ve genel özellikler **Türkçe, English, Deutsch, Français ve Español** dillerinde eksiksiz çevrildi; **Projeler** ve **Diyagramlar** otomatik olarak **“RenkNot Yedekleri”** Drive senkronizasyonuna ve yedekleme/geri yükleme işlemlerine dahil edildi.\n\n---\n\n### v1.2.2 — Bütünleşik İkonlar, Tam Çoklu Dil, Onaylı Hatırlatıcı, Tam Ekran Ayarlar ve Drive Klasörü\n\n- **Google Hesabı Erişim Uyarısı İyileştirildi:** Uygulama Google Cloud üzerinde test modundayken yetkisiz e-posta ile giriş yapıldığında oluşan **Hata 403 (`access_denied`)** için 5 dilde açıklayıcı yönlendirme mesajı eklendi.\n- **Google Drive Yedekleri Tek Klasörde:** Tüm yeni yedekler, otomatik senkronizasyon dosyası ve ek dosyalar artık Google Drive’da otomatik oluşturulan **“RenkNot Yedekleri”** klasörüne kaydedilir. Daha önce ana dizinde kalmış mevcut RenkNot yedekleri ve ekleri bir sonraki senkronizasyonda veri kaybı olmadan otomatik olarak bu klasörün içine taşınır; yedek geri yükleme listesinde yalnızca gerçek yedek dosyaları gösterilir.\n- **Tam Ekran Ayarlar ve Belirgin Mobil Sekme Düğmeleri:** Ayarlar artık küçük açılır pencere yerine **tam ekran** olarak açılır. Mobilde üstteki **Genel, Google Yedekleme ve Güncelleme** düğmeleri kesilme olmadan geniş, yüksek kontrastlı ve kolay dokunulabilir 2 satırlı düzene taşındı; masaüstünde sol kenar çubuğuyla **5 düzenli bölüm** sunar.\n- **Kapsamlı Çoklu Dil Revizyonu (Tam Çeviri):** **Türkçe, English, Deutsch, Français ve Español** dilleri eksiksiz tamamlandı. Menüler, klasörler, **varsayılan kategoriler** (*Hızlı Ses, Genel, İş, Alışveriş, Fikir, Sağlık, Kişisel*), 9 not rengi, sıralama/görünüm filtreleri, not kartları, **Not Düzenleyici**, **Hızlı Sesli Not**, **Masaüstü Widget**, **Hatırlatıcı & Tarih/Saat Seçici**, **Takvim**, **Ayarlar** ve senkronizasyon/hata bildirimleri çevrimdışı çalışan yerleşik dil paketleriyle anında çevrilir.\n- **Masaüstü ile Bütünleşik Mobil ve PWA İkonları:** RenkNot’un Windows masaüstü simgesindeki renkli not defteri tasarımı esas alınarak Android uygulama simgeleri (normal, yuvarlak ve uyarlanabilir ikonlar), zifiri siyah açılış ekranı (splash screen), Web/PWA simgeleri, iOS Ana Ekran simgesi ve üst çubuk logosu tek görsel kimlikte birleştirildi.\n- **Onay Mekanizmalı Tarih, Saat ve Dakika Seçici:** Hatırlatıcılarda sabit saat/dakika yerine istediğiniz **tarihi, saati (00–23) ve dakikayı (00–59)** 1 dakikalık hassasiyetle seçebilirsiniz. Hem not düzenleyicide hem de hızlı sesli not ekranında yapılan değişiklikler taslak olarak bekler ve yalnızca **“Onayla”** düğmesine bastığınızda devreye girer.\n\n---\n\n### v1.2.1 — Esnek Saat Seçici, Çoklu Dil, OLED Karanlık Tema ve Windows İkonu\n\n- **Tam Tarih, Saat ve Dakika Seçici:** Hatırlatıcı ayarlarında sabit saat seçenekleri kaldırılarak artış/azalış okları, Bugün/Yarın kısayolları ve serbest saat/dakika girişi eklendi.\n- **Çoklu Dil Desteği:** Ayarlar → Genel bölümüne **Türkçe, English, Deutsch, Français ve Español** dil geçişi eklendi.\n- **Zifiri Karanlık (OLED Siyah) Tema:** Karanlık tema kömür grisi tonlardan gerçek **#000000 zifiri siyah** görünüme geçirildi; ana ekran, pencereler, Android sistem çubukları, Windows widget’ı ve not kartları yüksek kontrastlı OLED siyah tasarımına kavuştu.\n- **Windows Masaüstü Uygulama İkonu:** RenkNot için çok boyutlu `icon.ico` simgesi oluşturuldu ve masaüstü kurulum, görev çubuğu ve widget pencerelerine bağlandı.\n- **Windows Paketleme Düzeltmesi:** `icon.ico` dosyası paketlemeye her zaman dahil olan `public/icon.ico` konumuna taşındı.\n\n---\n\n### v1.2.0 — Masaüstü Widget, Arka Plan Sesli Not ve Tam Ekran Güncelleme Deneyimi\n\n- **Windows Masaüstü Widget’ı:** Her zaman diğer pencerelerin üstünde duran, yalnızca sizin kapattığınızda kapanan ve uygulama içinden açılıp kapatılabilen masaüstü widget’ı eklendi.\n- **Windows Otomatik Başlama:** Bilgisayar açıldığında RenkNot’un otomatik başlatılması seçeneği Ayarlar bölümüne eklendi.\n- **İlk Cümleden Otomatik Başlık:** Not başlığı boş bırakıldığında ilk cümleyi veya ilk liste maddesini otomatik başlık olarak atama özelliği eklendi.\n- **Kilit Ekranı & Arka Planda Sesli Not (Android):** Hızlı Ayarlar kutucuğu, kilit ekranı/ana ekran kısayolu ve widget üzerinden uygulamayı açmadan arka planda ses kaydı alıp metne çevirme ve kaydetme desteği getirildi.\n- **Tam Ekran Sürüm Notları Ekranı:** Güncelleme sonrası ilk açılışta sürüm yenilikleri tam ekran gösterilir; kapatıldıktan sonra Ayarlar → Güncelleme bölümünden tekrar incelenebilir.\n- **Ayarlar → Güncelleme Alanı Yenilendi:** Kurulum dosyaları ve indirme bağlantıları tek yerde toplandı; sürüm notları okuma alanı dikey olarak genişletildi.\n\n---\n\n### v1.1.4 — Web / PWA Otomatik Güncelleme İyileştirmesi\n\n- **Anında Sürüm Yenileme:** Web/PWA sürümünün eski önbellekte takılı kalmasını önlemek için Service Worker (`skipWaiting`, `clientsClaim`, eski önbellek temizliği) ve sunucu tarafı `no-cache` başlıkları güncellendi.\n- **Otomatik Bildirim ve Manuel Yenileme:** Yeni sürüm yayınlandığında arka planda algılanıp üstte bildirim gösterilir; Ayarlar → Güncelleme bölümüne notlarınızı ve ekli dosyalarınızı koruyarak sadece uygulama dosyalarını yenileyen güncelleme ve önbellek temizleme düğmeleri eklendi.\n\n---\n\n### v1.1.0 — Sadeleştirilmiş Arayüz ve Yeni Not Deneyimi\n\n- **Yenilenen UI ve UX Tasarımı:** Üstteki kalabalık çubuklar sadeleştirildi; renkler, klasörler (Aktif, Arşiv, Çöp), sıralama ve görünüm seçenekleri açılır filtre penceresine taşındı.\n- **Mobil Hamburger Menü:** Mobilde tüm gezinme ve filtre kontrolleri yan menü çekmecesinde toplandı.\n- **Tek “Yeni Not” Düğmesi:** Hem masaüstünde hem de mobilde sağ alt köşeye konumlanan tek düğmeden **Metin Notu, Kontrol Listesi, Sesli Not ve Hızlı Sesli Not** seçeneklerine erişim sağlandı.\n- **Temizlenen Not Düzenleyici:** Not yazma ekranı daha ferah bir düzene ve erişilebilir alt işlem çubuğuna kavuşturuldu.\n\n---\n\n### v1.0.0 — RenkNot İlk Sürüm\n\n- **Renkli Notlar ve Kontrol Listeleri:** 9 farklı renkte metin notları ve madde işaretli kontrol listeleri, kategori/etiket yönetimi, çizgili kağıt modu ve yazı boyutu ayarları.\n- **Düzen ve Güvenlik:** Not sabitleme, arşivleme, çöp kutusu, PIN ile not kilitleme ve anlık arama.\n- **Ses Kaydı ve Dosya Ekleri:** Notlara ses kaydı, fotoğraf ve dosya (200 MB’a kadar yerel depolama) ekleme ve çevrimdışı yerel ses-metin çevirisi.\n- **Kalıcı Hatırlatıcılar ve Takvim:** Tek seferlik, günlük, haftalık, aylık ve aralıklı hatırlatıcılar; iptal edene kadar tekrar eden kalıcı alarm modu, özel sesler ve dahili takvim.\n- **İsteğe Bağlı Bulut & Çevrimdışı Çalışma:** Google hesabı olmadan tamamen çevrimdışı kullanım; isteğe bağlı Google Drive yedekleme ve Google Takvim senkronizasyonu.\n";
 // src/lib/generalFeatures.ts
 var FEATURES_BY_LANG = {
 	tr: [
 		{
+			id: "workspace",
+			icon: "notes",
+			title: "Projeler & Diyagram Stüdyosu",
+			items: [
+				{
+					title: "Proje Bazlı Çalışma Alanları",
+					description: "Notlarınızı ve diyagramlarınızı renkli proje kartları altında toplayın; proje içinden doğrudan yeni not açın veya mevcut notları bağlayın."
+				},
+				{
+					title: "Tam Ekran Diyagram ve Beyaz Tahta Stüdyosu",
+					description: "Proje bazlı veya bağımsız diyagramları PC ve mobilde tam ekran, ızgaralı/noktalı/düz tuvalde verimli şekilde düzenleyin."
+				},
+				{
+					title: "16 Araçlı Özelleştirilebilir Araç Çubuğu",
+					description: "Tuvalde Ara, Otomatik Oluştur, Seç/Taşı, El/Kaydır, Yapışkan Not, Şekiller (Üçgen dahil), Metin, Ok/Bağlantı, Çerçeve, Görsel & Çıkartma, Kalem, Fosforlu Kalem, Silgi, Mini Tablo, Kod Bloğu ve Yorum Pinleri. Araçları gizleyip sıralayabilir ve çubuğu sola veya alta alabilirsiniz."
+				},
+				{
+					title: "Manuel & %100 Çevrimdışı Otomatik Diyagram",
+					description: "Metin/ana hat, not veya projeden internet olmadan otomatik Akış Şeması ya da Zihin Haritası üretin; geri al/yinele (Ctrl+Z / Ctrl+Y), boyutlandırma ve SVG/PNG dışa aktarma dahildir."
+				}
+			]
+		},
+		{
 			id: "notes",
 			icon: "notes",
-			title: "Notlar & Tasarım",
+			title: "Notlar, Temalar & Tasarım",
 			items: [
 				{
 					title: "9 Renkli Not ve Kontrol Listeleri",
 					description: "Metin notlarını ve madde işaretli listeleri renklere göre ayırın; ızgara, liste veya renk grubu görünümüyle düzenleyin."
 				},
 				{
-					title: "İlk Cümleden Otomatik Başlık",
-					description: "Başlık boş bırakıldığında ilk cümleyi veya ilk liste maddesini otomatik olarak başlık yapar."
+					title: "Kişiselleştirilebilir Temalar & Duvar Kağıdı",
+					description: "7 hazır tema önayarı, özel vurgu ve arka plan rengi, 8 hazır desen veya cihazınızdan özel duvar kağıdı görseli (opaklık ve bulanıklık ayarlı)."
 				},
 				{
-					title: "Çizgili Kağıt ve Yazı Boyutu",
-					description: "Not içi çizgili kağıt görünümü, 3 farklı yazı boyutu ve özel kategori/etiket yönetimi."
+					title: "İlk Cümleden Otomatik Başlık & Çizgili Kağıt",
+					description: "Başlık boş bırakıldığında ilk cümle otomatik başlık olur; çizgili kağıt, 3 yazı boyutu ve 5 dilde dinamik kategoriler."
 				},
 				{
-					title: "Zifiri Karanlık (OLED Siyah) Tema",
-					description: "OLED ekranlarda göz yormayan gerçek #000000 siyah tema ve sade, hızlı arayüz."
+					title: "Zifiri Karanlık (OLED Siyah) Tema & Yeni “R” Logosu",
+					description: "OLED ekranlara uygun gerçek #000000 siyah tema ve mobil, masaüstü ile web genelinde bütünleşik yeni RenkNot “R” logosu."
 				},
 				{
-					title: "Çoklu Dil Desteği",
-					description: "Türkçe, English, Deutsch, Français ve Español dilleri arasında anında geçiş."
+					title: "Tam 5 Dil Desteği",
+					description: "Türkçe, English, Deutsch, Français ve Español dilleri arasında tüm menü ve varsayılan kategorilerle anında geçiş."
 				}
 			]
 		},
 		{
 			id: "voice",
 			icon: "voice",
-			title: "Sesli Not & Dosya Ekleri",
+			title: "Sesli Not, Dosya Ekleri & Görsel Yakınlaştırma",
 			items: [
 				{
-					title: "Hızlı ve Arka Plan Sesli Not",
-					description: "Uygulamayı açmadan kilit ekranı, hızlı ayarlar kutucuğu veya widget üzerinden ses kaydı alıp metne çevirin."
+					title: "Bilgisayardan Sürükle-Bırak Ek Ekleme",
+					description: "Bilgisayardaki fotoğraf veya dosyaları doğrudan not kartının üzerine ya da açık not düzenleyiciye sürükleyip bırakarak ekleyin."
 				},
 				{
-					title: "Yerel Ses-Metin Çevirisi",
-					description: "Cihaz içi Whisper desteği sayesinde internet olmadan ses kayıtlarını yazıya dökün."
+					title: "Görsel Yakınlaştırma ve Kaydırma (0.5×–5×)",
+					description: "Eklenen görsellere tıklayıp fare tekerleği, çift tık, iki parmakla yakınlaştırma (pinch) veya +/-/sıfırla düğmeleriyle inceleyin."
 				},
 				{
-					title: "Fotoğraf ve Dosya Ekleri",
+					title: "Hızlı, Arka Plan Sesli Not & Yerel Çeviri",
+					description: "Kilit ekranı, hızlı ayarlar kutucuğu veya widget üzerinden kayıt alın; cihaz içi Whisper desteğiyle çevrimdışı metne çevirin."
+				},
+				{
+					title: "Yerel Ek Depolama",
 					description: "Notlarınıza yerel olarak 200 MB’a kadar fotoğraf, belge ve ses kaydı ekleyin."
 				}
 			]
@@ -40138,38 +40247,38 @@ var FEATURES_BY_LANG = {
 		{
 			id: "alarm",
 			icon: "alarm",
-			title: "Hatırlatıcı & Takvim",
+			title: "Hatırlatıcı & Sürükle-Bırak Takvim",
 			items: [
+				{
+					title: "Takvimde Sürükle-Bırak Hızlı Not & Taşıma",
+					description: "Takvim ekranındaki hızlı not kutusundan not yazıp istediğiniz güne sürükleyin; mevcut notları da sürükle-bırak veya tarih seçiciyle başka günlere taşıyın."
+				},
 				{
 					title: "Onaylı Tarih, Saat ve Dakika Seçici",
 					description: "Tarih, saat (00–23) ve dakikayı (00–59) tek tek seçin; değişiklikler yalnızca “Onayla” ile devreye girer."
 				},
 				{
-					title: "İptal Edene Kadar Çalan Alarm",
-					description: "Kalıcı hatırlatıcı modu, siz kapatana kadar belirlediğiniz aralıklarla sesli uyarı vermeye devam eder."
-				},
-				{
-					title: "Esnek Tekrar ve Dahili Takvim",
-					description: "Tek seferlik, günlük, haftalık, aylık veya aralıklı planlar; tüm not ve hatırlatıcılar tek takvimde."
+					title: "İptal Edene Kadar Çalan Alarm & Esnek Tekrar",
+					description: "Tek seferlik, günlük, haftalık, aylık veya aralıklı planlar; kalıcı mod siz kapatana kadar sesli uyarı vermeye devam eder."
 				}
 			]
 		},
 		{
 			id: "platform",
 			icon: "platform",
-			title: "Masaüstü, Mobil & Web / PWA",
+			title: "Masaüstü, Mobil, Web / PWA & Rehber",
 			items: [
 				{
-					title: "Windows Masaüstü Widget’ı",
-					description: "Her zaman diğer pencerelerin üstünde kalan, istediğinizde kapatılabilen hızlı masaüstü widget’ı ve otomatik başlama desteği."
+					title: "Etkileşimli Kullanım Rehberi (“Nasıl Kullanılır?”)",
+					description: "Özelliklerin yerini doğrudan düğmeleri aydınlatıp gösteren adım adım yönerge; “Bir daha gösterme” işaretlenene kadar güncellemelerde yeni özellikleri otomatik vurgular."
 				},
 				{
-					title: "Bütünleşik Uygulama Simgeleri",
-					description: "Windows, Android (uyarlanabilir simge + OLED açılış ekranı) ve Web/PWA için tek tip özel RenkNot tasarımı."
+					title: "Windows Masaüstü Widget’ı & Otomatik Başlama",
+					description: "Her zaman diğer pencerelerin üstünde kalan hızlı masaüstü widget’ı ve bilgisayar açılışında otomatik başlama desteği."
 				},
 				{
-					title: "Otomatik Güncelleme Kontrolü",
-					description: "Sürüm yeniliklerini tam ekran veya Ayarlar → Güncelleme bölümünden tüm geçmişiyle inceleyin."
+					title: "Ayrılmış Güncelleme & Hakkında Deneyimi",
+					description: "Tam ekran Ayarlar’da Güncelleme indirmeleri ve Hakkında (mevcut sürüm, rehber, sürüm geçmişi ve genel özellikler) temiz iki sekmede sunulur."
 				}
 			]
 		},
@@ -40180,11 +40289,11 @@ var FEATURES_BY_LANG = {
 			items: [
 				{
 					title: "Çevrimdışı Öncelikli Çalışma",
-					description: "Hesap bağlamadan tüm notlarınız, dosyalarınız ve hatırlatıcılarınız cihazınızda yerel olarak saklanır."
+					description: "Hesap bağlamadan tüm notlarınız, projeleriniz, diyagramlarınız, dosyalarınız ve hatırlatıcılarınız cihazınızda yerel olarak saklanır."
 				},
 				{
-					title: "İsteğe Bağlı Google Drive & Takvim",
-					description: "İsterseniz Google hesabınızı bağlayarak notlarınızı Drive’a yedekleyin ve Google Takvim ile eşitleyin."
+					title: "Google Drive “RenkNot Yedekleri” Klasörü",
+					description: "İsteğe bağlı Google hesabınızı bağladığınızda tüm not, proje, diyagram yedekleri ve ekler tek klasörde otomatik toplanır."
 				},
 				{
 					title: "PIN Kilidi, Arşiv ve Çöp Kutusu",
@@ -40195,28 +40304,51 @@ var FEATURES_BY_LANG = {
 	],
 	en: [
 		{
+			id: "workspace",
+			icon: "notes",
+			title: "Projects & Diagram Studio",
+			items: [
+				{
+					title: "Project Workspaces",
+					description: "Organize notes and diagrams inside color-coded project cards; create new notes or link existing ones directly inside a project."
+				},
+				{
+					title: "Full-Screen Diagram & Whiteboard Studio",
+					description: "Work comfortably edge-to-edge on PC and mobile with grid, dots, or blank canvas backgrounds."
+				},
+				{
+					title: "Customizable 16-Tool Whiteboard Rail",
+					description: "Search, Auto Generate, Select, Hand/Pan, Sticky Note, Shapes (incl. Triangle), Text, Arrow, Frame, Image & Stickers, Pen, Highlighter, Eraser, Mini Table, Code Block, and Comment Pins. Hide, reorder, or dock left/bottom."
+				},
+				{
+					title: "Manual & 100% Offline Auto Diagrams",
+					description: "Generate Flowcharts or Mind Maps from text, notes, or projects offline; includes undo/redo (Ctrl+Z/Y), resizing, layers, and SVG/PNG export."
+				}
+			]
+		},
+		{
 			id: "notes",
 			icon: "notes",
-			title: "Notes & Design",
+			title: "Notes, Themes & Design",
 			items: [
 				{
 					title: "9 Colored Notes & Checklists",
 					description: "Organize text notes and checklists by color across grid, list, or color-grouped views."
 				},
 				{
-					title: "Auto-Title from First Sentence",
-					description: "When the title is empty, the first sentence or checklist item becomes the title automatically."
+					title: "Customizable Themes & Wallpapers",
+					description: "7 theme presets, custom accent & background colors, 8 patterns, or uploaded custom wallpaper with opacity and blur controls."
 				},
 				{
-					title: "Lined Paper & Font Sizing",
-					description: "Optional lined paper backdrop, 3 font sizes, and custom categories/tags."
+					title: "Auto-Title & Lined Paper",
+					description: "Uses the first sentence as title when empty; lined paper, 3 font sizes, and localized preset categories."
 				},
 				{
-					title: "Pitch-Black OLED Dark Theme",
-					description: "True #000000 dark mode crafted for high contrast and comfortable night reading."
+					title: "Pitch-Black OLED Dark Theme & New “R” Logo",
+					description: "True #000000 dark mode and unified RenkNot “R” logo across web, mobile, and desktop."
 				},
 				{
-					title: "Multi-Language Support",
+					title: "Full 5-Language Support",
 					description: "Instant switching between Türkçe, English, Deutsch, Français, and Español."
 				}
 			]
@@ -40224,18 +40356,22 @@ var FEATURES_BY_LANG = {
 		{
 			id: "voice",
 			icon: "voice",
-			title: "Voice Notes & Attachments",
+			title: "Voice, File Drop & Image Zoom",
 			items: [
 				{
+					title: "Desktop Drag-and-Drop Attachments",
+					description: "Drop files or photos straight from your computer onto any note card or into the open note editor."
+				},
+				{
+					title: "Interactive Image Zoom & Pan (0.5×–5×)",
+					description: "Inspect attached images with mouse wheel, double-click, pinch-to-zoom, drag pan, and +/-/reset controls."
+				},
+				{
 					title: "Quick & Background Voice Capture",
-					description: "Record and transcribe voice notes directly from lock screen, quick tile, or widget without opening the app."
+					description: "Record from lock screen, quick tile, or widget and transcribe offline using local Whisper support."
 				},
 				{
-					title: "On-Device Transcription",
-					description: "Convert recordings to text offline using local Whisper support."
-				},
-				{
-					title: "Photos & File Attachments",
+					title: "Local Attachment Storage",
 					description: "Attach images, documents, and audio clips locally up to 200 MB."
 				}
 			]
@@ -40243,38 +40379,38 @@ var FEATURES_BY_LANG = {
 		{
 			id: "alarm",
 			icon: "alarm",
-			title: "Reminders & Calendar",
+			title: "Reminders & Drag-and-Drop Calendar",
 			items: [
+				{
+					title: "Calendar Drag & Drop Notes",
+					description: "Write a quick note right inside the calendar and drag it onto any day; drag existing notes between days or use the date picker."
+				},
 				{
 					title: "Confirm-Gated Date & Time Picker",
 					description: "Pick exact date, hour (00–23), and minute (00–59); edits stay in draft until you press Confirm."
 				},
 				{
-					title: "Persistent Alarms Until Canceled",
-					description: "Repeating alerts keep ringing at your chosen interval until you explicitly cancel them."
-				},
-				{
-					title: "Flexible Repeats & Calendar View",
-					description: "Once, daily, weekly, monthly, or custom intervals—all visualized in one calendar."
+					title: "Persistent Alarms & Flexible Repeats",
+					description: "Once, daily, weekly, monthly, or interval alerts that keep ringing until explicitly canceled."
 				}
 			]
 		},
 		{
 			id: "platform",
 			icon: "platform",
-			title: "Desktop, Mobile & Web / PWA",
+			title: "Desktop, Mobile, Web / PWA & Guide",
 			items: [
+				{
+					title: "Interactive App Guide (“How to Use”)",
+					description: "Step-by-step spotlight walkthrough pointing to real buttons; automatically highlights new features after updates until dismissed."
+				},
 				{
 					title: "Windows Always-On-Top Widget",
 					description: "Pin a quick widget above other windows and optionally launch RenkNot at Windows startup."
 				},
 				{
-					title: "Unified App Icons",
-					description: "Matching RenkNot icon artwork across Windows, Android adaptive icons/splash, and Web/PWA."
-				},
-				{
-					title: "Full Update History",
-					description: "Review every release in reverse chronological order full screen or in Settings → Updates."
+					title: "Dedicated Updates & About Tabs",
+					description: "Full-screen Settings separates Updates from About (current version, guide, changelog, and general features)."
 				}
 			]
 		},
@@ -40285,11 +40421,11 @@ var FEATURES_BY_LANG = {
 			items: [
 				{
 					title: "Offline-First Storage",
-					description: "Use every core feature without an account; notes and media stay safely on your device."
+					description: "Use every core feature without an account; notes, projects, diagrams, and media stay on your device."
 				},
 				{
-					title: "Optional Google Drive & Calendar",
-					description: "Connect Google whenever you want Drive backups and two-way Calendar integration."
+					title: "Google Drive “RenkNot Yedekleri” Folder",
+					description: "Connect Google to automatically sync notes, projects, diagrams, and attachments inside one Drive folder."
 				},
 				{
 					title: "PIN Lock, Archive & Trash",
@@ -40300,28 +40436,51 @@ var FEATURES_BY_LANG = {
 	],
 	de: [
 		{
+			id: "workspace",
+			icon: "notes",
+			title: "Projekte & Diagramm-Studio",
+			items: [
+				{
+					title: "Projekt-Arbeitsbereiche",
+					description: "Notizen und Diagramme in farblich markierten Projekten bündeln und direkt verknüpfen."
+				},
+				{
+					title: "Vollbild-Diagramm & Whiteboard",
+					description: "Auf PC und Mobilgerät im Vollbild mit Raster-, Punkt- oder leerem Hintergrund arbeiten."
+				},
+				{
+					title: "Anpassbare 16-Werkzeug-Leiste",
+					description: "Suche, Auto-Erstellung, Auswahl, Hand, Haftnotiz, Formen (inkl. Dreieck), Text, Pfeil, Rahmen, Bild & Sticker, Stift, Textmarker, Radierer, Mini-Tabelle, Code-Block und Kommentar-Pins."
+				},
+				{
+					title: "Manuell & 100 % Offline-Automatik",
+					description: "Flussdiagramme und Mindmaps offline aus Text, Notiz oder Projekt erzeugen; Rückgängig/Wiederholen und SVG/PNG-Export."
+				}
+			]
+		},
+		{
 			id: "notes",
 			icon: "notes",
-			title: "Notizen & Design",
+			title: "Notizen, Designs & Darstellung",
 			items: [
 				{
 					title: "9 Farben & Checklisten",
 					description: "Textnotizen und Checklisten farbig sortieren – als Raster, Liste oder Farbgruppen."
 				},
 				{
-					title: "Automatischer Titel",
-					description: "Ohne Titel wird der erste Satz oder erste Listenpunkt automatisch als Titel übernommen."
+					title: "Individuelle Designs & Hintergrundbild",
+					description: "7 Design-Vorlagen, Akzent-/Hintergrundfarben, 8 Muster oder eigenes Hintergrundbild (Deckkraft & Unschärfe)."
 				},
 				{
-					title: "Linienpapier & Schriftgröße",
-					description: "Optionales Linienpapier, 3 Schriftgrößen und eigene Kategorien."
+					title: "Auto-Titel & Linienpapier",
+					description: "Erster Satz als Titel, optionales Linienpapier, 3 Schriftgrößen und übersetzte Standardkategorien."
 				},
 				{
-					title: "Tiefschwarzes OLED-Design",
-					description: "Echtes #000000-Schwarz für hohen Kontrast und augenschonendes Arbeiten."
+					title: "Tiefschwarzes OLED-Design & neues „R“-Logo",
+					description: "Echtes #000000-Schwarz und einheitliches RenkNot-Logo auf Web, Mobil und Desktop."
 				},
 				{
-					title: "Mehrsprachige Oberfläche",
+					title: "5 Sprachen vollständig übersetzt",
 					description: "Sofortiger Wechsel zwischen Türkçe, English, Deutsch, Français und Español."
 				}
 			]
@@ -40329,18 +40488,22 @@ var FEATURES_BY_LANG = {
 		{
 			id: "voice",
 			icon: "voice",
-			title: "Sprachnotizen & Anhänge",
+			title: "Sprachnotizen, Datei-Drop & Bild-Zoom",
 			items: [
 				{
-					title: "Hintergrund-Sprachaufnahme",
-					description: "Aufnehmen und transkribieren über Sperrbildschirm, Kachel oder Widget ohne die App zu öffnen."
+					title: "Drag & Drop vom Computer",
+					description: "Dateien oder Fotos direkt auf eine Notizkarte oder in den offenen Editor ziehen."
 				},
 				{
-					title: "Lokale Transkription",
-					description: "Sprachaufnahmen offline mit lokalem Whisper direkt in Text umwandeln."
+					title: "Bild-Zoom & Verschieben (0.5×–5×)",
+					description: "Bilder per Mausrad, Doppelklick, Zwei-Finger-Geste oder +/-/Reset betrachten."
 				},
 				{
-					title: "Fotos & Dateianhänge",
+					title: "Hintergrund-Sprachaufnahme & Whisper",
+					description: "Aufnehmen über Sperrbildschirm, Kachel oder Widget und offline transkribieren."
+				},
+				{
+					title: "Lokaler Anhang-Speicher",
 					description: "Bis zu 200 MB an Fotos, Dokumenten und Audiodateien lokal speichern."
 				}
 			]
@@ -40348,8 +40511,12 @@ var FEATURES_BY_LANG = {
 		{
 			id: "alarm",
 			icon: "alarm",
-			title: "Erinnerungen & Kalender",
+			title: "Erinnerungen & Drag-&-Drop-Kalender",
 			items: [
+				{
+					title: "Kalender Drag & Drop",
+					description: "Schnellnotiz direkt im Kalender schreiben und auf einen Tag ziehen; vorhandene Notizen ebenso verschieben."
+				},
 				{
 					title: "Bestätigte Datums- & Zeitauswahl",
 					description: "Datum, Stunde (00–23) und Minute (00–59) frei wählen – aktiv erst nach Bestätigen."
@@ -40357,29 +40524,25 @@ var FEATURES_BY_LANG = {
 				{
 					title: "Dauerhafte Alarme",
 					description: "Wiederholte Erinnerungen ertönen im gewählten Intervall bis zum manuellen Abbrechen."
-				},
-				{
-					title: "Flexible Wiederholungen",
-					description: "Einmalig, täglich, wöchentlich, monatlich oder in eigenen Abständen mit Kalenderansicht."
 				}
 			]
 		},
 		{
 			id: "platform",
 			icon: "platform",
-			title: "Desktop, Mobil & Web / PWA",
+			title: "Desktop, Mobil, Web / PWA & Guide",
 			items: [
+				{
+					title: "Interaktiver App-Guide",
+					description: "Schritt-für-Schritt-Anleitung direkt auf den Schaltflächen; zeigt Neuheiten nach Updates bis „Nicht mehr anzeigen“."
+				},
 				{
 					title: "Windows-Widget & Autostart",
 					description: "Immer im Vordergrund liegendes Widget sowie optionaler Start mit Windows."
 				},
 				{
-					title: "Einheitliches App-Icon",
-					description: "Abgestimmtes RenkNot-Icon für Windows, Android (inkl. OLED-Startbildschirm) und PWA."
-				},
-				{
-					title: "Vollständiger Versionsverlauf",
-					description: "Alle Versionen von neu nach alt im Vollbild oder unter Einstellungen → Updates."
+					title: "Getrennte Tabs: Updates & Info",
+					description: "Vollbild-Einstellungen trennen Updates sauber von Info (Version, Guide, Verlauf & Funktionen)."
 				}
 			]
 		},
@@ -40393,8 +40556,8 @@ var FEATURES_BY_LANG = {
 					description: "Alle Kernfunktionen funktionieren ohne Konto; Daten bleiben lokal auf dem Gerät."
 				},
 				{
-					title: "Optionale Google-Anbindung",
-					description: "Auf Wunsch Sicherung in Google Drive und Abgleich mit Google Kalender."
+					title: "Google-Drive-Ordner „RenkNot Yedekleri“",
+					description: "Notizen, Projekte, Diagramme und Anhänge werden automatisch in einem Drive-Ordner gesichert."
 				},
 				{
 					title: "PIN-Sperre, Archiv & Papierkorb",
@@ -40405,28 +40568,51 @@ var FEATURES_BY_LANG = {
 	],
 	fr: [
 		{
+			id: "workspace",
+			icon: "notes",
+			title: "Projets & Studio de Diagrammes",
+			items: [
+				{
+					title: "Espaces de projet",
+					description: "Regroupez notes et diagrammes dans des projets colorés et reliez vos notes en un clic."
+				},
+				{
+					title: "Diagramme & Tableau blanc plein écran",
+					description: "Travaillez en plein écran sur PC et mobile avec fond grille, points ou vierge."
+				},
+				{
+					title: "Barre personnalisable à 16 outils",
+					description: "Recherche, Auto, Sélection, Main, Post-it, Formes (triangle inclus), Texte, Flèche, Cadre, Image & Stickers, Stylo, Surligneur, Gomme, Mini-tableau, Code et Commentaires."
+				},
+				{
+					title: "Manuel & Automatique 100 % hors ligne",
+					description: "Générez organigrammes ou cartes mentales depuis un texte, une note ou un projet avec annulation/rétablissement et export SVG/PNG."
+				}
+			]
+		},
+		{
 			id: "notes",
 			icon: "notes",
-			title: "Notes & Design",
+			title: "Notes, Thèmes & Design",
 			items: [
 				{
 					title: "9 couleurs & listes",
 					description: "Classez vos notes texte et listes par couleur en grille, liste ou groupes."
 				},
 				{
-					title: "Titre automatique",
-					description: "Si le titre est vide, la première phrase ou le premier élément devient le titre."
+					title: "Thèmes & fonds d’écran personnalisables",
+					description: "7 thèmes, couleurs d’accent/fond, 8 motifs ou image personnalisée (opacité et flou)."
 				},
 				{
-					title: "Papier ligné & taille de police",
-					description: "Fond ligné optionnel, 3 tailles de texte et catégories personnalisées."
+					title: "Titre automatique & papier ligné",
+					description: "Première phrase comme titre, fond ligné, 3 tailles et catégories traduites."
 				},
 				{
-					title: "Thème sombre OLED noir pur",
-					description: "Vrai fond #000000 pour un contraste élevé et un confort visuel optimal."
+					title: "Thème sombre OLED & nouveau logo « R »",
+					description: "Vrai fond #000000 et logo RenkNot « R » unifié sur Web, mobile et bureau."
 				},
 				{
-					title: "Multilingue complet",
+					title: "Multilingue complet (5 langues)",
 					description: "Bascule instantanée entre Türkçe, English, Deutsch, Français et Español."
 				}
 			]
@@ -40434,18 +40620,22 @@ var FEATURES_BY_LANG = {
 		{
 			id: "voice",
 			icon: "voice",
-			title: "Voix & Pièces jointes",
+			title: "Voix, Dépôt de fichiers & Zoom image",
 			items: [
 				{
-					title: "Dictée rapide en arrière-plan",
-					description: "Enregistrez et transcrivez depuis l’écran verrouillé, la tuile rapide ou le widget."
+					title: "Glisser-déposer depuis l’ordinateur",
+					description: "Déposez des photos ou fichiers directement sur une carte de note ou dans l’éditeur."
 				},
 				{
-					title: "Transcription locale",
-					description: "Convertissez la voix en texte hors ligne grâce à Whisper local."
+					title: "Zoom & déplacement d’image (0.5×–5×)",
+					description: "Zoomez avec la molette, le double-clic, le pincement ou les boutons +/-/réinitialiser."
 				},
 				{
-					title: "Photos & fichiers",
+					title: "Dictée rapide & Whisper local",
+					description: "Enregistrez depuis l’écran verrouillé ou le widget et transcrivez hors ligne."
+				},
+				{
+					title: "Stockage local des pièces jointes",
 					description: "Ajoutez localement jusqu’à 200 Mo de photos, documents et enregistrements audio."
 				}
 			]
@@ -40453,8 +40643,12 @@ var FEATURES_BY_LANG = {
 		{
 			id: "alarm",
 			icon: "alarm",
-			title: "Rappels & Calendrier",
+			title: "Rappels & Calendrier glisser-déposer",
 			items: [
+				{
+					title: "Glisser-déposer dans le calendrier",
+					description: "Écrivez une note rapide dans le calendrier et glissez-la sur un jour ; déplacez aussi les notes existantes."
+				},
 				{
 					title: "Sélecteur date/heure confirmé",
 					description: "Choisissez date, heure (00–23) et minute (00–59) ; activé uniquement après confirmation."
@@ -40462,29 +40656,25 @@ var FEATURES_BY_LANG = {
 				{
 					title: "Alarmes persistantes",
 					description: "Les alertes se répètent à l’intervalle choisi jusqu’à annulation manuelle."
-				},
-				{
-					title: "Répétitions & calendrier intégré",
-					description: "Unique, quotidien, hebdomadaire, mensuel ou personnalisé dans un seul calendrier."
 				}
 			]
 		},
 		{
 			id: "platform",
 			icon: "platform",
-			title: "Bureau, Mobile & Web / PWA",
+			title: "Bureau, Mobile, Web / PWA & Guide",
 			items: [
+				{
+					title: "Guide interactif de l’application",
+					description: "Parcours pas à pas éclairant les vrais boutons ; présente les nouveautés à chaque mise à jour."
+				},
 				{
 					title: "Widget Windows & démarrage auto",
 					description: "Widget toujours au premier plan et lancement automatique avec Windows."
 				},
 				{
-					title: "Icônes unifiées",
-					description: "Identité visuelle RenkNot identique sur Windows, Android et Web/PWA."
-				},
-				{
-					title: "Historique complet",
-					description: "Consultez toutes les versions de la plus récente à la plus ancienne."
+					title: "Onglets séparés : Mises à jour & À propos",
+					description: "Paramètres plein écran séparant clairement Mises à jour et À propos (version, guide, historique, fonctionnalités)."
 				}
 			]
 		},
@@ -40495,11 +40685,11 @@ var FEATURES_BY_LANG = {
 			items: [
 				{
 					title: "Hors ligne par défaut",
-					description: "Tout fonctionne sans compte ; vos notes restent sur votre appareil."
+					description: "Tout fonctionne sans compte ; vos notes, projets et diagrammes restent sur votre appareil."
 				},
 				{
-					title: "Google Drive & Agenda optionnels",
-					description: "Connectez Google à tout moment pour sauvegarder et synchroniser vos événements."
+					title: "Dossier Google Drive « RenkNot Yedekleri »",
+					description: "Notes, projets, diagrammes et fichiers sont regroupés dans un seul dossier Drive."
 				},
 				{
 					title: "Verrou PIN, Archive & Corbeille",
@@ -40510,28 +40700,51 @@ var FEATURES_BY_LANG = {
 	],
 	es: [
 		{
+			id: "workspace",
+			icon: "notes",
+			title: "Proyectos y Estudio de Diagramas",
+			items: [
+				{
+					title: "Espacios de proyecto",
+					description: "Organiza notas y diagramas en tarjetas de proyecto con color y vinculación directa."
+				},
+				{
+					title: "Diagramas y Pizarra a pantalla completa",
+					description: "Trabaja a pantalla completa en PC y móvil con fondo de cuadrícula, puntos o en blanco."
+				},
+				{
+					title: "Barra personalizable de 16 herramientas",
+					description: "Buscar, Auto, Seleccionar, Mano, Nota adhesiva, Formas (triángulo), Texto, Flecha, Marco, Imagen y Stickers, Lápiz, Resaltador, Borrador, Mini tabla, Código y Comentarios."
+				},
+				{
+					title: "Manual y Automático 100 % sin conexión",
+					description: "Genera diagramas de flujo o mapas mentales desde texto, nota o proyecto con deshacer/rehacer y exportación SVG/PNG."
+				}
+			]
+		},
+		{
 			id: "notes",
 			icon: "notes",
-			title: "Notas y Diseño",
+			title: "Notas, Temas y Diseño",
 			items: [
 				{
 					title: "9 colores y listas",
 					description: "Organiza notas de texto y listas por color en vista de cuadrícula, lista o grupos."
 				},
 				{
-					title: "Título automático",
-					description: "Si dejas el título vacío, la primera frase o tarea se usa automáticamente."
+					title: "Temas y fondos personalizables",
+					description: "7 temas, colores de acento/fondo, 8 patrones o imagen propia con opacidad y desenfoque."
 				},
 				{
-					title: "Papel rayado y tamaño de fuente",
-					description: "Fondo rayado opcional, 3 tamaños de texto y categorías personalizadas."
+					title: "Título automático y papel rayado",
+					description: "Usa la primera frase como título, fondo rayado, 3 tamaños y categorías traducidas."
 				},
 				{
-					title: "Tema oscuro OLED negro puro",
-					description: "Negro real #000000 con alto contraste para cuidar la vista."
+					title: "Tema oscuro OLED y nuevo logo “R”",
+					description: "Negro real #000000 y nuevo logo RenkNot “R” unificado en Web, móvil y escritorio."
 				},
 				{
-					title: "Soporte multilingüe",
+					title: "Soporte completo en 5 idiomas",
 					description: "Cambia al instante entre Türkçe, English, Deutsch, Français y Español."
 				}
 			]
@@ -40539,18 +40752,22 @@ var FEATURES_BY_LANG = {
 		{
 			id: "voice",
 			icon: "voice",
-			title: "Notas de voz y adjuntos",
+			title: "Voz, Soltar archivos y Zoom de imagen",
 			items: [
 				{
-					title: "Captura rápida en segundo plano",
-					description: "Graba y transcribe desde pantalla de bloqueo, acceso rápido o widget sin abrir la app."
+					title: "Arrastrar archivos desde el ordenador",
+					description: "Suelta fotos o archivos directamente sobre una tarjeta o dentro del editor abierto."
 				},
 				{
-					title: "Transcripción local",
-					description: "Convierte audio en texto sin conexión gracias a Whisper local."
+					title: "Zoom y desplazamiento de imagen (0.5×–5×)",
+					description: "Inspecciona imágenes con rueda, doble clic, pellizco o botones +/-/restablecer."
 				},
 				{
-					title: "Fotos y archivos",
+					title: "Captura rápida y Whisper local",
+					description: "Graba desde pantalla de bloqueo o widget y transcribe sin conexión."
+				},
+				{
+					title: "Almacenamiento local de adjuntos",
 					description: "Adjunta imágenes, documentos y audio localmente hasta 200 MB."
 				}
 			]
@@ -40558,8 +40775,12 @@ var FEATURES_BY_LANG = {
 		{
 			id: "alarm",
 			icon: "alarm",
-			title: "Recordatorios y Calendario",
+			title: "Recordatorios y Calendario arrastrable",
 			items: [
+				{
+					title: "Arrastrar y soltar en calendario",
+					description: "Escribe una nota rápida y arrástrala al día deseado; mueve notas existentes entre días."
+				},
 				{
 					title: "Selector de fecha y hora confirmado",
 					description: "Elige fecha, hora (00–23) y minuto (00–59); solo se activa al pulsar Confirmar."
@@ -40567,29 +40788,25 @@ var FEATURES_BY_LANG = {
 				{
 					title: "Alarmas persistentes",
 					description: "Las alertas siguen sonando en el intervalo elegido hasta que las canceles."
-				},
-				{
-					title: "Repeticiones y calendario",
-					description: "Una vez, diario, semanal, mensual o por intervalos en un único calendario."
 				}
 			]
 		},
 		{
 			id: "platform",
 			icon: "platform",
-			title: "Escritorio, Móvil y Web / PWA",
+			title: "Escritorio, Móvil, Web / PWA y Guía",
 			items: [
+				{
+					title: "Guía interactiva (“Cómo usar”)",
+					description: "Recorrido que ilumina los botones reales; destaca novedades tras cada actualización hasta ocultarla."
+				},
 				{
 					title: "Widget de Windows e inicio automático",
 					description: "Widget siempre visible encima de otras ventanas e inicio automático con Windows."
 				},
 				{
-					title: "Iconos unificados",
-					description: "Diseño de icono RenkNot unificado en Windows, Android (con splash OLED) y Web/PWA."
-				},
-				{
-					title: "Historial completo",
-					description: "Consulta todas las versiones ordenadas de la más reciente a la más antigua."
+					title: "Pestañas separadas: Actualizaciones y Acerca de",
+					description: "Ajustes a pantalla completa separa Actualizaciones de Acerca de (versión, guía, historial y funciones)."
 				}
 			]
 		},
@@ -40600,11 +40817,11 @@ var FEATURES_BY_LANG = {
 			items: [
 				{
 					title: "Sin conexión por defecto",
-					description: "Funciona sin cuenta; tus notas y archivos permanecen en tu dispositivo."
+					description: "Funciona sin cuenta; tus notas, proyectos y diagramas permanecen en tu dispositivo."
 				},
 				{
-					title: "Google Drive y Calendario opcionales",
-					description: "Conecta Google cuando quieras respaldar en Drive o sincronizar eventos."
+					title: "Carpeta Google Drive “RenkNot Yedekleri”",
+					description: "Todas las copias de notas, proyectos, diagramas y adjuntos se reúnen en una carpeta."
 				},
 				{
 					title: "Bloqueo PIN, Archivo y Papelera",
@@ -40644,8 +40861,9 @@ function markReleaseNotesSeen(signature) {
 function mergeReleaseNotesWithHistory(remoteNotes, localHistory) {
 	const cleanRemote = (remoteNotes || "").trim();
 	const cleanLocal = (localHistory || "").trim();
-	if (!cleanRemote || cleanRemote.length < 40) return cleanLocal;
+	if (!cleanRemote) return cleanLocal;
 	if (!cleanLocal) return cleanRemote;
+	if (cleanRemote.split("\n").map((l) => l.trim()).filter((l) => l && l !== "---" && !/^#{1,3}\s+/.test(l) && !/^RenkNot\s+v\d/i.test(l)).length === 0) return cleanLocal;
 	const remoteVersionMatch = cleanRemote.match(/v\d+\.\d+\.\d+/i);
 	if (remoteVersionMatch) {
 		const versionToken = remoteVersionMatch[0].toLowerCase();
@@ -41311,7 +41529,7 @@ var SettingRow = ({ title, description, icon, right }) => /* @__PURE__ */ (0, im
 	})]
 });
 var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken, notes, projects = [], diagrams = [], customWallpaperUrl = null, onCustomWallpaperChange, isSigningIn, isSyncing, syncError, authNotice, installedVersionInfo, availableUpdate, checkingUpdate, updateError, updateProgress, webUpdateInfo, webUpdateChecked, isApplyingWebUpdate, onChange, onSignIn, onSwitchAccount, onLogout, onReAuthNeeded, onSyncNow, onRestoreNotes, onCheckUpdates, onApplyWebUpdate, onStartUpdate, onOpenFullScreenReleaseNotes, guideAutoShowEnabled = true, onToggleGuideAutoShow, onStartAppGuide, onClose }) => {
-	var _installedVersionInfo, _navItems$find$label, _navItems$find, _installedVersionInfo2;
+	var _installedVersionInfo, _navItems$find$label, _navItems$find;
 	const [activeTab, setActiveTab] = (0, import_react.useState)(initialTab);
 	const [backups, setBackups] = (0, import_react.useState)([]);
 	const [loadingBackups, setLoadingBackups] = (0, import_react.useState)(false);
@@ -41554,6 +41772,11 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 			label: s.navUpdates,
 			icon: CircleArrowUp,
 			badge: hasUpdateDot ? "amber" : void 0
+		},
+		{
+			id: "about",
+			label: s.navAbout,
+			icon: Info
 		}
 	];
 	const activeNavLabel = (_navItems$find$label = (_navItems$find = navItems.find((item) => item.id === activeTab)) === null || _navItems$find === void 0 ? void 0 : _navItems$find.label) !== null && _navItems$find$label !== void 0 ? _navItems$find$label : t.settings;
@@ -41661,22 +41884,30 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 						}, item.id);
 					})
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "grid grid-cols-2 gap-2",
-					children: [{
-						id: "voice",
-						label: u.tabShortVoice,
-						icon: Mic
-					}, {
-						id: "reminders",
-						label: u.tabShortReminders,
-						icon: Bell
-					}].map((item) => {
+					className: "grid grid-cols-3 gap-2",
+					children: [
+						{
+							id: "voice",
+							label: u.tabShortVoice,
+							icon: Mic
+						},
+						{
+							id: "reminders",
+							label: u.tabShortReminders,
+							icon: Bell
+						},
+						{
+							id: "about",
+							label: u.tabShortAbout,
+							icon: Info
+						}
+					].map((item) => {
 						const Icon = item.icon;
 						const active = activeTab === item.id;
 						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => setActiveTab(item.id),
-							className: `min-h-[42px] px-3 py-2 rounded-xl border flex items-center justify-center gap-2 text-xs font-display font-bold transition-all ${active ? "bg-stone-900 dark:bg-amber-400 border-transparent text-white dark:text-stone-950 shadow-xs" : "bg-stone-100 dark:bg-[#0e0e0e] border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-200"}`,
+							className: `min-h-[42px] px-2 py-2 rounded-xl border flex items-center justify-center gap-1.5 text-[11px] font-display font-bold transition-all ${active ? "bg-stone-900 dark:bg-amber-400 border-transparent text-white dark:text-stone-950 shadow-xs" : "bg-stone-100 dark:bg-[#0e0e0e] border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-200"}`,
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "truncate",
 								children: item.label
@@ -41844,44 +42075,6 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 											})]
 										})
 									]
-								})
-							}),
-							onStartAppGuide && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingCard, {
-								title: g.settingsCardTitle,
-								description: g.settingsCardDesc,
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "space-y-4",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => {
-												onClose();
-												onStartAppGuide("full");
-											},
-											className: "min-h-[40px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-display font-bold flex items-center gap-1.5 hover:opacity-90 transition-opacity",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: g.btnStartFullTour })]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => {
-												onClose();
-												onStartAppGuide("whats-new");
-											},
-											className: "min-h-[40px] px-4 py-2 rounded-xl border border-amber-400/80 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 text-xs font-semibold flex items-center gap-1.5 hover:opacity-90 transition-opacity",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: g.btnStartNewTour((_installedVersionInfo2 = installedVersionInfo === null || installedVersionInfo === void 0 ? void 0 : installedVersionInfo.versionName) !== null && _installedVersionInfo2 !== void 0 ? _installedVersionInfo2 : "1.3.0") })]
-										})]
-									}), onToggleGuideAutoShow && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "pt-3 border-t border-stone-100 dark:border-white/10",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
-											title: g.autoShowToggleTitle,
-											description: g.autoShowToggleDesc,
-											right: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleSwitch, {
-												checked: guideAutoShowEnabled,
-												ariaLabel: g.autoShowToggleTitle,
-												onChange: () => onToggleGuideAutoShow(!guideAutoShowEnabled)
-											})
-										})
-									})]
 								})
 							})
 						] }),
@@ -42600,6 +42793,76 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 									]
 								})]
 							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "md:hidden pt-2 flex justify-center",
+								children: developerCredit
+							})
+						] }),
+						activeTab === "about" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingCard, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex flex-wrap items-center justify-between gap-4",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-3.5 min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+										src: "/renknot-icon.png",
+										alt: "RenkNot",
+										className: "w-14 h-14 rounded-2xl object-cover shadow-md border border-stone-200 dark:border-white/10 shrink-0"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-wrap items-center gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												className: "font-display font-extrabold text-lg text-stone-900 dark:text-stone-50",
+												children: "RenkNot"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "px-2.5 py-0.5 rounded-full bg-amber-400 text-stone-950 font-mono text-xs font-extrabold",
+												children: ["v", currentVersion]
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-xs text-stone-500 dark:text-stone-400 mt-1 leading-relaxed max-w-xl",
+											children: s.aboutTagline
+										})]
+									})]
+								})
+							}) }),
+							onStartAppGuide && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingCard, {
+								title: g.settingsCardTitle,
+								description: g.settingsCardDesc,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-4",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => {
+												onClose();
+												onStartAppGuide("full");
+											},
+											className: "min-h-[40px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-display font-bold flex items-center gap-1.5 hover:opacity-90 transition-opacity",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: g.btnStartFullTour })]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => {
+												onClose();
+												onStartAppGuide("whats-new");
+											},
+											className: "min-h-[40px] px-4 py-2 rounded-xl border border-amber-400/80 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 text-xs font-semibold flex items-center gap-1.5 hover:opacity-90 transition-opacity",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: g.btnStartNewTour(currentVersion) })]
+										})]
+									}), onToggleGuideAutoShow && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "pt-3 border-t border-stone-100 dark:border-white/10",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingRow, {
+											title: g.autoShowToggleTitle,
+											description: g.autoShowToggleDesc,
+											right: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleSwitch, {
+												checked: guideAutoShowEnabled,
+												ariaLabel: g.autoShowToggleTitle,
+												onChange: () => onToggleGuideAutoShow(!guideAutoShowEnabled)
+											})
+										})
+									})]
+								})
+							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SettingCard, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex flex-wrap items-center justify-between gap-2.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -42638,7 +42901,7 @@ var SettingsModal = ({ open, initialTab = "general", settings, user, accessToken
 								})
 							})] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "md:hidden pt-2 flex justify-center",
+								className: "pt-2 flex justify-center",
 								children: developerCredit
 							})
 						] })

@@ -37,6 +37,7 @@ export interface UiStrings {
   tabShortGeneral: string;
   tabShortGoogle: string;
   tabShortUpdates: string;
+  tabShortAbout: string;
   tabShortVoice: string;
   tabShortReminders: string;
   // NoteEditorModal
@@ -222,6 +223,7 @@ const STRINGS: Record<AppLanguage, UiStrings> = {
     tabShortGeneral: 'Genel',
     tabShortGoogle: 'Google Yedekleme',
     tabShortUpdates: 'Güncelleme',
+    tabShortAbout: 'Hakkında',
     tabShortVoice: 'Sesli Not & Widget',
     tabShortReminders: 'Hatırlatıcı & Ses',
     convertToChecklist: 'Kontrol Listesine Çevir',
@@ -401,6 +403,7 @@ const STRINGS: Record<AppLanguage, UiStrings> = {
     tabShortGeneral: 'General',
     tabShortGoogle: 'Google Backup',
     tabShortUpdates: 'Updates',
+    tabShortAbout: 'About',
     tabShortVoice: 'Voice & Widget',
     tabShortReminders: 'Reminders',
     convertToChecklist: 'Convert to Checklist',
@@ -580,6 +583,7 @@ const STRINGS: Record<AppLanguage, UiStrings> = {
     tabShortGeneral: 'Allgemein',
     tabShortGoogle: 'Google-Backup',
     tabShortUpdates: 'Updates',
+    tabShortAbout: 'Info',
     tabShortVoice: 'Sprache & Widget',
     tabShortReminders: 'Erinnerungen',
     convertToChecklist: 'In Checkliste umwandeln',
@@ -759,6 +763,7 @@ const STRINGS: Record<AppLanguage, UiStrings> = {
     tabShortGeneral: 'Général',
     tabShortGoogle: 'Sauvegarde Google',
     tabShortUpdates: 'Mises à jour',
+    tabShortAbout: 'À propos',
     tabShortVoice: 'Voix & Widget',
     tabShortReminders: 'Rappels',
     convertToChecklist: 'Convertir en liste',
@@ -938,6 +943,7 @@ const STRINGS: Record<AppLanguage, UiStrings> = {
     tabShortGeneral: 'General',
     tabShortGoogle: 'Copia Google',
     tabShortUpdates: 'Actualizaciones',
+    tabShortAbout: 'Acerca de',
     tabShortVoice: 'Voz y Widget',
     tabShortReminders: 'Recordatorios',
     convertToChecklist: 'Convertir en lista',

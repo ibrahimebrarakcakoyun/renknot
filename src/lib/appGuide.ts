@@ -506,35 +506,35 @@ export const GUIDE_STEPS: GuideStepDefinition[] = [
         title: 'Rehberi İstediğiniz Zaman Açın',
         where: 'Sağ üst · “?” Yardım düğmesi',
         description:
-          'Nerede ne olduğunu unutursanız bu simgeye veya Ayarlar → Genel bölümündeki rehber düğmesine dokunarak yönergeyi tekrar başlatabilirsiniz.',
+          'Nerede ne olduğunu unutursanız bu simgeye veya Ayarlar → Hakkında bölümündeki rehber düğmesine dokunarak yönergeyi tekrar başlatabilirsiniz.',
         actionHint: '“Bir daha gösterme” işaretlenmediği sürece her yeni güncellemede yeni özellikler otomatik olarak burada gösterilir.',
       },
       en: {
         title: 'Reopen This Guide Anytime',
         where: 'Top right · “?” Help button',
         description:
-          'Tap this icon anytime—or use Settings → General—to replay the interactive walkthrough.',
+          'Tap this icon anytime—or use Settings → About—to replay the interactive walkthrough.',
         actionHint: 'Unless you check “Don’t show again”, future updates automatically spotlight new features here.',
       },
       de: {
         title: 'Anleitung jederzeit öffnen',
         where: 'Oben rechts · „?“-Hilfesymbol',
         description:
-          'Tippen Sie jederzeit hier oder unter Einstellungen → Allgemein, um die interaktive Tour erneut zu starten.',
+          'Tippen Sie jederzeit hier oder unter Einstellungen → Info, um die interaktive Tour erneut zu starten.',
         actionHint: 'Solange „Nicht mehr anzeigen“ nicht aktiviert ist, werden neue Funktionen nach jedem Update automatisch gezeigt.',
       },
       fr: {
         title: 'Rouvrir le guide à tout moment',
         where: 'En haut à droite · Bouton « ? »',
         description:
-          'Touchez cette icône ou passez par Paramètres → Général pour relancer la visite interactive.',
+          'Touchez cette icône ou passez par Paramètres → À propos pour relancer la visite interactive.',
         actionHint: 'Sauf si vous cochez « Ne plus afficher », les nouveautés de chaque mise à jour seront présentées ici.',
       },
       es: {
         title: 'Reabrir esta guía cuando quieras',
         where: 'Arriba a la derecha · Botón “?”',
         description:
-          'Pulsa este icono o ve a Ajustes → General para repetir la guía interactiva.',
+          'Pulsa este icono o ve a Ajustes → Acerca de para repetir la guía interactiva.',
         actionHint: 'Mientras no marques “No volver a mostrar”, cada actualización destacará aquí sus novedades.',
       },
     },

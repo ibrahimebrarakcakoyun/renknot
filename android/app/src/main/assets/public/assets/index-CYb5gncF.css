@@ -678,6 +678,10 @@
     z-index: 30;
   }
 
+  .z-35 {
+    z-index: 35;
+  }
+
   .z-40 {
     z-index: 40;
   }
@@ -959,10 +963,6 @@
     height: 18px;
   }
 
-  .h-\[560px\] {
-    height: 560px;
-  }
-
   .h-full {
     height: 100%;
   }
@@ -997,10 +997,6 @@
 
   .max-h-\[94vh\] {
     max-height: 94vh;
-  }
-
-  .max-h-\[650px\] {
-    max-height: 650px;
   }
 
   .max-h-\[calc\(100\%-1\.5rem\)\] {
@@ -1155,6 +1151,10 @@
     width: 18px;
   }
 
+  .w-\[280px\] {
+    width: 280px;
+  }
+
   .w-\[290px\] {
     width: 290px;
   }
@@ -1221,6 +1221,10 @@
 
   .max-w-\[calc\(100\%-5rem\)\] {
     max-width: calc(100% - 5rem);
+  }
+
+  .max-w-\[calc\(100\%-6rem\)\] {
+    max-width: calc(100% - 6rem);
   }
 
   .max-w-\[calc\(100vw-24px\)\] {
@@ -1495,6 +1499,10 @@
 
   .gap-3 {
     gap: calc(var(--spacing) * 3);
+  }
+
+  .gap-3\.5 {
+    gap: calc(var(--spacing) * 3.5);
   }
 
   .gap-4 {
@@ -2397,6 +2405,16 @@
     }
   }
 
+  .bg-sky-50\/95 {
+    background-color: #f0f9fff2;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-sky-50\/95 {
+      background-color: color-mix(in oklab, var(--color-sky-50) 95%, transparent);
+    }
+  }
+
   .bg-sky-100 {
     background-color: var(--color-sky-100);
   }
@@ -2618,6 +2636,16 @@
   @supports (color: color-mix(in lab, red, red)) {
     .bg-white\/95 {
       background-color: color-mix(in oklab, var(--color-white) 95%, transparent);
+    }
+  }
+
+  .bg-white\/98 {
+    background-color: #fffffffa;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-white\/98 {
+      background-color: color-mix(in oklab, var(--color-white) 98%, transparent);
     }
   }
 
@@ -4024,6 +4052,10 @@
   }
 
   @media (min-width: 40rem) {
+    .sm\:relative {
+      position: relative;
+    }
+
     .sm\:static {
       position: static;
     }
@@ -4064,10 +4096,6 @@
       height: calc(var(--spacing) * 16);
     }
 
-    .sm\:h-\[650px\] {
-      height: 650px;
-    }
-
     .sm\:h-auto {
       height: auto;
     }
@@ -4094,6 +4122,10 @@
 
     .sm\:w-72 {
       width: calc(var(--spacing) * 72);
+    }
+
+    .sm\:w-\[300px\] {
+      width: 300px;
     }
 
     .sm\:w-auto {
@@ -4281,6 +4313,11 @@
       opacity: 0;
     }
 
+    .sm\:shadow-none {
+      --tw-shadow: 0 0 #0000;
+      box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    }
+
     @media (hover: hover) {
       :is(:where(.group):hover .sm\:group-hover\:opacity-100) {
         opacity: 1;
@@ -4315,10 +4352,6 @@
   }
 
   @media (min-width: 64rem) {
-    .lg\:col-span-3 {
-      grid-column: span 3 / span 3;
-    }
-
     .lg\:col-span-5 {
       grid-column: span 5 / span 5;
     }
@@ -4327,8 +4360,8 @@
       grid-column: span 7 / span 7;
     }
 
-    .lg\:col-span-9 {
-      grid-column: span 9 / span 9;
+    .lg\:w-\[320px\] {
+      width: 320px;
     }
 
     .lg\:grid-cols-3 {
@@ -4619,13 +4652,13 @@
     }
   }
 
-  .dark\:border-sky-700\/50:where(.dark, .dark *) {
-    border-color: #0069a480;
+  .dark\:border-sky-600\/50:where(.dark, .dark *) {
+    border-color: #0084cc80;
   }
 
   @supports (color: color-mix(in lab, red, red)) {
-    .dark\:border-sky-700\/50:where(.dark, .dark *) {
-      border-color: color-mix(in oklab, var(--color-sky-700) 50%, transparent);
+    .dark\:border-sky-600\/50:where(.dark, .dark *) {
+      border-color: color-mix(in oklab, var(--color-sky-600) 50%, transparent);
     }
   }
 
@@ -4825,6 +4858,10 @@
     background-color: #120a04;
   }
 
+  .dark\:bg-\[\#08080a\]\/98:where(.dark, .dark *) {
+    background-color: oklab(13.5449% .00126506 -.00448222 / .98);
+  }
+
   .dark\:bg-\[\#09090b\]:where(.dark, .dark *) {
     background-color: #09090b;
   }
@@ -4851,6 +4888,10 @@
 
   .dark\:bg-\[\#070707\]\/95:where(.dark, .dark *) {
     background-color: oklab(12.8558% -3.72529e-9 0 / .95);
+  }
+
+  .dark\:bg-\[\#070709\]\/95:where(.dark, .dark *) {
+    background-color: oklab(12.9693% .00136422 -.00486151 / .95);
   }
 
   .dark\:bg-\[\#080808\]:where(.dark, .dark *) {
@@ -5270,6 +5311,16 @@
   @supports (color: color-mix(in lab, red, red)) {
     .dark\:bg-sky-950\/60:where(.dark, .dark *) {
       background-color: color-mix(in oklab, var(--color-sky-950) 60%, transparent);
+    }
+  }
+
+  .dark\:bg-sky-950\/90:where(.dark, .dark *) {
+    background-color: #052f4ae6;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .dark\:bg-sky-950\/90:where(.dark, .dark *) {
+      background-color: color-mix(in oklab, var(--color-sky-950) 90%, transparent);
     }
   }
 

@@ -60,8 +60,15 @@ export function mergeReleaseNotesWithHistory(
 ): string {
   const cleanRemote = (remoteNotes || '').trim();
   const cleanLocal = (localHistory || '').trim();
-  if (!cleanRemote || cleanRemote.length < 40) return cleanLocal;
+  if (!cleanRemote) return cleanLocal;
   if (!cleanLocal) return cleanRemote;
+
+  // Ignore remote notes that are just a title/heading without any real bullet or body text
+  const contentLines = cleanRemote
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && l !== '---' && !/^#{1,3}\s+/.test(l) && !/^RenkNot\s+v\d/i.test(l));
+  if (contentLines.length === 0) return cleanLocal;
 
   const remoteVersionMatch = cleanRemote.match(/v\d+\.\d+\.\d+/i);
   if (remoteVersionMatch) {

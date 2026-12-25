@@ -11,6 +11,7 @@ import {
   LayoutGrid,
   Maximize2,
   MessageSquareText,
+  PanelRight,
   Plus,
   Redo2,
   Sparkles,
@@ -122,6 +123,7 @@ export const DiagramsView: React.FC<DiagramsViewProps> = ({
   const [connectSourceId, setConnectSourceId] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [inspectorPinned, setInspectorPinned] = useState(false);
 
   // Undo / Redo history per active diagram
   const [past, setPast] = useState<Diagram[]>([]);
@@ -1091,16 +1093,18 @@ export const DiagramsView: React.FC<DiagramsViewProps> = ({
     </div>
   ) : null;
 
-  // ==================== DIAGRAM STUDIO EDITOR ====================
+  // ==================== DIAGRAM STUDIO EDITOR (FULL SCREEN) ====================
   if (activeDiagram) {
     const pendingDelete = diagrams.find((d) => d.id === confirmDeleteId);
     const strokes = activeDiagram.strokes ?? [];
     const comments = activeDiagram.comments ?? [];
+    const hasSelection = Boolean(selectedNode || selectedEdge || selectedComment);
+    const showInspector = hasSelection || inspectorPinned;
 
     return (
-      <div className="space-y-3">
-        {/* Top Editor Header */}
-        <div className="rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#090909] p-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div className="fixed inset-0 z-40 flex flex-col bg-white dark:bg-[#000000] text-stone-900 dark:text-stone-100">
+        {/* Compact Full-Width Top Editor Header */}
+        <header className="shrink-0 border-b border-stone-200 dark:border-white/10 bg-white/95 dark:bg-[#070709]/95 backdrop-blur-sm px-3 sm:px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <button
               type="button"
@@ -1115,7 +1119,7 @@ export const DiagramsView: React.FC<DiagramsViewProps> = ({
               value={activeDiagram.title}
               onChange={(e) => updateActiveDiagram((d) => ({ ...d, title: e.target.value }), false)}
               placeholder={f.diagramTitlePlaceholder}
-              className="min-w-0 flex-1 bg-transparent font-display font-bold text-base text-stone-900 dark:text-stone-100 focus:outline-none border-b border-transparent focus:border-amber-500 px-1 py-0.5"
+              className="min-w-0 flex-1 max-w-md bg-transparent font-display font-bold text-sm sm:text-base text-stone-900 dark:text-stone-100 focus:outline-none border-b border-transparent focus:border-amber-500 px-1 py-0.5"
             />
             <select
               value={activeDiagram.projectId || ''}
@@ -1205,6 +1209,19 @@ export const DiagramsView: React.FC<DiagramsViewProps> = ({
             </button>
             <button
               type="button"
+              onClick={() => setInspectorPinned((v) => !v)}
+              className={`p-2 rounded-xl border transition-colors ${
+                showInspector
+                  ? 'border-amber-400 bg-amber-400/15 text-amber-700 dark:text-amber-300'
+                  : 'border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10'
+              }`}
+              title={f.nodeLabel}
+              aria-label={f.nodeLabel}
+            >
+              <PanelRight className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
               onClick={() => setConfirmDeleteId(activeDiagram.id)}
               className="p-2 rounded-xl border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30"
               title={t.deleteLabel}
@@ -1212,28 +1229,10 @@ export const DiagramsView: React.FC<DiagramsViewProps> = ({
               <Trash2 className="w-3.5 h-3.5" />
             </button>
           </div>
-        </div>
+        </header>
 
-        {(toolNotice || activeToolBanner) && (
-          <div className="px-3.5 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-700/50 text-sky-900 dark:text-sky-200 text-xs font-medium flex items-center justify-between gap-2">
-            <span>{toolNotice || activeToolBanner}</span>
-            {activeTool !== 'select' && (
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTool('select');
-                  setConnectSourceId(null);
-                }}
-                className="text-[11px] font-bold underline shrink-0"
-              >
-                {t.cancel}
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* Canvas + Inspector Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+        {/* Full-Viewport Canvas + Optional Right Inspector */}
+        <div className="flex-1 min-h-0 flex relative overflow-hidden">
           <div
             ref={canvasWrapRef}
             onPointerDown={handleCanvasPointerDown}
@@ -1241,8 +1240,29 @@ export const DiagramsView: React.FC<DiagramsViewProps> = ({
             onPointerUp={handlePointerUp}
             onWheel={handleWheel}
             style={canvasBgStyle}
-            className={`lg:col-span-9 relative h-[560px] sm:h-[650px] rounded-2xl border border-stone-200 dark:border-white/10 overflow-hidden bg-white dark:bg-[#050507] touch-none select-none ${cursorClass}`}
+            className={`flex-1 min-w-0 h-full relative overflow-hidden bg-white dark:bg-[#050507] touch-none select-none ${cursorClass}`}
           >
+            {/* Floating Active Tool Hint Pill inside Canvas */}
+            {(toolNotice || activeToolBanner) && (
+              <div
+                onPointerDown={(e) => e.stopPropagation()}
+                className="absolute top-3 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100%-6rem)] px-3.5 py-1.5 rounded-full bg-sky-50/95 dark:bg-sky-950/90 border border-sky-200 dark:border-sky-600/50 text-sky-900 dark:text-sky-100 text-xs font-medium shadow-md backdrop-blur-sm flex items-center gap-2.5"
+              >
+                <span className="truncate">{toolNotice || activeToolBanner}</span>
+                {activeTool !== 'select' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTool('select');
+                      setConnectSourceId(null);
+                    }}
+                    className="text-[11px] font-bold underline shrink-0"
+                  >
+                    {t.cancel}
+                  </button>
+                )}
+              </div>
+            )}
             {/* Floating Customizable Whiteboard Toolbar */}
             <DiagramToolbar
               activeTool={activeTool}
@@ -1788,8 +1808,24 @@ export const DiagramsView: React.FC<DiagramsViewProps> = ({
             </div>
           </div>
 
-          {/* Inspector Sidebar */}
-          <div className="lg:col-span-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#090909] p-4 space-y-4 overflow-y-auto max-h-[650px]">
+          {/* Collapsible Right Inspector Sidebar */}
+          {showInspector && (
+            <aside className="absolute sm:relative right-0 top-0 bottom-0 z-35 w-[280px] sm:w-[300px] lg:w-[320px] shrink-0 h-full border-l border-stone-200 dark:border-white/10 bg-white/98 dark:bg-[#08080a]/98 backdrop-blur-md p-4 space-y-4 overflow-y-auto shadow-2xl sm:shadow-none">
+              <div className="flex items-center justify-end sm:hidden -mt-1 -mr-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInspectorPinned(false);
+                    setSelectedNodeId(null);
+                    setSelectedEdgeId(null);
+                    setSelectedCommentId(null);
+                  }}
+                  className="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10"
+                  aria-label={t.close}
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             {selectedComment ? (
               <div className="space-y-3.5">
                 <div className="flex items-center justify-between gap-2">
@@ -2163,7 +2199,8 @@ export const DiagramsView: React.FC<DiagramsViewProps> = ({
                 <p className="text-xs leading-relaxed">{f.selectElementHint}</p>
               </div>
             )}
-          </div>
+            </aside>
+          )}
         </div>
 
         {autoGenModal}

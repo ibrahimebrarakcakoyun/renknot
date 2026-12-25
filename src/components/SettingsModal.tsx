@@ -16,6 +16,7 @@ import {
   Globe,
   HelpCircle,
   History,
+  Info,
   Layers,
   Sparkles,
   LogOut,
@@ -97,7 +98,7 @@ import {
 } from '../lib/desktopControls';
 import { ThemeSettingsSection } from './ThemeSettingsSection';
 
-export type SettingsTab = 'general' | 'voice' | 'reminders' | 'sync' | 'updates';
+export type SettingsTab = 'general' | 'voice' | 'reminders' | 'sync' | 'updates' | 'about';
 
 interface SettingsModalProps {
   open: boolean;
@@ -565,6 +566,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       icon: ArrowUpCircle,
       badge: hasUpdateDot ? 'amber' : undefined,
     },
+    {
+      id: 'about',
+      label: s.navAbout,
+      icon: Info,
+    },
   ];
 
   const activeNavLabel = navItems.find((item) => item.id === activeTab)?.label ?? t.settings;
@@ -712,12 +718,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               })}
             </div>
 
-            {/* Secondary 2 Buttons: Sesli Not & Widget · Hatırlatıcı & Ses */}
-            <div className="grid grid-cols-2 gap-2">
+            {/* Secondary 3 Buttons: Sesli Not · Hatırlatıcı · Hakkında */}
+            <div className="grid grid-cols-3 gap-2">
               {(
                 [
                   { id: 'voice' as SettingsTab, label: u.tabShortVoice, icon: Mic },
                   { id: 'reminders' as SettingsTab, label: u.tabShortReminders, icon: Bell },
+                  { id: 'about' as SettingsTab, label: u.tabShortAbout, icon: Info },
                 ] as const
               ).map((item) => {
                 const Icon = item.icon;
@@ -727,7 +734,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => setActiveTab(item.id)}
-                    className={`min-h-[42px] px-3 py-2 rounded-xl border flex items-center justify-center gap-2 text-xs font-display font-bold transition-all ${
+                    className={`min-h-[42px] px-2 py-2 rounded-xl border flex items-center justify-center gap-1.5 text-[11px] font-display font-bold transition-all ${
                       active
                         ? 'bg-stone-900 dark:bg-amber-400 border-transparent text-white dark:text-stone-950 shadow-xs'
                         : 'bg-stone-100 dark:bg-[#0e0e0e] border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-200'
@@ -970,58 +977,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       </div>
                     </div>
                   </SettingCard>
-
-                  {onStartAppGuide && (
-                    <SettingCard
-                      title={g.settingsCardTitle}
-                      description={g.settingsCardDesc}
-                    >
-                      <div className="space-y-4">
-                        <div className="flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              onClose();
-                              onStartAppGuide('full');
-                            }}
-                            className="min-h-[40px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-display font-bold flex items-center gap-1.5 hover:opacity-90 transition-opacity"
-                          >
-                            <HelpCircle className="w-4 h-4 shrink-0" />
-                            <span>{g.btnStartFullTour}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              onClose();
-                              onStartAppGuide('whats-new');
-                            }}
-                            className="min-h-[40px] px-4 py-2 rounded-xl border border-amber-400/80 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 text-xs font-semibold flex items-center gap-1.5 hover:opacity-90 transition-opacity"
-                          >
-                            <Sparkles className="w-4 h-4 shrink-0" />
-                            <span>
-                              {g.btnStartNewTour(installedVersionInfo?.versionName ?? '1.3.0')}
-                            </span>
-                          </button>
-                        </div>
-
-                        {onToggleGuideAutoShow && (
-                          <div className="pt-3 border-t border-stone-100 dark:border-white/10">
-                            <SettingRow
-                              title={g.autoShowToggleTitle}
-                              description={g.autoShowToggleDesc}
-                              right={
-                                <ToggleSwitch
-                                  checked={guideAutoShowEnabled}
-                                  ariaLabel={g.autoShowToggleTitle}
-                                  onChange={() => onToggleGuideAutoShow(!guideAutoShowEnabled)}
-                                />
-                              }
-                            />
-                          </div>
-                        )}
-                      </div>
-                    </SettingCard>
-                  )}
                 </>
               )}
 
@@ -1957,7 +1912,92 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </SettingCard>
                   )}
 
-                  {/* Single Unified Changelog + General Features Card */}
+                  {/* Mobile Developer Credit */}
+                  <div className="md:hidden pt-2 flex justify-center">{developerCredit}</div>
+                </>
+              )}
+
+              {/* ---------------- TAB 6: ABOUT (CURRENT VERSION, GUIDE, CHANGELOG & FEATURES) ---------------- */}
+              {activeTab === 'about' && (
+                <>
+                  {/* Current Version & Brand Card */}
+                  <SettingCard>
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <img
+                          src="/renknot-icon.png"
+                          alt="RenkNot"
+                          className="w-14 h-14 rounded-2xl object-cover shadow-md border border-stone-200 dark:border-white/10 shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="font-display font-extrabold text-lg text-stone-900 dark:text-stone-50">
+                              RenkNot
+                            </h3>
+                            <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-stone-950 font-mono text-xs font-extrabold">
+                              v{currentVersion}
+                            </span>
+                          </div>
+                          <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 leading-relaxed max-w-xl">
+                            {s.aboutTagline}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </SettingCard>
+
+                  {/* Interactive App Guide Card */}
+                  {onStartAppGuide && (
+                    <SettingCard
+                      title={g.settingsCardTitle}
+                      description={g.settingsCardDesc}
+                    >
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onClose();
+                              onStartAppGuide('full');
+                            }}
+                            className="min-h-[40px] px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-display font-bold flex items-center gap-1.5 hover:opacity-90 transition-opacity"
+                          >
+                            <HelpCircle className="w-4 h-4 shrink-0" />
+                            <span>{g.btnStartFullTour}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onClose();
+                              onStartAppGuide('whats-new');
+                            }}
+                            className="min-h-[40px] px-4 py-2 rounded-xl border border-amber-400/80 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 text-xs font-semibold flex items-center gap-1.5 hover:opacity-90 transition-opacity"
+                          >
+                            <Sparkles className="w-4 h-4 shrink-0" />
+                            <span>{g.btnStartNewTour(currentVersion)}</span>
+                          </button>
+                        </div>
+
+                        {onToggleGuideAutoShow && (
+                          <div className="pt-3 border-t border-stone-100 dark:border-white/10">
+                            <SettingRow
+                              title={g.autoShowToggleTitle}
+                              description={g.autoShowToggleDesc}
+                              right={
+                                <ToggleSwitch
+                                  checked={guideAutoShowEnabled}
+                                  ariaLabel={g.autoShowToggleTitle}
+                                  onChange={() => onToggleGuideAutoShow(!guideAutoShowEnabled)}
+                                />
+                              }
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </SettingCard>
+                  )}
+
+                  {/* Full Changelog + General Features Reader */}
                   <SettingCard>
                     <div className="flex flex-wrap items-center justify-between gap-2.5">
                       <div
@@ -2019,8 +2059,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
                   </SettingCard>
 
-                  {/* Mobile Developer Credit */}
-                  <div className="md:hidden pt-2 flex justify-center">{developerCredit}</div>
+                  {/* Developer Credit */}
+                  <div className="pt-2 flex justify-center">{developerCredit}</div>
                 </>
               )}
             </div>

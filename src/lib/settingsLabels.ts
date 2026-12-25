@@ -8,6 +8,8 @@ export interface SettingsLabels {
   navReminders: string;
   navSync: string;
   navUpdates: string;
+  navAbout: string;
+  aboutTagline: string;
   // Section headers
   editorTitle: string;
   editorDesc: string;
@@ -104,7 +106,9 @@ const LABELS: Record<AppLanguage, SettingsLabels> = {
     navVoice: 'Sesli Not & Widget',
     navReminders: 'Hatırlatıcı & Ses',
     navSync: 'Yedekleme & Google',
-    navUpdates: 'Güncelleme & Hakkında',
+    navUpdates: 'Güncelleme',
+    navAbout: 'Hakkında',
+    aboutTagline: 'Renkli notlar, projeler, diyagramlar, kalıcı hatırlatıcılar ve isteğe bağlı Google yedekleme.',
     editorTitle: 'Düzenleyici Tercihleri',
     editorDesc: 'Not yazma ve kontrol listesi görünümünü özelleştirin.',
     linedPaper: 'Çizgili Kağıt',
@@ -194,7 +198,9 @@ const LABELS: Record<AppLanguage, SettingsLabels> = {
     navVoice: 'Voice & Widget',
     navReminders: 'Reminders & Sound',
     navSync: 'Backup & Google',
-    navUpdates: 'Updates & About',
+    navUpdates: 'Updates',
+    navAbout: 'About',
+    aboutTagline: 'Color notes, projects, diagrams, persistent reminders, and optional Google backup.',
     editorTitle: 'Editor Preferences',
     editorDesc: 'Customize how notes and checklists look and behave.',
     linedPaper: 'Lined Paper',
@@ -284,7 +290,9 @@ const LABELS: Record<AppLanguage, SettingsLabels> = {
     navVoice: 'Sprache & Widget',
     navReminders: 'Erinnerungen & Ton',
     navSync: 'Backup & Google',
-    navUpdates: 'Updates & Info',
+    navUpdates: 'Updates',
+    navAbout: 'Info',
+    aboutTagline: 'Farbnotizen, Projekte, Diagramme, Erinnerungen und optionales Google-Backup.',
     editorTitle: 'Editor-Einstellungen',
     editorDesc: 'Passen Sie Darstellung und Verhalten Ihrer Notizen an.',
     linedPaper: 'Linienpapier',
@@ -374,7 +382,9 @@ const LABELS: Record<AppLanguage, SettingsLabels> = {
     navVoice: 'Voix & Widget',
     navReminders: 'Rappels & Son',
     navSync: 'Sauvegarde & Google',
-    navUpdates: 'Mises à jour & Info',
+    navUpdates: 'Mises à jour',
+    navAbout: 'À propos',
+    aboutTagline: 'Notes colorées, projets, diagrammes, rappels persistants et sauvegarde Google.',
     editorTitle: 'Préférences de l’éditeur',
     editorDesc: 'Personnalisez l’affichage des notes et des listes.',
     linedPaper: 'Papier ligné',
@@ -464,7 +474,9 @@ const LABELS: Record<AppLanguage, SettingsLabels> = {
     navVoice: 'Voz y Widget',
     navReminders: 'Recordatorios y Sonido',
     navSync: 'Copia y Google',
-    navUpdates: 'Actualizaciones e Info',
+    navUpdates: 'Actualizaciones',
+    navAbout: 'Acerca de',
+    aboutTagline: 'Notas de color, proyectos, diagramas, recordatorios persistentes y copia en Google.',
     editorTitle: 'Preferencias del editor',
     editorDesc: 'Personaliza cómo se ven las notas y listas.',
     linedPaper: 'Papel rayado',
