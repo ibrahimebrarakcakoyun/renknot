@@ -11599,6 +11599,19 @@ var ArrowRight = createLucideIcon("arrow-right", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ArrowUpRight = createLucideIcon("arrow-up-right", [["path", {
+	d: "M7 7h10v10",
+	key: "1tivn9"
+}], ["path", {
+	d: "M7 17 17 7",
+	key: "1vkiza"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var ArrowUp = createLucideIcon("arrow-up", [["path", {
 	d: "m5 12 7-7 7 7",
 	key: "hav0vg"
@@ -11920,6 +11933,18 @@ var CircleX = createLucideIcon("circle-x", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Circle = createLucideIcon("circle", [["circle", {
+	cx: "12",
+	cy: "12",
+	r: "10",
+	key: "1mglay"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Clock = createLucideIcon("clock", [["path", {
 	d: "M12 6v6l4 2",
 	key: "mmk7yg"
@@ -11965,6 +11990,26 @@ var Cloud = createLucideIcon("cloud", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var CodeXml = createLucideIcon("code-xml", [
+	["path", {
+		d: "m18 16 4-4-4-4",
+		key: "1inbqp"
+	}],
+	["path", {
+		d: "m6 8-4 4 4 4",
+		key: "15zrgr"
+	}],
+	["path", {
+		d: "m14.5 4-5 16",
+		key: "e7oirm"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Copy = createLucideIcon("copy", [["rect", {
 	width: "14",
 	height: "14",
@@ -11976,6 +12021,16 @@ var Copy = createLucideIcon("copy", [["rect", {
 }], ["path", {
 	d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
 	key: "zix9uf"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Diamond = createLucideIcon("diamond", [["path", {
+	d: "M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z",
+	key: "1f1r0c"
 }]]);
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12029,6 +12084,19 @@ var EllipsisVertical = createLucideIcon("ellipsis-vertical", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Eraser = createLucideIcon("eraser", [["path", {
+	d: "M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21",
+	key: "g5wo59"
+}], ["path", {
+	d: "m5.082 11.09 8.828 8.828",
+	key: "1wx5vj"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var ExternalLink = createLucideIcon("external-link", [
 	["path", {
 		d: "M15 3h6v6",
@@ -12043,6 +12111,45 @@ var ExternalLink = createLucideIcon("external-link", [
 		key: "a6xqqp"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var EyeOff = createLucideIcon("eye-off", [
+	["path", {
+		d: "M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49",
+		key: "ct8e1f"
+	}],
+	["path", {
+		d: "M14.084 14.158a3 3 0 0 1-4.242-4.242",
+		key: "151rxh"
+	}],
+	["path", {
+		d: "M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143",
+		key: "13bj9a"
+	}],
+	["path", {
+		d: "m2 2 20 20",
+		key: "1ooewy"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Eye = createLucideIcon("eye", [["path", {
+	d: "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0",
+	key: "1nclc0"
+}], ["circle", {
+	cx: "12",
+	cy: "12",
+	r: "3",
+	key: "1v7zrd"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12269,6 +12376,42 @@ var FolderOpen = createLucideIcon("folder-open", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Frame = createLucideIcon("frame", [
+	["line", {
+		x1: "22",
+		x2: "2",
+		y1: "6",
+		y2: "6",
+		key: "15w7dq"
+	}],
+	["line", {
+		x1: "22",
+		x2: "2",
+		y1: "18",
+		y2: "18",
+		key: "1ip48p"
+	}],
+	["line", {
+		x1: "6",
+		x2: "6",
+		y1: "2",
+		y2: "22",
+		key: "a2lnyx"
+	}],
+	["line", {
+		x1: "18",
+		x2: "18",
+		y1: "2",
+		y2: "22",
+		key: "8vb6jd"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var GitBranch = createLucideIcon("git-branch", [
 	["line", {
 		x1: "6",
@@ -12366,6 +12509,30 @@ var GripVertical = createLucideIcon("grip-vertical", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Hand = createLucideIcon("hand", [
+	["path", {
+		d: "M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2",
+		key: "1fvzgz"
+	}],
+	["path", {
+		d: "M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2",
+		key: "1kc0my"
+	}],
+	["path", {
+		d: "M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8",
+		key: "10h0bg"
+	}],
+	["path", {
+		d: "M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15",
+		key: "1s1gnw"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var History = createLucideIcon("history", [
 	["path", {
 		d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8",
@@ -12378,6 +12545,49 @@ var History = createLucideIcon("history", [
 	["path", {
 		d: "M12 7v5l4 2",
 		key: "1fdv2h"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Highlighter = createLucideIcon("highlighter", [["path", {
+	d: "m9 11-6 6v3h9l3-3",
+	key: "1a3l36"
+}], ["path", {
+	d: "m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4",
+	key: "14a9rk"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ImagePlus = createLucideIcon("image-plus", [
+	["path", {
+		d: "M16 5h6",
+		key: "1vod17"
+	}],
+	["path", {
+		d: "M19 2v6",
+		key: "4bpg5p"
+	}],
+	["path", {
+		d: "M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5",
+		key: "1ue2ih"
+	}],
+	["path", {
+		d: "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21",
+		key: "1xmnt7"
+	}],
+	["circle", {
+		cx: "9",
+		cy: "9",
+		r: "2",
+		key: "af1f0g"
 	}]
 ]);
 /**
@@ -12465,29 +12675,6 @@ var LayoutGrid = createLucideIcon("layout-grid", [
 		y: "14",
 		rx: "1",
 		key: "1bb6yr"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var Link2 = createLucideIcon("link-2", [
-	["path", {
-		d: "M9 17H7A5 5 0 0 1 7 7h2",
-		key: "8i5ue5"
-	}],
-	["path", {
-		d: "M15 7h2a5 5 0 1 1 0 10h-2",
-		key: "1b9ql8"
-	}],
-	["line", {
-		x1: "8",
-		x2: "16",
-		y1: "12",
-		y2: "12",
-		key: "1jonct"
 	}]
 ]);
 /**
@@ -12643,6 +12830,30 @@ var Menu = createLucideIcon("menu", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var MessageSquareText = createLucideIcon("message-square-text", [
+	["path", {
+		d: "M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z",
+		key: "18887p"
+	}],
+	["path", {
+		d: "M7 11h10",
+		key: "1twpyw"
+	}],
+	["path", {
+		d: "M7 15h6",
+		key: "d9of3u"
+	}],
+	["path", {
+		d: "M7 7h8",
+		key: "af5zfr"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Mic = createLucideIcon("mic", [
 	["path", {
 		d: "M12 19v3",
@@ -12769,6 +12980,16 @@ var Moon = createLucideIcon("moon", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var MousePointer2 = createLucideIcon("mouse-pointer-2", [["path", {
+	d: "M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z",
+	key: "edeuup"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Palette = createLucideIcon("palette", [
 	["path", {
 		d: "M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z",
@@ -12853,6 +13074,32 @@ var PenLine = createLucideIcon("pen-line", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var PenTool = createLucideIcon("pen-tool", [
+	["path", {
+		d: "M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z",
+		key: "nt11vn"
+	}],
+	["path", {
+		d: "m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18",
+		key: "15qc1e"
+	}],
+	["path", {
+		d: "m2.3 2.3 7.286 7.286",
+		key: "1wuzzi"
+	}],
+	["circle", {
+		cx: "11",
+		cy: "11",
+		r: "2",
+		key: "xmgehs"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Pin = createLucideIcon("pin", [["path", {
 	d: "M12 17v5",
 	key: "bb1du9"
@@ -12895,6 +13142,19 @@ var Power = createLucideIcon("power", [["path", {
 }], ["path", {
 	d: "M18.4 6.6a9 9 0 1 1-12.77.04",
 	key: "obofu9"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Redo2 = createLucideIcon("redo-2", [["path", {
+	d: "m15 14 5-5-5-5",
+	key: "12vg1m"
+}], ["path", {
+	d: "M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13",
+	key: "6uklza"
 }]]);
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12991,6 +13251,32 @@ var Settings = createLucideIcon("settings", [["path", {
 	r: "3",
 	key: "1v7zrd"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Shapes = createLucideIcon("shapes", [
+	["path", {
+		d: "M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z",
+		key: "1bo67w"
+	}],
+	["rect", {
+		x: "3",
+		y: "14",
+		width: "7",
+		height: "7",
+		rx: "1",
+		key: "1bkyp8"
+	}],
+	["circle", {
+		cx: "17.5",
+		cy: "17.5",
+		r: "3.5",
+		key: "w3z12y"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -13184,6 +13470,16 @@ var Sun = createLucideIcon("sun", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Table2 = createLucideIcon("table-2", [["path", {
+	d: "M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18",
+	key: "gugj83"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Tag = createLucideIcon("tag", [["path", {
 	d: "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z",
 	key: "vktsd0"
@@ -13248,6 +13544,16 @@ var TriangleAlert = createLucideIcon("triangle-alert", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Triangle = createLucideIcon("triangle", [["path", {
+	d: "M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z",
+	key: "14u9p9"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Type = createLucideIcon("type", [
 	["path", {
 		d: "M12 4v16",
@@ -13262,6 +13568,19 @@ var Type = createLucideIcon("type", [
 		key: "s66wpe"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Undo2 = createLucideIcon("undo-2", [["path", {
+	d: "M9 14 4 9l5-5",
+	key: "102s5s"
+}], ["path", {
+	d: "M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11",
+	key: "f3b9sd"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -26974,7 +27293,7 @@ async function getWhisperTranscriber(onProgress) {
 	cachedTranscriberPromise = (async () => {
 		onProgress === null || onProgress === void 0 || onProgress("Yerel ses tanıma motoru başlatılıyor...");
 		const { pipeline, env } = await __vitePreload(async () => {
-			const { pipeline, env } = await import("./transformers.web-DH99_mfv.js");
+			const { pipeline, env } = await import("./transformers.web-BzZdolyX.js");
 			return {
 				pipeline,
 				env
@@ -27674,6 +27993,525 @@ async function triggerAttachmentOpenOrDownload(attachment, accessToken) {
 	document.body.removeChild(a);
 	window.setTimeout(() => URL.revokeObjectURL(objectUrl), 6e4);
 }
+// src/lib/diagramToolbar.ts
+var TOOLBAR_PREFS_KEY = "renknot_diagram_toolbar_v1";
+var DEFAULT_TOOL_ORDER = [
+	"search",
+	"auto",
+	"select",
+	"sticky",
+	"shape",
+	"text",
+	"connect",
+	"frame",
+	"media",
+	"draw",
+	"comment",
+	"hand",
+	"highlighter",
+	"table",
+	"code",
+	"eraser"
+];
+var DEFAULT_TOOLBAR_PREFS = {
+	order: DEFAULT_TOOL_ORDER,
+	hidden: [],
+	position: "left",
+	canvasBg: "grid",
+	snapToGrid: true
+};
+function loadToolbarPrefs() {
+	try {
+		const raw = localStorage.getItem(TOOLBAR_PREFS_KEY);
+		if (!raw) return DEFAULT_TOOLBAR_PREFS;
+		const parsed = JSON.parse(raw);
+		const validSet = new Set(DEFAULT_TOOL_ORDER);
+		const savedOrder = Array.isArray(parsed.order) ? parsed.order.filter((id) => validSet.has(id)) : [];
+		return {
+			order: [...savedOrder, ...DEFAULT_TOOL_ORDER.filter((id) => !savedOrder.includes(id))],
+			hidden: Array.isArray(parsed.hidden) ? parsed.hidden.filter((id) => validSet.has(id)) : [],
+			position: parsed.position === "bottom" ? "bottom" : "left",
+			canvasBg: parsed.canvasBg === "dots" || parsed.canvasBg === "none" ? parsed.canvasBg : "grid",
+			snapToGrid: parsed.snapToGrid !== false
+		};
+	} catch {
+		return DEFAULT_TOOLBAR_PREFS;
+	}
+}
+function saveToolbarPrefs(prefs) {
+	try {
+		localStorage.setItem(TOOLBAR_PREFS_KEY, JSON.stringify(prefs));
+	} catch {}
+}
+var STICKER_EMOJIS = [
+	"⭐",
+	"✅",
+	"🔥",
+	"💡",
+	"🚀",
+	"🎯",
+	"⚠️",
+	"📌",
+	"❤️",
+	"📊",
+	"🧠",
+	"🗓️",
+	"🔒",
+	"⚡",
+	"🏆",
+	"🎉",
+	"👀",
+	"🧩",
+	"💬",
+	"📎",
+	"🛠️",
+	"🌱",
+	"💎",
+	"🎨"
+];
+var STROKE_COLORS = [
+	"#1C1917",
+	"#EF4444",
+	"#F59E0B",
+	"#10B981",
+	"#0EA5E9",
+	"#6366F1",
+	"#EC4899",
+	"#FFFFFF"
+];
+var STRINGS$1 = {
+	tr: {
+		tools: {
+			search: "Tuvalde Ara",
+			auto: "Otomatik Oluştur",
+			select: "Seç ve Taşı (V)",
+			hand: "El / Kaydır (H)",
+			sticky: "Yapışkan Not (S)",
+			shape: "Şekiller",
+			text: "Metin (T)",
+			connect: "Ok / Bağlantı (A)",
+			frame: "Çerçeve / Bölüm (F)",
+			media: "Görsel & Çıkartma",
+			draw: "Kalem / Çizim (P)",
+			highlighter: "Fosforlu Kalem",
+			eraser: "Silgi (E)",
+			table: "Mini Tablo",
+			code: "Kod Bloğu",
+			comment: "Yorum Pini (C)"
+		},
+		searchPlaceholder: "Düğüm, not, metin veya yorum ara...",
+		noSearchMatches: "Eşleşme bulunamadı",
+		customizeTitle: "Araç Çubuğunu Özelleştir",
+		customizeTooltip: "Araç çubuğunu özelleştir",
+		dockPosition: "Konum",
+		dockLeft: "Sol",
+		dockBottom: "Alt",
+		canvasBgLabel: "Arka Plan",
+		bgGrid: "Kareli",
+		bgDots: "Noktalı",
+		bgNone: "Düz",
+		snapToGrid: "Izgaraya yapıştır",
+		visibleToolsLabel: "Araçlar (Gizle / Sırala)",
+		resetToolbar: "Varsayılana Sıfırla",
+		shapeTriangle: "Üçgen",
+		shapeSticky: "Yapışkan",
+		shapeText: "Metin",
+		shapeFrame: "Çerçeve",
+		shapeTable: "Tablo",
+		shapeCode: "Kod",
+		mediaTabUpload: "Görsel Yükle",
+		mediaTabSticker: "Çıkartma",
+		uploadImageBtn: "Bilgisayardan Görsel Seç",
+		strokeColorLabel: "Çizgi Rengi",
+		strokeWidthLabel: "Kalınlık",
+		clearStrokes: "Çizimleri Temizle",
+		undo: "Geri Al (Ctrl+Z)",
+		redo: "Yinele (Ctrl+Y)",
+		duplicate: "Çoğalt",
+		bringForward: "Öne Getir",
+		sendBackward: "Arkaya Gönder",
+		fontSizeLabel: "Yazı Boyutu",
+		stickyDefault: "Yapışkan not...",
+		textDefault: "Başlık veya metin",
+		frameDefault: "Bölüm Başlığı",
+		codeDefault: "// kod veya formül\nconst sonuc = 1 + 2;",
+		tableHeaderA: "Başlık",
+		tableHeaderB: "Durum",
+		tableCellPlaceholder: "Hücre",
+		addRow: "+ Satır",
+		addCol: "+ Sütun",
+		commentTitle: "Yorum Pini",
+		commentPlaceholder: "Bu alan hakkında not veya yorum yazın...",
+		commentResolved: "Çözüldü",
+		commentResolve: "Çözüldü İşaretle",
+		commentReopen: "Yeniden Aç",
+		commentHint: "Yorum pini eklemek için tuvalde bir yere tıklayın.",
+		drawHint: "Serbest çizim yapmak için tuvalde sürükleyin.",
+		highlighterHint: "Vurgulamak için tuvalde sürükleyin.",
+		eraserHint: "Silmek istediğiniz çizim, kutu veya yorum pinine tıklayın.",
+		handHint: "Tuvali kaydırmak için sürükleyin.",
+		placeHint: (label) => `“${label}” eklemek için tuvalde bir yere tıklayın.`,
+		resizeHandleTitle: "Boyutlandırmak için sürükleyin",
+		imageTooLarge: "Görsel işlenemedi veya çok büyük (en fazla 4 MB).",
+		widthLabel: "Genişlik",
+		heightLabel: "Yükseklik"
+	},
+	en: {
+		tools: {
+			search: "Find on Canvas",
+			auto: "Auto Generate",
+			select: "Select & Move (V)",
+			hand: "Hand / Pan (H)",
+			sticky: "Sticky Note (S)",
+			shape: "Shapes",
+			text: "Text (T)",
+			connect: "Arrow / Connector (A)",
+			frame: "Frame / Section (F)",
+			media: "Image & Sticker",
+			draw: "Pen / Draw (P)",
+			highlighter: "Highlighter",
+			eraser: "Eraser (E)",
+			table: "Mini Table",
+			code: "Code Block",
+			comment: "Comment Pin (C)"
+		},
+		searchPlaceholder: "Search nodes, stickies, text, comments...",
+		noSearchMatches: "No matches found",
+		customizeTitle: "Customize Toolbar",
+		customizeTooltip: "Customize toolbar",
+		dockPosition: "Position",
+		dockLeft: "Left",
+		dockBottom: "Bottom",
+		canvasBgLabel: "Background",
+		bgGrid: "Grid",
+		bgDots: "Dots",
+		bgNone: "Blank",
+		snapToGrid: "Snap to grid",
+		visibleToolsLabel: "Tools (Show / Reorder)",
+		resetToolbar: "Reset Defaults",
+		shapeTriangle: "Triangle",
+		shapeSticky: "Sticky",
+		shapeText: "Text",
+		shapeFrame: "Frame",
+		shapeTable: "Table",
+		shapeCode: "Code",
+		mediaTabUpload: "Upload Image",
+		mediaTabSticker: "Stickers",
+		uploadImageBtn: "Choose Image from Device",
+		strokeColorLabel: "Stroke Color",
+		strokeWidthLabel: "Thickness",
+		clearStrokes: "Clear Drawings",
+		undo: "Undo (Ctrl+Z)",
+		redo: "Redo (Ctrl+Y)",
+		duplicate: "Duplicate",
+		bringForward: "Bring Forward",
+		sendBackward: "Send Backward",
+		fontSizeLabel: "Font Size",
+		stickyDefault: "Sticky note...",
+		textDefault: "Heading or text",
+		frameDefault: "Section Title",
+		codeDefault: "// code or formula\nconst total = 1 + 2;",
+		tableHeaderA: "Item",
+		tableHeaderB: "Status",
+		tableCellPlaceholder: "Cell",
+		addRow: "+ Row",
+		addCol: "+ Col",
+		commentTitle: "Comment Pin",
+		commentPlaceholder: "Write a note or comment here...",
+		commentResolved: "Resolved",
+		commentResolve: "Mark Resolved",
+		commentReopen: "Reopen",
+		commentHint: "Click anywhere on the canvas to drop a comment pin.",
+		drawHint: "Drag on the canvas to draw freehand.",
+		highlighterHint: "Drag on the canvas to highlight.",
+		eraserHint: "Click any stroke, node, or comment to remove it.",
+		handHint: "Drag to pan the canvas.",
+		placeHint: (label) => `Click anywhere on the canvas to place “${label}”.`,
+		resizeHandleTitle: "Drag to resize",
+		imageTooLarge: "Image could not be loaded or is too large (max 4 MB).",
+		widthLabel: "Width",
+		heightLabel: "Height"
+	},
+	de: {
+		tools: {
+			search: "Auf Leinwand suchen",
+			auto: "Automatisch erstellen",
+			select: "Auswählen (V)",
+			hand: "Hand / Verschieben (H)",
+			sticky: "Haftnotiz (S)",
+			shape: "Formen",
+			text: "Text (T)",
+			connect: "Pfeil / Verbindung (A)",
+			frame: "Rahmen / Bereich (F)",
+			media: "Bild & Sticker",
+			draw: "Stift / Zeichnen (P)",
+			highlighter: "Textmarker",
+			eraser: "Radierer (E)",
+			table: "Mini-Tabelle",
+			code: "Code-Block",
+			comment: "Kommentar-Pin (C)"
+		},
+		searchPlaceholder: "Knoten, Text oder Kommentar suchen...",
+		noSearchMatches: "Keine Treffer",
+		customizeTitle: "Werkzeugleiste anpassen",
+		customizeTooltip: "Werkzeugleiste anpassen",
+		dockPosition: "Position",
+		dockLeft: "Links",
+		dockBottom: "Unten",
+		canvasBgLabel: "Hintergrund",
+		bgGrid: "Raster",
+		bgDots: "Punkte",
+		bgNone: "Leer",
+		snapToGrid: "Am Raster ausrichten",
+		visibleToolsLabel: "Werkzeuge (Ein-/Ausblenden & Sortieren)",
+		resetToolbar: "Standard wiederherstellen",
+		shapeTriangle: "Dreieck",
+		shapeSticky: "Haftnotiz",
+		shapeText: "Text",
+		shapeFrame: "Rahmen",
+		shapeTable: "Tabelle",
+		shapeCode: "Code",
+		mediaTabUpload: "Bild hochladen",
+		mediaTabSticker: "Sticker",
+		uploadImageBtn: "Bild vom Gerät wählen",
+		strokeColorLabel: "Linienfarbe",
+		strokeWidthLabel: "Stärke",
+		clearStrokes: "Zeichnungen löschen",
+		undo: "Rückgängig (Strg+Z)",
+		redo: "Wiederholen (Strg+Y)",
+		duplicate: "Duplizieren",
+		bringForward: "Nach vorne",
+		sendBackward: "Nach hinten",
+		fontSizeLabel: "Schriftgröße",
+		stickyDefault: "Haftnotiz...",
+		textDefault: "Überschrift oder Text",
+		frameDefault: "Bereichstitel",
+		codeDefault: "// Code oder Formel\nconst summe = 1 + 2;",
+		tableHeaderA: "Punkt",
+		tableHeaderB: "Status",
+		tableCellPlaceholder: "Zelle",
+		addRow: "+ Zeile",
+		addCol: "+ Spalte",
+		commentTitle: "Kommentar-Pin",
+		commentPlaceholder: "Notiz oder Kommentar schreiben...",
+		commentResolved: "Erledigt",
+		commentResolve: "Als erledigt markieren",
+		commentReopen: "Wieder öffnen",
+		commentHint: "Klicken Sie auf die Leinwand, um einen Kommentar zu setzen.",
+		drawHint: "Auf der Leinwand ziehen, um frei zu zeichnen.",
+		highlighterHint: "Ziehen, um Bereiche zu markieren.",
+		eraserHint: "Auf Zeichnung, Element oder Kommentar klicken zum Löschen.",
+		handHint: "Ziehen, um die Leinwand zu verschieben.",
+		placeHint: (label) => `Klicken Sie auf die Leinwand für „${label}“.`,
+		resizeHandleTitle: "Zum Ändern der Größe ziehen",
+		imageTooLarge: "Bild zu groß oder ungültig (max. 4 MB).",
+		widthLabel: "Breite",
+		heightLabel: "Höhe"
+	},
+	fr: {
+		tools: {
+			search: "Rechercher",
+			auto: "Générer automatiquement",
+			select: "Sélectionner (V)",
+			hand: "Main / Déplacer (H)",
+			sticky: "Post-it (S)",
+			shape: "Formes",
+			text: "Texte (T)",
+			connect: "Flèche / Lien (A)",
+			frame: "Cadre / Section (F)",
+			media: "Image & Sticker",
+			draw: "Stylo / Dessin (P)",
+			highlighter: "Surligneur",
+			eraser: "Gomme (E)",
+			table: "Mini-tableau",
+			code: "Bloc de code",
+			comment: "Commentaire (C)"
+		},
+		searchPlaceholder: "Chercher nœuds, textes ou commentaires...",
+		noSearchMatches: "Aucun résultat",
+		customizeTitle: "Personnaliser la barre d’outils",
+		customizeTooltip: "Personnaliser les outils",
+		dockPosition: "Position",
+		dockLeft: "Gauche",
+		dockBottom: "Bas",
+		canvasBgLabel: "Arrière-plan",
+		bgGrid: "Grille",
+		bgDots: "Points",
+		bgNone: "Vide",
+		snapToGrid: "Aligner sur la grille",
+		visibleToolsLabel: "Outils (Afficher / Réorganiser)",
+		resetToolbar: "Réinitialiser",
+		shapeTriangle: "Triangle",
+		shapeSticky: "Post-it",
+		shapeText: "Texte",
+		shapeFrame: "Cadre",
+		shapeTable: "Tableau",
+		shapeCode: "Code",
+		mediaTabUpload: "Importer une image",
+		mediaTabSticker: "Stickers",
+		uploadImageBtn: "Choisir une image",
+		strokeColorLabel: "Couleur du trait",
+		strokeWidthLabel: "Épaisseur",
+		clearStrokes: "Effacer les dessins",
+		undo: "Annuler (Ctrl+Z)",
+		redo: "Rétablir (Ctrl+Y)",
+		duplicate: "Dupliquer",
+		bringForward: "Mettre devant",
+		sendBackward: "Mettre derrière",
+		fontSizeLabel: "Taille du texte",
+		stickyDefault: "Note adhésive...",
+		textDefault: "Titre ou texte",
+		frameDefault: "Titre de section",
+		codeDefault: "// code ou formule\nconst total = 1 + 2;",
+		tableHeaderA: "Élément",
+		tableHeaderB: "Statut",
+		tableCellPlaceholder: "Cellule",
+		addRow: "+ Ligne",
+		addCol: "+ Colonne",
+		commentTitle: "Commentaire",
+		commentPlaceholder: "Écrivez un commentaire ici...",
+		commentResolved: "Résolu",
+		commentResolve: "Marquer résolu",
+		commentReopen: "Rouvrir",
+		commentHint: "Cliquez sur le canevas pour placer un commentaire.",
+		drawHint: "Glissez sur le canevas pour dessiner.",
+		highlighterHint: "Glissez pour surligner.",
+		eraserHint: "Cliquez sur un trait, élément ou commentaire pour supprimer.",
+		handHint: "Glissez pour déplacer le canevas.",
+		placeHint: (label) => `Cliquez sur le canevas pour placer « ${label} ».`,
+		resizeHandleTitle: "Glisser pour redimensionner",
+		imageTooLarge: "Image invalide ou trop lourde (max 4 Mo).",
+		widthLabel: "Largeur",
+		heightLabel: "Hauteur"
+	},
+	es: {
+		tools: {
+			search: "Buscar en lienzo",
+			auto: "Generar automáticamente",
+			select: "Seleccionar (V)",
+			hand: "Mano / Mover (H)",
+			sticky: "Nota adhesiva (S)",
+			shape: "Formas",
+			text: "Texto (T)",
+			connect: "Flecha / Conector (A)",
+			frame: "Marco / Sección (F)",
+			media: "Imagen y Sticker",
+			draw: "Lápiz / Dibujo (P)",
+			highlighter: "Resaltador",
+			eraser: "Borrador (E)",
+			table: "Mini tabla",
+			code: "Bloque de código",
+			comment: "Comentario (C)"
+		},
+		searchPlaceholder: "Buscar nodos, notas, textos o comentarios...",
+		noSearchMatches: "Sin resultados",
+		customizeTitle: "Personalizar barra de herramientas",
+		customizeTooltip: "Personalizar herramientas",
+		dockPosition: "Posición",
+		dockLeft: "Izquierda",
+		dockBottom: "Abajo",
+		canvasBgLabel: "Fondo",
+		bgGrid: "Cuadrícula",
+		bgDots: "Puntos",
+		bgNone: "Blanco",
+		snapToGrid: "Ajustar a cuadrícula",
+		visibleToolsLabel: "Herramientas (Mostrar / Ordenar)",
+		resetToolbar: "Restablecer",
+		shapeTriangle: "Triángulo",
+		shapeSticky: "Adhesiva",
+		shapeText: "Texto",
+		shapeFrame: "Marco",
+		shapeTable: "Tabla",
+		shapeCode: "Código",
+		mediaTabUpload: "Subir imagen",
+		mediaTabSticker: "Stickers",
+		uploadImageBtn: "Elegir imagen del dispositivo",
+		strokeColorLabel: "Color de trazo",
+		strokeWidthLabel: "Grosor",
+		clearStrokes: "Borrar dibujos",
+		undo: "Deshacer (Ctrl+Z)",
+		redo: "Rehacer (Ctrl+Y)",
+		duplicate: "Duplicar",
+		bringForward: "Traer al frente",
+		sendBackward: "Enviar atrás",
+		fontSizeLabel: "Tamaño de fuente",
+		stickyDefault: "Nota adhesiva...",
+		textDefault: "Título o texto",
+		frameDefault: "Título de sección",
+		codeDefault: "// código o fórmula\nconst total = 1 + 2;",
+		tableHeaderA: "Elemento",
+		tableHeaderB: "Estado",
+		tableCellPlaceholder: "Celda",
+		addRow: "+ Fila",
+		addCol: "+ Col.",
+		commentTitle: "Comentario",
+		commentPlaceholder: "Escribe una nota o comentario aquí...",
+		commentResolved: "Resuelto",
+		commentResolve: "Marcar resuelto",
+		commentReopen: "Reabrir",
+		commentHint: "Haz clic en el lienzo para añadir un comentario.",
+		drawHint: "Arrastra sobre el lienzo para dibujar.",
+		highlighterHint: "Arrastra para resaltar.",
+		eraserHint: "Haz clic en un trazo, elemento o comentario para borrar.",
+		handHint: "Arrastra para mover el lienzo.",
+		placeHint: (label) => `Haz clic en el lienzo para colocar “${label}”.`,
+		resizeHandleTitle: "Arrastra para redimensionar",
+		imageTooLarge: "Imagen inválida o muy grande (máx. 4 MB).",
+		widthLabel: "Ancho",
+		heightLabel: "Alto"
+	}
+};
+function getDiagramToolbarStrings(lang) {
+	return STRINGS$1[resolveLanguage(lang)];
+}
+function buildStrokePath(points) {
+	if (points.length === 0) return "";
+	if (points.length === 1) {
+		const p = points[0];
+		return `M ${p.x} ${p.y} L ${p.x + .1} ${p.y + .1}`;
+	}
+	let d = `M ${points[0].x} ${points[0].y}`;
+	for (let i = 1; i < points.length - 1; i++) {
+		const midX = (points[i].x + points[i + 1].x) / 2;
+		const midY = (points[i].y + points[i + 1].y) / 2;
+		d += ` Q ${points[i].x} ${points[i].y} ${midX} ${midY}`;
+	}
+	const last = points[points.length - 1];
+	d += ` L ${last.x} ${last.y}`;
+	return d;
+}
+function compressDiagramImage(file, maxDim = 900) {
+	return new Promise((resolve, reject) => {
+		if (file.size > 4194304) {
+			reject(/* @__PURE__ */ new Error("Image too large"));
+			return;
+		}
+		const reader = new FileReader();
+		reader.onerror = () => reject(/* @__PURE__ */ new Error("Read failed"));
+		reader.onload = () => {
+			const dataUrl = String(reader.result || "");
+			const img = new Image();
+			img.onerror = () => resolve(dataUrl);
+			img.onload = () => {
+				const scale = Math.min(1, maxDim / Math.max(img.width, img.height, 1));
+				const w = Math.max(1, Math.round(img.width * scale));
+				const h = Math.max(1, Math.round(img.height * scale));
+				const canvas = document.createElement("canvas");
+				canvas.width = w;
+				canvas.height = h;
+				const ctx = canvas.getContext("2d");
+				if (!ctx) {
+					resolve(dataUrl);
+					return;
+				}
+				ctx.drawImage(img, 0, 0, w, h);
+				resolve(canvas.toDataURL(file.type === "image/png" ? "image/png" : "image/jpeg", .82));
+			};
+			img.src = dataUrl;
+		};
+		reader.readAsDataURL(file);
+	});
+}
 // src/lib/diagramAuto.ts
 var COLOR_ROTATION = [
 	"blue",
@@ -27856,11 +28694,23 @@ function layoutDiagramNodes(nodes, edges, mode) {
 		};
 	});
 }
+var NON_FLOW_SHAPES = /* @__PURE__ */ new Set([
+	"frame",
+	"text",
+	"sticker",
+	"image",
+	"sticky",
+	"table",
+	"code"
+]);
 function applyAutoLayout(diagram, mode) {
+	const flowNodes = diagram.nodes.filter((n) => !NON_FLOW_SHAPES.has(n.shape));
+	const freeNodes = diagram.nodes.filter((n) => NON_FLOW_SHAPES.has(n.shape));
+	const laidOut = layoutDiagramNodes(flowNodes, diagram.edges, mode);
 	return {
 		...diagram,
 		layout: mode,
-		nodes: layoutDiagramNodes(diagram.nodes, diagram.edges, mode),
+		nodes: [...freeNodes, ...laidOut],
 		updatedAt: Date.now()
 	};
 }
@@ -28062,18 +28912,107 @@ function escapeXml(str) {
 	return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
 function buildDiagramSvgString(diagram, isDark) {
-	if (diagram.nodes.length === 0) return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400"><rect width="100%" height="100%" fill="${isDark ? "#050505" : "#FAF9F6"}"/></svg>`;
+	var _diagram$strokes, _diagram$comments;
+	const strokes = (_diagram$strokes = diagram.strokes) !== null && _diagram$strokes !== void 0 ? _diagram$strokes : [];
+	const comments = (_diagram$comments = diagram.comments) !== null && _diagram$comments !== void 0 ? _diagram$comments : [];
+	if (diagram.nodes.length === 0 && strokes.length === 0 && comments.length === 0) return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400"><rect width="100%" height="100%" fill="${isDark ? "#050505" : "#FAF9F6"}"/></svg>`;
+	const xs = [];
+	const ys = [];
+	for (const n of diagram.nodes) {
+		xs.push(n.x, n.x + n.width);
+		ys.push(n.y, n.y + n.height);
+	}
+	for (const st of strokes) for (const p of st.points) {
+		xs.push(p.x - st.width, p.x + st.width);
+		ys.push(p.y - st.width, p.y + st.width);
+	}
+	for (const c of comments) {
+		xs.push(c.x - 24, c.x + 24);
+		ys.push(c.y - 24, c.y + 24);
+	}
 	const pad = 60;
-	const minX = Math.min(...diagram.nodes.map((n) => n.x)) - pad;
-	const minY = Math.min(...diagram.nodes.map((n) => n.y)) - pad;
-	const maxX = Math.max(...diagram.nodes.map((n) => n.x + n.width)) + pad;
-	const maxY = Math.max(...diagram.nodes.map((n) => n.y + n.height)) + pad;
+	const minX = (xs.length ? Math.min(...xs) : 0) - pad;
+	const minY = (ys.length ? Math.min(...ys) : 0) - pad;
+	const maxX = (xs.length ? Math.max(...xs) : 800) + pad;
+	const maxY = (ys.length ? Math.max(...ys) : 400) + pad;
 	const w = Math.max(320, maxX - minX);
 	const h = Math.max(240, maxY - minY);
-	const bg = isDark ? "#050505" : "#FAF9F6";
+	const bg = isDark ? "#050507" : "#FFFFFF";
 	const strokeEdge = isDark ? "#A8A29E" : "#57534E";
 	const textFill = isDark ? "#F5F5F4" : "#1C1917";
 	const nodeMap = new Map(diagram.nodes.map((n) => [n.id, n]));
+	const sortedNodes = [...diagram.nodes].sort((a, b) => {
+		var _a$zIndex, _a$zIndex2, _b$zIndex, _b$zIndex2;
+		return (a.shape === "frame" ? (_a$zIndex = a.zIndex) !== null && _a$zIndex !== void 0 ? _a$zIndex : -10 : (_a$zIndex2 = a.zIndex) !== null && _a$zIndex2 !== void 0 ? _a$zIndex2 : 0) - (b.shape === "frame" ? (_b$zIndex = b.zIndex) !== null && _b$zIndex !== void 0 ? _b$zIndex : -10 : (_b$zIndex2 = b.zIndex) !== null && _b$zIndex2 !== void 0 ? _b$zIndex2 : 0);
+	});
+	const renderNode = (n) => {
+		var _n$fontSize;
+		const theme = getNoteColorTheme(n.color);
+		const fill = isDark ? "#141416" : "#FFFFFF";
+		const stroke = theme.swatch;
+		const cx = n.x + n.width / 2;
+		const cy = n.y + n.height / 2;
+		const fs = (_n$fontSize = n.fontSize) !== null && _n$fontSize !== void 0 ? _n$fontSize : 13;
+		if (n.shape === "frame") {
+			const fBg = isDark ? "rgba(255,255,255,0.03)" : "rgba(28,25,23,0.03)";
+			return `<g>
+        <rect x="${n.x}" y="${n.y}" width="${n.width}" height="${n.height}" rx="12" fill="${fBg}" stroke="${stroke}" stroke-width="2" stroke-dasharray="6 4" />
+        <text x="${n.x + 12}" y="${n.y + 22}" font-family="sans-serif" font-size="13" font-weight="700" fill="${textFill}">${escapeXml(n.label)}</text>
+      </g>`;
+		}
+		if (n.shape === "sticky") {
+			const bgHex = isDark ? "#27272A" : theme.swatch;
+			const fgHex = isDark ? "#FAFAFA" : "#1C1917";
+			const fold = 18;
+			const textEls = (n.label || "").split("\n").slice(0, 6).map((ln, i) => `<text x="${n.x + 12}" y="${n.y + 26 + i * (fs + 5)}" font-family="sans-serif" font-size="${fs}" font-weight="500" fill="${fgHex}">${escapeXml(ln)}</text>`).join("");
+			return `<g>
+        <polygon points="${n.x},${n.y} ${n.x + n.width},${n.y} ${n.x + n.width},${n.y + n.height - fold} ${n.x + n.width - fold},${n.y + n.height} ${n.x},${n.y + n.height}" fill="${bgHex}" stroke="${isDark ? stroke : "rgba(0,0,0,0.12)"}" stroke-width="1.5" />
+        <polygon points="${n.x + n.width - fold},${n.y + n.height} ${n.x + n.width - fold},${n.y + n.height - fold} ${n.x + n.width},${n.y + n.height - fold}" fill="rgba(0,0,0,0.16)" />
+        ${textEls}
+      </g>`;
+		}
+		if (n.shape === "text") return (n.label || "").split("\n").map((ln, i) => `<text x="${n.x + 6}" y="${n.y + fs + 6 + i * (fs + 6)}" font-family="sans-serif" font-size="${fs}" font-weight="600" fill="${n.color === "gray" ? textFill : stroke}">${escapeXml(ln)}</text>`).join("");
+		if (n.shape === "sticker") {
+			const eSize = Math.min(n.width, n.height) * .72;
+			return `<text x="${cx}" y="${cy + eSize * .32}" text-anchor="middle" font-size="${Math.round(eSize)}">${escapeXml(n.label)}</text>`;
+		}
+		if (n.shape === "image" && n.imageDataUrl) return `<image href="${escapeXml(n.imageDataUrl)}" x="${n.x}" y="${n.y}" width="${n.width}" height="${n.height}" preserveAspectRatio="xMidYMid meet" />`;
+		if (n.shape === "code") {
+			const tEls = (n.label || "").split("\n").slice(0, 12).map((ln, i) => `<text x="${n.x + 12}" y="${n.y + 24 + i * 16}" font-family="monospace" font-size="11.5" fill="#E4E4E7">${escapeXml(ln)}</text>`).join("");
+			return `<g>
+        <rect x="${n.x}" y="${n.y}" width="${n.width}" height="${n.height}" rx="10" fill="#18181B" stroke="${stroke}" stroke-width="1.5" />
+        ${tEls}
+      </g>`;
+		}
+		if (n.shape === "table" && n.tableData && n.tableData.length > 0) {
+			const rows = n.tableData.length;
+			const cols = Math.max(1, n.tableData[0].length);
+			const rowH = n.height / rows;
+			const colW = n.width / cols;
+			let cells = "";
+			for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+				var _n$tableData$r$c, _n$tableData$r;
+				const rx = n.x + c * colW;
+				const ry = n.y + r * rowH;
+				const val = (_n$tableData$r$c = (_n$tableData$r = n.tableData[r]) === null || _n$tableData$r === void 0 ? void 0 : _n$tableData$r[c]) !== null && _n$tableData$r$c !== void 0 ? _n$tableData$r$c : "";
+				cells += `<rect x="${rx}" y="${ry}" width="${colW}" height="${rowH}" fill="${r === 0 ? isDark ? "#27272A" : "#F5F5F4" : fill}" stroke="${isDark ? "#3F3F46" : "#D6D3D1"}" stroke-width="1" />`;
+				cells += `<text x="${rx + 8}" y="${ry + rowH / 2 + 4}" font-family="sans-serif" font-size="11.5" font-weight="${r === 0 ? "700" : "400"}" fill="${textFill}">${escapeXml(val)}</text>`;
+			}
+			return `<g>${cells}</g>`;
+		}
+		let shapeSvg = "";
+		if (n.shape === "ellipse") shapeSvg = `<ellipse cx="${cx}" cy="${cy}" rx="${n.width / 2}" ry="${n.height / 2}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
+		else if (n.shape === "diamond") shapeSvg = `<polygon points="${`${cx},${n.y} ${n.x + n.width},${cy} ${cx},${n.y + n.height} ${n.x},${cy}`}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
+		else if (n.shape === "triangle") shapeSvg = `<polygon points="${`${cx},${n.y} ${n.x + n.width},${n.y + n.height} ${n.x},${n.y + n.height}`}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
+		else {
+			const rx = n.shape === "rounded" ? 16 : 6;
+			shapeSvg = `<rect x="${n.x}" y="${n.y}" width="${n.width}" height="${n.height}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
+		}
+		const labelY = n.shape === "triangle" ? n.y + n.height * .68 : cy + 4;
+		return `${shapeSvg}<text x="${cx}" y="${labelY}" text-anchor="middle" font-family="sans-serif" font-size="${fs}" font-weight="600" fill="${textFill}">${escapeXml(n.label)}</text>`;
+	};
+	const framesSvg = sortedNodes.filter((n) => n.shape === "frame").map(renderNode).join("\n");
+	const regularNodesSvg = sortedNodes.filter((n) => n.shape !== "frame").map(renderNode).join("\n");
 	return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${minX} ${minY} ${w} ${h}">
   <defs>
@@ -28082,6 +29021,7 @@ function buildDiagramSvgString(diagram, isDark) {
     </marker>
   </defs>
   <rect x="${minX}" y="${minY}" width="${w}" height="${h}" fill="${bg}" />
+  ${framesSvg}
   ${diagram.edges.map((e) => {
 		const s = nodeMap.get(e.source);
 		const t = nodeMap.get(e.target);
@@ -28095,20 +29035,17 @@ function buildDiagramSvgString(diagram, isDark) {
 		const lbl = e.label ? `<text x="${mx}" y="${my - 6}" text-anchor="middle" font-family="sans-serif" font-size="11" fill="${strokeEdge}">${escapeXml(e.label)}</text>` : "";
 		return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${strokeEdge}" stroke-width="2" marker-end="url(#arrow)" />${lbl}`;
 	}).join("\n")}
-  ${diagram.nodes.map((n) => {
-		const theme = getNoteColorTheme(n.color);
-		const fill = isDark ? "#141416" : "#FFFFFF";
-		const stroke = theme.swatch;
-		const cx = n.x + n.width / 2;
-		const cy = n.y + n.height / 2;
-		let shapeSvg = "";
-		if (n.shape === "ellipse") shapeSvg = `<ellipse cx="${cx}" cy="${cy}" rx="${n.width / 2}" ry="${n.height / 2}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
-		else if (n.shape === "diamond") shapeSvg = `<polygon points="${`${cx},${n.y} ${n.x + n.width},${cy} ${cx},${n.y + n.height} ${n.x},${cy}`}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
-		else {
-			const rx = n.shape === "rounded" ? 16 : 6;
-			shapeSvg = `<rect x="${n.x}" y="${n.y}" width="${n.width}" height="${n.height}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
-		}
-		return `${shapeSvg}<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="${textFill}">${escapeXml(n.label)}</text>`;
+  ${regularNodesSvg}
+  ${strokes.map((st) => {
+		var _st$opacity;
+		return `<path d="${buildStrokePath(st.points)}" fill="none" stroke="${escapeXml(st.color)}" stroke-width="${st.width}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="${(_st$opacity = st.opacity) !== null && _st$opacity !== void 0 ? _st$opacity : st.highlighter ? .35 : 1}" />`;
+	}).join("\n")}
+  ${comments.map((c, idx) => {
+		const fill = c.resolved ? "#10B981" : getNoteColorTheme(c.color).swatch;
+		return `<g>
+        <circle cx="${c.x}" cy="${c.y}" r="14" fill="${fill}" stroke="#FFFFFF" stroke-width="2" />
+        <text x="${c.x}" y="${c.y + 4}" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#1C1917">${idx + 1}</text>
+      </g>`;
 	}).join("\n")}
 </svg>`;
 }
@@ -29145,7 +30082,7 @@ function isWebPwaRuntime() {
 }
 function getCurrentWebBuildId() {
 	try {
-		return "1.3.0-1798187715516";
+		return "1.3.0-1798191171731";
 	} catch {
 		return "dev";
 	}
@@ -34824,28 +35761,524 @@ var ProjectFormModal = ({ editing, name, description, color, language, onChangeN
 		})
 	});
 };
+// src/components/DiagramToolbar.tsx
+var SHAPE_OPTIONS = [
+	{
+		shape: "rect",
+		icon: Square
+	},
+	{
+		shape: "rounded",
+		icon: Square
+	},
+	{
+		shape: "ellipse",
+		icon: Circle
+	},
+	{
+		shape: "diamond",
+		icon: Diamond
+	},
+	{
+		shape: "triangle",
+		icon: Triangle
+	}
+];
+function renderToolIcon(tool, className = "w-[18px] h-[18px]") {
+	switch (tool) {
+		case "search": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className });
+		case "auto": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className });
+		case "select": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MousePointer2, { className });
+		case "hand": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Hand, { className });
+		case "sticky": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StickyNote, { className });
+		case "shape": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Shapes, { className });
+		case "text": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Type, { className });
+		case "connect": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { className });
+		case "frame": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Frame, { className });
+		case "media": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ImagePlus, { className });
+		case "draw": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PenTool, { className });
+		case "highlighter": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Highlighter, { className });
+		case "eraser": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eraser, { className });
+		case "table": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Table2, { className });
+		case "code": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CodeXml, { className });
+		case "comment": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquareText, { className });
+	}
+}
+var DiagramToolbar = ({ activeTool, selectedShape, strokeColor, strokeWidth, prefs, nodes, comments, hasStrokes, language, onSelectTool, onOpenAutoModal, onSelectShape, onPickSticker, onUploadImage, onStrokeColorChange, onStrokeWidthChange, onClearStrokes, onUpdatePrefs, onFocusNode, onFocusComment }) => {
+	const s = getDiagramToolbarStrings(language);
+	const [openPopover, setOpenPopover] = (0, import_react.useState)(null);
+	const [searchTerm, setSearchTerm] = (0, import_react.useState)("");
+	const [mediaTab, setMediaTab] = (0, import_react.useState)("sticker");
+	const fileInputRef = (0, import_react.useRef)(null);
+	const visibleTools = prefs.order.filter((id) => !prefs.hidden.includes(id));
+	const isBottom = prefs.position === "bottom";
+	const handleToolClick = (id) => {
+		if (id === "auto") {
+			setOpenPopover(null);
+			onOpenAutoModal();
+			return;
+		}
+		if (id === "search") {
+			setOpenPopover((p) => p === "search" ? null : "search");
+			return;
+		}
+		if (id === "shape") {
+			onSelectTool("shape");
+			setOpenPopover((p) => p === "shape" ? null : "shape");
+			return;
+		}
+		if (id === "media") {
+			setOpenPopover((p) => p === "media" ? null : "media");
+			return;
+		}
+		if (id === "draw" || id === "highlighter") {
+			onSelectTool(id);
+			setOpenPopover((p) => p === "draw" ? null : "draw");
+			return;
+		}
+		setOpenPopover(null);
+		onSelectTool(id);
+	};
+	const toggleHidden = (id) => {
+		const hiddenSet = new Set(prefs.hidden);
+		if (hiddenSet.has(id)) hiddenSet.delete(id);
+		else {
+			if (id === "select") return;
+			hiddenSet.add(id);
+		}
+		onUpdatePrefs({
+			...prefs,
+			hidden: Array.from(hiddenSet)
+		});
+	};
+	const moveTool = (id, dir) => {
+		const idx = prefs.order.indexOf(id);
+		const target = idx + dir;
+		if (idx < 0 || target < 0 || target >= prefs.order.length) return;
+		const nextOrder = [...prefs.order];
+		[nextOrder[idx], nextOrder[target]] = [nextOrder[target], nextOrder[idx]];
+		onUpdatePrefs({
+			...prefs,
+			order: nextOrder
+		});
+	};
+	const query = searchTerm.trim().toLowerCase();
+	const matchedNodes = query ? nodes.filter((n) => (n.label || "").toLowerCase().includes(query)) : [];
+	const matchedComments = query ? comments.filter((c) => (c.text || "").toLowerCase().includes(query)) : [];
+	const popoverPosClass = isBottom ? "bottom-16 left-1/2 -translate-x-1/2" : "left-14 top-2";
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+			ref: fileInputRef,
+			type: "file",
+			accept: "image/*",
+			className: "hidden",
+			onChange: (e) => {
+				var _e$target$files;
+				const file = (_e$target$files = e.target.files) === null || _e$target$files === void 0 ? void 0 : _e$target$files[0];
+				if (file) {
+					onUploadImage(file);
+					setOpenPopover(null);
+				}
+				e.target.value = "";
+			}
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			onPointerDown: (e) => e.stopPropagation(),
+			onWheel: (e) => e.stopPropagation(),
+			className: `absolute z-30 flex ${isBottom ? "bottom-3 left-3 right-16 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 flex-row items-center overflow-x-auto max-w-[calc(100%-5rem)]" : "top-3 left-3 bottom-3 flex-col items-center overflow-y-auto max-h-[calc(100%-1.5rem)]"} gap-0.5 p-1 rounded-xl bg-white/95 dark:bg-[#111114]/95 border border-stone-200 dark:border-white/15 shadow-lg backdrop-blur-sm`,
+			children: [
+				visibleTools.map((toolId) => {
+					const isSearch = toolId === "search";
+					const isAuto = toolId === "auto";
+					const isActive = activeTool === toolId || isSearch && openPopover === "search" || toolId === "media" && openPopover === "media";
+					let btnClass = "text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10";
+					if (isSearch) btnClass = openPopover === "search" ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "bg-stone-800 dark:bg-stone-800 text-white hover:bg-stone-700";
+					else if (isAuto) btnClass = "text-blue-600 dark:text-sky-400 hover:bg-blue-50 dark:hover:bg-sky-950/40";
+					else if (isActive) btnClass = "bg-stone-200/90 dark:bg-amber-400/20 text-stone-950 dark:text-amber-300 ring-1 ring-stone-300 dark:ring-amber-400/50";
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => handleToolClick(toolId),
+						title: s.tools[toolId],
+						"aria-label": s.tools[toolId],
+						className: `w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${btnClass}`,
+						children: renderToolIcon(toolId, "w-[18px] h-[18px]")
+					}, toolId);
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: `${isBottom ? "w-px h-6 mx-0.5" : "h-px w-6 my-0.5"} bg-stone-200 dark:bg-white/10 shrink-0` }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => setOpenPopover((p) => p === "customize" ? null : "customize"),
+					title: s.customizeTooltip,
+					"aria-label": s.customizeTooltip,
+					className: `w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${openPopover === "customize" ? "bg-amber-400 text-stone-950" : "text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-white/10 hover:text-stone-900 dark:hover:text-white"}`,
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersHorizontal, { className: "w-4 h-4" })
+				})
+			]
+		}),
+		openPopover && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			onPointerDown: (e) => e.stopPropagation(),
+			onWheel: (e) => e.stopPropagation(),
+			className: `absolute z-40 ${popoverPosClass} w-64 sm:w-72 rounded-2xl bg-white dark:bg-[#111114] border border-stone-200 dark:border-white/15 shadow-2xl p-3 space-y-3 text-stone-900 dark:text-stone-100`,
+			children: [
+				openPopover === "search" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "text-xs font-display font-bold flex items-center gap-1.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-3.5 h-3.5 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: s.tools.search })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setOpenPopover(null),
+							className: "p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-3.5 h-3.5" })
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "text",
+						autoFocus: true,
+						value: searchTerm,
+						onChange: (e) => setSearchTerm(e.target.value),
+						placeholder: s.searchPlaceholder,
+						className: "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs focus:outline-none focus:ring-2 focus:ring-amber-400"
+					}),
+					query && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "max-h-48 overflow-y-auto space-y-1",
+						children: matchedNodes.length === 0 && matchedComments.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11px] text-stone-500 dark:text-stone-400 text-center py-3",
+							children: s.noSearchMatches
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [matchedNodes.map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => {
+								onFocusNode(n.id);
+								setOpenPopover(null);
+							},
+							className: "w-full text-left px-2.5 py-2 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10 text-xs truncate flex items-center gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "truncate",
+								children: n.label || n.shape
+							})]
+						}, n.id)), matchedComments.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => {
+								onFocusComment(c.id);
+								setOpenPopover(null);
+							},
+							className: "w-full text-left px-2.5 py-2 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10 text-xs truncate flex items-center gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquareText, { className: "w-3.5 h-3.5 text-sky-500 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "truncate",
+								children: c.text || s.commentTitle
+							})]
+						}, c.id))] })
+					})
+				] }),
+				openPopover === "shape" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-between gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "text-xs font-display font-bold",
+						children: s.tools.shape
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => setOpenPopover(null),
+						className: "p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-3.5 h-3.5" })
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "grid grid-cols-5 gap-1.5",
+					children: SHAPE_OPTIONS.map((opt) => {
+						const Icon = opt.icon;
+						const active = selectedShape === opt.shape;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => {
+								onSelectShape(opt.shape);
+								onSelectTool("shape");
+								setOpenPopover(null);
+							},
+							title: opt.shape,
+							className: `h-10 rounded-xl border flex items-center justify-center transition-colors ${active ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent" : "border-stone-200 dark:border-white/15 hover:bg-stone-100 dark:hover:bg-white/10"}`,
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: `w-4 h-4 ${opt.shape === "rounded" ? "rounded-sm" : ""}` })
+						}, opt.shape);
+					})
+				})] }),
+				openPopover === "media" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-xs font-display font-bold",
+							children: s.tools.media
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setOpenPopover(null),
+							className: "p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-3.5 h-3.5" })
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-2 gap-1 p-1 rounded-xl bg-stone-100 dark:bg-black",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setMediaTab("sticker"),
+							className: `py-1.5 rounded-lg text-[11px] font-semibold ${mediaTab === "sticker" ? "bg-white dark:bg-amber-400 text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-400"}`,
+							children: s.mediaTabSticker
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setMediaTab("upload"),
+							className: `py-1.5 rounded-lg text-[11px] font-semibold ${mediaTab === "upload" ? "bg-white dark:bg-amber-400 text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-400"}`,
+							children: s.mediaTabUpload
+						})]
+					}),
+					mediaTab === "sticker" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "grid grid-cols-6 gap-1",
+						children: STICKER_EMOJIS.map((em) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => {
+								onPickSticker(em);
+								setOpenPopover(null);
+							},
+							className: "h-9 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10 text-xl flex items-center justify-center transition-transform active:scale-90",
+							children: em
+						}, em))
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => {
+							var _fileInputRef$current;
+							return (_fileInputRef$current = fileInputRef.current) === null || _fileInputRef$current === void 0 ? void 0 : _fileInputRef$current.click();
+						},
+						className: "w-full py-6 rounded-xl border-2 border-dashed border-stone-300 dark:border-white/20 hover:border-amber-400 flex flex-col items-center gap-2 text-xs font-semibold text-stone-700 dark:text-stone-200 transition-colors",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-5 h-5 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: s.uploadImageBtn })]
+					})
+				] }),
+				openPopover === "draw" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-xs font-display font-bold",
+							children: activeTool === "highlighter" ? s.tools.highlighter : s.tools.draw
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setOpenPopover(null),
+							className: "p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-3.5 h-3.5" })
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-2 gap-1 p-1 rounded-xl bg-stone-100 dark:bg-black",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => onSelectTool("draw"),
+							className: `py-1.5 rounded-lg text-[11px] font-semibold ${activeTool === "draw" ? "bg-white dark:bg-amber-400 text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-400"}`,
+							children: s.tools.draw
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => onSelectTool("highlighter"),
+							className: `py-1.5 rounded-lg text-[11px] font-semibold ${activeTool === "highlighter" ? "bg-white dark:bg-amber-400 text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-400"}`,
+							children: s.tools.highlighter
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-1.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-[11px] font-semibold text-stone-500 dark:text-stone-400",
+							children: s.strokeColorLabel
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex flex-wrap gap-1.5",
+							children: STROKE_COLORS.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => onStrokeColorChange(c),
+								className: `w-6 h-6 rounded-full border-2 ${strokeColor === c ? "scale-110 border-amber-400" : "border-stone-300 dark:border-white/25"}`,
+								style: { backgroundColor: c }
+							}, c))
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-1.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between text-[11px] font-semibold text-stone-500 dark:text-stone-400",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: s.strokeWidthLabel }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-mono",
+								children: [strokeWidth, "px"]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "range",
+							min: 2,
+							max: activeTool === "highlighter" ? 28 : 14,
+							value: strokeWidth,
+							onChange: (e) => onStrokeWidthChange(Number(e.target.value)),
+							className: "w-full accent-amber-500"
+						})]
+					}),
+					hasStrokes && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: onClearStrokes,
+						className: "w-full py-1.5 rounded-lg border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 text-[11px] font-semibold flex items-center justify-center gap-1.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: s.clearStrokes })]
+					})
+				] }),
+				openPopover === "customize" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-xs font-display font-bold",
+							children: s.customizeTitle
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setOpenPopover(null),
+							className: "p-1 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-3.5 h-3.5" })
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between gap-2 text-[11px]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-semibold text-stone-600 dark:text-stone-400",
+							children: s.dockPosition
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "inline-flex p-0.5 rounded-lg bg-stone-100 dark:bg-black",
+							children: ["left", "bottom"].map((pos) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => onUpdatePrefs({
+									...prefs,
+									position: pos
+								}),
+								className: `px-2.5 py-1 rounded-md font-semibold ${prefs.position === pos ? "bg-white dark:bg-amber-400 text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-400"}`,
+								children: pos === "left" ? s.dockLeft : s.dockBottom
+							}, pos))
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between gap-2 text-[11px]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-semibold text-stone-600 dark:text-stone-400",
+							children: s.canvasBgLabel
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "inline-flex p-0.5 rounded-lg bg-stone-100 dark:bg-black",
+							children: [
+								"grid",
+								"dots",
+								"none"
+							].map((bg) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => onUpdatePrefs({
+									...prefs,
+									canvasBg: bg
+								}),
+								className: `px-2 py-1 rounded-md font-semibold ${prefs.canvasBg === bg ? "bg-white dark:bg-amber-400 text-stone-950 shadow-xs" : "text-stone-600 dark:text-stone-400"}`,
+								children: bg === "grid" ? s.bgGrid : bg === "dots" ? s.bgDots : s.bgNone
+							}, bg))
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						className: "flex items-center justify-between gap-2 text-[11px] font-semibold text-stone-700 dark:text-stone-300 cursor-pointer",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: s.snapToGrid }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "checkbox",
+							checked: prefs.snapToGrid,
+							onChange: (e) => onUpdatePrefs({
+								...prefs,
+								snapToGrid: e.target.checked
+							}),
+							className: "w-4 h-4 accent-amber-500 cursor-pointer"
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-1.5 pt-2 border-t border-stone-200 dark:border-white/10",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-[11px] font-semibold text-stone-500 dark:text-stone-400 block",
+							children: s.visibleToolsLabel
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "max-h-48 overflow-y-auto space-y-1 pr-0.5",
+							children: prefs.order.map((toolId, idx) => {
+								const isHidden = prefs.hidden.includes(toolId);
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-stone-50 dark:bg-white/5 text-[11px]",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2 min-w-0",
+										children: [renderToolIcon(toolId, "w-3.5 h-3.5 shrink-0 opacity-80"), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: `truncate ${isHidden ? "line-through opacity-50" : ""}`,
+											children: s.tools[toolId].replace(/\s*\([^)]*\)$/, "")
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-0.5 shrink-0",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												disabled: idx === 0,
+												onClick: () => moveTool(toolId, -1),
+												className: "p-1 rounded hover:bg-stone-200 dark:hover:bg-white/10 disabled:opacity-30",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUp, { className: "w-3 h-3" })
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												disabled: idx === prefs.order.length - 1,
+												onClick: () => moveTool(toolId, 1),
+												className: "p-1 rounded hover:bg-stone-200 dark:hover:bg-white/10 disabled:opacity-30",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowDown, { className: "w-3 h-3" })
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												disabled: toolId === "select",
+												onClick: () => toggleHidden(toolId),
+												className: "p-1 rounded hover:bg-stone-200 dark:hover:bg-white/10 disabled:opacity-30",
+												children: isHidden ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "w-3 h-3 text-rose-500" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-3 h-3 text-emerald-600 dark:text-emerald-400" })
+											})
+										]
+									})]
+								}, toolId);
+							})
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => onUpdatePrefs(DEFAULT_TOOLBAR_PREFS),
+						className: "w-full py-1.5 rounded-lg border border-stone-200 dark:border-white/15 text-[11px] font-semibold flex items-center justify-center gap-1.5 hover:bg-stone-100 dark:hover:bg-white/10",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: s.resetToolbar })]
+					})
+				] })
+			]
+		})
+	] });
+};
 // src/components/DiagramsView.tsx
-var SHAPES = [
+var BASIC_SHAPES = [
 	"rect",
 	"rounded",
 	"ellipse",
-	"diamond"
+	"diamond",
+	"triangle"
 ];
+var GRID_STEP = 24;
+function snap(val, enabled) {
+	return enabled ? Math.round(val / GRID_STEP) * GRID_STEP : Math.round(val);
+}
 var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagramId, filterProjectId, onSelectDiagram, onSaveDiagram, onDeleteDiagram, onOpenLinkedNote }) => {
-	var _projects$, _notes$find, _activeDiagram$nodes$, _activeDiagram$edges$;
+	var _projects$, _notes$find, _activeDiagram$nodes$, _activeDiagram$edges$, _activeDiagram$commen2, _activeDiagram$commen3;
 	const f = getFeatureStrings(language);
 	const t = getTranslations(language);
+	const tb = getDiagramToolbarStrings(language);
 	const [projectFilter, setProjectFilter] = (0, import_react.useState)(filterProjectId || "all");
 	const [confirmDeleteId, setConfirmDeleteId] = (0, import_react.useState)(null);
+	const [toolbarPrefs, setToolbarPrefs] = (0, import_react.useState)(() => loadToolbarPrefs());
+	const updateToolbarPrefs = (next) => {
+		setToolbarPrefs(next);
+		saveToolbarPrefs(next);
+	};
+	const [activeTool, setActiveTool] = (0, import_react.useState)("select");
+	const [selectedShape, setSelectedShape] = (0, import_react.useState)("rounded");
+	const [strokeColor, setStrokeColor] = (0, import_react.useState)(isDark ? "#FFFFFF" : "#1C1917");
+	const [strokeWidth, setStrokeWidth] = (0, import_react.useState)(3);
+	const [activeStroke, setActiveStroke] = (0, import_react.useState)(null);
+	const [toolNotice, setToolNotice] = (0, import_react.useState)(null);
 	const [selectedNodeId, setSelectedNodeId] = (0, import_react.useState)(null);
 	const [selectedEdgeId, setSelectedEdgeId] = (0, import_react.useState)(null);
-	const [connectMode, setConnectMode] = (0, import_react.useState)(false);
+	const [selectedCommentId, setSelectedCommentId] = (0, import_react.useState)(null);
 	const [connectSourceId, setConnectSourceId] = (0, import_react.useState)(null);
 	const [zoom, setZoom] = (0, import_react.useState)(1);
 	const [pan, setPan] = (0, import_react.useState)({
 		x: 0,
 		y: 0
 	});
+	const [past, setPast] = (0, import_react.useState)([]);
+	const [future, setFuture] = (0, import_react.useState)([]);
+	const historyCapturedRef = (0, import_react.useRef)(false);
 	const dragStateRef = (0, import_react.useRef)(null);
 	const canvasWrapRef = (0, import_react.useRef)(null);
 	const [showAutoModal, setShowAutoModal] = (0, import_react.useState)(false);
@@ -34859,6 +36292,12 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 	(0, import_react.useEffect)(() => {
 		if (filterProjectId) setProjectFilter(filterProjectId);
 	}, [filterProjectId]);
+	(0, import_react.useEffect)(() => {
+		if (activeTool === "highlighter") {
+			setStrokeWidth((w) => w < 12 ? 16 : w);
+			if (strokeColor === "#1C1917" || strokeColor === "#FFFFFF") setStrokeColor("#F59E0B");
+		} else if (activeTool === "draw") setStrokeWidth((w) => w > 14 ? 3 : w);
+	}, [activeTool, strokeColor]);
 	const activeDiagram = (0, import_react.useMemo)(() => {
 		var _diagrams$find;
 		return (_diagrams$find = diagrams.find((d) => d.id === activeDiagramId)) !== null && _diagrams$find !== void 0 ? _diagrams$find : null;
@@ -34866,14 +36305,23 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 	(0, import_react.useEffect)(() => {
 		setSelectedNodeId(null);
 		setSelectedEdgeId(null);
-		setConnectMode(false);
+		setSelectedCommentId(null);
 		setConnectSourceId(null);
+		setActiveTool("select");
+		setActiveStroke(null);
 		setZoom(1);
 		setPan({
 			x: 0,
 			y: 0
 		});
+		setPast([]);
+		setFuture([]);
 	}, [activeDiagramId]);
+	(0, import_react.useEffect)(() => {
+		if (!toolNotice) return;
+		const id = window.setTimeout(() => setToolNotice(null), 3200);
+		return () => window.clearTimeout(id);
+	}, [toolNotice]);
 	const activeNotes = (0, import_react.useMemo)(() => notes.filter((n) => !n.trashed), [notes]);
 	const projectMap = (0, import_react.useMemo)(() => new Map(projects.map((p) => [p.id, p])), [projects]);
 	const filteredDiagrams = (0, import_react.useMemo)(() => {
@@ -34882,16 +36330,92 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 		if (projectFilter === "standalone") return sorted.filter((d) => !d.projectId);
 		return sorted.filter((d) => d.projectId === projectFilter);
 	}, [diagrams, projectFilter]);
+	const pushHistory = (0, import_react.useCallback)((snapshot) => {
+		setPast((prev) => [...prev.slice(-29), snapshot]);
+		setFuture([]);
+	}, []);
+	const updateActiveDiagram = (0, import_react.useCallback)((updater, recordHistory = true) => {
+		if (!activeDiagram) return;
+		if (recordHistory) pushHistory(activeDiagram);
+		onSaveDiagram({
+			...updater(activeDiagram),
+			updatedAt: Date.now()
+		});
+	}, [
+		activeDiagram,
+		onSaveDiagram,
+		pushHistory
+	]);
+	const handleUndo = (0, import_react.useCallback)(() => {
+		if (!activeDiagram || past.length === 0) return;
+		const prev = past[past.length - 1];
+		setPast((p) => p.slice(0, -1));
+		setFuture((fArr) => [activeDiagram, ...fArr.slice(0, 29)]);
+		onSaveDiagram({
+			...prev,
+			updatedAt: Date.now()
+		});
+	}, [
+		activeDiagram,
+		past,
+		onSaveDiagram
+	]);
+	const handleRedo = (0, import_react.useCallback)(() => {
+		if (!activeDiagram || future.length === 0) return;
+		const next = future[0];
+		setFuture((fArr) => fArr.slice(1));
+		setPast((p) => [...p.slice(-29), activeDiagram]);
+		onSaveDiagram({
+			...next,
+			updatedAt: Date.now()
+		});
+	}, [
+		activeDiagram,
+		future,
+		onSaveDiagram
+	]);
+	const clientToWorld = (0, import_react.useCallback)((clientX, clientY) => {
+		var _canvasWrapRef$curren;
+		const rect = (_canvasWrapRef$curren = canvasWrapRef.current) === null || _canvasWrapRef$curren === void 0 ? void 0 : _canvasWrapRef$curren.getBoundingClientRect();
+		if (!rect) return {
+			x: 200,
+			y: 150
+		};
+		return {
+			x: (clientX - rect.left - pan.x) / zoom,
+			y: (clientY - rect.top - pan.y) / zoom
+		};
+	}, [
+		pan.x,
+		pan.y,
+		zoom
+	]);
+	const getViewportCenterWorld = (0, import_react.useCallback)(() => {
+		var _canvasWrapRef$curren2;
+		const rect = (_canvasWrapRef$curren2 = canvasWrapRef.current) === null || _canvasWrapRef$curren2 === void 0 ? void 0 : _canvasWrapRef$curren2.getBoundingClientRect();
+		if (!rect) return {
+			x: 320,
+			y: 200
+		};
+		return {
+			x: (rect.width / 2 - pan.x) / zoom,
+			y: (rect.height / 2 - pan.y) / zoom
+		};
+	}, [
+		pan.x,
+		pan.y,
+		zoom
+	]);
 	const handleCreateBlank = (targetProjectId) => {
 		const now = Date.now();
 		const id = `diag_${now}_${Math.random().toString(36).slice(2, 6)}`;
 		const firstNode = {
 			id: `node_${now}_1`,
 			label: f.diagramNodeDefault,
-			x: 340,
-			y: 120,
-			width: 170,
-			height: 58,
+			x: 360,
+			y: 168,
+			width: 176,
+			height: 60,
 			shape: "ellipse",
 			color: "blue"
 		};
@@ -34902,6 +36426,8 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 			layout: "flow",
 			nodes: [firstNode],
 			edges: [],
+			strokes: [],
+			comments: [],
 			createdAt: now,
 			updatedAt: now
 		};
@@ -34941,25 +36467,79 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 			setAutoText("");
 		}
 	};
-	const updateActiveDiagram = (updater) => {
-		if (!activeDiagram) return;
-		onSaveDiagram({
-			...updater(activeDiagram),
-			updatedAt: Date.now()
-		});
-	};
-	const handleAddNode = () => {
+	const createNodeAt = (0, import_react.useCallback)((shape, wx, wy, extra) => {
 		if (!activeDiagram) return;
 		const count = activeDiagram.nodes.length;
+		const now = Date.now();
+		let width = 176;
+		let height = 60;
+		let label = `${f.diagramNodeDefault} ${count + 1}`;
+		let color = NOTE_COLORS[count % NOTE_COLORS.length].id;
+		let fontSize = 13;
+		let tableData;
+		let zIndex = 0;
+		if (shape === "sticky") {
+			width = 180;
+			height = 160;
+			label = tb.stickyDefault;
+			color = "yellow";
+			fontSize = 13;
+		} else if (shape === "text") {
+			width = 200;
+			height = 46;
+			label = tb.textDefault;
+			color = "gray";
+			fontSize = 18;
+		} else if (shape === "frame") {
+			width = 380;
+			height = 260;
+			label = tb.frameDefault;
+			color = "blue";
+			zIndex = -10;
+		} else if (shape === "diamond") {
+			width = 160;
+			height = 84;
+		} else if (shape === "triangle") {
+			width = 148;
+			height = 112;
+		} else if (shape === "sticker") {
+			width = 76;
+			height = 76;
+			label = "⭐";
+		} else if (shape === "image") {
+			width = 240;
+			height = 180;
+			label = "";
+		} else if (shape === "code") {
+			width = 260;
+			height = 120;
+			label = tb.codeDefault;
+			color = "purple";
+			fontSize = 12;
+		} else if (shape === "table") {
+			width = 260;
+			height = 132;
+			label = "";
+			color = "teal";
+			tableData = [
+				[tb.tableHeaderA, tb.tableHeaderB],
+				["1", ""],
+				["2", ""]
+			];
+		}
 		const newNode = {
-			id: `node_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-			label: `${f.diagramNodeDefault} ${count + 1}`,
-			x: 240 + count % 4 * 40 - pan.x / zoom,
-			y: 120 + count % 4 * 35 - pan.y / zoom,
-			width: 170,
-			height: 58,
-			shape: "rounded",
-			color: NOTE_COLORS[count % NOTE_COLORS.length].id
+			id: `node_${now}_${Math.random().toString(36).slice(2, 6)}`,
+			label,
+			x: snap(wx - width / 2, toolbarPrefs.snapToGrid),
+			y: snap(wy - height / 2, toolbarPrefs.snapToGrid),
+			width,
+			height,
+			shape,
+			color,
+			fontSize,
+			tableData,
+			zIndex,
+			...extra
 		};
 		updateActiveDiagram((d) => ({
 			...d,
@@ -34967,8 +36547,55 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 		}));
 		setSelectedNodeId(newNode.id);
 		setSelectedEdgeId(null);
+		setSelectedCommentId(null);
+		if (shape !== "sticky" && shape !== "text" && shape !== "frame") setActiveTool("select");
+	}, [
+		activeDiagram,
+		f.diagramNodeDefault,
+		tb,
+		toolbarPrefs.snapToGrid,
+		updateActiveDiagram
+	]);
+	const handleAddCommentAt = (0, import_react.useCallback)((wx, wy) => {
+		if (!activeDiagram) return;
+		const newComment = {
+			id: `cmt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+			x: Math.round(wx),
+			y: Math.round(wy),
+			text: "",
+			color: "yellow",
+			resolved: false,
+			createdAt: Date.now()
+		};
+		updateActiveDiagram((d) => {
+			var _d$comments;
+			return {
+				...d,
+				comments: [...(_d$comments = d.comments) !== null && _d$comments !== void 0 ? _d$comments : [], newComment]
+			};
+		});
+		setSelectedCommentId(newComment.id);
+		setSelectedNodeId(null);
+		setSelectedEdgeId(null);
+		setActiveTool("select");
+	}, [activeDiagram, updateActiveDiagram]);
+	const handlePickSticker = (emoji) => {
+		const center = getViewportCenterWorld();
+		createNodeAt("sticker", center.x, center.y, { label: emoji });
 	};
-	const handleDeleteSelected = () => {
+	const handleUploadDiagramImage = async (file) => {
+		try {
+			const dataUrl = await compressDiagramImage(file, 900);
+			const center = getViewportCenterWorld();
+			createNodeAt("image", center.x, center.y, {
+				label: file.name.slice(0, 32),
+				imageDataUrl: dataUrl
+			});
+		} catch {
+			setToolNotice(tb.imageTooLarge);
+		}
+	};
+	const handleDeleteSelected = (0, import_react.useCallback)(() => {
 		if (!activeDiagram) return;
 		if (selectedNodeId) {
 			updateActiveDiagram((d) => ({
@@ -34983,10 +36610,80 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 				edges: d.edges.filter((e) => e.id !== selectedEdgeId)
 			}));
 			setSelectedEdgeId(null);
+		} else if (selectedCommentId) {
+			updateActiveDiagram((d) => {
+				var _d$comments2;
+				return {
+					...d,
+					comments: ((_d$comments2 = d.comments) !== null && _d$comments2 !== void 0 ? _d$comments2 : []).filter((c) => c.id !== selectedCommentId)
+				};
+			});
+			setSelectedCommentId(null);
 		}
+	}, [
+		activeDiagram,
+		selectedNodeId,
+		selectedEdgeId,
+		selectedCommentId,
+		updateActiveDiagram
+	]);
+	const handleDuplicateSelected = () => {
+		if (!activeDiagram || !selectedNodeId) return;
+		const orig = activeDiagram.nodes.find((n) => n.id === selectedNodeId);
+		if (!orig) return;
+		const copy = {
+			...orig,
+			id: `node_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+			x: orig.x + 28,
+			y: orig.y + 28,
+			tableData: orig.tableData ? orig.tableData.map((r) => [...r]) : void 0
+		};
+		updateActiveDiagram((d) => ({
+			...d,
+			nodes: [...d.nodes, copy]
+		}));
+		setSelectedNodeId(copy.id);
+	};
+	const handleLayerShift = (delta) => {
+		if (!activeDiagram || !selectedNodeId) return;
+		updateActiveDiagram((d) => ({
+			...d,
+			nodes: d.nodes.map((n) => {
+				var _n$zIndex;
+				return n.id === selectedNodeId ? {
+					...n,
+					zIndex: ((_n$zIndex = n.zIndex) !== null && _n$zIndex !== void 0 ? _n$zIndex : n.shape === "frame" ? -10 : 0) + delta
+				} : n;
+			})
+		}));
 	};
 	const handleFitView = () => {
-		if (!activeDiagram || activeDiagram.nodes.length === 0 || !canvasWrapRef.current) {
+		var _activeDiagram$stroke, _activeDiagram$commen;
+		if (!activeDiagram || !canvasWrapRef.current) {
+			setZoom(1);
+			setPan({
+				x: 0,
+				y: 0
+			});
+			return;
+		}
+		const strokes = (_activeDiagram$stroke = activeDiagram.strokes) !== null && _activeDiagram$stroke !== void 0 ? _activeDiagram$stroke : [];
+		const comments = (_activeDiagram$commen = activeDiagram.comments) !== null && _activeDiagram$commen !== void 0 ? _activeDiagram$commen : [];
+		const xs = [];
+		const ys = [];
+		activeDiagram.nodes.forEach((n) => {
+			xs.push(n.x, n.x + n.width);
+			ys.push(n.y, n.y + n.height);
+		});
+		strokes.forEach((st) => st.points.forEach((p) => {
+			xs.push(p.x);
+			ys.push(p.y);
+		}));
+		comments.forEach((c) => {
+			xs.push(c.x);
+			ys.push(c.y);
+		});
+		if (xs.length === 0) {
 			setZoom(1);
 			setPan({
 				x: 0,
@@ -34995,10 +36692,10 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 			return;
 		}
 		const rect = canvasWrapRef.current.getBoundingClientRect();
-		const minX = Math.min(...activeDiagram.nodes.map((n) => n.x)) - 40;
-		const minY = Math.min(...activeDiagram.nodes.map((n) => n.y)) - 40;
-		const maxX = Math.max(...activeDiagram.nodes.map((n) => n.x + n.width)) + 40;
-		const maxY = Math.max(...activeDiagram.nodes.map((n) => n.y + n.height)) + 40;
+		const minX = Math.min(...xs) - 56;
+		const minY = Math.min(...ys) - 48;
+		const maxX = Math.max(...xs) + 56;
+		const maxY = Math.max(...ys) + 48;
 		const contentW = Math.max(200, maxX - minX);
 		const contentH = Math.max(200, maxY - minY);
 		const nextZoom = Math.max(.35, Math.min(1.25, Math.min(rect.width / contentW, rect.height / contentH)));
@@ -35008,10 +36705,126 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 			y: Math.round((rect.height - contentH * nextZoom) / 2 - minY * nextZoom)
 		});
 	};
+	const focusPoint = (wx, wy) => {
+		var _canvasWrapRef$curren3;
+		const rect = (_canvasWrapRef$curren3 = canvasWrapRef.current) === null || _canvasWrapRef$curren3 === void 0 ? void 0 : _canvasWrapRef$curren3.getBoundingClientRect();
+		if (!rect) return;
+		const targetZoom = Math.max(.85, zoom);
+		setZoom(targetZoom);
+		setPan({
+			x: Math.round(rect.width / 2 - wx * targetZoom),
+			y: Math.round(rect.height / 2 - wy * targetZoom)
+		});
+	};
+	(0, import_react.useEffect)(() => {
+		if (!activeDiagram) return;
+		const onKeyDown = (e) => {
+			const target = e.target;
+			const inInput = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
+			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+				e.preventDefault();
+				if (e.shiftKey) handleRedo();
+				else handleUndo();
+				return;
+			}
+			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "y") {
+				e.preventDefault();
+				handleRedo();
+				return;
+			}
+			if (inInput) return;
+			const k = e.key.toLowerCase();
+			if (k === "delete" || k === "backspace") {
+				if (selectedNodeId || selectedEdgeId || selectedCommentId) {
+					e.preventDefault();
+					handleDeleteSelected();
+				}
+			} else if (k === "v") setActiveTool("select");
+			else if (k === "h") setActiveTool("hand");
+			else if (k === "s") setActiveTool("sticky");
+			else if (k === "t") setActiveTool("text");
+			else if (k === "a") {
+				setActiveTool("connect");
+				setConnectSourceId(null);
+			} else if (k === "f") setActiveTool("frame");
+			else if (k === "p") setActiveTool("draw");
+			else if (k === "e") setActiveTool("eraser");
+			else if (k === "c") setActiveTool("comment");
+			else if (k === "escape") {
+				setActiveTool("select");
+				setConnectSourceId(null);
+			}
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [
+		activeDiagram,
+		handleUndo,
+		handleRedo,
+		handleDeleteSelected,
+		selectedNodeId,
+		selectedEdgeId,
+		selectedCommentId
+	]);
 	const handleCanvasPointerDown = (e) => {
+		if (!activeDiagram) return;
 		if (e.target !== e.currentTarget && !e.target.dataset.canvasBg) return;
+		const world = clientToWorld(e.clientX, e.clientY);
+		if (activeTool === "draw" || activeTool === "highlighter") {
+			const isHi = activeTool === "highlighter";
+			const stroke = {
+				id: `stk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+				points: [{
+					x: Math.round(world.x),
+					y: Math.round(world.y)
+				}],
+				color: strokeColor,
+				width: strokeWidth,
+				opacity: isHi ? .35 : 1,
+				highlighter: isHi
+			};
+			setActiveStroke(stroke);
+			dragStateRef.current = {
+				kind: "draw",
+				startX: e.clientX,
+				startY: e.clientY,
+				origX: 0,
+				origY: 0
+			};
+			e.currentTarget.setPointerCapture(e.pointerId);
+			return;
+		}
+		if (activeTool === "sticky") {
+			createNodeAt("sticky", world.x, world.y);
+			return;
+		}
+		if (activeTool === "shape") {
+			createNodeAt(selectedShape, world.x, world.y);
+			return;
+		}
+		if (activeTool === "text") {
+			createNodeAt("text", world.x, world.y);
+			return;
+		}
+		if (activeTool === "frame") {
+			createNodeAt("frame", world.x, world.y);
+			return;
+		}
+		if (activeTool === "table") {
+			createNodeAt("table", world.x, world.y);
+			return;
+		}
+		if (activeTool === "code") {
+			createNodeAt("code", world.x, world.y);
+			return;
+		}
+		if (activeTool === "comment") {
+			handleAddCommentAt(world.x, world.y);
+			return;
+		}
 		setSelectedNodeId(null);
 		setSelectedEdgeId(null);
+		setSelectedCommentId(null);
 		dragStateRef.current = {
 			kind: "pan",
 			startX: e.clientX,
@@ -35022,8 +36835,30 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 		e.currentTarget.setPointerCapture(e.pointerId);
 	};
 	const handleNodePointerDown = (e, node) => {
+		if (activeTool === "draw" || activeTool === "highlighter") return;
 		e.stopPropagation();
-		if (connectMode) {
+		if (activeTool === "eraser") {
+			updateActiveDiagram((d) => ({
+				...d,
+				nodes: d.nodes.filter((n) => n.id !== node.id),
+				edges: d.edges.filter((ed) => ed.source !== node.id && ed.target !== node.id)
+			}));
+			if (selectedNodeId === node.id) setSelectedNodeId(null);
+			return;
+		}
+		if (activeTool === "hand") {
+			var _canvasWrapRef$curren4;
+			dragStateRef.current = {
+				kind: "pan",
+				startX: e.clientX,
+				startY: e.clientY,
+				origX: pan.x,
+				origY: pan.y
+			};
+			(_canvasWrapRef$curren4 = canvasWrapRef.current) === null || _canvasWrapRef$curren4 === void 0 || _canvasWrapRef$curren4.setPointerCapture(e.pointerId);
+			return;
+		}
+		if (activeTool === "connect") {
 			if (!connectSourceId) {
 				setConnectSourceId(node.id);
 				setSelectedNodeId(node.id);
@@ -35040,13 +36875,15 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 					}));
 				}
 				setConnectSourceId(null);
-				setConnectMode(false);
+				setActiveTool("select");
 				setSelectedNodeId(node.id);
 			} else setConnectSourceId(null);
 			return;
 		}
 		setSelectedNodeId(node.id);
 		setSelectedEdgeId(null);
+		setSelectedCommentId(null);
+		historyCapturedRef.current = false;
 		dragStateRef.current = {
 			kind: "node",
 			id: node.id,
@@ -35057,18 +36894,80 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 		};
 		e.currentTarget.setPointerCapture(e.pointerId);
 	};
+	const handleResizePointerDown = (e, node) => {
+		e.stopPropagation();
+		historyCapturedRef.current = false;
+		dragStateRef.current = {
+			kind: "resize",
+			id: node.id,
+			startX: e.clientX,
+			startY: e.clientY,
+			origX: node.x,
+			origY: node.y,
+			origW: node.width,
+			origH: node.height
+		};
+		e.currentTarget.setPointerCapture(e.pointerId);
+	};
+	const handleCommentPointerDown = (e, comment) => {
+		e.stopPropagation();
+		if (activeTool === "eraser") {
+			updateActiveDiagram((d) => {
+				var _d$comments3;
+				return {
+					...d,
+					comments: ((_d$comments3 = d.comments) !== null && _d$comments3 !== void 0 ? _d$comments3 : []).filter((c) => c.id !== comment.id)
+				};
+			});
+			if (selectedCommentId === comment.id) setSelectedCommentId(null);
+			return;
+		}
+		setSelectedCommentId(comment.id);
+		setSelectedNodeId(null);
+		setSelectedEdgeId(null);
+		historyCapturedRef.current = false;
+		dragStateRef.current = {
+			kind: "comment",
+			id: comment.id,
+			startX: e.clientX,
+			startY: e.clientY,
+			origX: comment.x,
+			origY: comment.y
+		};
+		e.currentTarget.setPointerCapture(e.pointerId);
+	};
 	const handlePointerMove = (e) => {
 		const drag = dragStateRef.current;
 		if (!drag || !activeDiagram) return;
+		if (drag.kind === "draw" && activeStroke) {
+			const world = clientToWorld(e.clientX, e.clientY);
+			const pts = activeStroke.points;
+			const last = pts[pts.length - 1];
+			if (!last || Math.hypot(world.x - last.x, world.y - last.y) >= 3) setActiveStroke({
+				...activeStroke,
+				points: [...pts, {
+					x: Math.round(world.x),
+					y: Math.round(world.y)
+				}]
+			});
+			return;
+		}
 		const dx = e.clientX - drag.startX;
 		const dy = e.clientY - drag.startY;
-		if (drag.kind === "pan") setPan({
-			x: drag.origX + dx,
-			y: drag.origY + dy
-		});
-		else if (drag.kind === "node" && drag.id) {
-			const nextX = Math.round(drag.origX + dx / zoom);
-			const nextY = Math.round(drag.origY + dy / zoom);
+		if (drag.kind === "pan") {
+			setPan({
+				x: drag.origX + dx,
+				y: drag.origY + dy
+			});
+			return;
+		}
+		if (!historyCapturedRef.current && (Math.abs(dx) > 2 || Math.abs(dy) > 2)) {
+			pushHistory(activeDiagram);
+			historyCapturedRef.current = true;
+		}
+		if (drag.kind === "node" && drag.id) {
+			const nextX = snap(drag.origX + dx / zoom, toolbarPrefs.snapToGrid);
+			const nextY = snap(drag.origY + dy / zoom, toolbarPrefs.snapToGrid);
 			updateActiveDiagram((d) => ({
 				...d,
 				nodes: d.nodes.map((n) => n.id === drag.id ? {
@@ -35076,11 +36975,49 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 					x: nextX,
 					y: nextY
 				} : n)
-			}));
+			}), false);
+		} else if (drag.kind === "resize" && drag.id) {
+			var _drag$origW, _drag$origH;
+			const nextW = Math.max(56, snap(((_drag$origW = drag.origW) !== null && _drag$origW !== void 0 ? _drag$origW : 160) + dx / zoom, toolbarPrefs.snapToGrid));
+			const nextH = Math.max(40, snap(((_drag$origH = drag.origH) !== null && _drag$origH !== void 0 ? _drag$origH : 60) + dy / zoom, toolbarPrefs.snapToGrid));
+			updateActiveDiagram((d) => ({
+				...d,
+				nodes: d.nodes.map((n) => n.id === drag.id ? {
+					...n,
+					width: nextW,
+					height: nextH
+				} : n)
+			}), false);
+		} else if (drag.kind === "comment" && drag.id) {
+			const nextX = Math.round(drag.origX + dx / zoom);
+			const nextY = Math.round(drag.origY + dy / zoom);
+			updateActiveDiagram((d) => {
+				var _d$comments4;
+				return {
+					...d,
+					comments: ((_d$comments4 = d.comments) !== null && _d$comments4 !== void 0 ? _d$comments4 : []).map((c) => c.id === drag.id ? {
+						...c,
+						x: nextX,
+						y: nextY
+					} : c)
+				};
+			}, false);
 		}
 	};
 	const handlePointerUp = () => {
+		var _dragStateRef$current;
+		if (((_dragStateRef$current = dragStateRef.current) === null || _dragStateRef$current === void 0 ? void 0 : _dragStateRef$current.kind) === "draw" && activeStroke && activeDiagram) {
+			updateActiveDiagram((d) => {
+				var _d$strokes;
+				return {
+					...d,
+					strokes: [...(_d$strokes = d.strokes) !== null && _d$strokes !== void 0 ? _d$strokes : [], activeStroke]
+				};
+			});
+			setActiveStroke(null);
+		}
 		dragStateRef.current = null;
+		historyCapturedRef.current = false;
 	};
 	const handleWheel = (e) => {
 		if (!activeDiagram) return;
@@ -35090,12 +37027,156 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 	};
 	const selectedNode = (_activeDiagram$nodes$ = activeDiagram === null || activeDiagram === void 0 ? void 0 : activeDiagram.nodes.find((n) => n.id === selectedNodeId)) !== null && _activeDiagram$nodes$ !== void 0 ? _activeDiagram$nodes$ : null;
 	const selectedEdge = (_activeDiagram$edges$ = activeDiagram === null || activeDiagram === void 0 ? void 0 : activeDiagram.edges.find((e) => e.id === selectedEdgeId)) !== null && _activeDiagram$edges$ !== void 0 ? _activeDiagram$edges$ : null;
+	const selectedComment = (_activeDiagram$commen2 = activeDiagram === null || activeDiagram === void 0 || (_activeDiagram$commen3 = activeDiagram.comments) === null || _activeDiagram$commen3 === void 0 ? void 0 : _activeDiagram$commen3.find((c) => c.id === selectedCommentId)) !== null && _activeDiagram$commen2 !== void 0 ? _activeDiagram$commen2 : null;
 	const nodeMap = (0, import_react.useMemo)(() => {
 		var _activeDiagram$nodes;
 		return new Map(((_activeDiagram$nodes = activeDiagram === null || activeDiagram === void 0 ? void 0 : activeDiagram.nodes) !== null && _activeDiagram$nodes !== void 0 ? _activeDiagram$nodes : []).map((n) => [n.id, n]));
 	}, [activeDiagram]);
+	const sortedNodes = (0, import_react.useMemo)(() => {
+		if (!activeDiagram) return [];
+		return [...activeDiagram.nodes].sort((a, b) => {
+			var _a$zIndex, _b$zIndex;
+			return ((_a$zIndex = a.zIndex) !== null && _a$zIndex !== void 0 ? _a$zIndex : a.shape === "frame" ? -10 : 0) - ((_b$zIndex = b.zIndex) !== null && _b$zIndex !== void 0 ? _b$zIndex : b.shape === "frame" ? -10 : 0);
+		});
+	}, [activeDiagram]);
+	const activeToolBanner = (0, import_react.useMemo)(() => {
+		if (activeTool === "connect") return f.connectModeHint;
+		if (activeTool === "draw") return tb.drawHint;
+		if (activeTool === "highlighter") return tb.highlighterHint;
+		if (activeTool === "eraser") return tb.eraserHint;
+		if (activeTool === "hand") return tb.handHint;
+		if (activeTool === "comment") return tb.commentHint;
+		if (activeTool === "sticky" || activeTool === "shape" || activeTool === "text" || activeTool === "frame" || activeTool === "table" || activeTool === "code") return tb.placeHint(tb.tools[activeTool].replace(/\s*\([^)]*\)$/, ""));
+		return null;
+	}, [
+		activeTool,
+		f.connectModeHint,
+		tb
+	]);
+	const canvasBgStyle = toolbarPrefs.canvasBg === "none" ? {} : toolbarPrefs.canvasBg === "dots" ? {
+		backgroundImage: isDark ? "radial-gradient(rgba(255,255,255,0.1) 1px, transparent 1px)" : "radial-gradient(rgba(28,25,23,0.14) 1px, transparent 1px)",
+		backgroundSize: `${GRID_STEP * zoom}px ${GRID_STEP * zoom}px`,
+		backgroundPosition: `${pan.x}px ${pan.y}px`
+	} : {
+		backgroundImage: isDark ? "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)" : "linear-gradient(to right, rgba(28,25,23,0.065) 1px, transparent 1px), linear-gradient(to bottom, rgba(28,25,23,0.065) 1px, transparent 1px)",
+		backgroundSize: `${GRID_STEP * zoom}px ${GRID_STEP * zoom}px`,
+		backgroundPosition: `${pan.x}px ${pan.y}px`
+	};
+	const cursorClass = activeTool === "draw" || activeTool === "highlighter" || activeTool === "shape" || activeTool === "sticky" || activeTool === "text" || activeTool === "frame" || activeTool === "table" || activeTool === "code" || activeTool === "comment" ? "cursor-crosshair" : activeTool === "hand" ? "cursor-grab active:cursor-grabbing" : activeTool === "eraser" ? "cursor-pointer" : "cursor-default";
+	const autoGenModal = showAutoModal ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "fixed inset-0 z-[75] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4",
+		onClick: () => setShowAutoModal(false),
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+			onSubmit: handleRunAutoGenerate,
+			onClick: (e) => e.stopPropagation(),
+			className: "w-full max-w-lg rounded-2xl border border-stone-200 dark:border-white/15 bg-white dark:bg-[#090909] p-5 space-y-4 shadow-2xl",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-between gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+						className: "font-display font-bold text-base text-stone-900 dark:text-stone-100 flex items-center gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "w-4 h-4 text-blue-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.autoGenTitle })]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => setShowAutoModal(false),
+						className: "p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-stone-100 dark:bg-black border border-stone-200 dark:border-white/10",
+					children: [
+						"text",
+						"note",
+						"project"
+					].map((src) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => setAutoSource(src),
+						className: `py-2 px-2 rounded-lg text-xs font-semibold transition-colors ${autoSource === src ? "bg-white dark:bg-amber-400 text-stone-950 shadow-sm" : "text-stone-600 dark:text-stone-400"}`,
+						children: src === "text" ? f.autoGenSourceText : src === "note" ? f.autoGenSourceNote : f.autoGenSourceProject
+					}, src))
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					type: "text",
+					value: autoTitle,
+					onChange: (e) => setAutoTitle(e.target.value),
+					placeholder: f.autoGenDiagramNamePlaceholder,
+					className: "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "text-xs font-semibold text-stone-700 dark:text-stone-300",
+						children: [f.autoGenLayoutLabel, ":"]
+					}), ["flow", "mindmap"].map((m) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => setAutoLayout(m),
+						className: `px-3 py-1 rounded-lg border text-xs font-semibold ${autoLayout === m ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent" : "border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-300"}`,
+						children: m === "flow" ? f.layoutFlow : f.layoutMindmap
+					}, m))]
+				}),
+				autoSource === "text" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-1.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+						rows: 6,
+						value: autoText,
+						onChange: (e) => setAutoText(e.target.value),
+						placeholder: f.autoGenTextPlaceholder,
+						className: "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-[11px] text-stone-500 dark:text-stone-400",
+						children: f.autoGenTextHint
+					})]
+				}),
+				autoSource === "note" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+					value: autoNoteId,
+					onChange: (e) => setAutoNoteId(e.target.value),
+					className: "w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+						value: "",
+						children: f.autoGenSelectNote
+					}), activeNotes.map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+						value: n.id,
+						children: n.title.trim() || getAutoTitleForNote(n) || t.untitledNote
+					}, n.id))]
+				}),
+				autoSource === "project" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+					value: autoProjectId,
+					onChange: (e) => setAutoProjectId(e.target.value),
+					className: "w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+						value: "",
+						children: f.autoGenSelectProject
+					}), projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+						value: p.id,
+						children: p.name
+					}, p.id))]
+				}),
+				autoError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-xs text-rose-600 dark:text-rose-400",
+					children: autoError
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-end gap-2 pt-1",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => setShowAutoModal(false),
+						className: "px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/10",
+						children: t.cancel
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "submit",
+						className: "px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-bold",
+						children: f.autoGenSubmit
+					})]
+				})
+			]
+		})
+	}) : null;
 	if (activeDiagram) {
+		var _activeDiagram$stroke2, _activeDiagram$commen4, _activeStroke$opacity, _selectedNode$fontSiz, _selectedNode$fontSiz2;
 		const pendingDelete = diagrams.find((d) => d.id === confirmDeleteId);
+		const strokes = (_activeDiagram$stroke2 = activeDiagram.strokes) !== null && _activeDiagram$stroke2 !== void 0 ? _activeDiagram$stroke2 : [];
+		const comments = (_activeDiagram$commen4 = activeDiagram.comments) !== null && _activeDiagram$commen4 !== void 0 ? _activeDiagram$commen4 : [];
 		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "space-y-3",
 			children: [
@@ -35117,7 +37198,7 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 								onChange: (e) => updateActiveDiagram((d) => ({
 									...d,
 									title: e.target.value
-								})),
+								}), false),
 								placeholder: f.diagramTitlePlaceholder,
 								className: "min-w-0 flex-1 bg-transparent font-display font-bold text-base text-stone-900 dark:text-stone-100 focus:outline-none border-b border-transparent focus:border-amber-500 px-1 py-0.5"
 							}),
@@ -35140,20 +37221,21 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex flex-wrap items-center gap-1.5",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								onClick: handleAddNode,
-								className: "px-3 py-1.5 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-semibold flex items-center gap-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.addNode })]
+								onClick: handleUndo,
+								disabled: past.length === 0,
+								title: tb.undo,
+								className: "p-2 rounded-xl border border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 disabled:opacity-35",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Undo2, { className: "w-3.5 h-3.5" })
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								onClick: () => {
-									setConnectMode((v) => !v);
-									setConnectSourceId(null);
-								},
-								className: `px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 ${connectMode ? "bg-sky-500 text-white border-sky-500" : "border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10"}`,
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: connectMode ? f.cancelConnect : f.connectNodes })]
+								onClick: handleRedo,
+								disabled: future.length === 0,
+								title: tb.redo,
+								className: "p-2 rounded-xl border border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-white/10 disabled:opacity-35",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Redo2, { className: "w-3.5 h-3.5" })
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
@@ -35195,9 +37277,17 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 						]
 					})]
 				}),
-				connectMode && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "px-3.5 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-700/50 text-sky-800 dark:text-sky-200 text-xs font-medium",
-					children: f.connectModeHint
+				(toolNotice || activeToolBanner) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "px-3.5 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-700/50 text-sky-900 dark:text-sky-200 text-xs font-medium flex items-center justify-between gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: toolNotice || activeToolBanner }), activeTool !== "select" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => {
+							setActiveTool("select");
+							setConnectSourceId(null);
+						},
+						className: "text-[11px] font-bold underline shrink-0",
+						children: t.cancel
+					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch",
@@ -35207,145 +37297,491 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 						onPointerMove: handlePointerMove,
 						onPointerUp: handlePointerUp,
 						onWheel: handleWheel,
-						className: "lg:col-span-9 relative h-[520px] sm:h-[600px] rounded-2xl border border-stone-200 dark:border-white/10 overflow-hidden bg-stone-50 dark:bg-[#050507] touch-none select-none cursor-grab active:cursor-grabbing",
-						style: {
-							backgroundImage: isDark ? "radial-gradient(rgba(255,255,255,0.09) 1px, transparent 1px)" : "radial-gradient(rgba(28,25,23,0.12) 1px, transparent 1px)",
-							backgroundSize: `${24 * zoom}px ${24 * zoom}px`,
-							backgroundPosition: `${pan.x}px ${pan.y}px`
-						},
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-canvas-bg": "true",
-							className: "absolute inset-0 origin-top-left",
-							style: { transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` },
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-								className: "overflow-visible pointer-events-none",
-								style: {
-									width: 1,
-									height: 1
+						style: canvasBgStyle,
+						className: `lg:col-span-9 relative h-[560px] sm:h-[650px] rounded-2xl border border-stone-200 dark:border-white/10 overflow-hidden bg-white dark:bg-[#050507] touch-none select-none ${cursorClass}`,
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DiagramToolbar, {
+								activeTool,
+								selectedShape,
+								strokeColor,
+								strokeWidth,
+								prefs: toolbarPrefs,
+								nodes: activeDiagram.nodes,
+								comments,
+								hasStrokes: strokes.length > 0,
+								language,
+								onSelectTool: (tool) => {
+									setActiveTool(tool);
+									if (tool !== "connect") setConnectSourceId(null);
 								},
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("marker", {
-									id: "diag-arrow",
-									markerWidth: "10",
-									markerHeight: "10",
-									refX: "9",
-									refY: "3",
-									orient: "auto",
-									markerUnits: "strokeWidth",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-										d: "M0,0 L0,6 L9,3 z",
-										fill: isDark ? "#A8A29E" : "#57534E"
+								onOpenAutoModal: () => {
+									var _projects$2, _activeNotes$;
+									setAutoError(null);
+									setAutoProjectId(activeDiagram.projectId || ((_projects$2 = projects[0]) === null || _projects$2 === void 0 ? void 0 : _projects$2.id) || "");
+									setAutoNoteId(((_activeNotes$ = activeNotes[0]) === null || _activeNotes$ === void 0 ? void 0 : _activeNotes$.id) || "");
+									setShowAutoModal(true);
+								},
+								onSelectShape: setSelectedShape,
+								onPickSticker: handlePickSticker,
+								onUploadImage: (file) => void handleUploadDiagramImage(file),
+								onStrokeColorChange: setStrokeColor,
+								onStrokeWidthChange: setStrokeWidth,
+								onClearStrokes: () => updateActiveDiagram((d) => ({
+									...d,
+									strokes: []
+								})),
+								onUpdatePrefs: updateToolbarPrefs,
+								onFocusNode: (nodeId) => {
+									const n = activeDiagram.nodes.find((item) => item.id === nodeId);
+									if (!n) return;
+									setSelectedNodeId(n.id);
+									setSelectedEdgeId(null);
+									setSelectedCommentId(null);
+									focusPoint(n.x + n.width / 2, n.y + n.height / 2);
+								},
+								onFocusComment: (commentId) => {
+									const c = comments.find((item) => item.id === commentId);
+									if (!c) return;
+									setSelectedCommentId(c.id);
+									setSelectedNodeId(null);
+									setSelectedEdgeId(null);
+									focusPoint(c.x, c.y);
+								}
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-canvas-bg": "true",
+								className: "absolute inset-0 origin-top-left",
+								style: { transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` },
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+										className: "overflow-visible pointer-events-none absolute top-0 left-0",
+										style: {
+											width: 1,
+											height: 1
+										},
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("marker", {
+											id: "diag-arrow",
+											markerWidth: "10",
+											markerHeight: "10",
+											refX: "9",
+											refY: "3",
+											orient: "auto",
+											markerUnits: "strokeWidth",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+												d: "M0,0 L0,6 L9,3 z",
+												fill: isDark ? "#A8A29E" : "#57534E"
+											})
+										}) }), activeDiagram.edges.map((edge) => {
+											const s = nodeMap.get(edge.source);
+											const tgt = nodeMap.get(edge.target);
+											if (!s || !tgt) return null;
+											const x1 = s.x + s.width / 2;
+											const y1 = s.y + s.height / 2;
+											const x2 = tgt.x + tgt.width / 2;
+											const y2 = tgt.y + tgt.height / 2;
+											const mx = (x1 + x2) / 2;
+											const my = (y1 + y2) / 2;
+											const isSel = edge.id === selectedEdgeId;
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", { children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+													x1,
+													y1,
+													x2,
+													y2,
+													stroke: "transparent",
+													strokeWidth: 16,
+													className: "pointer-events-auto cursor-pointer",
+													onClick: (ev) => {
+														ev.stopPropagation();
+														if (activeTool === "eraser") {
+															updateActiveDiagram((d) => ({
+																...d,
+																edges: d.edges.filter((ed) => ed.id !== edge.id)
+															}));
+															return;
+														}
+														setSelectedEdgeId(edge.id);
+														setSelectedNodeId(null);
+														setSelectedCommentId(null);
+													}
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+													x1,
+													y1,
+													x2,
+													y2,
+													stroke: isSel ? "#0EA5E9" : isDark ? "#A8A29E" : "#57534E",
+													strokeWidth: isSel ? 3 : 2,
+													markerEnd: "url(#diag-arrow)"
+												}),
+												edge.label && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("text", {
+													x: mx,
+													y: my - 8,
+													textAnchor: "middle",
+													fontSize: 12,
+													fontWeight: 600,
+													fill: isDark ? "#E7E5E4" : "#292524",
+													children: edge.label
+												})
+											] }, edge.id);
+										})]
+									}),
+									sortedNodes.map((node) => {
+										var _node$fontSize;
+										const theme = getNoteColorTheme(node.color);
+										const isSel = node.id === selectedNodeId;
+										const isSrc = node.id === connectSourceId;
+										const fs = (_node$fontSize = node.fontSize) !== null && _node$fontSize !== void 0 ? _node$fontSize : 13;
+										const resizeHandle = isSel && activeTool === "select" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											onPointerDown: (e) => handleResizePointerDown(e, node),
+											title: tb.resizeHandleTitle,
+											className: "absolute -right-1.5 -bottom-1.5 w-3.5 h-3.5 rounded-sm bg-sky-500 border-2 border-white dark:border-black cursor-nwse-resize z-30 shadow-xs"
+										});
+										if (node.shape === "frame") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											onPointerDown: (e) => handleNodePointerDown(e, node),
+											style: {
+												left: node.x,
+												top: node.y,
+												width: node.width,
+												height: node.height,
+												borderColor: theme.swatch
+											},
+											className: `absolute rounded-xl border-2 border-dashed bg-stone-500/[0.03] dark:bg-white/[0.025] cursor-move ${isSel ? "ring-2 ring-sky-400" : ""}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "px-2.5 py-1 text-[11px] font-display font-bold truncate rounded-tl-lg inline-block",
+												style: { color: isDark ? "#F5F5F4" : "#1C1917" },
+												children: node.label
+											}), resizeHandle]
+										}, node.id);
+										if (node.shape === "sticky") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											onPointerDown: (e) => handleNodePointerDown(e, node),
+											style: {
+												left: node.x,
+												top: node.y,
+												width: node.width,
+												height: node.height,
+												backgroundColor: isDark ? "#1e1e24" : theme.swatch,
+												borderColor: isDark ? theme.swatch : "rgba(0,0,0,0.12)"
+											},
+											className: `absolute rounded-sm border shadow-md p-3 cursor-move overflow-hidden ${isSel ? "ring-2 ring-sky-400 z-20" : "z-10"} ${isSrc ? "ring-4 ring-sky-400/50" : ""}`,
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													style: { fontSize: fs },
+													className: `whitespace-pre-wrap break-words leading-snug font-medium ${isDark ? "text-stone-100" : "text-stone-900"}`,
+													children: node.label
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													"aria-hidden": "true",
+													className: "absolute right-0 bottom-0 w-4 h-4 bg-black/15",
+													style: { clipPath: "polygon(100% 0, 0 100%, 100% 100%)" }
+												}),
+												resizeHandle
+											]
+										}, node.id);
+										if (node.shape === "text") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											onPointerDown: (e) => handleNodePointerDown(e, node),
+											style: {
+												left: node.x,
+												top: node.y,
+												width: node.width,
+												minHeight: node.height,
+												fontSize: fs,
+												color: node.color === "gray" ? isDark ? "#F5F5F4" : "#1C1917" : theme.swatch
+											},
+											className: `absolute px-1.5 py-1 font-display font-bold leading-snug whitespace-pre-wrap break-words cursor-move rounded-md ${isSel ? "ring-2 ring-sky-400 bg-sky-500/5 z-20" : "z-10"}`,
+											children: [node.label, resizeHandle]
+										}, node.id);
+										if (node.shape === "sticker") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											onPointerDown: (e) => handleNodePointerDown(e, node),
+											style: {
+												left: node.x,
+												top: node.y,
+												width: node.width,
+												height: node.height,
+												fontSize: Math.round(Math.min(node.width, node.height) * .72)
+											},
+											className: `absolute flex items-center justify-center leading-none cursor-move rounded-xl ${isSel ? "ring-2 ring-sky-400 z-20" : "z-10"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: node.label }), resizeHandle]
+										}, node.id);
+										if (node.shape === "image" && node.imageDataUrl) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											onPointerDown: (e) => handleNodePointerDown(e, node),
+											style: {
+												left: node.x,
+												top: node.y,
+												width: node.width,
+												height: node.height
+											},
+											className: `absolute rounded-xl overflow-hidden border border-stone-200 dark:border-white/15 bg-white dark:bg-[#111114] shadow-md cursor-move ${isSel ? "ring-2 ring-sky-400 z-20" : "z-10"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+												src: node.imageDataUrl,
+												alt: node.label || "diagram image",
+												className: "w-full h-full object-contain pointer-events-none",
+												draggable: false
+											}), resizeHandle]
+										}, node.id);
+										if (node.shape === "code") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											onPointerDown: (e) => handleNodePointerDown(e, node),
+											style: {
+												left: node.x,
+												top: node.y,
+												width: node.width,
+												height: node.height,
+												borderColor: theme.swatch
+											},
+											className: `absolute rounded-xl border-2 bg-[#141418] text-stone-100 p-3 shadow-md cursor-move overflow-hidden ${isSel ? "ring-2 ring-sky-400 z-20" : "z-10"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
+												style: { fontSize: fs },
+												className: "font-mono whitespace-pre-wrap break-words leading-relaxed m-0",
+												children: node.label
+											}), resizeHandle]
+										}, node.id);
+										if (node.shape === "table" && node.tableData) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											onPointerDown: (e) => handleNodePointerDown(e, node),
+											style: {
+												left: node.x,
+												top: node.y,
+												width: node.width,
+												height: node.height,
+												borderColor: theme.swatch
+											},
+											className: `absolute rounded-xl border-2 bg-white dark:bg-[#111114] shadow-md overflow-hidden cursor-move ${isSel ? "ring-2 ring-sky-400 z-20" : "z-10"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("table", {
+												className: "w-full h-full border-collapse text-[11px] table-fixed",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: node.tableData.map((row, rIdx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", {
+													className: rIdx === 0 ? "bg-stone-100 dark:bg-white/10 font-bold" : "bg-white dark:bg-transparent",
+													children: row.map((cell, cIdx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+														className: "border border-stone-200 dark:border-white/10 px-2 py-1 truncate text-stone-800 dark:text-stone-100",
+														children: cell || "\xA0"
+													}, cIdx))
+												}, rIdx)) })
+											}), resizeHandle]
+										}, node.id);
+										if (node.shape === "triangle") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											onPointerDown: (e) => handleNodePointerDown(e, node),
+											style: {
+												left: node.x,
+												top: node.y,
+												width: node.width,
+												height: node.height
+											},
+											className: `absolute flex items-end justify-center pb-3 px-4 cursor-move ${isSel ? "ring-2 ring-sky-400 rounded-lg z-20" : "z-10"} ${isSrc ? "ring-4 ring-sky-400/50 rounded-lg" : ""}`,
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+													viewBox: `0 0 ${node.width} ${node.height}`,
+													className: "absolute inset-0 w-full h-full pointer-events-none",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("polygon", {
+														points: `${node.width / 2},2 ${node.width - 2},${node.height - 2} 2,${node.height - 2}`,
+														fill: isDark ? "#141416" : "#FFFFFF",
+														stroke: isSrc ? "#0EA5E9" : theme.swatch,
+														strokeWidth: "2.5"
+													})
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "relative text-xs font-semibold text-center leading-tight line-clamp-2 break-words text-stone-900 dark:text-stone-100",
+													children: node.label
+												}),
+												resizeHandle
+											]
+										}, node.id);
+										const radiusClass = node.shape === "ellipse" ? "rounded-full" : node.shape === "rounded" ? "rounded-2xl" : node.shape === "diamond" ? "rounded-xl" : "rounded-md";
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											onPointerDown: (e) => handleNodePointerDown(e, node),
+											style: {
+												left: node.x,
+												top: node.y,
+												width: node.width,
+												height: node.height,
+												borderColor: isSrc ? "#0EA5E9" : theme.swatch,
+												transform: node.shape === "diamond" ? "skewX(-12deg)" : void 0
+											},
+											className: `absolute flex items-center justify-center px-3 text-center border-2 bg-white dark:bg-[#111114] text-stone-900 dark:text-stone-100 shadow-sm cursor-move transition-shadow ${radiusClass} ${isSel ? "ring-2 ring-sky-400 shadow-md z-20" : "z-10"} ${isSrc ? "ring-4 ring-sky-400/50" : ""}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												style: {
+													transform: node.shape === "diamond" ? "skewX(12deg)" : void 0,
+													fontSize: fs
+												},
+												className: "font-semibold leading-snug line-clamp-3 break-words",
+												children: node.label
+											}), resizeHandle]
+										}, node.id);
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+										className: "overflow-visible pointer-events-none absolute top-0 left-0 z-20",
+										style: {
+											width: 1,
+											height: 1
+										},
+										children: [strokes.map((st) => {
+											var _st$opacity;
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+												d: buildStrokePath(st.points),
+												fill: "none",
+												stroke: "transparent",
+												strokeWidth: Math.max(14, st.width + 8),
+												strokeLinecap: "round",
+												className: activeTool === "eraser" ? "pointer-events-auto cursor-pointer" : "",
+												onClick: (ev) => {
+													if (activeTool !== "eraser") return;
+													ev.stopPropagation();
+													updateActiveDiagram((d) => {
+														var _d$strokes2;
+														return {
+															...d,
+															strokes: ((_d$strokes2 = d.strokes) !== null && _d$strokes2 !== void 0 ? _d$strokes2 : []).filter((item) => item.id !== st.id)
+														};
+													});
+												}
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+												d: buildStrokePath(st.points),
+												fill: "none",
+												stroke: st.color,
+												strokeWidth: st.width,
+												strokeLinecap: "round",
+												strokeLinejoin: "round",
+												strokeOpacity: (_st$opacity = st.opacity) !== null && _st$opacity !== void 0 ? _st$opacity : st.highlighter ? .35 : 1
+											})] }, st.id);
+										}), activeStroke && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+											d: buildStrokePath(activeStroke.points),
+											fill: "none",
+											stroke: activeStroke.color,
+											strokeWidth: activeStroke.width,
+											strokeLinecap: "round",
+											strokeLinejoin: "round",
+											strokeOpacity: (_activeStroke$opacity = activeStroke.opacity) !== null && _activeStroke$opacity !== void 0 ? _activeStroke$opacity : activeStroke.highlighter ? .35 : 1
+										})]
+									}),
+									comments.map((comment, idx) => {
+										const isSel = comment.id === selectedCommentId;
+										const theme = getNoteColorTheme(comment.color);
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onPointerDown: (e) => handleCommentPointerDown(e, comment),
+											style: {
+												left: comment.x - 15,
+												top: comment.y - 15,
+												backgroundColor: comment.resolved ? "#10B981" : theme.swatch
+											},
+											title: comment.text || tb.commentTitle,
+											className: `absolute z-30 w-8 h-8 rounded-full border-2 border-white dark:border-black shadow-lg flex items-center justify-center text-[11px] font-bold text-stone-950 cursor-pointer transition-transform hover:scale-110 ${isSel ? "ring-2 ring-sky-400 scale-110" : ""}`,
+											children: comment.resolved ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4 text-white" }) : idx + 1
+										}, comment.id);
 									})
-								}) }), activeDiagram.edges.map((edge) => {
-									const s = nodeMap.get(edge.source);
-									const tgt = nodeMap.get(edge.target);
-									if (!s || !tgt) return null;
-									const x1 = s.x + s.width / 2;
-									const y1 = s.y + s.height / 2;
-									const x2 = tgt.x + tgt.width / 2;
-									const y2 = tgt.y + tgt.height / 2;
-									const mx = (x1 + x2) / 2;
-									const my = (y1 + y2) / 2;
-									const isSel = edge.id === selectedEdgeId;
-									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
-											x1,
-											y1,
-											x2,
-											y2,
-											stroke: "transparent",
-											strokeWidth: 16,
-											className: "pointer-events-auto cursor-pointer",
-											onClick: (ev) => {
-												ev.stopPropagation();
-												setSelectedEdgeId(edge.id);
-												setSelectedNodeId(null);
-											}
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
-											x1,
-											y1,
-											x2,
-											y2,
-											stroke: isSel ? "#0EA5E9" : isDark ? "#A8A29E" : "#57534E",
-											strokeWidth: isSel ? 3 : 2,
-											markerEnd: "url(#diag-arrow)"
-										}),
-										edge.label && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("text", {
-											x: mx,
-											y: my - 8,
-											textAnchor: "middle",
-											fontSize: 12,
-											fontWeight: 600,
-											fill: isDark ? "#E7E5E4" : "#292524",
-											children: edge.label
-										})
-									] }, edge.id);
-								})]
-							}), activeDiagram.nodes.map((node) => {
-								const theme = getNoteColorTheme(node.color);
-								const isSel = node.id === selectedNodeId;
-								const isSrc = node.id === connectSourceId;
-								const radiusClass = node.shape === "ellipse" ? "rounded-full" : node.shape === "rounded" ? "rounded-2xl" : node.shape === "diamond" ? "rounded-xl" : "rounded-md";
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									onPointerDown: (e) => handleNodePointerDown(e, node),
-									style: {
-										left: node.x,
-										top: node.y,
-										width: node.width,
-										height: node.height,
-										borderColor: isSrc ? "#0EA5E9" : theme.swatch,
-										transform: node.shape === "diamond" ? "skewX(-12deg)" : void 0
-									},
-									className: `absolute flex items-center justify-center px-3 text-center border-2 bg-white dark:bg-[#111114] text-stone-900 dark:text-stone-100 shadow-sm cursor-move transition-shadow ${radiusClass} ${isSel ? "ring-2 ring-sky-400 shadow-md z-10" : ""} ${isSrc ? "ring-4 ring-sky-400/50" : ""}`,
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										style: { transform: node.shape === "diamond" ? "skewX(12deg)" : void 0 },
-										className: "text-xs font-semibold leading-snug line-clamp-2 break-words",
-										children: node.label
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								onPointerDown: (e) => e.stopPropagation(),
+								className: "absolute bottom-3 right-3 z-30 flex items-center gap-1 p-1 rounded-xl bg-white/95 dark:bg-[#111114]/95 border border-stone-200 dark:border-white/15 shadow-sm backdrop-blur-sm",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setZoom((z) => Number(Math.max(.3, z - .15).toFixed(2))),
+										className: "p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10 text-stone-700 dark:text-stone-200",
+										title: f.zoomOut,
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ZoomOut, { className: "w-4 h-4" })
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "px-1.5 text-[11px] font-mono tabular-nums text-stone-700 dark:text-stone-300",
+										children: [Math.round(zoom * 100), "%"]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setZoom((z) => Number(Math.min(2.4, z + .15).toFixed(2))),
+										className: "p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10 text-stone-700 dark:text-stone-200",
+										title: f.zoomIn,
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ZoomIn, { className: "w-4 h-4" })
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: handleFitView,
+										className: "p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10 text-stone-700 dark:text-stone-200",
+										title: f.fitView,
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Maximize2, { className: "w-4 h-4" })
 									})
-								}, node.id);
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "absolute bottom-3 right-3 flex items-center gap-1 p-1 rounded-xl bg-white/90 dark:bg-black/85 border border-stone-200 dark:border-white/15 shadow-sm backdrop-blur-sm",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => setZoom((z) => Number(Math.max(.3, z - .15).toFixed(2))),
-									className: "p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10 text-stone-700 dark:text-stone-200",
-									title: f.zoomOut,
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ZoomOut, { className: "w-4 h-4" })
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "px-1.5 text-[11px] font-mono tabular-nums text-stone-700 dark:text-stone-300",
-									children: [Math.round(zoom * 100), "%"]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => setZoom((z) => Number(Math.min(2.4, z + .15).toFixed(2))),
-									className: "p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10 text-stone-700 dark:text-stone-200",
-									title: f.zoomIn,
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ZoomIn, { className: "w-4 h-4" })
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: handleFitView,
-									className: "p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10 text-stone-700 dark:text-stone-200",
-									title: f.fitView,
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Maximize2, { className: "w-4 h-4" })
-								})
-							]
-						})]
+								]
+							})
+						]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "lg:col-span-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#090909] p-4 space-y-4",
-						children: selectedNode ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "lg:col-span-3 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#090909] p-4 space-y-4 overflow-y-auto max-h-[650px]",
+						children: selectedComment ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "space-y-3.5",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "text-xs font-display font-bold flex items-center gap-1.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquareText, { className: "w-4 h-4 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tb.commentTitle })]
+									}), selectedComment.resolved && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold",
+										children: tb.commentResolved
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+									rows: 4,
+									autoFocus: true,
+									value: selectedComment.text,
+									onChange: (e) => updateActiveDiagram((d) => {
+										var _d$comments5;
+										return {
+											...d,
+											comments: ((_d$comments5 = d.comments) !== null && _d$comments5 !== void 0 ? _d$comments5 : []).map((c) => c.id === selectedComment.id ? {
+												...c,
+												text: e.target.value
+											} : c)
+										};
+									}, false),
+									placeholder: tb.commentPlaceholder,
+									className: "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex flex-wrap gap-1.5",
+									children: NOTE_COLORS.slice(0, 7).map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => updateActiveDiagram((d) => {
+											var _d$comments6;
+											return {
+												...d,
+												comments: ((_d$comments6 = d.comments) !== null && _d$comments6 !== void 0 ? _d$comments6 : []).map((cm) => cm.id === selectedComment.id ? {
+													...cm,
+													color: c.id
+												} : cm)
+											};
+										}),
+										className: `w-6 h-6 rounded-full border-2 ${selectedComment.color === c.id ? "scale-110 border-stone-900 dark:border-white" : "border-transparent"}`,
+										style: { backgroundColor: c.swatch }
+									}, c.id))
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => updateActiveDiagram((d) => {
+										var _d$comments7;
+										return {
+											...d,
+											comments: ((_d$comments7 = d.comments) !== null && _d$comments7 !== void 0 ? _d$comments7 : []).map((cm) => cm.id === selectedComment.id ? {
+												...cm,
+												resolved: !cm.resolved
+											} : cm)
+										};
+									}),
+									className: "w-full py-2 rounded-xl border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold",
+									children: selectedComment.resolved ? tb.commentReopen : tb.commentResolve
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: handleDeleteSelected,
+									className: "w-full py-2 rounded-xl border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center justify-center gap-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.deleteSelected })]
+								})
+							]
+						}) : selectedNode ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-3.5",
+							children: [
+								selectedNode.shape !== "image" && selectedNode.shape !== "table" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "space-y-1.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										className: "text-xs font-semibold text-stone-600 dark:text-stone-400",
 										children: f.nodeLabel
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-										rows: 2,
+										rows: selectedNode.shape === "sticky" || selectedNode.shape === "code" ? 4 : 2,
 										value: selectedNode.label,
 										onChange: (e) => updateActiveDiagram((d) => ({
 											...d,
@@ -35353,18 +37789,82 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 												...n,
 												label: e.target.value
 											} : n)
-										})),
-										className: "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400"
+										}), false),
+										className: `w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400 ${selectedNode.shape === "code" ? "font-mono" : ""}`
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								selectedNode.shape === "table" && selectedNode.tableData && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "space-y-1 max-h-48 overflow-y-auto",
+										children: selectedNode.tableData.map((row, rIdx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "flex gap-1",
+											children: row.map((cell, cIdx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "text",
+												value: cell,
+												placeholder: tb.tableCellPlaceholder,
+												onChange: (e) => {
+													const val = e.target.value;
+													updateActiveDiagram((d) => ({
+														...d,
+														nodes: d.nodes.map((n) => {
+															if (n.id !== selectedNode.id || !n.tableData) return n;
+															const nextRows = n.tableData.map((r, ri) => ri === rIdx ? r.map((c, ci) => ci === cIdx ? val : c) : r);
+															return {
+																...n,
+																tableData: nextRows
+															};
+														})
+													}), false);
+												},
+												className: "flex-1 min-w-0 px-2 py-1 rounded border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-[11px]"
+											}, cIdx))
+										}, rIdx))
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "grid grid-cols-2 gap-1.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => updateActiveDiagram((d) => ({
+												...d,
+												nodes: d.nodes.map((n) => {
+													var _n$tableData$0$length, _n$tableData$;
+													if (n.id !== selectedNode.id || !n.tableData) return n;
+													const cols = (_n$tableData$0$length = (_n$tableData$ = n.tableData[0]) === null || _n$tableData$ === void 0 ? void 0 : _n$tableData$.length) !== null && _n$tableData$0$length !== void 0 ? _n$tableData$0$length : 2;
+													return {
+														...n,
+														height: n.height + 34,
+														tableData: [...n.tableData, Array(cols).fill("")]
+													};
+												})
+											})),
+											className: "py-1.5 rounded-lg border border-stone-200 dark:border-white/15 text-[11px] font-semibold",
+											children: tb.addRow
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => updateActiveDiagram((d) => ({
+												...d,
+												nodes: d.nodes.map((n) => {
+													if (n.id !== selectedNode.id || !n.tableData) return n;
+													return {
+														...n,
+														width: n.width + 80,
+														tableData: n.tableData.map((r) => [...r, ""])
+													};
+												})
+											})),
+											className: "py-1.5 rounded-lg border border-stone-200 dark:border-white/15 text-[11px] font-semibold",
+											children: tb.addCol
+										})]
+									})]
+								}),
+								BASIC_SHAPES.includes(selectedNode.shape) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "space-y-1.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										className: "text-xs font-semibold text-stone-600 dark:text-stone-400",
 										children: f.nodeShape
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 										className: "grid grid-cols-2 gap-1.5",
-										children: SHAPES.map((shape) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										children: BASIC_SHAPES.map((shape) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 											type: "button",
 											onClick: () => updateActiveDiagram((d) => ({
 												...d,
@@ -35374,11 +37874,11 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 												} : n)
 											})),
 											className: `px-2 py-1.5 rounded-lg border text-[11px] font-semibold ${selectedNode.shape === shape ? "border-stone-900 dark:border-amber-400 bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950" : "border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-300"}`,
-											children: shape === "rect" ? f.shapeRect : shape === "rounded" ? f.shapeRounded : shape === "ellipse" ? f.shapeEllipse : f.shapeDiamond
+											children: shape === "rect" ? f.shapeRect : shape === "rounded" ? f.shapeRounded : shape === "ellipse" ? f.shapeEllipse : shape === "diamond" ? f.shapeDiamond : tb.shapeTriangle
 										}, shape))
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								selectedNode.shape !== "sticker" && selectedNode.shape !== "image" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "space-y-1.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 										className: "text-xs font-semibold text-stone-600 dark:text-stone-400",
@@ -35398,6 +37898,54 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 											style: { backgroundColor: c.swatch }
 										}, c.id))
 									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between text-[11px] font-semibold text-stone-600 dark:text-stone-400",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tb.fontSizeLabel }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "font-mono",
+											children: [(_selectedNode$fontSiz = selectedNode.fontSize) !== null && _selectedNode$fontSiz !== void 0 ? _selectedNode$fontSiz : 13, "px"]
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "range",
+										min: 10,
+										max: 36,
+										value: (_selectedNode$fontSiz2 = selectedNode.fontSize) !== null && _selectedNode$fontSiz2 !== void 0 ? _selectedNode$fontSiz2 : 13,
+										onChange: (e) => updateActiveDiagram((d) => ({
+											...d,
+											nodes: d.nodes.map((n) => n.id === selectedNode.id ? {
+												...n,
+												fontSize: Number(e.target.value)
+											} : n)
+										}), false),
+										className: "w-full accent-amber-500"
+									})]
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-3 gap-1.5 pt-1 border-t border-stone-100 dark:border-white/10",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: handleDuplicateSelected,
+											title: tb.duplicate,
+											className: "py-1.5 rounded-lg border border-stone-200 dark:border-white/15 text-[11px] font-semibold flex items-center justify-center gap-1 hover:bg-stone-100 dark:hover:bg-white/10",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-3 h-3" })
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => handleLayerShift(2),
+											title: tb.bringForward,
+											className: "py-1.5 rounded-lg border border-stone-200 dark:border-white/15 text-[11px] font-semibold flex items-center justify-center gap-1 hover:bg-stone-100 dark:hover:bg-white/10",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "w-3 h-3" }), "+"]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => handleLayerShift(-2),
+											title: tb.sendBackward,
+											className: "py-1.5 rounded-lg border border-stone-200 dark:border-white/15 text-[11px] font-semibold flex items-center justify-center gap-1 hover:bg-stone-100 dark:hover:bg-white/10",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "w-3 h-3" }), "-"]
+										})
+									]
 								}),
 								selectedNode.noteId && notes.some((n) => n.id === selectedNode.noteId) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
@@ -35428,7 +37976,7 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 											...ed,
 											label: e.target.value
 										} : ed)
-									})),
+									}), false),
 									placeholder: f.edgeLabelPlaceholder,
 									className: "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100"
 								}),
@@ -35448,6 +37996,7 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 						})
 					})]
 				}),
+				autoGenModal,
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
 					open: Boolean(pendingDelete),
 					language,
@@ -35485,10 +38034,10 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 						type: "button",
 						"data-tour": "diagrams-auto",
 						onClick: () => {
-							var _projects$2, _activeNotes$;
+							var _projects$3, _activeNotes$2;
 							setAutoError(null);
-							setAutoProjectId(((_projects$2 = projects[0]) === null || _projects$2 === void 0 ? void 0 : _projects$2.id) || "");
-							setAutoNoteId(((_activeNotes$ = activeNotes[0]) === null || _activeNotes$ === void 0 ? void 0 : _activeNotes$.id) || "");
+							setAutoProjectId(((_projects$3 = projects[0]) === null || _projects$3 === void 0 ? void 0 : _projects$3.id) || "");
+							setAutoNoteId(((_activeNotes$2 = activeNotes[0]) === null || _activeNotes$2 === void 0 ? void 0 : _activeNotes$2.id) || "");
 							setShowAutoModal(true);
 						},
 						className: "min-h-[40px] px-4 py-2 rounded-xl border border-amber-400 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 text-xs font-bold flex items-center gap-1.5 hover:opacity-90",
@@ -35587,115 +38136,7 @@ var DiagramsView = ({ diagrams, projects, notes, isDark, language, activeDiagram
 					}, diag.id);
 				})
 			}),
-			showAutoModal && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "fixed inset-0 z-[65] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4",
-				onClick: () => setShowAutoModal(false),
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					onSubmit: handleRunAutoGenerate,
-					onClick: (e) => e.stopPropagation(),
-					className: "w-full max-w-lg rounded-2xl border border-stone-200 dark:border-white/15 bg-white dark:bg-[#090909] p-5 space-y-4 shadow-2xl",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-								className: "font-display font-bold text-base text-stone-900 dark:text-stone-100 flex items-center gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "w-4 h-4 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: f.autoGenTitle })]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setShowAutoModal(false),
-								className: "p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-white/10",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-stone-100 dark:bg-black border border-stone-200 dark:border-white/10",
-							children: [
-								"text",
-								"note",
-								"project"
-							].map((src) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setAutoSource(src),
-								className: `py-2 px-2 rounded-lg text-xs font-semibold transition-colors ${autoSource === src ? "bg-white dark:bg-amber-400 text-stone-950 shadow-sm" : "text-stone-600 dark:text-stone-400"}`,
-								children: src === "text" ? f.autoGenSourceText : src === "note" ? f.autoGenSourceNote : f.autoGenSourceProject
-							}, src))
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "text",
-							value: autoTitle,
-							onChange: (e) => setAutoTitle(e.target.value),
-							placeholder: f.autoGenDiagramNamePlaceholder,
-							className: "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "text-xs font-semibold text-stone-700 dark:text-stone-300",
-								children: [f.autoGenLayoutLabel, ":"]
-							}), ["flow", "mindmap"].map((m) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setAutoLayout(m),
-								className: `px-3 py-1 rounded-lg border text-xs font-semibold ${autoLayout === m ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 border-transparent" : "border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-300"}`,
-								children: m === "flow" ? f.layoutFlow : f.layoutMindmap
-							}, m))]
-						}),
-						autoSource === "text" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-1.5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-								rows: 6,
-								value: autoText,
-								onChange: (e) => setAutoText(e.target.value),
-								placeholder: f.autoGenTextPlaceholder,
-								className: "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-[11px] text-stone-500 dark:text-stone-400",
-								children: f.autoGenTextHint
-							})]
-						}),
-						autoSource === "note" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: autoNoteId,
-							onChange: (e) => setAutoNoteId(e.target.value),
-							className: "w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "",
-								children: f.autoGenSelectNote
-							}), activeNotes.map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: n.id,
-								children: n.title.trim() || getAutoTitleForNote(n) || t.untitledNote
-							}, n.id))]
-						}),
-						autoSource === "project" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							value: autoProjectId,
-							onChange: (e) => setAutoProjectId(e.target.value),
-							className: "w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-black text-xs text-stone-900 dark:text-stone-100",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "",
-								children: f.autoGenSelectProject
-							}), projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: p.id,
-								children: p.name
-							}, p.id))]
-						}),
-						autoError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-xs text-rose-600 dark:text-rose-400",
-							children: autoError
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-end gap-2 pt-1",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setShowAutoModal(false),
-								className: "px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/10",
-								children: t.cancel
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "submit",
-								className: "px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-bold",
-								children: f.autoGenSubmit
-							})]
-						})
-					]
-				})
-			}),
+			autoGenModal,
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmDialog, {
 				open: Boolean(pendingDelete),
 				language,
@@ -37247,6 +39688,46 @@ var GUIDE_STEPS = [
 		}
 	},
 	{
+		id: "feat-diagram-toolbar",
+		sinceVersion: "1.3.0",
+		selector: "[data-tour=\"diagrams-add\"]",
+		fallbackSelector: "[data-tour=\"nav-diagrams\"]",
+		viewMode: "diagrams",
+		icon: "diagrams",
+		copy: {
+			tr: {
+				title: "Özelleştirilebilir Diyagram Araç Çubuğu",
+				where: "Diyagram açıldığında · Sol / Alt araç çubuğu",
+				description: "Ara, Otomatik Oluştur, Seç/Taşı, El/Kaydır, Yapışkan Not, Şekiller (Üçgen dahil), Metin, Ok/Bağlantı, Çerçeve, Görsel & Çıkartma, Kalem, Fosforlu Kalem, Silgi, Mini Tablo, Kod Bloğu ve Yorum Pini araçlarının tümü eklendi.",
+				actionHint: "En alttaki özelleştirme simgesinden araçları gizleyip sıralayabilir, çubuğu sola veya alta alabilir ve ızgara/nokta/düz arka plan seçebilirsiniz."
+			},
+			en: {
+				title: "Customizable Diagram Toolbar",
+				where: "Inside any diagram · Left / Bottom rail",
+				description: "Includes Search, Auto Generate, Select, Hand/Pan, Sticky Note, Shapes (incl. Triangle), Text, Arrow, Frame, Image & Stickers, Pen, Highlighter, Eraser, Mini Table, Code Block, and Comment Pins.",
+				actionHint: "Click the customize icon on the rail to hide/reorder tools, switch left/bottom dock, or toggle grid, dots, and snap-to-grid."
+			},
+			de: {
+				title: "Anpassbare Diagramm-Werkzeugleiste",
+				where: "Im Diagramm · Linke / untere Leiste",
+				description: "Enthält Suche, Auto-Erstellung, Auswahl, Hand, Haftnotiz, Formen (inkl. Dreieck), Text, Pfeil, Rahmen, Bild & Sticker, Stift, Textmarker, Radierer, Mini-Tabelle, Code-Block und Kommentar-Pins.",
+				actionHint: "Über das Anpassen-Symbol lassen sich Werkzeuge ein-/ausblenden, sortieren und die Leiste links oder unten andocken."
+			},
+			fr: {
+				title: "Barre d’outils Diagramme personnalisable",
+				where: "Dans un diagramme · Barre gauche / bas",
+				description: "Comprend Recherche, Auto-génération, Sélection, Main, Post-it, Formes (triangle inclus), Texte, Flèche, Cadre, Image & Stickers, Stylo, Surligneur, Gomme, Mini-tableau, Code et Commentaires.",
+				actionHint: "Cliquez sur personnaliser pour masquer/réorganiser les outils, déplacer la barre ou changer la grille de fond."
+			},
+			es: {
+				title: "Barra de diagramas personalizable",
+				where: "Dentro de un diagrama · Barra izquierda / inferior",
+				description: "Incluye Buscar, Auto-generar, Seleccionar, Mano, Nota adhesiva, Formas (triángulo), Texto, Flecha, Marco, Imagen y Stickers, Lápiz, Resaltador, Borrador, Mini tabla, Código y Comentarios.",
+				actionHint: "Pulsa personalizar para ocultar/ordenar herramientas, mover la barra o cambiar el fondo de cuadrícula."
+			}
+		}
+	},
+	{
 		id: "feat-calendar-dnd",
 		sinceVersion: "1.3.0",
 		selector: "[data-tour=\"calendar-quick-note\"]",
@@ -37604,7 +40085,7 @@ function evaluateAutoGuideLaunch(currentVersion, state) {
 	};
 }
 // RELEASE_NOTES.md?raw
-var RELEASE_NOTES_default = "### v1.3.0 — Projeler, Diyagram Stüdyosu, Sürükle-Bırak, Görsel Yakınlaştırma, Kişiselleştirilebilir Temalar ve Yeni “R” Logosu\n\n- **Yeni RenkNot “R” Logosu (Mobil, Masaüstü ve Web):** Tüm platformlar için yeni yapışkan not temalı renkli **“R”** logosu tasarlanıp uygulandı. Web/PWA simgeleri, iOS Ana Ekran simgesi, Windows çok boyutlu `.ico` masaüstü simgesi, Android normal/yuvarlak/uyarlanabilir başlatıcı simgeleri ve OLED siyah açılış ekranları (splash screen) yeni görsel kimlikle güncellendi.\n- **Proje Bazlı Çalışma Alanları:** Yeni **Projeler** bölümü ile notlarınızı ve diyagramlarınızı proje kartları altında toplayabilirsiniz. Proje oluşturma, düzenleme, renk seçimi, silme, proje içinden doğrudan yeni not açma ve mevcut notları projeye bağlama desteği eklendi.\n- **Proje Bazlı ve Bağımsız Diyagram Stüdyosu:** Hem projelerinize bağlı hem de doğrudan bağımsız olarak diyagram oluşturabilirsiniz. İnteraktif tuval üzerinde düğüm sürükleme, bağlantı (ok) ekleme, yakınlaştırma/kaydırma, ekrana sığdırma, şekil/renk/metin düzenleme, düğümleri notlarla eşleştirme ve **SVG / PNG** olarak dışa aktarma özellikleri eklendi.\n- **Manuel ve %100 Çevrimdışı Otomatik Diyagram Oluşturma:** Diyagramları ister elle sıfırdan çizin, ister **metin/ana hat**, **mevcut bir not** veya **bir proje** üzerinden tamamen çevrimdışı otomatik **Akış Şeması** ya da **Zihin Haritası** olarak oluşturup otomatik düzenleyin.\n- **Takvimde Sürükle-Bırak ile Hızlı Not ve Taşıma:** Takvim ekranına doğrudan not yazıp istediğiniz güne sürükleyip bırakabileceğiniz hızlı not oluşturucu eklendi. Mevcut takvim notlarını da sürükle-bırak ile başka günlere taşıyabilir (dokunmatik cihazlarda tarih seçici alternatifiyle) anında yeniden planlayabilirsiniz.\n- **Bilgisayardan Sürükle-Bırak ile Ek Ekleme:** Masaüstünde dosya veya görselleri doğrudan not düzenleyicinin herhangi bir yerine ya da doğrudan bir **not kartının üzerine** sürükleyip bırakarak hızlıca ek olarak ekleyebilirsiniz.\n- **Eklenen Görsellerde Yakınlaştırma ve Kaydırma:** Görsel görüntüleyici (lightbox) artık fare tekerleğiyle yakınlaştırma (`0.5×–5×`), çift tıklamayla hızlı yakınlaştırma (`1×↔2.5×`), sürükleyerek kaydırma, mobilde iki parmakla yakınlaştırma (pinch-to-zoom) ve `- / + / Sıfırla` düğmelerini destekler.\n- **Kişiselleştirilebilir Temalar ve Duvar Kağıtları:** **Ayarlar → Genel** bölümüne 7 hazır tema önayarı, özel vurgu ve arka plan tonu renk seçicileri, 8 hazır duvar kağıdı deseni, cihazınızdan **özel duvar kağıdı görseli yükleme** (10 MB’a kadar yerel depolama) ile opaklık ve bulanıklık (blur) kaydırıcıları eklendi.\n- **Etkileşimli Kullanım Rehberi (“Nasıl Kullanılır?”):** Özelliklerin nerede olduğunu ve nasıl kullanıldığını doğrudan ilgili düğmeleri aydınlatıp işaret ederek gösteren adım adım yönerge eklendi. Rehber, yeni eklenen özellikleri **“YENİ”** etiketiyle otomatik vurgular; **“Bir daha gösterme”** işaretlenene kadar her güncellemede otomatik açılır ve üst çubuktaki **“?”** simgesinden, mobil menüden veya **Ayarlar → Genel** bölümünden istendiği zaman tekrar başlatılabilir.\n- **Tam 5 Dil Desteği ve Google Drive Senkronizasyonu:** Yeni eklenen tüm ekran ve kontroller **Türkçe, English, Deutsch, Français ve Español** dillerinde eksiksiz çevrildi; **Projeler** ve **Diyagramlar** otomatik olarak **“RenkNot Yedekleri”** Drive senkronizasyonuna ve yedekleme/geri yükleme işlemlerine dahil edildi.\n\n---\n\n### v1.2.2 — Bütünleşik İkonlar, Tam Çoklu Dil, Onaylı Hatırlatıcı, Tam Ekran Ayarlar ve Drive Klasörü\n\n- **Google Hesabı Erişim Uyarısı İyileştirildi:** Uygulama Google Cloud üzerinde test modundayken yetkisiz e-posta ile giriş yapıldığında oluşan **Hata 403 (`access_denied`)** için 5 dilde açıklayıcı yönlendirme mesajı eklendi.\n- **Google Drive Yedekleri Tek Klasörde:** Tüm yeni yedekler, otomatik senkronizasyon dosyası ve ek dosyalar artık Google Drive’da otomatik oluşturulan **“RenkNot Yedekleri”** klasörüne kaydedilir. Daha önce ana dizinde kalmış mevcut RenkNot yedekleri ve ekleri bir sonraki senkronizasyonda veri kaybı olmadan otomatik olarak bu klasörün içine taşınır; yedek geri yükleme listesinde yalnızca gerçek yedek dosyaları gösterilir.\n- **Tam Ekran Ayarlar ve Belirgin Mobil Sekme Düğmeleri:** Ayarlar artık küçük açılır pencere yerine **tam ekran** olarak açılır. Mobilde üstteki **Genel, Google Yedekleme ve Güncelleme** düğmeleri kesilme olmadan geniş, yüksek kontrastlı ve kolay dokunulabilir 2 satırlı düzene taşındı; masaüstünde sol kenar çubuğuyla **5 düzenli bölüm** sunar.\n- **Kapsamlı Çoklu Dil Revizyonu (Tam Çeviri):** **Türkçe, English, Deutsch, Français ve Español** dilleri eksiksiz tamamlandı. Menüler, klasörler, **varsayılan kategoriler** (*Hızlı Ses, Genel, İş, Alışveriş, Fikir, Sağlık, Kişisel*), 9 not rengi, sıralama/görünüm filtreleri, not kartları, **Not Düzenleyici**, **Hızlı Sesli Not**, **Masaüstü Widget**, **Hatırlatıcı & Tarih/Saat Seçici**, **Takvim**, **Ayarlar** ve senkronizasyon/hata bildirimleri çevrimdışı çalışan yerleşik dil paketleriyle anında çevrilir.\n- **Masaüstü ile Bütünleşik Mobil ve PWA İkonları:** RenkNot’un Windows masaüstü simgesindeki renkli not defteri tasarımı esas alınarak Android uygulama simgeleri (normal, yuvarlak ve uyarlanabilir ikonlar), zifiri siyah açılış ekranı (splash screen), Web/PWA simgeleri, iOS Ana Ekran simgesi ve üst çubuk logosu tek görsel kimlikte birleştirildi.\n- **Onay Mekanizmalı Tarih, Saat ve Dakika Seçici:** Hatırlatıcılarda sabit saat/dakika yerine istediğiniz **tarihi, saati (00–23) ve dakikayı (00–59)** 1 dakikalık hassasiyetle seçebilirsiniz. Hem not düzenleyicide hem de hızlı sesli not ekranında yapılan değişiklikler taslak olarak bekler ve yalnızca **“Onayla”** düğmesine bastığınızda devreye girer.\n\n---\n\n### v1.2.1 — Esnek Saat Seçici, Çoklu Dil, OLED Karanlık Tema ve Windows İkonu\n\n- **Tam Tarih, Saat ve Dakika Seçici:** Hatırlatıcı ayarlarında sabit saat seçenekleri kaldırılarak artış/azalış okları, Bugün/Yarın kısayolları ve serbest saat/dakika girişi eklendi.\n- **Çoklu Dil Desteği:** Ayarlar → Genel bölümüne **Türkçe, English, Deutsch, Français ve Español** dil geçişi eklendi.\n- **Zifiri Karanlık (OLED Siyah) Tema:** Karanlık tema kömür grisi tonlardan gerçek **#000000 zifiri siyah** görünüme geçirildi; ana ekran, pencereler, Android sistem çubukları, Windows widget’ı ve not kartları yüksek kontrastlı OLED siyah tasarımına kavuştu.\n- **Windows Masaüstü Uygulama İkonu:** RenkNot için çok boyutlu `icon.ico` simgesi oluşturuldu ve masaüstü kurulum, görev çubuğu ve widget pencerelerine bağlandı.\n- **Windows Paketleme Düzeltmesi:** `icon.ico` dosyası paketlemeye her zaman dahil olan `public/icon.ico` konumuna taşındı.\n\n---\n\n### v1.2.0 — Masaüstü Widget, Arka Plan Sesli Not ve Tam Ekran Güncelleme Deneyimi\n\n- **Windows Masaüstü Widget’ı:** Her zaman diğer pencerelerin üstünde duran, yalnızca sizin kapattığınızda kapanan ve uygulama içinden açılıp kapatılabilen masaüstü widget’ı eklendi.\n- **Windows Otomatik Başlama:** Bilgisayar açıldığında RenkNot’un otomatik başlatılması seçeneği Ayarlar bölümüne eklendi.\n- **İlk Cümleden Otomatik Başlık:** Not başlığı boş bırakıldığında ilk cümleyi veya ilk liste maddesini otomatik başlık olarak atama özelliği eklendi.\n- **Kilit Ekranı & Arka Planda Sesli Not (Android):** Hızlı Ayarlar kutucuğu, kilit ekranı/ana ekran kısayolu ve widget üzerinden uygulamayı açmadan arka planda ses kaydı alıp metne çevirme ve kaydetme desteği getirildi.\n- **Tam Ekran Sürüm Notları Ekranı:** Güncelleme sonrası ilk açılışta sürüm yenilikleri tam ekran gösterilir; kapatıldıktan sonra Ayarlar → Güncelleme bölümünden tekrar incelenebilir.\n- **Ayarlar → Güncelleme Alanı Yenilendi:** Kurulum dosyaları ve indirme bağlantıları tek yerde toplandı; sürüm notları okuma alanı dikey olarak genişletildi.\n\n---\n\n### v1.1.4 — Web / PWA Otomatik Güncelleme İyileştirmesi\n\n- **Anında Sürüm Yenileme:** Web/PWA sürümünün eski önbellekte takılı kalmasını önlemek için Service Worker (`skipWaiting`, `clientsClaim`, eski önbellek temizliği) ve sunucu tarafı `no-cache` başlıkları güncellendi.\n- **Otomatik Bildirim ve Manuel Yenileme:** Yeni sürüm yayınlandığında arka planda algılanıp üstte bildirim gösterilir; Ayarlar → Güncelleme bölümüne notlarınızı ve ekli dosyalarınızı koruyarak sadece uygulama dosyalarını yenileyen güncelleme ve önbellek temizleme düğmeleri eklendi.\n\n---\n\n### v1.1.0 — Sadeleştirilmiş Arayüz ve Yeni Not Deneyimi\n\n- **Yenilenen UI ve UX Tasarımı:** Üstteki kalabalık çubuklar sadeleştirildi; renkler, klasörler (Aktif, Arşiv, Çöp), sıralama ve görünüm seçenekleri açılır filtre penceresine taşındı.\n- **Mobil Hamburger Menü:** Mobilde tüm gezinme ve filtre kontrolleri yan menü çekmecesinde toplandı.\n- **Tek “Yeni Not” Düğmesi:** Hem masaüstünde hem de mobilde sağ alt köşeye konumlanan tek düğmeden **Metin Notu, Kontrol Listesi, Sesli Not ve Hızlı Sesli Not** seçeneklerine erişim sağlandı.\n- **Temizlenen Not Düzenleyici:** Not yazma ekranı daha ferah bir düzene ve erişilebilir alt işlem çubuğuna kavuşturuldu.\n\n---\n\n### v1.0.0 — RenkNot İlk Sürüm\n\n- **Renkli Notlar ve Kontrol Listeleri:** 9 farklı renkte metin notları ve madde işaretli kontrol listeleri, kategori/etiket yönetimi, çizgili kağıt modu ve yazı boyutu ayarları.\n- **Düzen ve Güvenlik:** Not sabitleme, arşivleme, çöp kutusu, PIN ile not kilitleme ve anlık arama.\n- **Ses Kaydı ve Dosya Ekleri:** Notlara ses kaydı, fotoğraf ve dosya (200 MB’a kadar yerel depolama) ekleme ve çevrimdışı yerel ses-metin çevirisi.\n- **Kalıcı Hatırlatıcılar ve Takvim:** Tek seferlik, günlük, haftalık, aylık ve aralıklı hatırlatıcılar; iptal edene kadar tekrar eden kalıcı alarm modu, özel sesler ve dahili takvim.\n- **İsteğe Bağlı Bulut & Çevrimdışı Çalışma:** Google hesabı olmadan tamamen çevrimdışı kullanım; isteğe bağlı Google Drive yedekleme ve Google Takvim senkronizasyonu.\n";
+var RELEASE_NOTES_default = "### v1.3.0 — Projeler, Diyagram Stüdyosu, Sürükle-Bırak, Görsel Yakınlaştırma, Kişiselleştirilebilir Temalar ve Yeni “R” Logosu\n\n- **Yeni RenkNot “R” Logosu (Mobil, Masaüstü ve Web):** Tüm platformlar için yeni yapışkan not temalı renkli **“R”** logosu tasarlanıp uygulandı. Web/PWA simgeleri, iOS Ana Ekran simgesi, Windows çok boyutlu `.ico` masaüstü simgesi, Android normal/yuvarlak/uyarlanabilir başlatıcı simgeleri ve OLED siyah açılış ekranları (splash screen) yeni görsel kimlikle güncellendi.\n- **Proje Bazlı Çalışma Alanları:** Yeni **Projeler** bölümü ile notlarınızı ve diyagramlarınızı proje kartları altında toplayabilirsiniz. Proje oluşturma, düzenleme, renk seçimi, silme, proje içinden doğrudan yeni not açma ve mevcut notları projeye bağlama desteği eklendi.\n- **Proje Bazlı ve Bağımsız Diyagram Stüdyosu:** Hem projelerinize bağlı hem de doğrudan bağımsız olarak diyagram oluşturabilirsiniz. İnteraktif tuval üzerinde düğüm sürükleme, bağlantı (ok) ekleme, yakınlaştırma/kaydırma, ekrana sığdırma, şekil/renk/metin düzenleme, düğümleri notlarla eşleştirme ve **SVG / PNG** olarak dışa aktarma özellikleri eklendi.\n- **Manuel ve %100 Çevrimdışı Otomatik Diyagram Oluşturma:** Diyagramları ister elle sıfırdan çizin, ister **metin/ana hat**, **mevcut bir not** veya **bir proje** üzerinden tamamen çevrimdışı otomatik **Akış Şeması** ya da **Zihin Haritası** olarak oluşturup otomatik düzenleyin.\n- **16 Araçlı Özelleştirilebilir Diyagram Araç Çubuğu:** Diyagram tuvaline **Tuvalde Ara**, **Otomatik Oluştur**, **Seç ve Taşı**, **El / Kaydır**, **Yapışkan Not**, **Şekiller** (Dikdörtgen, Yuvarlatılmış, Elips, Baklava, Üçgen), **Serbest Metin**, **Ok / Bağlantı**, **Çerçeve / Bölüm**, **Görsel Yükleme & Çıkartmalar**, **Kalem (Serbest Çizim)**, **Fosforlu Kalem**, **Silgi**, **Mini Tablo**, **Kod / Formül Bloğu** ve **Yorum Pinleri** eklendi. Çubukta **araç gizleme/sıralama**, **sol veya alt konum**, **kareli/noktalı/düz arka plan**, **ızgaraya yapıştırma**, **boyutlandırma tutamaçları**, **çoğaltma/katman sırası**, **geri al/yinele (`Ctrl+Z / Ctrl+Y`)** ve tüm yeni öğeleri içeren **SVG / PNG dışa aktarma** özellikleri sunulur.\n- **Takvimde Sürükle-Bırak ile Hızlı Not ve Taşıma:** Takvim ekranına doğrudan not yazıp istediğiniz güne sürükleyip bırakabileceğiniz hızlı not oluşturucu eklendi. Mevcut takvim notlarını da sürükle-bırak ile başka günlere taşıyabilir (dokunmatik cihazlarda tarih seçici alternatifiyle) anında yeniden planlayabilirsiniz.\n- **Bilgisayardan Sürükle-Bırak ile Ek Ekleme:** Masaüstünde dosya veya görselleri doğrudan not düzenleyicinin herhangi bir yerine ya da doğrudan bir **not kartının üzerine** sürükleyip bırakarak hızlıca ek olarak ekleyebilirsiniz.\n- **Eklenen Görsellerde Yakınlaştırma ve Kaydırma:** Görsel görüntüleyici (lightbox) artık fare tekerleğiyle yakınlaştırma (`0.5×–5×`), çift tıklamayla hızlı yakınlaştırma (`1×↔2.5×`), sürükleyerek kaydırma, mobilde iki parmakla yakınlaştırma (pinch-to-zoom) ve `- / + / Sıfırla` düğmelerini destekler.\n- **Kişiselleştirilebilir Temalar ve Duvar Kağıtları:** **Ayarlar → Genel** bölümüne 7 hazır tema önayarı, özel vurgu ve arka plan tonu renk seçicileri, 8 hazır duvar kağıdı deseni, cihazınızdan **özel duvar kağıdı görseli yükleme** (10 MB’a kadar yerel depolama) ile opaklık ve bulanıklık (blur) kaydırıcıları eklendi.\n- **Etkileşimli Kullanım Rehberi (“Nasıl Kullanılır?”):** Özelliklerin nerede olduğunu ve nasıl kullanıldığını doğrudan ilgili düğmeleri aydınlatıp işaret ederek gösteren adım adım yönerge eklendi. Rehber, yeni eklenen özellikleri **“YENİ”** etiketiyle otomatik vurgular; **“Bir daha gösterme”** işaretlenene kadar her güncellemede otomatik açılır ve üst çubuktaki **“?”** simgesinden, mobil menüden veya **Ayarlar → Genel** bölümünden istendiği zaman tekrar başlatılabilir.\n- **Tam 5 Dil Desteği ve Google Drive Senkronizasyonu:** Yeni eklenen tüm ekran ve kontroller **Türkçe, English, Deutsch, Français ve Español** dillerinde eksiksiz çevrildi; **Projeler** ve **Diyagramlar** otomatik olarak **“RenkNot Yedekleri”** Drive senkronizasyonuna ve yedekleme/geri yükleme işlemlerine dahil edildi.\n\n---\n\n### v1.2.2 — Bütünleşik İkonlar, Tam Çoklu Dil, Onaylı Hatırlatıcı, Tam Ekran Ayarlar ve Drive Klasörü\n\n- **Google Hesabı Erişim Uyarısı İyileştirildi:** Uygulama Google Cloud üzerinde test modundayken yetkisiz e-posta ile giriş yapıldığında oluşan **Hata 403 (`access_denied`)** için 5 dilde açıklayıcı yönlendirme mesajı eklendi.\n- **Google Drive Yedekleri Tek Klasörde:** Tüm yeni yedekler, otomatik senkronizasyon dosyası ve ek dosyalar artık Google Drive’da otomatik oluşturulan **“RenkNot Yedekleri”** klasörüne kaydedilir. Daha önce ana dizinde kalmış mevcut RenkNot yedekleri ve ekleri bir sonraki senkronizasyonda veri kaybı olmadan otomatik olarak bu klasörün içine taşınır; yedek geri yükleme listesinde yalnızca gerçek yedek dosyaları gösterilir.\n- **Tam Ekran Ayarlar ve Belirgin Mobil Sekme Düğmeleri:** Ayarlar artık küçük açılır pencere yerine **tam ekran** olarak açılır. Mobilde üstteki **Genel, Google Yedekleme ve Güncelleme** düğmeleri kesilme olmadan geniş, yüksek kontrastlı ve kolay dokunulabilir 2 satırlı düzene taşındı; masaüstünde sol kenar çubuğuyla **5 düzenli bölüm** sunar.\n- **Kapsamlı Çoklu Dil Revizyonu (Tam Çeviri):** **Türkçe, English, Deutsch, Français ve Español** dilleri eksiksiz tamamlandı. Menüler, klasörler, **varsayılan kategoriler** (*Hızlı Ses, Genel, İş, Alışveriş, Fikir, Sağlık, Kişisel*), 9 not rengi, sıralama/görünüm filtreleri, not kartları, **Not Düzenleyici**, **Hızlı Sesli Not**, **Masaüstü Widget**, **Hatırlatıcı & Tarih/Saat Seçici**, **Takvim**, **Ayarlar** ve senkronizasyon/hata bildirimleri çevrimdışı çalışan yerleşik dil paketleriyle anında çevrilir.\n- **Masaüstü ile Bütünleşik Mobil ve PWA İkonları:** RenkNot’un Windows masaüstü simgesindeki renkli not defteri tasarımı esas alınarak Android uygulama simgeleri (normal, yuvarlak ve uyarlanabilir ikonlar), zifiri siyah açılış ekranı (splash screen), Web/PWA simgeleri, iOS Ana Ekran simgesi ve üst çubuk logosu tek görsel kimlikte birleştirildi.\n- **Onay Mekanizmalı Tarih, Saat ve Dakika Seçici:** Hatırlatıcılarda sabit saat/dakika yerine istediğiniz **tarihi, saati (00–23) ve dakikayı (00–59)** 1 dakikalık hassasiyetle seçebilirsiniz. Hem not düzenleyicide hem de hızlı sesli not ekranında yapılan değişiklikler taslak olarak bekler ve yalnızca **“Onayla”** düğmesine bastığınızda devreye girer.\n\n---\n\n### v1.2.1 — Esnek Saat Seçici, Çoklu Dil, OLED Karanlık Tema ve Windows İkonu\n\n- **Tam Tarih, Saat ve Dakika Seçici:** Hatırlatıcı ayarlarında sabit saat seçenekleri kaldırılarak artış/azalış okları, Bugün/Yarın kısayolları ve serbest saat/dakika girişi eklendi.\n- **Çoklu Dil Desteği:** Ayarlar → Genel bölümüne **Türkçe, English, Deutsch, Français ve Español** dil geçişi eklendi.\n- **Zifiri Karanlık (OLED Siyah) Tema:** Karanlık tema kömür grisi tonlardan gerçek **#000000 zifiri siyah** görünüme geçirildi; ana ekran, pencereler, Android sistem çubukları, Windows widget’ı ve not kartları yüksek kontrastlı OLED siyah tasarımına kavuştu.\n- **Windows Masaüstü Uygulama İkonu:** RenkNot için çok boyutlu `icon.ico` simgesi oluşturuldu ve masaüstü kurulum, görev çubuğu ve widget pencerelerine bağlandı.\n- **Windows Paketleme Düzeltmesi:** `icon.ico` dosyası paketlemeye her zaman dahil olan `public/icon.ico` konumuna taşındı.\n\n---\n\n### v1.2.0 — Masaüstü Widget, Arka Plan Sesli Not ve Tam Ekran Güncelleme Deneyimi\n\n- **Windows Masaüstü Widget’ı:** Her zaman diğer pencerelerin üstünde duran, yalnızca sizin kapattığınızda kapanan ve uygulama içinden açılıp kapatılabilen masaüstü widget’ı eklendi.\n- **Windows Otomatik Başlama:** Bilgisayar açıldığında RenkNot’un otomatik başlatılması seçeneği Ayarlar bölümüne eklendi.\n- **İlk Cümleden Otomatik Başlık:** Not başlığı boş bırakıldığında ilk cümleyi veya ilk liste maddesini otomatik başlık olarak atama özelliği eklendi.\n- **Kilit Ekranı & Arka Planda Sesli Not (Android):** Hızlı Ayarlar kutucuğu, kilit ekranı/ana ekran kısayolu ve widget üzerinden uygulamayı açmadan arka planda ses kaydı alıp metne çevirme ve kaydetme desteği getirildi.\n- **Tam Ekran Sürüm Notları Ekranı:** Güncelleme sonrası ilk açılışta sürüm yenilikleri tam ekran gösterilir; kapatıldıktan sonra Ayarlar → Güncelleme bölümünden tekrar incelenebilir.\n- **Ayarlar → Güncelleme Alanı Yenilendi:** Kurulum dosyaları ve indirme bağlantıları tek yerde toplandı; sürüm notları okuma alanı dikey olarak genişletildi.\n\n---\n\n### v1.1.4 — Web / PWA Otomatik Güncelleme İyileştirmesi\n\n- **Anında Sürüm Yenileme:** Web/PWA sürümünün eski önbellekte takılı kalmasını önlemek için Service Worker (`skipWaiting`, `clientsClaim`, eski önbellek temizliği) ve sunucu tarafı `no-cache` başlıkları güncellendi.\n- **Otomatik Bildirim ve Manuel Yenileme:** Yeni sürüm yayınlandığında arka planda algılanıp üstte bildirim gösterilir; Ayarlar → Güncelleme bölümüne notlarınızı ve ekli dosyalarınızı koruyarak sadece uygulama dosyalarını yenileyen güncelleme ve önbellek temizleme düğmeleri eklendi.\n\n---\n\n### v1.1.0 — Sadeleştirilmiş Arayüz ve Yeni Not Deneyimi\n\n- **Yenilenen UI ve UX Tasarımı:** Üstteki kalabalık çubuklar sadeleştirildi; renkler, klasörler (Aktif, Arşiv, Çöp), sıralama ve görünüm seçenekleri açılır filtre penceresine taşındı.\n- **Mobil Hamburger Menü:** Mobilde tüm gezinme ve filtre kontrolleri yan menü çekmecesinde toplandı.\n- **Tek “Yeni Not” Düğmesi:** Hem masaüstünde hem de mobilde sağ alt köşeye konumlanan tek düğmeden **Metin Notu, Kontrol Listesi, Sesli Not ve Hızlı Sesli Not** seçeneklerine erişim sağlandı.\n- **Temizlenen Not Düzenleyici:** Not yazma ekranı daha ferah bir düzene ve erişilebilir alt işlem çubuğuna kavuşturuldu.\n\n---\n\n### v1.0.0 — RenkNot İlk Sürüm\n\n- **Renkli Notlar ve Kontrol Listeleri:** 9 farklı renkte metin notları ve madde işaretli kontrol listeleri, kategori/etiket yönetimi, çizgili kağıt modu ve yazı boyutu ayarları.\n- **Düzen ve Güvenlik:** Not sabitleme, arşivleme, çöp kutusu, PIN ile not kilitleme ve anlık arama.\n- **Ses Kaydı ve Dosya Ekleri:** Notlara ses kaydı, fotoğraf ve dosya (200 MB’a kadar yerel depolama) ekleme ve çevrimdışı yerel ses-metin çevirisi.\n- **Kalıcı Hatırlatıcılar ve Takvim:** Tek seferlik, günlük, haftalık, aylık ve aralıklı hatırlatıcılar; iptal edene kadar tekrar eden kalıcı alarm modu, özel sesler ve dahili takvim.\n- **İsteğe Bağlı Bulut & Çevrimdışı Çalışma:** Google hesabı olmadan tamamen çevrimdışı kullanım; isteğe bağlı Google Drive yedekleme ve Google Takvim senkronizasyonu.\n";
 // src/lib/generalFeatures.ts
 var FEATURES_BY_LANG = {
 	tr: [

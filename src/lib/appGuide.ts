@@ -270,6 +270,51 @@ export const GUIDE_STEPS: GuideStepDefinition[] = [
     },
   },
   {
+    id: 'feat-diagram-toolbar',
+    sinceVersion: '1.3.0',
+    selector: '[data-tour="diagrams-add"]',
+    fallbackSelector: '[data-tour="nav-diagrams"]',
+    viewMode: 'diagrams',
+    icon: 'diagrams',
+    copy: {
+      tr: {
+        title: 'Özelleştirilebilir Diyagram Araç Çubuğu',
+        where: 'Diyagram açıldığında · Sol / Alt araç çubuğu',
+        description:
+          'Ara, Otomatik Oluştur, Seç/Taşı, El/Kaydır, Yapışkan Not, Şekiller (Üçgen dahil), Metin, Ok/Bağlantı, Çerçeve, Görsel & Çıkartma, Kalem, Fosforlu Kalem, Silgi, Mini Tablo, Kod Bloğu ve Yorum Pini araçlarının tümü eklendi.',
+        actionHint: 'En alttaki özelleştirme simgesinden araçları gizleyip sıralayabilir, çubuğu sola veya alta alabilir ve ızgara/nokta/düz arka plan seçebilirsiniz.',
+      },
+      en: {
+        title: 'Customizable Diagram Toolbar',
+        where: 'Inside any diagram · Left / Bottom rail',
+        description:
+          'Includes Search, Auto Generate, Select, Hand/Pan, Sticky Note, Shapes (incl. Triangle), Text, Arrow, Frame, Image & Stickers, Pen, Highlighter, Eraser, Mini Table, Code Block, and Comment Pins.',
+        actionHint: 'Click the customize icon on the rail to hide/reorder tools, switch left/bottom dock, or toggle grid, dots, and snap-to-grid.',
+      },
+      de: {
+        title: 'Anpassbare Diagramm-Werkzeugleiste',
+        where: 'Im Diagramm · Linke / untere Leiste',
+        description:
+          'Enthält Suche, Auto-Erstellung, Auswahl, Hand, Haftnotiz, Formen (inkl. Dreieck), Text, Pfeil, Rahmen, Bild & Sticker, Stift, Textmarker, Radierer, Mini-Tabelle, Code-Block und Kommentar-Pins.',
+        actionHint: 'Über das Anpassen-Symbol lassen sich Werkzeuge ein-/ausblenden, sortieren und die Leiste links oder unten andocken.',
+      },
+      fr: {
+        title: 'Barre d’outils Diagramme personnalisable',
+        where: 'Dans un diagramme · Barre gauche / bas',
+        description:
+          'Comprend Recherche, Auto-génération, Sélection, Main, Post-it, Formes (triangle inclus), Texte, Flèche, Cadre, Image & Stickers, Stylo, Surligneur, Gomme, Mini-tableau, Code et Commentaires.',
+        actionHint: 'Cliquez sur personnaliser pour masquer/réorganiser les outils, déplacer la barre ou changer la grille de fond.',
+      },
+      es: {
+        title: 'Barra de diagramas personalizable',
+        where: 'Dentro de un diagrama · Barra izquierda / inferior',
+        description:
+          'Incluye Buscar, Auto-generar, Seleccionar, Mano, Nota adhesiva, Formas (triángulo), Texto, Flecha, Marco, Imagen y Stickers, Lápiz, Resaltador, Borrador, Mini tabla, Código y Comentarios.',
+        actionHint: 'Pulsa personalizar para ocultar/ordenar herramientas, mover la barra o cambiar el fondo de cuadrícula.',
+      },
+    },
+  },
+  {
     id: 'feat-calendar-dnd',
     sinceVersion: '1.3.0',
     selector: '[data-tour="calendar-quick-note"]',

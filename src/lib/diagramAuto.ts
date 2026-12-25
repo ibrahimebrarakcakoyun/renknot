@@ -9,6 +9,7 @@ import {
 } from '../types/note';
 import { getNoteColorTheme } from './colors';
 import { getAutoTitleForNote } from './noteTitle';
+import { buildStrokePath } from './diagramToolbar';
 
 const COLOR_ROTATION: NoteColorId[] = [
   'blue',
@@ -214,11 +215,24 @@ export function layoutDiagramNodes(
   });
 }
 
+const NON_FLOW_SHAPES = new Set<DiagramNodeShape>([
+  'frame',
+  'text',
+  'sticker',
+  'image',
+  'sticky',
+  'table',
+  'code',
+]);
+
 export function applyAutoLayout(diagram: Diagram, mode: 'flow' | 'mindmap'): Diagram {
+  const flowNodes = diagram.nodes.filter((n) => !NON_FLOW_SHAPES.has(n.shape));
+  const freeNodes = diagram.nodes.filter((n) => NON_FLOW_SHAPES.has(n.shape));
+  const laidOut = layoutDiagramNodes(flowNodes, diagram.edges, mode);
   return {
     ...diagram,
     layout: mode,
-    nodes: layoutDiagramNodes(diagram.nodes, diagram.edges, mode),
+    nodes: [...freeNodes, ...laidOut],
     updatedAt: Date.now(),
   };
 }
@@ -468,22 +482,160 @@ function escapeXml(str: string): string {
 }
 
 export function buildDiagramSvgString(diagram: Diagram, isDark: boolean): string {
-  if (diagram.nodes.length === 0) {
+  const strokes = diagram.strokes ?? [];
+  const comments = diagram.comments ?? [];
+  if (diagram.nodes.length === 0 && strokes.length === 0 && comments.length === 0) {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400"><rect width="100%" height="100%" fill="${isDark ? '#050505' : '#FAF9F6'}"/></svg>`;
   }
 
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (const n of diagram.nodes) {
+    xs.push(n.x, n.x + n.width);
+    ys.push(n.y, n.y + n.height);
+  }
+  for (const st of strokes) {
+    for (const p of st.points) {
+      xs.push(p.x - st.width, p.x + st.width);
+      ys.push(p.y - st.width, p.y + st.width);
+    }
+  }
+  for (const c of comments) {
+    xs.push(c.x - 24, c.x + 24);
+    ys.push(c.y - 24, c.y + 24);
+  }
+
   const pad = 60;
-  const minX = Math.min(...diagram.nodes.map((n) => n.x)) - pad;
-  const minY = Math.min(...diagram.nodes.map((n) => n.y)) - pad;
-  const maxX = Math.max(...diagram.nodes.map((n) => n.x + n.width)) + pad;
-  const maxY = Math.max(...diagram.nodes.map((n) => n.y + n.height)) + pad;
+  const minX = (xs.length ? Math.min(...xs) : 0) - pad;
+  const minY = (ys.length ? Math.min(...ys) : 0) - pad;
+  const maxX = (xs.length ? Math.max(...xs) : 800) + pad;
+  const maxY = (ys.length ? Math.max(...ys) : 400) + pad;
   const w = Math.max(320, maxX - minX);
   const h = Math.max(240, maxY - minY);
 
-  const bg = isDark ? '#050505' : '#FAF9F6';
+  const bg = isDark ? '#050507' : '#FFFFFF';
   const strokeEdge = isDark ? '#A8A29E' : '#57534E';
   const textFill = isDark ? '#F5F5F4' : '#1C1917';
   const nodeMap = new Map(diagram.nodes.map((n) => [n.id, n]));
+
+  const sortedNodes = [...diagram.nodes].sort((a, b) => {
+    const za = a.shape === 'frame' ? (a.zIndex ?? -10) : (a.zIndex ?? 0);
+    const zb = b.shape === 'frame' ? (b.zIndex ?? -10) : (b.zIndex ?? 0);
+    return za - zb;
+  });
+
+  const renderNode = (n: DiagramNode): string => {
+    const theme = getNoteColorTheme(n.color);
+    const fill = isDark ? '#141416' : '#FFFFFF';
+    const stroke = theme.swatch;
+    const cx = n.x + n.width / 2;
+    const cy = n.y + n.height / 2;
+    const fs = n.fontSize ?? 13;
+
+    if (n.shape === 'frame') {
+      const fBg = isDark ? 'rgba(255,255,255,0.03)' : 'rgba(28,25,23,0.03)';
+      return `<g>
+        <rect x="${n.x}" y="${n.y}" width="${n.width}" height="${n.height}" rx="12" fill="${fBg}" stroke="${stroke}" stroke-width="2" stroke-dasharray="6 4" />
+        <text x="${n.x + 12}" y="${n.y + 22}" font-family="sans-serif" font-size="13" font-weight="700" fill="${textFill}">${escapeXml(n.label)}</text>
+      </g>`;
+    }
+
+    if (n.shape === 'sticky') {
+      const bgHex = isDark ? '#27272A' : theme.swatch;
+      const fgHex = isDark ? '#FAFAFA' : '#1C1917';
+      const fold = 18;
+      const lines = (n.label || '').split('\n').slice(0, 6);
+      const textEls = lines
+        .map(
+          (ln, i) =>
+            `<text x="${n.x + 12}" y="${n.y + 26 + i * (fs + 5)}" font-family="sans-serif" font-size="${fs}" font-weight="500" fill="${fgHex}">${escapeXml(ln)}</text>`
+        )
+        .join('');
+      return `<g>
+        <polygon points="${n.x},${n.y} ${n.x + n.width},${n.y} ${n.x + n.width},${n.y + n.height - fold} ${n.x + n.width - fold},${n.y + n.height} ${n.x},${n.y + n.height}" fill="${bgHex}" stroke="${isDark ? stroke : 'rgba(0,0,0,0.12)'}" stroke-width="1.5" />
+        <polygon points="${n.x + n.width - fold},${n.y + n.height} ${n.x + n.width - fold},${n.y + n.height - fold} ${n.x + n.width},${n.y + n.height - fold}" fill="rgba(0,0,0,0.16)" />
+        ${textEls}
+      </g>`;
+    }
+
+    if (n.shape === 'text') {
+      const lines = (n.label || '').split('\n');
+      return lines
+        .map(
+          (ln, i) =>
+            `<text x="${n.x + 6}" y="${n.y + fs + 6 + i * (fs + 6)}" font-family="sans-serif" font-size="${fs}" font-weight="600" fill="${n.color === 'gray' ? textFill : stroke}">${escapeXml(ln)}</text>`
+        )
+        .join('');
+    }
+
+    if (n.shape === 'sticker') {
+      const eSize = Math.min(n.width, n.height) * 0.72;
+      return `<text x="${cx}" y="${cy + eSize * 0.32}" text-anchor="middle" font-size="${Math.round(eSize)}">${escapeXml(n.label)}</text>`;
+    }
+
+    if (n.shape === 'image' && n.imageDataUrl) {
+      return `<image href="${escapeXml(n.imageDataUrl)}" x="${n.x}" y="${n.y}" width="${n.width}" height="${n.height}" preserveAspectRatio="xMidYMid meet" />`;
+    }
+
+    if (n.shape === 'code') {
+      const lines = (n.label || '').split('\n').slice(0, 12);
+      const tEls = lines
+        .map(
+          (ln, i) =>
+            `<text x="${n.x + 12}" y="${n.y + 24 + i * 16}" font-family="monospace" font-size="11.5" fill="#E4E4E7">${escapeXml(ln)}</text>`
+        )
+        .join('');
+      return `<g>
+        <rect x="${n.x}" y="${n.y}" width="${n.width}" height="${n.height}" rx="10" fill="#18181B" stroke="${stroke}" stroke-width="1.5" />
+        ${tEls}
+      </g>`;
+    }
+
+    if (n.shape === 'table' && n.tableData && n.tableData.length > 0) {
+      const rows = n.tableData.length;
+      const cols = Math.max(1, n.tableData[0].length);
+      const rowH = n.height / rows;
+      const colW = n.width / cols;
+      let cells = '';
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const rx = n.x + c * colW;
+          const ry = n.y + r * rowH;
+          const val = n.tableData[r]?.[c] ?? '';
+          const cellBg = r === 0 ? (isDark ? '#27272A' : '#F5F5F4') : fill;
+          cells += `<rect x="${rx}" y="${ry}" width="${colW}" height="${rowH}" fill="${cellBg}" stroke="${isDark ? '#3F3F46' : '#D6D3D1'}" stroke-width="1" />`;
+          cells += `<text x="${rx + 8}" y="${ry + rowH / 2 + 4}" font-family="sans-serif" font-size="11.5" font-weight="${r === 0 ? '700' : '400'}" fill="${textFill}">${escapeXml(val)}</text>`;
+        }
+      }
+      return `<g>${cells}</g>`;
+    }
+
+    let shapeSvg = '';
+    if (n.shape === 'ellipse') {
+      shapeSvg = `<ellipse cx="${cx}" cy="${cy}" rx="${n.width / 2}" ry="${n.height / 2}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
+    } else if (n.shape === 'diamond') {
+      const pts = `${cx},${n.y} ${n.x + n.width},${cy} ${cx},${n.y + n.height} ${n.x},${cy}`;
+      shapeSvg = `<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
+    } else if (n.shape === 'triangle') {
+      const pts = `${cx},${n.y} ${n.x + n.width},${n.y + n.height} ${n.x},${n.y + n.height}`;
+      shapeSvg = `<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
+    } else {
+      const rx = n.shape === 'rounded' ? 16 : 6;
+      shapeSvg = `<rect x="${n.x}" y="${n.y}" width="${n.width}" height="${n.height}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
+    }
+    const labelY = n.shape === 'triangle' ? n.y + n.height * 0.68 : cy + 4;
+    return `${shapeSvg}<text x="${cx}" y="${labelY}" text-anchor="middle" font-family="sans-serif" font-size="${fs}" font-weight="600" fill="${textFill}">${escapeXml(n.label)}</text>`;
+  };
+
+  const framesSvg = sortedNodes
+    .filter((n) => n.shape === 'frame')
+    .map(renderNode)
+    .join('\n');
+
+  const regularNodesSvg = sortedNodes
+    .filter((n) => n.shape !== 'frame')
+    .map(renderNode)
+    .join('\n');
 
   const edgesSvg = diagram.edges
     .map((e) => {
@@ -503,24 +655,20 @@ export function buildDiagramSvgString(diagram: Diagram, isDark: boolean): string
     })
     .join('\n');
 
-  const nodesSvg = diagram.nodes
-    .map((n) => {
-      const theme = getNoteColorTheme(n.color);
-      const fill = isDark ? '#141416' : '#FFFFFF';
-      const stroke = theme.swatch;
-      const cx = n.x + n.width / 2;
-      const cy = n.y + n.height / 2;
-      let shapeSvg = '';
-      if (n.shape === 'ellipse') {
-        shapeSvg = `<ellipse cx="${cx}" cy="${cy}" rx="${n.width / 2}" ry="${n.height / 2}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
-      } else if (n.shape === 'diamond') {
-        const pts = `${cx},${n.y} ${n.x + n.width},${cy} ${cx},${n.y + n.height} ${n.x},${cy}`;
-        shapeSvg = `<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
-      } else {
-        const rx = n.shape === 'rounded' ? 16 : 6;
-        shapeSvg = `<rect x="${n.x}" y="${n.y}" width="${n.width}" height="${n.height}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
-      }
-      return `${shapeSvg}<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="${textFill}">${escapeXml(n.label)}</text>`;
+  const strokesSvg = strokes
+    .map(
+      (st) =>
+        `<path d="${buildStrokePath(st.points)}" fill="none" stroke="${escapeXml(st.color)}" stroke-width="${st.width}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="${st.opacity ?? (st.highlighter ? 0.35 : 1)}" />`
+    )
+    .join('\n');
+
+  const commentsSvg = comments
+    .map((c, idx) => {
+      const fill = c.resolved ? '#10B981' : getNoteColorTheme(c.color).swatch;
+      return `<g>
+        <circle cx="${c.x}" cy="${c.y}" r="14" fill="${fill}" stroke="#FFFFFF" stroke-width="2" />
+        <text x="${c.x}" y="${c.y + 4}" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#1C1917">${idx + 1}</text>
+      </g>`;
     })
     .join('\n');
 
@@ -532,8 +680,11 @@ export function buildDiagramSvgString(diagram: Diagram, isDark: boolean): string
     </marker>
   </defs>
   <rect x="${minX}" y="${minY}" width="${w}" height="${h}" fill="${bg}" />
+  ${framesSvg}
   ${edgesSvg}
-  ${nodesSvg}
+  ${regularNodesSvg}
+  ${strokesSvg}
+  ${commentsSvg}
 </svg>`;
 }
 

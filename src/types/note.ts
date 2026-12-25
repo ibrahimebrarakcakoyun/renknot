@@ -118,7 +118,19 @@ export interface Project {
   updatedAt: number;
 }
 
-export type DiagramNodeShape = 'rect' | 'rounded' | 'ellipse' | 'diamond';
+export type DiagramNodeShape =
+  | 'rect'
+  | 'rounded'
+  | 'ellipse'
+  | 'diamond'
+  | 'triangle'
+  | 'sticky'
+  | 'text'
+  | 'frame'
+  | 'sticker'
+  | 'image'
+  | 'table'
+  | 'code';
 
 export interface DiagramNode {
   id: string;
@@ -130,6 +142,14 @@ export interface DiagramNode {
   shape: DiagramNodeShape;
   color: NoteColorId;
   noteId?: string | null;
+  /** Optional font size in px for text/sticky/table/code/sticker */
+  fontSize?: number;
+  /** Optional image data URL for 'image' shape */
+  imageDataUrl?: string;
+  /** Optional table rows for 'table' shape */
+  tableData?: string[][];
+  /** Optional explicit layer ordering */
+  zIndex?: number;
 }
 
 export interface DiagramEdge {
@@ -139,6 +159,25 @@ export interface DiagramEdge {
   label?: string;
 }
 
+export interface DiagramStroke {
+  id: string;
+  points: Array<{ x: number; y: number }>;
+  color: string;
+  width: number;
+  opacity?: number;
+  highlighter?: boolean;
+}
+
+export interface DiagramComment {
+  id: string;
+  x: number;
+  y: number;
+  text: string;
+  color: NoteColorId;
+  resolved?: boolean;
+  createdAt: number;
+}
+
 export interface Diagram {
   id: string;
   title: string;
@@ -146,6 +185,8 @@ export interface Diagram {
   layout: 'flow' | 'mindmap';
   nodes: DiagramNode[];
   edges: DiagramEdge[];
+  strokes?: DiagramStroke[];
+  comments?: DiagramComment[];
   createdAt: number;
   updatedAt: number;
 }
